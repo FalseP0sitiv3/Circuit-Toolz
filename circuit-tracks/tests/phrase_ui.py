@@ -201,10 +201,9 @@ with sync_playwright() as p:
     E(f"window.__ctpl.S.sel = '{acid}'; window.__ctpl.lib.setCategory(['{acid}'], 'bass', null); window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(400)
     grp = pg.locator('.insp .tagpal .tpg').first
     ok('Ficha: primero «Para Bass» con las suyas', grp.locator('.tpn').inner_text().lower() == ('for bass' if EN else 'para bass') and grp.locator('[data-t="Glide"]').count() == 1 and grp.locator('[data-t="Rumble"]').count() == 1, grp.inner_text()[:120])
-    feats = E(f"window.__ctpl.lib.info(window.__ctpl.lib.byId('{acid}')).an.features.map(f => f.id)")
-    sug = {'mono': 'Mono', 'glide': 'Glide', 'deep-register': 'Rumble', 'high-res': 'Resonant', 'short-decay': 'Short'}
-    want = [t for f, t in sug.items() if f in feats]
-    ok('…con borde discontinuo las que sugieren sus ajustes', want and all(grp.locator(f'[data-t="{t}"].hint').count() == 1 for t in want), (feats, want))
+    # v3.14: las sugeridas salen del motor de etiquetas (core/tagsuggest.js)
+    want = E(f"(() => {{ const L = window.__ctpl.lib, s = new Set(L.tagSuggestions(L.byId('{acid}'), {{ max: 40 }}).map(x => x.t)); return L.catTags('bass').filter(t => s.has(t)); }})()")
+    ok('…con borde discontinuo las que se sugieren', want and all(grp.locator(f'[data-t="{t}"].hint').count() == 1 for t in want) and grp.locator('.hint').count() == len(want), want)
     pg.click('.insp .tagpal [data-t="Glide"]'); pg.wait_for_timeout(200)
     ok('Un clic la pone', 'Glide' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
     pg.click('.tabs-main button[data-v="audition"]'); pg.wait_for_timeout(200); go(acid)

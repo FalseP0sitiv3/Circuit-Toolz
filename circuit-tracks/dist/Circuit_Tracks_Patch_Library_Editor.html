@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Tracks · Patch Library / Editor 3.13.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint b4c113b9bb148399 -->
+<!-- Circuit Tracks · Patch Library / Editor 3.14.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 5df8becef380f1b0 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -1082,6 +1082,19 @@ button.stat.w strong{color:var(--warn)}
 .mlbars{width:30px;height:12px} .mlbars rect{fill:var(--dim)} .mltk.sel .mlbars rect{fill:var(--o)}
 .mlwarn{color:var(--warn)}
 @media (max-width:1100px){.mlbody{grid-template-columns:minmax(0,1fr)}.mlknobs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.tsugs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px}
+.tsugs .mlabel{margin:0 4px 0 0}
+.tsug{display:inline-flex;align-items:center}
+.tsug .tagc{border-style:dashed;border-radius:13px 0 0 13px;border-right:0}
+.tsug .tagc.multi{border-style:solid}
+.tsug .tno{border-radius:0 13px 13px 0}
+.tno{height:22px;min-width:20px;padding:0 6px;border:1.5px solid var(--line2);background:var(--ink);color:var(--dim);cursor:pointer;font:500 12px var(--fs);border-radius:11px}
+.tno:hover{color:var(--tx);border-color:var(--dim)}
+.tagc.learn{border-color:var(--o)}
+.qsug{margin-top:6px}
+.tsgroups tr.open td{background:var(--ink)}
+.tsgroups .tq{height:22px}
 </style>
 </head>
 <body>
@@ -1090,8 +1103,8 @@ button.stat.w strong{color:var(--warn)}
 <script>(() => {
 'use strict';
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Tracks_Patch_Library_Editor.html","en":"Circuit_Tracks_Patch_Library_Editor_EN.html"}};
-const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.13.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"b4c113b9bb148399"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌​​​‌‌​​​‌‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​‌‌​​​‌​​​‌‌‌​​‌​‌‌​​​‌​​‌‌​​​‌​​​‌‌​​​‌​​‌‌​‌​​​​‌‌‌​​​​​‌‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
+const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.14.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"5df8becef380f1b0"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌​‌​‌​‌‌​​‌​​​‌‌​​‌‌​​​‌‌‌​​​​‌‌​​​‌​​‌‌​​‌​‌​‌‌​​​‌‌​‌‌​​‌​‌​‌‌​​‌‌​​​‌‌​​‌‌​​‌‌‌​​​​​‌‌​​​​​‌‌​​‌‌​​​‌‌​​​‌​‌‌​​​‌​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
 // ---- core/params.js ----
 // Mapa técnico del formato de patch de Circuit Tracks (340 bytes).
 // Cada entrada lleva su nivel de evidencia:
@@ -2110,33 +2123,26 @@ const TAG_PALETTE = [
   { name: 'Uso', tags: ['Intro', 'Groove', 'Break', 'Build', 'Drop', 'Live', 'Layer'] }
 ];
 // v3.12 · Etiquetas útiles según el tipo de patch: lo que no dicen la categoría ni la subcarpeta (cómo se toca,
-// cuánto dura, para qué sirve). Cada usuario puede cambiarlas (settings.catTags). TAG_HINTS: rasgos de los ajustes
-// (core/patch.js) que sugieren una etiqueta; salen con borde discontinuo.
+// cuánto dura, para qué sirve). Cada usuario puede cambiarlas (settings.catTags). Las que se sugieren solas, con su
+// porqué, salen de core/tagsuggest.js.
 const CAT_TAGS = {
-  bass: ['Mono', 'Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Offbeat'],
-  lead: ['Mono', 'Glide', 'Detuned', 'Resonant', 'Bright', 'Hook', 'Screaming', 'Thin'],
-  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Dirty', 'Chord-friendly'],
-  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Filter mod'],
-  pad: ['Slow attack', 'Long release', 'Lush', 'Cold', 'Movement', 'Static', 'Background'],
-  pluck: ['Tight', 'Ringing', 'Glassy', 'Resonant', 'Arp-friendly', 'Melodic'],
-  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Filter mod'],
-  brass: ['Short', 'Long', 'Bright', 'Soft', 'Detuned'],
-  strings: ['Slow attack', 'Long release', 'Lush', 'Bright', 'Dark'],
-  bell: ['Ringing', 'Tight', 'Metallic', 'Glassy', 'Melodic'],
-  perc: ['Short', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Layer'],
-  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Glitch', 'Ear candy'],
-  drone: ['Movement', 'Static', 'Noisy', 'Tonal', 'Low', 'High', 'Background'],
-  transition: ['Build', 'Drop', 'Long', 'Noisy', 'Pitch sweep'],
-  arp: ['Hypnotic', 'Melodic', 'Short', 'Glide', 'Bright'],
-  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive'],
-};
-const TAG_HINTS = {
-  Mono: ['mono'], Glide: ['glide'], Short: ['short-decay', 'percussive'], Tight: ['short-decay', 'percussive'], Percussive: ['percussive'],
-  Long: ['sustained', 'long-release'], Sustained: ['sustained'], 'Long release': ['long-release'], 'Long tail': ['long-release'], Ringing: ['long-decay'],
-  'Slow attack': ['slow-attack'], Gritty: ['distortion', 'filter-drive'], Dirty: ['distortion', 'filter-drive'], Rumble: ['deep-register'], Low: ['deep-register', 'low-register'], High: ['high-register'],
-  Resonant: ['high-res'], Bright: ['open-filter'], Mellow: ['low-cutoff'], Detuned: ['detuned', 'density'], Lush: ['detuned', 'density', 'chorus'],
-  Movement: ['lfo-mod'], Hypnotic: ['lfo-mod'], 'Filter mod': ['filter-env'], 'Pitch drop': ['pitch-env'], 'Pitch sweep': ['pitch-env'], Noisy: ['noise'], Metallic: ['ringmod'],
-  'One-shot': ['percussive'], 'Chord-friendly': ['poly'],
+  // v3.14: más etiquetas por tipo, las que también se sugieren solas (core/tagsuggest.js)
+  bass: ['Mono', 'Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Squelchy', 'Plucky', 'Wobbly', 'Offbeat'],
+  lead: ['Mono', 'Glide', 'Detuned', 'Resonant', 'Squelchy', 'Bright', 'Plucky', 'Gritty', 'Wide', 'Hook', 'Screaming', 'Thin'],
+  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Warm', 'Ringing', 'Dirty', 'Chord-friendly'],
+  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Warm', 'Wide', 'Filter mod'],
+  pad: ['Slow attack', 'Long release', 'Lush', 'Warm', 'Cold', 'Dark', 'Movement', 'Evolving', 'Static', 'Background'],
+  pluck: ['Tight', 'Ringing', 'Glassy', 'Mellow', 'Bright', 'Resonant', 'Arp-friendly', 'Melodic'],
+  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Gritty', 'Chord-friendly', 'Filter mod'],
+  brass: ['Short', 'Long', 'Bright', 'Soft', 'Detuned', 'Gritty'],
+  strings: ['Slow attack', 'Long release', 'Lush', 'Movement', 'Bright', 'Dark'],
+  bell: ['Ringing', 'Tight', 'Metallic', 'Glassy', 'Mellow', 'Melodic'],
+  perc: ['Short', 'Tight', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Gritty', 'Layer'],
+  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Metallic', 'Evolving', 'Glitch', 'Ear candy'],
+  drone: ['Movement', 'Evolving', 'Static', 'Noisy', 'Tonal', 'Rumble', 'Low', 'High', 'Background'],
+  transition: ['Build', 'Drop', 'Long', 'Noisy', 'Pitch sweep', 'Evolving'],
+  arp: ['Hypnotic', 'Melodic', 'Short', 'Plucky', 'Resonant', 'Squelchy', 'Glide', 'Bright'],
+  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive', 'Plucky', 'Squelchy', 'Mono'],
 };
 const FX_WORDS = { delay: 'Delay', dly: 'Delay', echo: 'Delay', echoes: 'Delay', dub: 'Delay', reverb: 'Reverb', verb: 'Reverb', rev: 'Reverb', hall: 'Reverb', room: 'Reverb', space: 'Reverb', spacey: 'Reverb', spacy: 'Reverb', plate: 'Reverb', chorus: 'Chorus', phaser: 'Phaser', phase: 'Phaser', flanger: 'Phaser', dist: 'Distortion', distortion: 'Distortion', distorted: 'Distortion', fuzz: 'Distortion', crush: 'Distortion', bitcrush: 'Distortion', eq: 'EQ' };
 // Efectos que se pueden leer en el nombre (delay, reverb…) o en el patch (chorus, phaser, distorsión, EQ).
@@ -2955,6 +2961,196 @@ function findCircuitPorts(access) {
   return { outputs: outs, inputs: ins, out: outs.find((o) => re.test(o.name)) || null, in: ins.find((i) => re.test(i.name)) || null };
 }
 
+// ---- core/tagsuggest.js ----
+// core/tagsuggest.js — v3.14 · Etiquetas sugeridas.
+// Tres fuentes, cada una con su porqué y sin depender de las otras:
+//  1. Los ajustes del patch (y lo medido, si lo hay): reglas legibles sobre los rasgos de core/patch.js.
+//  2. El nombre: palabras que dicen lo mismo que una etiqueta («slide» → Glide, «303» → Acidic).
+//  3. Lo que etiquetas tú: tus etiquetas, también las que te inventes, pasan a los patches que se parecen a los que
+//     ya las llevan (los más cercanos por sus ajustes) y a los que comparten una palabra del nombre con ellos.
+// Lo que rechazas no vuelve a proponerse para ese sonido.
+
+// ---------- 1 · reglas sobre los ajustes ----------
+// cats: tipos de patch en los que tiene sentido (sin cats, en todos). when(H, v, M): H = rasgo del patch,
+// v = parámetros decodificados, M = rasgo medido. why: el porqué, en una frase.
+const HARSH = (H) => H('distortion') || H('filter-drive');
+const SPREAD = (H) => H('detuned') || H('density');
+const LEADISH = ['bass', 'lead', 'arp', 'sequence', 'pluck', 'stab'];
+const SUSTAINY = ['pad', 'drone', 'strings', 'chords', 'keys', 'brass'];
+const TAG_RULES = [
+  // cómo se toca
+  { t: 'Mono', cats: LEADISH, when: (H) => H('mono'), why: 'Modo de voz mono' },
+  { t: 'Glide', when: (H) => H('glide'), why: 'Portamento activo' },
+  { t: 'Chord-friendly', cats: ['keys', 'chords', 'stab', 'pad', 'strings', 'brass', 'pluck'], when: (H) => H('poly'), why: 'Polifónico: admite acordes' },
+  // cuánto dura
+  { t: 'Short', cats: ['bass', 'chords', 'stab', 'brass', 'perc', 'arp', 'sequence'], m: ['m-percussive'], when: (H, v, M) => H('short-decay') || H('percussive') || M('m-percussive'), why: (H) => H('short-decay') ? 'Caída breve sin sustain' : 'Envolvente percusiva' },
+  { t: 'Tight', cats: ['pluck', 'bell', 'perc'], when: (H) => H('short-decay'), why: 'Caída muy breve' },
+  { t: 'Long', cats: ['bass', 'chords', 'brass', 'fx', 'transition'], m: ['m-sustained'], when: (H, v, M) => H('sustained') || H('long-release') || M('m-sustained'), why: (H) => H('long-release') ? 'Release largo' : 'Sostenido' },
+  { t: 'Sustained', cats: ['keys', 'lead', 'brass', 'strings'], m: ['m-sustained'], when: (H, v, M) => H('sustained') || M('m-sustained'), why: 'Sostiene la nota' },
+  { t: 'Percussive', cats: ['keys', 'sequence', 'pluck', 'bass'], m: ['m-percussive'], when: (H, v, M) => H('percussive') || M('m-percussive'), why: 'Envolvente percusiva' },
+  { t: 'Ringing', cats: ['pluck', 'bell', 'perc', 'keys'], when: (H) => H('long-decay'), why: 'Caída larga sin sustain' },
+  { t: 'Long tail', cats: ['stab', 'pluck', 'perc', 'fx'], m: ['m-long-release'], when: (H, v, M) => H('long-release') || M('m-long-release'), why: 'Cola larga al soltar' },
+  { t: 'Long release', cats: ['pad', 'strings', 'drone', 'chords'], m: ['m-long-release'], when: (H, v, M) => H('long-release') || M('m-long-release'), why: 'Release largo' },
+  { t: 'Slow attack', cats: ['pad', 'strings', 'drone', 'brass', 'chords', 'lead'], m: ['m-slow-attack'], when: (H, v, M) => H('slow-attack') || M('m-slow-attack'), why: 'Ataque lento' },
+  { t: 'One-shot', cats: ['fx', 'perc'], when: (H) => H('percussive'), why: 'Un golpe: envolvente percusiva' },
+  // color
+  { t: 'Dark', m: ['m-dark'], when: (H, v, M) => (H('low-cutoff') && !H('high-res')) || M('m-dark'), why: (H, v, M) => M('m-dark') ? 'Medido: oscuro' : 'Filtro LP cerrado' },
+  { t: 'Bright', m: ['m-bright'], when: (H, v, M) => (H('open-filter') && !H('pure-waves')) || M('m-bright'), why: (H, v, M) => M('m-bright') ? 'Medido: brillante' : 'Filtro LP abierto con ondas ricas' },
+  { t: 'Mellow', cats: ['keys', 'pluck', 'bell', 'pad'], when: (H) => H('low-cutoff') && !HARSH(H), why: 'Filtro cerrado, sin saturación' },
+  { t: 'Warm', cats: [...SUSTAINY, 'bass', 'lead', 'stab'], when: (H, v) => v['filter.type'] <= 1 && v['filter.freq'] > 40 && v['filter.freq'] < 105 && !HARSH(H) && (H('chorus') || SPREAD(H)), why: 'LP a medio abrir con chorus o desafinación' },
+  { t: 'Round', cats: ['bass'], when: (H) => H('pure-waves') && !HARSH(H) && !H('high-res'), why: 'Ondas simples sin saturación' },
+  { t: 'Hollow', when: (H) => H('filter-bp'), why: 'Filtro paso banda' },
+  { t: 'Thin', cats: ['lead', 'pluck', 'arp', 'keys'], when: (H) => H('filter-hp') || H('high-register'), why: (H) => H('filter-hp') ? 'Filtro paso alto' : 'Transpuesto al agudo' },
+  { t: 'Resonant', cats: [...LEADISH, 'chords', 'keys'], when: (H) => H('high-res'), why: 'Resonancia alta' },
+  { t: 'Squelchy', cats: ['bass', 'lead', 'arp', 'sequence'], when: (H) => H('high-res') && H('filter-env'), why: 'Resonancia alta con envolvente al filtro' },
+  { t: 'Acidic', when: (H) => H('acid-like'), why: 'Resonancia y envolvente corta al filtro' },
+  { t: 'Gritty', cats: ['bass', 'lead', 'stab', 'perc', 'sequence'], when: HARSH, why: 'Distorsión o drive del filtro' },
+  { t: 'Dirty', cats: ['keys', 'chords', 'pad', 'drone'], when: HARSH, why: 'Distorsión o drive del filtro' },
+  { t: 'Screaming', cats: ['lead'], when: (H) => H('high-res') && H('open-filter') && HARSH(H), why: 'Resonancia, filtro abierto y saturación' },
+  { t: 'Metallic', when: (H) => H('ringmod') || H('vsync'), why: (H) => H('ringmod') ? 'Ring mod' : 'Virtual sync' },
+  { t: 'Digital', when: (H) => H('wavetable'), why: 'Ondas de tabla' },
+  { t: 'Glassy', cats: ['pluck', 'bell', 'keys', 'pad'], when: (H) => (H('wavetable') || H('vsync') || H('high-register')) && !HARSH(H), why: 'Ondas digitales o registro agudo, limpio' },
+  { t: 'Noisy', m: ['m-noisy'], when: (H, v, M) => H('noise') || M('m-noisy'), why: (H, v, M) => M('m-noisy') ? 'Medido: ruidoso' : 'Ruido en la mezcla' },
+  { t: 'Detuned', cats: ['lead', 'brass', 'stab', 'chords', 'pad', 'strings'], when: SPREAD, why: 'Osciladores desafinados o density' },
+  { t: 'Wide', when: (H) => SPREAD(H) || H('chorus'), why: 'Desafinación, density o chorus' },
+  { t: 'Lush', cats: ['pad', 'strings', 'chords', 'keys'], when: (H) => SPREAD(H) && (H('chorus') || H('long-release')) && !H('percussive'), why: 'Desafinado con chorus o cola larga' },
+  // registro
+  { t: 'Rumble', cats: ['bass', 'drone'], when: (H) => H('deep-register') && (H('long-release') || HARSH(H) || H('lfo-mod')), why: 'Muy grave con cola, saturación o LFO' },
+  { t: 'Low', cats: ['drone', 'pad', 'fx', 'perc'], m: ['m-low'], when: (H, v, M) => H('deep-register') || H('low-register') || M('m-low'), why: 'Registro grave' },
+  { t: 'High', cats: ['drone', 'pad', 'fx', 'perc', 'bell'], when: (H) => H('high-register'), why: 'Transpuesto al agudo' },
+  // movimiento
+  { t: 'Movement', cats: ['pad', 'drone', 'strings', 'chords'], m: ['m-moving'], when: (H, v, M) => H('lfo-mod') || M('m-moving'), why: (H, v, M) => M('m-moving') ? 'Medido: se mueve' : 'Modulación por LFO' },
+  { t: 'Evolving', cats: ['pad', 'drone', 'fx', 'strings'], when: (H) => H('mod-rich') || (H('lfo-mod') && H('slow-attack')), why: 'Matriz densa o LFO con ataque lento' },
+  { t: 'Static', cats: ['pad', 'drone'], when: (H) => !H('lfo-mod') && !H('mod-rich') && !H('filter-env'), why: 'Sin LFO ni envolvente al filtro' },
+  { t: 'Hypnotic', cats: ['arp', 'sequence', 'lead', 'bass'], when: (H) => H('lfo-mod') && !H('percussive'), why: 'Modulación por LFO sostenida' },
+  { t: 'Wobbly', cats: ['bass', 'lead', 'stab'], when: (H) => H('wobble-like'), why: 'LFO rítmico sobre el filtro' },
+  { t: 'Filter mod', cats: ['chords', 'stab', 'pad'], m: ['m-filter-sweep'], when: (H, v, M) => H('filter-env') || H('filter-lfo') || M('m-filter-sweep'), why: (H) => H('filter-lfo') ? 'LFO sobre el filtro' : 'Envolvente sobre el filtro' },
+  { t: 'Punchy', when: (H) => H('fast-attack') && H('filter-env') && !H('long-release'), why: 'Ataque rápido con envolvente al filtro' },
+  { t: 'Plucky', cats: ['bass', 'lead', 'keys', 'arp', 'sequence'], when: (H) => H('percussive') && H('filter-env'), why: 'Golpe corto con envolvente al filtro' },
+  { t: 'Soft', when: (H) => H('slow-attack') && !H('high-res'), why: 'Ataque lento' },
+  { t: 'Pitch drop', cats: ['perc', 'bass', 'fx'], when: (H) => H('pitch-env') && H('percussive'), why: 'Envolvente de afinación en un golpe' },
+  { t: 'Pitch sweep', cats: ['fx', 'transition', 'drone'], when: (H) => H('pitch-env') && !H('percussive'), why: 'Envolvente de afinación' },
+  { t: 'Tonal', cats: ['perc', 'drone', 'fx'], when: (H) => !H('noise') && (H('pure-waves') || H('pitch-env')), why: 'Ondas simples sin ruido' },
+];
+
+// ---------- 2 · palabras del nombre ----------
+// Solo palabras enteras (core/classify.js · nameWords). Las de carácter (Dark, Warm…) ya las lee la clasificación.
+const TAG_WORDS = {
+  Glide: ['glide', 'slide', 'slides', 'porta', 'portamento', 'legato'],
+  Mono: ['mono'],
+  'Chord-friendly': ['chord', 'chords', 'chd', 'poly'],
+  Acidic: ['acid', '303', 'squelch', 'tb'],
+  Squelchy: ['squelchy'],
+  Detuned: ['detune', 'detuned', 'supersaw', 'unison'],
+  Gritty: ['grit', 'gritty', 'grime', 'grimy', 'growl', 'filthy'],
+  Dirty: ['dirty'],
+  Rumble: ['rumble', 'rmbl'],
+  Wobbly: ['wob', 'wobble', 'wobbly'],
+  Hypnotic: ['hypno', 'hypnotic', 'trance', 'trancey'],
+  Rolling: ['rolling', 'roller', 'roll'],
+  Offbeat: ['offbeat'],
+  Groovy: ['groove', 'groovy', 'funky', 'funk'],
+  Dub: ['dub', 'dubby', 'dubtechno'],
+  Detroit: ['detroit', 'dtw', 'motor', 'motorcity'],
+  Rave: ['rave', 'raver', 'hardcore', 'hoover', 'mentasm'],
+  Resonant: ['reso', 'resonant', 'resonance'],
+  Screaming: ['scream', 'screamer', 'screaming'],
+  Lush: ['lush'],
+  Glassy: ['glass', 'glassy', 'crystal'],
+  Metallic: ['metal', 'metallic', 'clang'],
+  Noisy: ['noise', 'noisy', 'hiss'],
+  Movement: ['moving', 'motion', 'movement', 'evolve'],
+  Evolving: ['evolving', 'evolve', 'morph', 'morphing'],
+  Background: ['bg', 'background', 'bed'],
+  Short: ['short'],
+  Long: ['long'],
+  'Slow attack': ['swell', 'swells'],
+  'Pitch drop': ['drop', 'zap', 'pew'],
+  Melodic: ['melodic', 'melody', 'riff'],
+  Hook: ['hook'],
+  'Ear candy': ['candy', 'sparkle'],
+  Glitch: ['glitch', 'glitchy', 'stutter'],
+  Build: ['build', 'buildup', 'riser', 'rise'],
+};
+const WORD_TAG = new Map(); for (const [t, ws] of Object.entries(TAG_WORDS)) for (const w of ws) if (!WORD_TAG.has(w)) WORD_TAG.set(w, t);
+
+// Etiquetas de reglas y nombre para un patch. cat: su tipo (el guardado o el propuesto). measured: rasgos medidos.
+function ruleTags(an, { cat = null, measured = [], words = [] } = {}) {
+  const out = [];
+  if (an) {
+    const H = (id) => hasFeature(an, id), mids = new Set((measured || []).map((f) => f.id)), M = (id) => mids.has(id), v = an.decoded.v;
+    for (const r of TAG_RULES) {
+      if (r.cats && cat && !r.cats.includes(cat)) continue;
+      if (r.cats && !cat) continue; // sin tipo, solo las generales
+      let ok = false; try { ok = !!r.when(H, v, M); } catch { ok = false; }
+      if (!ok) continue;
+      const why = typeof r.why === 'function' ? r.why(H, v, M) : r.why, meas = !!r.m && r.m.some(M);
+      out.push({ t: r.t, src: meas ? 'meas' : 'par', why, score: meas ? 0.75 : 0.6 });
+    }
+  }
+  for (const w of words) { const t = WORD_TAG.get(w); if (t) out.push({ t, src: 'name', why: `«${w}» en el nombre`, score: 0.8 }); }
+  return out;
+}
+
+// ---------- 3 · aprendido de lo que etiquetas tú ----------
+// items: [{ id, root, cat, tags: [], words: [], v: Float32Array|number[] }] (todos los sonidos; los que llevan
+// etiquetas tuyas son las referencias). Devuelve el modelo; learnedTags lo usa para un sonido concreto.
+function buildTagModel(items, { minTagged = 10 } = {}) {
+  const tagged = items.filter((x) => x.tags && x.tags.length);
+  const byCat = new Map(); for (const x of tagged) { if (!x.cat) continue; if (!byCat.has(x.cat)) byCat.set(x.cat, []); byCat.get(x.cat).push(x); }
+  const words = new Map();
+  for (const x of tagged) for (const w of new Set(x.words || [])) {
+    let e = words.get(w); if (!e) words.set(w, (e = { n: 0, tags: new Map() }));
+    e.n++; for (const t of x.tags) e.tags.set(t, (e.tags.get(t) || 0) + 1);
+  }
+  return { tagged, byCat, words, ok: tagged.length >= minTagged };
+}
+const rate = (pool, t) => pool.reduce((a, x) => a + (x.tags.includes(t) ? 1 : 0), 0) / Math.max(1, pool.length);
+function learnedTags(model, item, { k = 8 } = {}) {
+  const out = [];
+  if (!model || !model.ok || !item) return out;
+  // a) vecinos: entre los de su mismo tipo (un pad no aprende de tus bajos); sin tipo, entre todos
+  const pool = item.cat ? model.byCat.get(item.cat) || [] : model.tagged;
+  k = Math.min(k, pool.length);
+  if (item.v && pool.length >= 5) {
+    const best = [];
+    for (const r of pool) {
+      if (r.id === item.id || (item.root && r.root === item.root) || !r.v) continue;
+      let d = 0; for (let i = 0; i < item.v.length; i++) { const z = item.v[i] - r.v[i]; d += z * z; }
+      if (best.length < k || d < best[best.length - 1].d) { best.push({ r, d }); best.sort((a, b) => a.d - b.d); if (best.length > k) best.pop(); }
+    }
+    const w = new Map(), n = new Map(); let tot = 0;
+    for (const { r, d } of best) { const x = 1 / (Math.sqrt(d) + 0.25); tot += x; for (const t of r.tags) { w.set(t, (w.get(t) || 0) + x); n.set(t, (n.get(t) || 0) + 1); } }
+    for (const [t, wt] of w) {
+      const share = wt / tot, cnt = n.get(t), base = rate(pool, t);
+      // más que lo habitual en sus referencias (o casi todos sus vecinos): así no se reparte lo que llevan todos
+      if (cnt >= 3 && share >= 0.45 && (share >= base * 1.3 || share >= 0.75)) out.push({ t, src: 'learn', why: `${cnt} de tus ${best.length} patches más parecidos la llevan`, score: Math.min(0.9, 0.45 + 0.45 * share) });
+    }
+  }
+  // b) palabras del nombre que comparte con lo que ya etiquetaste
+  for (const wd of new Set(item.words || [])) {
+    const e = model.words.get(wd); if (!e || e.n < 3 || e.n > model.tagged.length * 0.3) continue;
+    for (const [t, c] of e.tags) if (c >= 3 && c / e.n >= 0.75) out.push({ t, src: 'learn', why: `«${wd}» en el nombre: la llevan ${c} de tus ${e.n} patches con esa palabra`, score: 0.5 + 0.35 * (c / e.n) });
+  }
+  return out;
+}
+
+// ---------- juntar ----------
+// Una sugerencia por etiqueta: la puntuación más alta, un poco más si la apoyan varias fuentes, y todos los porqués.
+const SRC_LABEL = { name: 'nombre', par: 'ajustes', meas: 'medido', learn: 'aprendido' };
+function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
+  const skip = new Set([...have, ...no].map((t) => String(t).toLowerCase())), by = new Map();
+  for (const x of lists.flat()) {
+    if (!x || !x.t || skip.has(x.t.toLowerCase())) continue;
+    const key = x.t.toLowerCase(), cur = by.get(key);
+    if (!cur) { by.set(key, { t: x.t, score: x.score ?? 0.5, srcs: [x.src], whys: [x.why].filter(Boolean) }); continue; }
+    cur.score = Math.max(cur.score, x.score ?? 0.5);
+    if (!cur.srcs.includes(x.src)) { cur.srcs.push(x.src); cur.score = Math.min(0.98, cur.score + 0.12); }
+    if (x.why && !cur.whys.includes(x.why)) cur.whys.push(x.why);
+  }
+  return [...by.values()].map((x) => ({ ...x, src: x.srcs[0], why: x.whys.join(' · ') })).sort((a, b) => b.score - a.score || a.t.localeCompare(b.t)).slice(0, max);
+}
+
 // ---- core/library.js ----
 // Biblioteca: almacenamiento, importación, variantes, historial, colecciones, bancos y copias de seguridad.
 // Separa tres capas: archivo original (bytes intactos), metadatos del usuario y variantes editadas.
@@ -2966,7 +3162,8 @@ function findCircuitPorts(access) {
 
 
 
-const APP_VERSION = '3.13.0';
+
+const APP_VERSION = '3.14.0';
 const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -3018,7 +3215,7 @@ function groupReport(rep) {
 }
 // Metadatos propios de cada versión (el resto es del sonido y se comparte entre el original y sus variantes).
 const VERSION_KEYS = new Set(['adopted', 'quickOct']);
-function newMeta() { return { category: null, subtype: null, usage: [], descriptors: [], tags: [], fav: false, rating: 0, notes: '', review: 'pending', classStatus: 'proposed', classAt: null }; }
+function newMeta() { return { category: null, subtype: null, usage: [], descriptors: [], tags: [], tagNo: [], fav: false, rating: 0, notes: '', review: 'pending', classStatus: 'proposed', classAt: null }; }
 
 class Library {
   constructor(store) { this.store = store; this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; this.settings = {}; this._cache = new Map(); this.listeners = new Set(); }
@@ -3431,7 +3628,7 @@ class Library {
   }
   // Reanálisis de toda la biblioteca: vuelve a clasificar con tus reglas y subcarpetas actuales y prepara cambios para revisar.
   async reanalyze({ nnMin = 0.7, progress } = {}) {
-    this._cache.clear(); this._nn = null;
+    this._cache.clear(); this._nn = null; this._tm = null;
     const RANK = { manual: 5, corroborated: 4, textual: 3, technical: 2, ambiguous: 1, none: 0 };
     const live = this.patches.filter((p) => { const st = this.changeState(p); return st === 'original' || st === 'adopted'; }).filter((p) => p.meta.review !== 'discard');
     const out = { cat: [], nn: [], sub: [], tags: [], conflict: [], none: [], weak: [], total: live.length, at: Date.now() };
@@ -3452,11 +3649,9 @@ class Library {
         if (c.category && c.category !== m.category && RANK[c.certainty] >= 4) out.conflict.push({ id: p.id, from: m.category, to: c.category, why: 'nombre y carpeta' });
         else { const g = this.neighbourGuess(p); if (g && g.cat !== m.category && g.share >= 0.85 && g.n >= 5) out.conflict.push({ id: p.id, from: m.category, to: g.cat, why: `${g.n} de ${g.k} parecidos` }); }
       }
-      const have = new Set(m.tags || []);
-      const fx = this.fxOf(p).map((x) => x.t).filter((t) => !have.has(t));
-      const ch = c.descriptors.filter((d) => !d.declared).map((d) => d.label).filter((t) => !have.has(t));
-      const nm = c.descriptors.filter((d) => d.declared).map((d) => d.label).filter((t) => !have.has(t));
-      if (fx.length || ch.length || nm.length) out.tags.push({ id: p.id, fx, ch, nm });
+      // v3.14: etiquetas sugeridas (ajustes, nombre y lo que etiquetas tú), con su porqué
+      const sug = this.tagSuggestions(p, { max: 8 }).filter((x) => x.score >= 0.55);
+      if (sug.length) out.tags.push({ id: p.id, sug });
     }
     progress?.(live.length, live.length);
     return out;
@@ -3466,7 +3661,9 @@ class Library {
     const catItems = [...(opts.cat ? rep.cat : []), ...(opts.nn ? rep.nn : [])];
     if (catItems.length) { const by = new Map(catItems.map((x) => [x.id, x])); await this.updateMeta([...by.keys()], { category: (p) => by.get(p.id).to, subtype: (p) => (opts.sub ? by.get(p.id).sub : null), classStatus: 'accepted', classAt: now() }, `Reanálisis: categoría en ${by.size} patch(es)`); done.push(`${by.size} categorías`); }
     if (opts.sub && rep.sub.length) { const by = new Map(rep.sub.map((x) => [x.id, x])); await this.updateMeta([...by.keys()], { subtype: (p) => by.get(p.id).sub }, `Reanálisis: subcarpeta en ${by.size} patch(es)`); done.push(`${by.size} subcarpetas`); }
-    const tagItems = rep.tags.map((x) => ({ id: x.id, t: [...(opts.fx ? x.fx : []), ...(opts.ch ? x.ch : []), ...(opts.nm ? x.nm : [])] })).filter((x) => x.t.length);
+    // v3.14: las etiquetas elegidas (opts.tags), en los patches a los que se sugieren, salvo los quitados (opts.skip «id|etiqueta»)
+    const want = new Set(opts.tags || []), skip = new Set(opts.skip || []);
+    const tagItems = rep.tags.map((x) => ({ id: x.id, t: x.sug.map((y) => y.t).filter((t) => want.has(t) && !skip.has(x.id + '|' + t)) })).filter((x) => x.t.length);
     if (tagItems.length) { const by = new Map(tagItems.map((x) => [x.id, x.t])); await this.updateMeta([...by.keys()], { tags: (p) => [...new Set([...(p.meta.tags || []), ...by.get(p.id)])] }, `Reanálisis: etiquetas en ${by.size} patch(es)`); done.push(`etiquetas en ${by.size}`); }
     this._nn = null;
     return done;
@@ -3475,6 +3672,29 @@ class Library {
   wordsOf(p) { const k = p.name + '|' + p.fileName; if (!this._words) this._words = new Map(); const c = this._words.get(p.id); if (c && c.k === k) return c.w; const w = nameWords(p.name, p.fileName); this._words.set(p.id, { k, w }); return w; }
   wordIndex(list = this.faces()) { const n = new Map(); for (const p of list) for (const w of this.wordsOf(p)) n.set(w, (n.get(w) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
+  // ---------- v3.14 · Etiquetas sugeridas ----------
+  // De los ajustes (y lo medido), del nombre y de lo que etiquetas tú; sin las que ya tiene ni las que rechazaste.
+  tagItem(p) { const m = p.meta; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: this.wordsOf(p), v: this.vecOf(p) }; }
+  tagModel() {
+    const key = this.history.length + '|' + this.patches.length;
+    if (this._tm?.key === key) return this._tm.model;
+    const model = buildTagModel(this.faces().filter((p) => p.meta.review !== 'discard').map((p) => this.tagItem(p)));
+    this._tm = { key, model }; return model;
+  }
+  tagSuggestions(p, { max = 12 } = {}) {
+    if (!p) return [];
+    const inf = this.info(p), m = p.meta, cat = m.category || inf.cls.category || null;
+    const desc = inf.cls.descriptors.filter((d) => d.declared).map((d) => ({ t: d.label, src: 'name', why: `«${d.term}» en el nombre`, score: 0.8 }));
+    const fx = this.fxOf(p).map((x) => ({ t: x.t, src: x.k === 'name' ? 'name' : 'par', why: x.why, score: x.k === 'name' ? 0.8 : 0.6 }));
+    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p) });
+    const learned = learnedTags(this.tagModel(), this.tagItem(p));
+    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max });
+  }
+  // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
+  async rejectTags(ids, tags) {
+    const t = tags.map((x) => String(x).trim()).filter(Boolean); if (!t.length) return null;
+    return this.updateMeta(ids, { tagNo: (p) => [...new Set([...(p.meta.tagNo || []), ...t])] }, `Sugerencia descartada: ${t.join(', ')}`);
+  }
   get tagPalette() { return Array.isArray(this.settings.tagPalette) ? this.settings.tagPalette : TAG_PALETTE; }
   // v3.12: etiquetas útiles según el tipo de patch (las tuyas, si las has cambiado)
   catTags(cat) { const u = this.settings.catTags; return cat ? (u && Array.isArray(u[cat]) ? u[cat] : CAT_TAGS[cat] || []) : []; }
@@ -5330,6 +5550,7 @@ function addTake(takes, pos, saved, { auto = false, at = Date.now(), max = 8, id
 
 
 
+
 // ---------- plantillas con escapado por defecto ----------
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
@@ -5382,23 +5603,30 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 // Atajos (la tecla ? los muestra)
 const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
-  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'aceptar la propuesta'], ['1–5', 'valorar'], ['F', 'favorito'], ['M', 'medir'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
+  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'aceptar la propuesta'], ['1–5', 'valorar'], ['F', 'favorito'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
   ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
 function showKeys() {
   if (document.querySelector('.modal')) return;
-  modal('Atajos de teclado', html`<div class="keyshelp">${KEYS_HELP.map(([g, l]) => html`<div><h4>${g}</h4><dl>${l.map(([k, d]) => html`<dt>${k.split(' ').map((x) => html`<kbd>${x}</kbd>`)}</dt><dd>${d}</dd>`)}</dl></div>`)}</div>`);
+  modal('Atajos de teclado', html`<div class="keyshelp">${KEYS_HELP.map(([g, l]) => html`<div><h4>${g}</h4><dl>${l.filter(([k]) => k !== 'M' || measOn()).map(([k, d]) => html`<dt>${k.split(' ').map((x) => html`<kbd>${x}</kbd>`)}</dt><dd>${d}</dd>`)}</dl></div>`)}</div>`);
 }
 // Etiquetas rápidas con Alt+1…9 (v3.12): primero las de su tipo de patch (5) y después las de la paleta (sin los
 // efectos, que se detectan solos).
 const catOfP = (p) => { const r = p && lib.rootOf(p); return r ? r.meta.category || lib.info(r).cls.category || null : null; };
 const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Efectos').flatMap((g) => g.tags)])].slice(0, 9);
-// Las de su tipo de patch que sugieren sus ajustes (borde discontinuo), con el porqué.
-function catTagHints(p, inf) {
-  const fs = new Map((inf.an.features || []).map((f) => [f.id, f.label])), out = new Map();
-  for (const t of lib.catTags(catOfP(p))) { const id = (TAG_HINTS[t] || []).find((x) => fs.has(x)); if (id) out.set(t, { t, k: 'par', why: fs.get(id) }); }
-  return out;
+// v3.14 · La medición acústica es opcional: sin activarla en Equipo (o sin mediciones con señal ya hechas) no ocupa
+// sitio en la ficha, Escucha, el mapa ni los atajos.
+const measOn = () => lib.settings.measure ?? lib.patches.some((p) => p.acoustic && !p.acoustic.desc?.silent);
+// v3.14: las sugeridas (ajustes, nombre, lo medido y lo que etiquetas tú) marcan con borde discontinuo las rápidas y la
+// paleta, con su porqué.
+function catTagHints(p) { return new Map(lib.tagSuggestions(p, { max: 40 }).map((x) => [x.t, { t: x.t, k: x.src, why: x.why }])); }
+// Las que se añaden de una vez («Añadir las sugeridas», Alt+0): las más seguras
+const sugTop = (p) => lib.tagSuggestions(p, { max: 6 }).filter((x) => x.score >= 0.6);
+const srcWords = (x) => (x.srcs || [x.src]).map((s) => SRC_LABEL[s] || s).join(' + ');
+// Chips de sugerencias: «+ Etiqueta» la añade; × la descarta para ese sonido (no vuelve a salir)
+function sugChipsHTML(p, sug) {
+  return sug.map((x) => html`<span class="tsug"><button class="tagc ${x.src} ${x.srcs?.length > 1 ? 'multi' : ''}" data-act="addTag" data-t="${x.t}" data-id="${p.id}" title="${srcWords(x)}: ${x.why}">+ ${x.t}</button><button class="tno" data-act="tagNo" data-t="${x.t}" data-id="${p.id}" title="No volver a sugerirla para este sonido" aria-label="No sugerir ${x.t}">×</button></span>`);
 }
 function download(name, data, mime = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
@@ -5854,17 +6082,16 @@ function inspFolder(p, inf) {
     ${S.showEv ? html`<table class="t" style="margin-top:8px">${[...c.evidence].sort((x, y) => (y.pts || y.subPts || 0) - (x.pts || x.subPts || 0)).map((e) => html`<tr><td>${catName(e.cat, e.sub)}</td><td class="note">${e.source}: ${e.why}</td><td class="num">${e.pts || (e.subPts ? '+' + e.subPts : '')}</td></tr>`)}</table><p class="note">${CERTAINTY[c.certainty].help}</p>` : ''}</div>`;
 }
 function inspTags(p, inf) {
-  const m = p.meta, tags = m.tags || [], fx = lib.fxOf(p), cat = catOfP(p);
+  const m = p.meta, tags = m.tags || [], cat = catOfP(p);
   // v3.12: primero, las útiles para su tipo de patch («Para Bass»)
   const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'Para ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette], inPal = new Set(pal.flatMap((g) => g.tags));
-  const sugMap = new Map(); for (const x of [...fx, ...catTagHints(p, inf).values(), ...autoTags(p, inf).filter((x) => x.k !== 'cat')]) if (!sugMap.has(x.t)) sugMap.set(x.t, x);
-  const sug = [...sugMap.values()].filter((x) => !tags.includes(x.t) && !inPal.has(x.t));
+  const sugAll = lib.tagSuggestions(p, { max: 40 }), sugMap = new Map(sugAll.map((x) => [x.t, { ...x, k: x.src }])), sug = sugAll.slice(0, 8), top = sugTop(p);
   return html`<div class="isec"><div class="mlabel"><span>Etiquetas</span><span>${tags.length || ''}</span></div>
     <div class="tagbox">${tags.map((t) => html`<span class="tagp">${t}<button data-act="tagDel" data-t="${t}" aria-label="Quitar ${t}">×</button></span>`)}<input class="tagin" data-act="tagIn" list="tagList" placeholder="${tags.length ? 'Añadir…' : 'Escribe una etiqueta y pulsa Intro'}" aria-label="Añadir etiqueta"></div>
     <datalist id="tagList">${[...new Set([...lib.allTags().map(([t]) => t), ...inPal, ...DESCRIPTORS])].map((t) => html`<option value="${t}">`)}</datalist>
-    <div class="tagpal">${pal.map((g) => html`<div class="tpg"><span class="tpn">${g.name}</span><span class="tpc">${g.tags.map((t) => { const on = tags.includes(t), hint = sugMap.get(t); const qn = quickTags(p).indexOf(t); return html`<button class="tq ${on ? 'on' : ''} ${!on && hint ? 'hint' : ''}" data-act="tagToggle" data-t="${t}" aria-pressed="${on}" title="${hint ? hint.why || ({ name: 'Del nombre', meas: 'Medido', par: 'De los ajustes', pdesc: 'Carácter leído en los ajustes', use: 'Uso' }[hint.k] || '') : qn >= 0 ? 'Alt+' + (qn + 1) : ''}">${t}${qn >= 0 ? html`<sup>${qn + 1}</sup>` : ''}</button>`; })}</span></div>`)}</div>
-    ${sug.length ? html`<div class="chips" style="margin-top:6px">${sug.map((x) => html`<button class="tagc ${x.k}" data-act="addTag" data-t="${x.t}" title="${x.why || { use: 'Uso', name: 'Del nombre', meas: 'Medido', par: 'De los ajustes', pdesc: 'Carácter leído en los ajustes' }[x.k] || ''}">+ ${x.t}</button>`)}</div>` : ''}
-    ${tagClipHTML()}<p class="note" style="margin-top:4px"><a href="#" data-act="orgFolders" data-c="">Editar las etiquetas rápidas</a> · con borde discontinuo, las que sugiere el nombre o el patch.</p></div>`;
+    ${sug.length ? html`<div class="tsugs"><span class="mlabel sm">Sugeridas</span>${sugChipsHTML(p, sug)}${top.length > 1 ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="Alt+0">Añadir ${top.length}</button>` : ''}</div>` : ''}
+    <div class="tagpal">${pal.map((g) => html`<div class="tpg"><span class="tpn">${g.name}</span><span class="tpc">${g.tags.map((t) => { const on = tags.includes(t), hint = sugMap.get(t); const qn = quickTags(p).indexOf(t); return html`<button class="tq ${on ? 'on' : ''} ${!on && hint ? 'hint' : ''}" data-act="tagToggle" data-t="${t}" aria-pressed="${on}" title="${hint ? srcWords(hint) + ': ' + hint.why : qn >= 0 ? 'Alt+' + (qn + 1) : ''}">${t}${qn >= 0 ? html`<sup>${qn + 1}</sup>` : ''}</button>`; })}</span></div>`)}</div>
+    ${tagClipHTML()}<p class="note" style="margin-top:4px"><a href="#" data-act="orgFolders" data-c="">Editar las etiquetas rápidas</a> · con borde discontinuo, las sugeridas. Salen de los ajustes, del nombre y de cómo etiquetas tú los patches parecidos; × descarta una para ese sonido.</p></div>`;
 }
 async function acceptSubs(ids) {
   if (!ids.length) return;
@@ -5891,16 +6118,10 @@ async function regFixGroups(keys, quiet = false) {
 }
 function revAutoPlay() { if (S.view !== 'organize' || S.regView !== 'review' || !S.dev.session) return; const q = regQueue(), v = q[Math.min(S.revI || 0, q.length - 1)]; if (v) playTest(faceOf(v), proposalApplied(v)); }
 function measuredMini(p) {
+  if (!measOn() && !p.acoustic) return '';
   const a = p.acoustic; if (!a) return html`<p class="note" style="margin-top:8px">Sin medición acústica.${S.dev.session && S.dev.audioId ? html` <a href="#" data-act="measureSel">Medir ahora</a>` : ''}</p>`;
   const d = a.desc; if (d.silent) return html`<p class="note" style="margin-top:8px">Medición sin señal.</p>`;
   return html`<div class="mfeat" style="margin-top:8px">${a.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div><p class="note" style="margin-top:4px">f0 ${d.f0 ? d.f0.toFixed(1) + ' Hz' : '—'} · ataque ${d.attackMs.toFixed(0)} ms · cola ${d.releaseMs.toFixed(0)} ms</p>`;
-}
-function autoTags(p, inf) {
-  const c = inf.cls;
-  return [...(c.category ? [{ t: catName(c.category, c.subtype), k: 'cat' }] : []), ...c.usage.map((u) => ({ t: CAT_LABEL[u] || u, k: 'use' })), ...c.descriptors.map((d) => ({ t: d.label, k: d.declared ? 'name' : 'pdesc' })),
-    ...(p.acoustic?.features || []).filter((f) => f.id !== 'm-silent').map((f) => ({ t: f.label.replace(/ \(medid[oa]\)/, ''), k: 'meas' })),
-    ...inf.an.features.filter((f) => ['mono', 'poly', 'glide', 'percussive', 'slow-attack', 'long-release', 'acid-like', 'distortion', 'filter-drive', 'wavetable', 'detuned', 'density', 'ringmod', 'vsync', 'noise', 'lfo-mod', 'pitch-env', 'chorus'].includes(f.id)).map((f) => ({ t: f.label, k: 'par' }))]
-    .filter((x, i, arr) => arr.findIndex((y) => y.t === x.t) === i);
 }
 function kpiTiles(small) {
   const la = LA(), issues = lib.faces().filter((p) => { const a = lib.info(p).macros; return a.integrity.length || a.shared.length; }).length;
@@ -6082,6 +6303,7 @@ function tabMacros(p, inf) {
     <p class="note">«Reordenar» mueve macros completas sin perder rutas. «Rellenar» solo toca macros vacías. «Reconstruir» descarta las rutas de la copia (profundidad +32 y recorrido 0–127: valores de partida propios).</p></div>`;
 }
 function measuredBox(p) {
+  if (!measOn() && !p.acoustic) return '';
   const a = p.acoustic, d = a?.desc;
   if (!a) return html`<div class="box"><h3>Medición acústica <small>no medido</small></h3><p class="note">Con el equipo conectado por USB y su salida de audio entrando en una interfaz, «Medir» graba la nota de prueba y calcula ataque, cola, registro y brillo reales.</p><div class="row2"><button class="btn small" data-act="measureSel" ${S.dev.session && S.dev.audioId ? '' : 'disabled'}>${raw(IC.mic)}Medir</button></div></div>`;
   return html`<div class="box"><h3>Medición acústica <small>${a.at.slice(0, 16).replace('T', ' ')} · nota ${a.protocol?.note ?? '?'}</small></h3>
@@ -6100,12 +6322,8 @@ function tabClass(p, inf) {
       <select class="sel" data-act="correct" aria-label="Corregir"><option value="">Corregir…</option>${folderOptions()}</select>
       <button class="btn small" data-act="reject">Rechazar</button><button class="btn small" data-act="exception" title="Fija la categoría solo para esta carga exacta">Excepción</button></div>
     <p class="note" style="margin-top:6px">Solo cambia tu ficha; los bytes SysEx no se tocan. Todo queda en el historial y se puede deshacer.</p></div>
-  <div class="box"><h3>Auto tags <small>sugeridos por parámetros, nombre y medición · pulsa para añadir a tus etiquetas</small></h3><div class="chips tagchips">${[
-    ...(c.category ? [{ t: catName(c.category, c.subtype), k: 'cat' }] : []), ...c.usage.map((u) => ({ t: CAT_LABEL[u] || u, k: 'use' })),
-    ...c.descriptors.map((d) => ({ t: d.label, k: 'name' })), ...(p.acoustic?.features || []).filter((f) => f.id !== 'm-silent').map((f) => ({ t: f.label.replace(' (medido)', '').replace(' (medida)', ''), k: 'meas' })),
-    ...inf.an.features.filter((f) => ['mono', 'poly', 'glide', 'percussive', 'slow-attack', 'long-release', 'acid-like', 'distortion', 'filter-drive', 'wavetable', 'detuned', 'density', 'ringmod', 'vsync', 'noise', 'lfo-mod', 'pitch-env', 'chorus'].includes(f.id)).map((f) => ({ t: f.label, k: 'par' }))
-  ].map((x) => html`<button class="tagc ${x.k} ${(m.tags || []).includes(x.t) ? 'on' : ''}" data-act="addTag" data-t="${x.t}" title="${{ cat: 'Categoría propuesta', use: 'Uso', name: 'Del nombre', meas: 'Medido', par: 'De parámetros' }[x.k]}">${x.t}</button>`)}</div>
-    <p class="note">Contorno: <span class="tagc cat">categoría</span> <span class="tagc meas">medido</span> <span class="tagc name">del nombre</span> <span class="tagc par">parámetros</span></p></div>
+  <div class="box"><h3>Etiquetas sugeridas <small>de los ajustes, el nombre, lo medido y tus etiquetas · pulsa para añadir</small></h3>${(() => { const sg = lib.tagSuggestions(p, { max: 16 }); return sg.length ? html`<div class="chips tagchips">${sugChipsHTML(p, sg)}</div><table class="t" style="margin-top:8px">${sg.map((x) => html`<tr><td>${x.t}</td><td class="note">${srcWords(x)}</td><td class="note">${x.why}</td></tr>`)}</table>` : html`<p class="note">Nada que sugerir.</p>`; })()}
+    <p class="note">Contorno: <span class="tagc name">del nombre</span> <span class="tagc par">de los ajustes</span> <span class="tagc meas">medido</span> <span class="tagc learn">de tus etiquetas</span></p></div>
   <div class="box"><h3>Evidencias <small>puntos = peso de la fuente × fiabilidad</small></h3>${ev.length ? html`<table class="t"><tr><th>Categoría</th><th>Fuente</th><th>Motivo</th><th>Pts</th></tr>${ev.map((e) => html`<tr><td>${catName(e.cat, e.sub)}</td><td>${e.source}</td><td>${e.why}</td><td>${e.pts || ''}</td></tr>`)}</table>
     <p class="note">Totales: ${Object.entries(c.scores).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${CAT_LABEL[k]} ${Math.round(v * 10) / 10}`).join(' · ')}.</p>` : html`<p class="note">Ninguna fuente aporta indicios.</p>`}</div>
   ${c.contradictions.length ? html`<div class="status">${c.contradictions.map((x) => html`<div class="w">${raw(IC.warn)}<b>${x.kind === 'measured' ? 'Medición' : 'Contradicción'}</b><span>${x.text}</span></div>`)}</div>` : ''}
@@ -6534,9 +6752,9 @@ function orgTrash() {
       <div class="row2" style="margin-top:10px"><span class="sp"></span><button class="btn danger" data-act="trashEmpty">Vaciar la papelera (${n})</button></div>` : html`<div class="empty"><h3>La papelera está vacía</h3><p>Pulsa Supr mientras escuchas para quitar de en medio los patches que no quieras.</p></div>`}</div>`;
 }
 // ---------- Reanalizar: categorías, subcarpetas y etiquetas de toda la biblioteca, sin audio ----------
-const REAN_TABS = () => [['cat', 'Por nombre o ajustes'], ['nn', 'Por parecido'], ['sub', 'Subcarpetas'], ['tags', 'Etiquetas'], ['conflict', 'Contradicen tu categoría'], ['none', 'Sin pistas']];
+const REAN_TABS = () => [['cat', 'Por nombre o ajustes'], ['nn', 'Por parecido'], ['sub', 'Subcarpetas'], ['tags', 'Etiquetas sugeridas'], ['conflict', 'Contradicen tu categoría'], ['none', 'Sin pistas']];
 function orgRean() {
-  const r = S.rean, o = S.reanOpt || (S.reanOpt = { cat: true, nn: true, sub: true, fx: true, ch: false, nm: true });
+  const r = S.rean, o = S.reanOpt || (S.reanOpt = { cat: true, nn: true, sub: true }), tsel = S.reanTagSel || (S.reanTagSel = new Set());
   const refs = lib.nnRefs().refs.length;
   const head = html`${howTo([['Reanaliza', 'vuelve a leer nombres, carpetas, ajustes y tus reglas; y compara cada patch con los que ya has clasificado tú.'], ['Revisa', 'qué cambiaría y por qué, por tipo de cambio.'], ['Aplica', 'solo lo que marques; todo queda en el historial y se puede deshacer.'], ['Escucha', 'lo que queda sin pistas: se manda a Escucha en un clic.']])}
   <div class="box"><h3>Reanalizar la biblioteca <small>${r ? 'último: ' + new Date(r.at).toTimeString().slice(0, 5) + ' · ' + r.total + ' patches' : 'no hace falta el audio'}</small></h3>
@@ -6544,10 +6762,9 @@ function orgRean() {
     <div class="row2" style="margin-top:8px"><button class="btn accent" data-act="reanRun" ${S.reanBusy ? 'disabled' : ''}>${S.reanBusy ? 'Analizando… ' + S.reanBusy : r ? 'Volver a analizar' : 'Reanalizar ahora'}</button></div></div>`;
   if (!r) return head;
   const T = REAN_TABS(), tab = S.reanTab || 'cat', cnt = { cat: r.cat.length, nn: r.nn.length, sub: r.sub.length, tags: r.tags.length, conflict: r.conflict.length, none: r.none.length + r.weak.length };
-  const name = (id) => lib.byId(id)?.name || '—', tagN = (k) => r.tags.reduce((a, x) => a + (x[k].length ? 1 : 0), 0);
+  const name = (id) => lib.byId(id)?.name || '—', TG = reanTagGroups(r), tselN = TG.filter((g) => tsel.has(g.t)).reduce((a, g) => a + g.items.length, 0);
   const rows = { cat: r.cat, nn: r.nn, sub: r.sub, tags: r.tags, conflict: r.conflict, none: [...r.weak, ...r.none] }[tab];
-  const cell = (x) => tab === 'tags' ? html`<td>${[...x.fx.map((t) => html`<span class="tq hint">${t}</span>`), ...x.nm.map((t) => html`<span class="tq">${t}</span>`), ...x.ch.map((t) => html`<span class="tq pdesc">${t}</span>`)]}</td><td class="note">${x.fx.length ? 'efectos · ' : ''}${x.nm.length ? 'nombre · ' : ''}${x.ch.length ? 'ajustes' : ''}</td>`
-    : tab === 'conflict' ? html`<td>${catName(x.from)} → <b>${catName(x.to)}</b></td><td class="note">${x.why}</td>`
+  const cell = (x) => tab === 'conflict' ? html`<td>${catName(x.from)} → <b>${catName(x.to)}</b></td><td class="note">${x.why}</td>`
     : tab === 'none' ? html`<td>${x.to ? html`<span class="dimc">quizá ${catName(x.to)}</span>` : '—'}${x.nn ? html` <span class="note">· parecido a ${catName(x.nn.cat)} (${x.nn.n} de ${x.nn.k})</span>` : ''}</td><td class="note">${x.why || 'sin pistas'}</td>`
     : html`<td><b>${catName(x.to, x.sub)}</b></td><td class="note">${x.why}</td>`;
   return html`${head}
@@ -6557,12 +6774,31 @@ function orgRean() {
       <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="cat" ${o.cat ? 'checked' : ''}> Categoría propuesta por nombre o ajustes con pistas claras (${r.cat.length})</label>
       <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="nn" ${o.nn ? 'checked' : ''}> Categoría por parecido con lo que ya clasificaste, ≥ 70 % de los votos (${r.nn.length})</label>
       <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="sub" ${o.sub ? 'checked' : ''}> Subcarpetas propuestas (${r.sub.length} + las de las categorías nuevas)</label>
-      <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="fx" ${o.fx ? 'checked' : ''}> Etiquetas de efectos detectados (${tagN('fx')})</label>
-      <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="nm" ${o.nm ? 'checked' : ''}> Carácter que dice el nombre: Dark, Warm… (${tagN('nm')})</label>
-      <label class="note"><input type="checkbox" class="chk" data-act="reanOpt" data-k="ch" ${o.ch ? 'checked' : ''}> Carácter leído en los ajustes (${tagN('ch')}) <span class="dimc">· orientativo</span></label></div>
+      <label class="note"><input type="checkbox" class="chk" disabled ${tsel.size ? 'checked' : ''}> Etiquetas sugeridas marcadas en «Etiquetas sugeridas»: ${tsel.size} etiqueta(s) en ${tselN} patch(es) <a href="#" data-act="reanTab" data-t="tags">elegir</a></label></div>
     <div class="row2" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn accent" data-act="reanApply">Aplicar</button>${cnt.none ? html`<button class="btn" data-act="reanListen">Mandar a Escucha los ${cnt.none} sin pistas</button>` : ''}${cnt.conflict ? html`<button class="btn" data-act="reanShow" data-t="conflict">Ver en la Biblioteca los ${cnt.conflict} que contradicen</button>` : ''}</div>
     <p class="note" style="margin-top:6px">Las contradicciones nunca se cambian solas: revísalas tú. Todo lo aplicado se puede deshacer en Historial.</p></div>
-  <div class="box"><h3>${T.find((x) => x[0] === tab)[1]} <small>${rows.length} patches</small></h3>${rows.length ? html`<div style="overflow:auto;max-height:520px"><table class="t"><tr><th>Patch</th><th>${tab === 'tags' ? 'Etiquetas' : tab === 'conflict' ? 'Tu categoría → propuesta' : 'Propuesta'}</th><th>Por qué</th></tr>${rows.slice(0, 300).map((x) => html`<tr><td><a href="#" data-act="pick" data-id="${x.id}">${name(x.id)}</a></td>${cell(x)}</tr>`)}</table></div>${rows.length > 300 ? html`<p class="note">Se muestran 300 de ${rows.length}.</p>` : ''}` : html`<p class="note">Nada en este apartado.</p>`}</div>`;
+  ${tab === 'tags' ? reanTagsHTML(r, TG, tsel) : html`<div class="box"><h3>${T.find((x) => x[0] === tab)[1]} <small>${rows.length} patches</small></h3>${rows.length ? html`<div style="overflow:auto;max-height:520px"><table class="t"><tr><th>Patch</th><th>${tab === 'tags' ? 'Etiquetas' : tab === 'conflict' ? 'Tu categoría → propuesta' : 'Propuesta'}</th><th>Por qué</th></tr>${rows.slice(0, 300).map((x) => html`<tr><td><a href="#" data-act="pick" data-id="${x.id}">${name(x.id)}</a></td>${cell(x)}</tr>`)}</table></div>${rows.length > 300 ? html`<p class="note">Se muestran 300 de ${rows.length}.</p>` : ''}` : html`<p class="note">Nada en este apartado.</p>`}</div>`}`;
+}
+// v3.14 · Etiquetas sugeridas en toda la biblioteca, agrupadas por etiqueta: cuántos patches, de qué fuentes y,
+// al abrir una, cada patch con su porqué (▶ para oírlo, × para descartarla en ese sonido).
+function reanTagGroups(r) {
+  if (!r) return [];
+  if (S._tgKey === r && S._tgN === r.tags.length) return S._tg;
+  const by = new Map();
+  for (const x of r.tags) for (const y of x.sug) {
+    let g = by.get(y.t); if (!g) by.set(y.t, (g = { t: y.t, items: [], src: {} }));
+    g.items.push({ id: x.id, why: y.why, srcs: y.srcs || [y.src], score: y.score }); for (const k of y.srcs || [y.src]) g.src[k] = (g.src[k] || 0) + 1;
+  }
+  const out = [...by.values()].map((g) => ({ ...g, items: g.items.sort((a, b) => b.score - a.score) })).sort((a, b) => b.items.length - a.items.length || a.t.localeCompare(b.t));
+  S._tgKey = r; S._tgN = r.tags.length; S._tg = out; return out;
+}
+function reanTagsHTML(r, TG, tsel) {
+  const live = !!S.dev.session, open = TG.find((g) => g.t === S.reanTagOpen);
+  return html`<div class="box"><h3>Etiquetas sugeridas <small>${TG.length} etiquetas · ${r.tags.length} patches</small></h3>
+    <p class="note">De los ajustes de cada patch, de su nombre, de lo medido y de cómo etiquetas tú los patches parecidos (también tus etiquetas inventadas: cuantas más pongas, más aprende). Marca las que quieras aplicar y pulsa <b>Aplicar</b>; abre una para ver por qué sale en cada patch.</p>
+    ${TG.length ? html`<div class="row2" style="margin:6px 0"><button class="btn small" data-act="tsMarkAll">${tsel.size === TG.length ? 'Desmarcar todas' : 'Marcar todas'}</button></div>
+    <div style="overflow:auto;max-height:560px"><table class="t tsgroups"><tr><th></th><th>Etiqueta</th><th class="num">Patches</th><th>De dónde sale</th><th></th></tr>${TG.map((g) => html`<tr class="${S.reanTagOpen === g.t ? 'open' : ''}"><td><input type="checkbox" class="chk" data-act="tsSel" data-t="${g.t}" ${tsel.has(g.t) ? 'checked' : ''} aria-label="Aplicar ${g.t}"></td><td><button class="tq ${tsel.has(g.t) ? 'on' : ''}" data-act="tsOpen" data-t="${g.t}">${g.t}</button></td><td class="num">${g.items.length}</td><td class="note">${Object.entries(g.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SRC_LABEL[k] || k} ${n}`).join(' · ')}</td><td><button class="btn small" data-act="tsOpen" data-t="${g.t}">${S.reanTagOpen === g.t ? 'Cerrar' : 'Ver'}</button> <button class="btn small" data-act="tsListen" data-t="${g.t}" title="Escucharlos en Escucha">Escucha</button></td></tr>`)}</table></div>` : html`<p class="note">Nada que sugerir: o ya están etiquetados, o no hay pistas.</p>`}</div>
+  ${open ? html`<div class="box"><h3>«${open.t}» <small>${open.items.length} patches</small></h3><div style="overflow:auto;max-height:520px"><table class="t">${open.items.slice(0, 300).map((x) => html`<tr><td>${live ? html`<button class="btn small" data-act="tsPlay" data-id="${x.id}" aria-label="Escuchar">▶</button>` : ''}</td><td><a href="#" data-act="pick" data-id="${x.id}">${lib.byId(x.id)?.name || '—'}</a></td><td class="note">${x.srcs.map((k) => SRC_LABEL[k] || k).join(' + ')}: ${x.why}</td><td><button class="tno" data-act="tagNo" data-t="${open.t}" data-id="${x.id}" title="No volver a sugerirla para este sonido" aria-label="No sugerir ${open.t}">×</button></td></tr>`)}</table></div>${open.items.length > 300 ? html`<p class="note">Se muestran 300 de ${open.items.length}.</p>` : ''}</div>` : ''}`;
 }
 // Recuento por categoría y subcarpeta: guardado por ti / propuesto por la herramienta
 function folderStats() {
@@ -6697,12 +6933,12 @@ function orgRegisterDetail() {
   const drafts = new Map(regQueue().map((v) => [faceOf(v).id, v]));
   const fixable = rep.off.filter((x) => regShift(x) !== 0 && !drafts.has(x.id)), keepN = lib.faces().filter((p) => p.meta.regKeep && regKeyOf(p) === S.regCat).length;
   const adoptMode = S.regAdopt || 'smart';
-  const sm = rep.summary, live = !!S.dev.session, canVerify = live && S.dev.audioId;
+  const sm = rep.summary, live = !!S.dev.session, canVerify = live && S.dev.audioId && measOn();
   return html`${regCrumbs(regLabel(S.regCat))}${howTo([['Elige', 'categoría y objetivo (por defecto, lo habitual en tu colección).'], ['Escucha', '«▶ corregido» lo toca en el Circuit sin guardar nada (solo RAM).'], ['Corrige', 'cada patch en su versión (las dudosas, como propuesta), en la biblioteca de este navegador. El original se guarda.'], ['Exporta', 'en Ordenar en disco, la versión de cada sonido ocupa el sitio y el nombre del original. Tus archivos no se tocan.']])}
   <p class="note">Dónde suena cada patch <b>con el primer pad del Circuit</b> (Do central, Do3 / C3 en Ableton): <b>octava de teclado × 12 + semitonos del oscilador que manda</b> (el más fuerte; si suenan parecido, el más grave). Así una quinta añadida no cuenta como «otro tono». Si un patch está medido con la entrada de audio, manda la medición. El objetivo por defecto es lo más habitual en <b>tu</b> colección.</p>
   <div class="verify ${km !== 'unknown' ? 'ok' : ''}"><div style="flex:1;min-width:260px"><span class="mlabel">Octava de teclado (byte 35) y notas MIDI</span><div class="note" style="margin-top:3px">${km === 'yes' ? html`<b>Comprobado:</b> la octava de teclado del patch mueve los pads y también las notas que llegan por MIDI. La herramienta manda el Do central y el equipo la aplica.` : km === 'no' ? html`<b>Comprobado:</b> la octava de teclado solo mueve los pads. La herramienta la suma a lo que manda, para que suene como el primer pad. Para las notas que ya tienes en patrones no cuenta: las correcciones usan los osciladores.` : html`<b>Sin comprobar.</b> En los pads siempre cuenta («el teclado vuelve a la octava por defecto del patch», guía de Novation). La herramienta la suma a lo que manda para que suene como el primer pad. Compruébalo de oído en un momento: si el equipo también la aplicara a las notas MIDI, sonaría el doble de movido.`}</div></div>
     <button class="btn ${km === 'unknown' ? 'accent' : 'small'}" data-act="kbdEar" ${live ? '' : 'disabled'} title="${live ? 'Dos notas iguales, con la octava de teclado a 0 y a +1' : 'Conecta el equipo en Equipo'}">${km === 'unknown' ? 'Comprobar de oído' : 'Repetir de oído'}</button>
-    <button class="btn small" data-act="regVerify" ${canVerify && !S.verifying ? '' : 'disabled'} title="${canVerify ? 'Lo mide con la entrada de audio' : 'Conecta el equipo y elige una entrada de audio en Equipo'}">${S.verifying ? 'Midiendo…' : 'Medir con la entrada de audio'}</button>
+    ${measOn() ? html`<button class="btn small" data-act="regVerify" ${canVerify && !S.verifying ? '' : 'disabled'} title="${canVerify ? 'Lo mide con la entrada de audio' : 'Conecta el equipo y elige una entrada de audio en Equipo'}">${S.verifying ? 'Midiendo…' : 'Medir con la entrada de audio'}</button>` : ''}
     <select class="field" style="width:auto" data-act="regKbd"><option value="unknown" ${km === 'unknown' ? 'selected' : ''}>Sin comprobar</option><option value="yes" ${km === 'yes' ? 'selected' : ''}>También mueve el MIDI</option><option value="no" ${km === 'no' ? 'selected' : ''}>Solo mueve los pads</option></select></div>
   <div class="grid3"><label class="lab">Grupo<select class="field" data-act="regSet" data-k="regCat">${regGroups().map((g) => html`<option value="${g.k}" ${S.regCat === g.k ? 'selected' : ''}>${g.label} (${g.n})</option>`)}</select></label>
     <label class="lab">Objetivo<select class="field" data-act="regPlanSel" data-g="${S.regCat}" data-f="target">${regTargetOpts(rep, regPlanOf(S.regCat).target)}</select></label>
@@ -6803,7 +7039,7 @@ function buildQueue(src = S.qsrc) {
 function viewAudition() {
   if (!lib.patches.length) return html`<div class="empty"><h3>Nada que escuchar</h3><p>Importa patches en Library o léelos desde Equipo.</p></div>`;
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
-  const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ['unmeasured', 'Sin medir'], ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
+  const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
   const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
     <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
   if (!p) return html`<h2>Escucha</h2><div class="aud">${queueHtml}<div class="empty"><h3>Cola vacía</h3><p>Elige otra fuente de cola.</p></div></div>`;
@@ -6823,7 +7059,7 @@ function viewAudition() {
         <div><div class="mlabel">Valoración</div><div class="stars" style="font-size:18px">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</div><div class="note">${m.fav ? '♥ favorito' : ''}</div></div></div>
       ${c.contradictions.length ? html`<p class="note" style="margin-top:8px">⚠ ${c.contradictions.map((x) => x.text).join(' · ')}</p>` : ''}
       ${p.acoustic && !p.acoustic.desc.silent ? html`<div class="mfeat" style="margin-top:8px">${p.acoustic.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>` : ''}</div>
-    <div class="row2"><button class="btn big play ${S.playing ? 'on' : ''}" data-act="audPlay" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar <span class="kbd">ESPACIO</span></button><button class="btn big" data-act="audStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}<span class="kbd">ESC</span></button><button class="btn big" data-act="measureSel" ${live && S.dev.audioId ? '' : 'disabled'} title="${S.dev.audioId ? '' : 'Configura una entrada de audio en Equipo'}">${raw(IC.mic)}Medir <span class="kbd">M</span></button>
+    <div class="row2"><button class="btn big play ${S.playing ? 'on' : ''}" data-act="audPlay" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar <span class="kbd">ESPACIO</span></button><button class="btn big" data-act="audStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}<span class="kbd">ESC</span></button>${measOn() ? html`<button class="btn big" data-act="measureSel" ${live && S.dev.audioId ? '' : 'disabled'} title="${S.dev.audioId ? '' : 'Configura una entrada de audio en Equipo'}">${raw(IC.mic)}Medir <span class="kbd">M</span></button>` : ''}
       <select class="sel" data-act="phrase" style="max-width:none" aria-label="Frase de prueba"><option value="auto" ${S.phrase === 'auto' ? 'selected' : ''}>Automática (${tp.src === 'att' ? 'patrón adjunto: ' : ''}${tp.label})</option>${Object.entries({ ...PHRASES, ...S.customPhrases }).map(([k, f]) => html`<option value="${k}" ${S.phrase === k ? 'selected' : ''}>${f.custom ? '● ' : ''}${f.label}</option>`)}${(lib.settings.patterns || []).length ? html`<optgroup label="Tus patrones">${lib.settings.patterns.filter((x) => x.kind !== 'drum').map((x) => html`<option value="pat:${x.id}" ${S.phrase === 'pat:' + x.id ? 'selected' : ''}>▦ ${x.name}</option>`)}</optgroup>` : ''}</select>
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-escuchar</label><label class="note" title="La frase vuelve a empezar hasta que pulses Esc o pases a otro patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> repetir</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> avanzar al decidir</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
@@ -6832,7 +7068,8 @@ function viewAudition() {
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
       <div class="row2" style="margin-top:8px"><button class="btn primary" data-act="audAccept" ${c.category || m.category ? '' : 'disabled'}>${m.category ? 'Confirmar' : 'Aceptar propuesta'} <span class="kbd">INTRO</span></button><button class="btn" data-act="audReview" data-r="keep">Conservar</button><button class="btn" data-act="audReview" data-r="discard" title="Se queda en la biblioteca, pero no se exporta">Descartar <span class="kbd">MAYÚS SUPR</span></button><button class="btn danger" data-act="audDelete" title="Fuera de la biblioteca (a la papelera; Ctrl+Z deshace)">Eliminar <span class="kbd">SUPR</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favorito' : '♡ Favorito'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Siguiente ▶</button><button class="btn" data-act="openSel">Abrir ficha</button></div>
       ${tagClipHTML()}
-      <div class="qtags"><span class="mlabel">Etiquetas rápidas${catOfP(p) && lib.catTags(catOfP(p)).length ? html` · para ${CAT_LABEL[catOfP(p)]}` : ''}</span>${(() => { const hints = catTagHints(p, inf); return quickTags(p).map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''} ${!(m.tags || []).includes(t) && hints.has(t) ? 'hint' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}${hints.has(t) ? ' · ' + hints.get(t).why : ''}">${t}<sup>${i + 1}</sup></button>`); })()}</div></div>
+      <div class="qtags"><span class="mlabel">Etiquetas rápidas${catOfP(p) && lib.catTags(catOfP(p)).length ? html` · para ${CAT_LABEL[catOfP(p)]}` : ''}</span>${(() => { const hints = catTagHints(p); return quickTags(p).map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''} ${!(m.tags || []).includes(t) && hints.has(t) ? 'hint' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}${hints.has(t) ? ' · ' + hints.get(t).why : ''}">${t}<sup>${i + 1}</sup></button>`); })()}</div>
+      ${(() => { const qt = new Set(quickTags(p)), sg = lib.tagSuggestions(p, { max: 10 }).filter((x) => !qt.has(x.t)).slice(0, 5), top = sugTop(p); return sg.length || top.length ? html`<div class="qtags qsug"><span class="mlabel">Sugeridas</span>${sugChipsHTML(p, sg)}${top.length ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="${top.map((x) => x.t).join(', ')}">Añadir ${top.length} <span class="kbd">ALT 0</span></button>` : ''}</div>` : ''; })()}</div>
   </div></div>`;
 }
 // Toca el sonido con su frase de prueba (testPlan, igual en toda la herramienta). payload: otra carga (p. ej. «▶ corregido»).
@@ -6880,7 +7117,7 @@ function viewMap() {
   return html`<h3 class="sec-h">Grupos y mapa técnico</h3>
   <div class="box"><h3>Clusters de parámetros <small>k-means sobre los parámetros de síntesis · etiqueta = categoría dominante</small></h3><div class="clusters">${la.clusters.map((c) => html`<button class="clus" data-act="clusterGo" data-id="${c.id}"><b>${c.label}</b><span>${c.size} patches · ${Math.round(c.purity * 100)} % ${c.label}</span><div class="bar acc"><i style="width:${c.purity * 100}%"></i></div></button>`)}</div><p class="note">Grupos técnicos, no sonoros. Un grupo mezclado indica patches parecidos en parámetros pero clasificados distinto: buen sitio para escuchar y corregir.</p></div>
   <p class="note">Cada punto es un patch, colocado por proyección (PCA) de sus parámetros de síntesis: los puntos cercanos tienen configuraciones parecidas. Es un mapa técnico, no auditivo. Pulsa un punto para elegirlo; arrastra para seleccionar una zona.</p>
-  <div class="row2"><span class="mlabel">Color</span>${[['category', 'Categoría'], ['certainty', 'Certeza'], ['review', 'Revisión'], ['measured', 'Medidos']].map(([k, l]) => html`<button class="btn small ${S.mapColor === k ? 'on' : ''}" data-act="mapColor" data-k="${k}">${l}</button>`)}</div>
+  <div class="row2"><span class="mlabel">Color</span>${[['category', 'Categoría'], ['certainty', 'Certeza'], ['review', 'Revisión'], ...(measOn() ? [['measured', 'Medidos']] : [])].map(([k, l]) => html`<button class="btn small ${S.mapColor === k ? 'on' : ''}" data-act="mapColor" data-k="${k}">${l}</button>`)}</div>
   <div class="legend">${S.mapColor === 'category' ? cats.map((c) => html`<span class="${S.mapHidden.has(c) ? 'off' : ''}" data-act="mapToggle" data-c="${c}"><i style="background:${MAP_COLORS[c] || '#888'}"></i>${c === 'none' ? 'Sin categoría' : CAT_LABEL[c]}</span>`) : ''}</div>
   <div class="mapwrap"><div class="mapc"><canvas id="mapCanvas"></canvas><div class="maptip" id="mapTip"></div></div>
     <div class="side">${mapSelBox()}${S.sel && lib.byId(S.sel) ? (() => { const p = lib.byId(S.sel); return html`<div class="box"><h3>${p.name}</h3><p class="note">${catName(effCat(p)) || 'Sin categoría'} · ${REVIEW[p.meta.review]}</p><div class="row2"><button class="btn small" data-act="listenSel" ${S.dev.session ? '' : 'disabled'}>▶ Escuchar</button><button class="btn small" data-act="openSel">Abrir ficha</button><button class="btn small" data-act="mapNear">Vecinos a la escucha</button></div></div>`; })() : ''}
@@ -7004,10 +7241,12 @@ function viewDevice() {
       ${Object.keys(S.customPhrases).length ? html`<table class="t" style="margin-top:6px">${Object.entries(S.customPhrases).map(([k, ph]) => html`<tr><td>${ph.label}</td><td>${ph.notes.length} notas</td><td><button class="btn small" data-act="phraseTry" data-k="${k}" ${s ? '' : 'disabled'}>▶</button> <button class="btn small danger" data-act="phraseDel" data-k="${k}">✕</button></td></tr>`)}</table>` : ''}</div></div>
   <div class="grid2"><div class="box"><h3>Macros en vivo</h3><p class="note">Con algo sonando (un patrón en bucle, la frase con «repetir» o el secuenciador del Circuit), gira las macros en el equipo: la herramienta ve dónde las dejas (CC 80–87, con <b>CC Tx</b> activo en Setup View: pad 28, naranja; de fábrica, sí). Guarda tomas y pasa la que quieras al patch como posición inicial.</p>
       <div class="row2" style="margin-top:8px"><button class="btn small" data-act="mlOpen" ${s ? '' : 'disabled'}>Abrir Macros en vivo</button><span class="note">${s ? (s.macroCCs ? `${s.macroCCs} giros recibidos` : 'Aún no ha llegado ningún giro') : ''}</span></div></div>
-    <div class="box"><h3>Medición acústica <small>opcional</small></h3><p class="note">Salida de audio del Circuit Tracks → interfaz → elige la entrada. Se graba una nota de prueba con el procesado del navegador desactivado.</p>
+    <div class="box"><h3>Medición acústica <small>opcional</small></h3><label class="note"><input type="checkbox" class="chk" data-act="measOn" ${measOn() ? 'checked' : ''}> Medir con una interfaz de audio</label>
+      <p class="note">No hace falta para escuchar ni para clasificar: la herramienta se vale de los ajustes de cada patch, de su nombre y de lo que decides tú. Sirve para comprobar con números lo que suena (la nota exacta, si es oscuro o brillante, cuánto dura) y para contrastar el nombre. Necesita la salida de audio del Circuit Tracks entrando en una interfaz de audio y esa entrada elegida aquí.</p>
+      ${measOn() ? html`<p class="note">Se graba una nota de prueba con el procesado del navegador desactivado.</p>
       <div class="row2"><button class="btn small" data-act="audioList">Elegir entrada</button>${S.audioInputs ? html`<select class="sel" data-act="devSet" data-k="audioId" style="max-width:none">${[html`<option value="">— ninguna —</option>`, ...S.audioInputs.map((a) => html`<option value="${a.deviceId}" ${d.audioId === a.deviceId ? 'selected' : ''}>${a.label || 'Entrada ' + a.deviceId.slice(0, 6)}</option>`)]}</select>` : d.audioId ? html`<span class="note">Entrada guardada</span>` : ''}</div>
       <div style="margin-top:8px"><div class="mlabel">Nivel</div><div class="meter"><i id="lvl"></i></div><div class="row2" style="margin-top:6px"><button class="btn small" data-act="audioTest" ${d.audioId ? '' : 'disabled'}>Probar nivel 3 s</button><label class="lab">Nota de medición<input class="field" type="number" min="24" max="84" value="${d.measureNote}" data-act="devSet" data-k="measureNote" style="width:80px"></label></div></div>
-      <p class="note">Umbrales: percusivo si sustain &lt; ${MT.percSustain * 100} % y ataque &lt; ${MT.percAttackMs} ms; grave si f0 &lt; ${MT.lowHz} Hz; oscuro si centroide &lt; ${MT.darkRatio}× f0, brillante si &gt; ${MT.brightRatio}× f0.</p></div></div>
+      <p class="note">Umbrales: percusivo si sustain &lt; ${MT.percSustain * 100} % y ataque &lt; ${MT.percAttackMs} ms; grave si f0 &lt; ${MT.lowHz} Hz; oscuro si centroide &lt; ${MT.darkRatio}× f0, brillante si &gt; ${MT.brightRatio}× f0.</p>` : ''}</div></div>
   <div class="grid2"><div class="box"><h3>Leer del equipo</h3><p class="note">Program Change 0–63 → ~10 ms → petición de volcado. Al terminar se devuelve a la pista el sonido que tenía (por SysEx a la RAM); el número de patch seleccionado sí queda cambiado. No modifica la memoria. Requiere PGM Rx activo (por defecto sí).</p>
       <div class="row2"><button class="btn small" data-act="readCurrent" ${s ? '' : 'disabled'}>Leer patch activo</button><button class="btn small" data-act="readStored" ${s ? '' : 'disabled'}>Leer patches 1–64</button></div>
       <p class="note">La guía solo documenta Program Change 0–63 para los synths: las posiciones 65–128 no se leen.</p></div>
@@ -7326,10 +7565,10 @@ const A = {
   reanTab: (el) => { S.reanTab = el.dataset.t; rerender(); },
   reanApply: async () => {
     const r = S.rean, o = S.reanOpt; if (!r) return;
-    const n = (o.cat ? r.cat.length : 0) + (o.nn ? r.nn.length : 0) + (o.sub ? r.sub.length : 0) + r.tags.filter((x) => (o.fx && x.fx.length) || (o.ch && x.ch.length) || (o.nm && x.nm.length)).length;
+    const tsel = S.reanTagSel || new Set(), n = (o.cat ? r.cat.length : 0) + (o.nn ? r.nn.length : 0) + (o.sub ? r.sub.length : 0) + r.tags.filter((x) => x.sug.some((y) => tsel.has(y.t))).length;
     if (!n) return toast('No hay nada marcado que aplicar');
     if (!(await confirmBox('Aplicar el reanálisis', `Se aplican ${n} cambios a tu biblioteca. Las contradicciones no se tocan. Se puede deshacer en Historial.`, 'Aplicar'))) return;
-    const done = await lib.applyReanalysis(r, o); toast('Aplicado: ' + done.join(' · '));
+    const done = await lib.applyReanalysis(r, { ...o, tags: [...tsel] }); toast('Aplicado: ' + done.join(' · ')); S.reanTagSel = new Set(); S.reanTagOpen = null;
     S.rean = await lib.reanalyze(); S.rowsKey = ''; rerender();
   },
   reanListen: () => { const ids = [...S.rean.weak, ...S.rean.none].map((x) => x.id); S.q = { ...blankQ(), ids }; S.multi = new Set(ids); A.queueSel(); },
@@ -7504,7 +7743,14 @@ const A = {
   autoDetach: async () => { const p = cur(); if (!p?.meta.patternId) return; await lib.updateMeta([p.id], { patternId: null }, `Patrón quitado de ${p.name}`); rerender(); },
   autoOpen: () => { const p = cur(); if (!p) return; const pt = heardAutoPat(p); S.patMode = 'synth'; S.pat = { ...pt }; S.patOpts = { ...DEFAULTS, style: pt.style, root: pt.root, scale: pt.scale, steps: pt.steps, tempo: pt.tempo, seed: autoSeedOf(p) }; S.patId = null; S.view = 'patterns'; rerender(); },
   bulkAutoAttach: async () => { const ids = [...S.multi].filter((id) => !patternOf(lib.byId(id))); if (!ids.length) return toast('Todos los seleccionados ya tienen patrón.'); if (!(await confirmBox('Adjuntar patrones generados', `Se adjunta a ${ids.length} patch(es) el patrón que la herramienta genera para cada uno (según su subcarpeta o categoría). Se puede quitar uno a uno.`, 'Adjuntar'))) return; for (const id of ids) await autoAttach(lib.byId(id)); toast(`${ids.length} patrones adjuntados`); rerender(); },
-  addTag: async (el) => { const p = cur(), t = el.dataset.t, tags = p.meta.tags || []; await lib.updateMeta([p.id], { tags: tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t] }, 'Etiquetas'); rerender(); },
+  addTag: async (el) => { const p = (el.dataset.id && lib.byId(el.dataset.id)) || cur(), t = el.dataset.t, tags = p.meta.tags || []; await lib.updateMeta([p.id], { tags: tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t] }, 'Etiquetas'); rerender(); },
+  // v3.14 · sugerencias: descartar una para ese sonido, o añadir las más seguras de una vez
+  tagNo: async (el) => { const p = (el.dataset.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; await lib.rejectTags([p.id], [el.dataset.t]); if (S.rean) S.rean.tags = S.rean.tags.map((x) => (lib.groupIds(x.id).includes(p.id) ? { ...x, sug: x.sug.filter((y) => y.t !== el.dataset.t) } : x)).filter((x) => x.sug.length); toast(`«${el.dataset.t}» no se volverá a sugerir para ${p.name}`); rerender(); },
+  tagSugAll: async (el) => { const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; const t = sugTop(p).map((x) => x.t); if (!t.length) return toast('Nada seguro que añadir'); await lib.addTags([p.id], t); toast('Etiquetas: ' + t.join(', ')); rerender(); },
+  tsPlay: (el) => { const p = lib.byId(el.dataset.id); if (p && S.dev.session) playTest(p); },
+  tsOpen: (el) => { S.reanTagOpen = S.reanTagOpen === el.dataset.t ? null : el.dataset.t; rerender(); },
+  tsMarkAll: () => { const g = reanTagGroups(S.rean); S.reanTagSel = new Set(S.reanTagSel?.size === g.length ? [] : g.map((x) => x.t)); rerender(); },
+  tsListen: (el) => { const g = reanTagGroups(S.rean).find((x) => x.t === el.dataset.t); if (!g) return; const ids = g.items.map((x) => x.id); S.q = { ...blankQ(), ids }; S.multi = new Set(ids); A.queueSel(); },
   normalizeModal: async () => {
     const ids = S.multi.size ? [...S.multi] : [S.sel];
     const r = await modal('Normalizar macros', html`<p class="note">${ids.length} patch(es). Quedan como <b>propuesta</b> en cada sonido (solo si la operación cambia algo): escúchalas y aplícalas en Cambios.</p>
@@ -7675,6 +7921,8 @@ function bindGlobal() {
     if (act === 'devCh2') { const k = el.dataset.k; if (k === 'dr') S.dev.chDrum = +el.value; else { S.dev.chMidi = [...(S.dev.chMidi || [2, 3])]; S.dev.chMidi[+k.slice(1)] = +el.value; } await saveSettings(); rerender(); return; }
     if (act === 'devSet') { const k = el.dataset.k; S.dev[k] = ['synth', 'tempo', 'root', 'measureNote', 'patchDelay'].includes(k) ? +el.value : el.value; if (k === 'outId' || k === 'inId') openSession(); await saveSettings(); rerender(); return; }
     if (act === 'reanOpt') { S.reanOpt = { ...S.reanOpt, [el.dataset.k]: el.checked }; rerender(); return; }
+    if (act === 'measOn') { await lib.setSetting('measure', el.checked); rerender(); return; }
+    if (act === 'tsSel') { const t = S.reanTagSel || (S.reanTagSel = new Set()); el.checked ? t.add(el.dataset.t) : t.delete(el.dataset.t); rerender(); return; }
     if (act === 'catTagsIn') { const m = { ...(lib.settings.catTags || {}) }; m[el.dataset.c] = [...new Set(el.value.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 16); await lib.setSetting('catTags', m); rerender(); return; }
     if (act === 'palName' || act === 'palTags') { const pal = structuredClone(lib.tagPalette), g = pal[+el.dataset.i]; if (act === 'palName') g.name = el.value.trim() || g.name; else g.tags = [...new Set(el.value.split(',').map((x) => x.trim()).filter(Boolean))]; await lib.setSetting('tagPalette', pal); rerender(); return; }
     if (act === 'fRename') { await lib.renameSubfolder(el.dataset.c, el.dataset.s, el.value); rerender(); return; }
@@ -7712,6 +7960,7 @@ function bindGlobal() {
     if (e.target.matches('input,textarea,select') || $('.modal')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
+    if (e.altKey && e.code === 'Digit0' && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (p) { e.preventDefault(); A.tagSugAll({ dataset: { id: p.id } }); } return; }
     if (e.altKey && /^Digit[1-9]$/.test(e.code) && ['audition', 'library'].includes(S.view)) { const t = quickTags()[+e.code.slice(5) - 1], id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (t && p) { e.preventDefault(); const on = (p.meta.tags || []).includes(t); lib.addTags([p.id], [t], on).then(() => { toast(`${on ? 'Quitada' : 'Etiqueta'}: ${t}`, 1400); rerender(); }); } return; }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView && S.regView !== 'plan' && e.key === 'Escape') { e.preventDefault(); A.regView({ dataset: { v: 'plan' } }); return; }
     if ((e.key === '<' || e.key === '>') && ['audition', 'library'].includes(S.view) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); shiftPhrase(cur(), e.key === '>' ? 12 : -12); return; }
@@ -7726,7 +7975,7 @@ function bindGlobal() {
       if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); A.sweep({ dataset: { k: +e.code.slice(5) - 1 } }); return; }
       if (/^[1-5]$/.test(e.key)) { A.rate({ dataset: { n: e.key } }); return; }
       if (k === 'f') { A.audFav(); return; }
-      if (k === 'm') { A.measureSel(); return; }
+      if (k === 'm' && measOn()) { A.measureSel(); return; }
       if (CAT_KEYS[k] && !e.ctrlKey && !e.metaKey) { A.audCat({ dataset: { c: CAT_KEYS[k] } }); return; }
     }
     if (S.view === 'library' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

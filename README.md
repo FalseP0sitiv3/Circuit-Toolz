@@ -14,13 +14,13 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.9 · Tracks 3.13 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.10 · Tracks 3.14 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
 | Circuit Rhythm | Circuit Tracks |
 |---|---|
-| **Every sample explained.** A category with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, from the Circuit's first pad, sent only to the unit's RAM. |
+| **Every sample explained.** A category and suggested tags, each with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, from the Circuit's first pad, sent only to the unit's RAM. |
 | **One key per sample.** Listen, press a key, and the next one plays. | **The anatomy of a patch.** Its signal flow, and a plain-language recipe read from the bytes. |
 | **A break becomes a kit.** Hits cut from loops, repeated bars removed, slices kept as separate samples. | **Sound Lab.** Mutate a patch, cross two of them, or morph from A to B live on the unit. |
 | **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
@@ -40,7 +40,8 @@ Thousands of samples with names that say nothing, and only 128 slots and 228 sec
 
 - Every sample is measured (length, pitch, tempo, brightness, attack, stereo…) and given one of 15 categories **with the reason**: what the name says, what the folder says and what it sounds like. Contradictions are shown, not hidden.
 - **One sample, one folder.** What plays and the type (loop or one-shot) decide where it goes: one-shots to their instrument (`04 Closed-Hats`), loops to `14 Drum Loops` or `15 Melodic Loops` with what plays inside (`Closed-Hats`, `Perc`, `Bass`…). The card shows exactly where the sample will be saved.
-- Your own subfolders and tags, word filters, saved filters, a collection map and similar sounds. Your original files are never touched.
+- **Suggested tags**, each with its reason: from the name (swing, 909, lofi…), from what is measured (sub, wide stereo, a clear note, swing and how busy a loop is), from how a sample compares with the others of its type in your collection (“brighter than 92 % of your Closed-Hats”) and from how you tag similar samples, your own invented tags included. Review them tag by tag across the library.
+- Your own subfolders and tags (quick tags for each type: Punchy, Sub, Click for kicks; Swung, Straight, Busy for drum loops), word filters, saved filters, a collection map and similar sounds. Your original files are never touched.
 
 ![02 · Listen and decide](media/rhythm-section-2.jpg)
 
@@ -102,9 +103,9 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 </p>
 
 - **Audition**: every patch is sent to the unit's RAM and played with a test phrase that suits it (bassline, acid, chords, arpeggio…), from the Circuit's first pad with that patch loaded, so patches can be judged on the same note. −8va / +8va (Alt ↓ / Alt ↑) move the patch and you hear it at once; ▼ ▲ move what you play for the whole category. You're told when most patches of the same kind sound an octave higher or lower. Esc or the next patch cuts the phrase at once. One key per category, or pick folder and subfolder right there.
-- Tags for each kind of patch (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…), suggested from the patch's settings. Copy a patch's folder and tags and paste them on the next ones (Shift V / V). Each patch shows the exact folder and file name *Sort on disk* will give it.
+- **Suggested tags**, each with its reason: from the patch's settings (Squelchy, Plucky, Warm, Wobbly…), from its name (slide → Glide, 303 → Acidic) and from how you tag similar patches, your own invented tags included. Review them tag by tag across the library. Each kind of patch has its own quick tags (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…). Copy a patch's folder and tags and paste them on the next ones (Shift V / V). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - **Export** a patch straight away as a .syx (its version or the original, with its pattern as .mid), or a selection as a .zip.
-- Explainable classification from the name, the folder, the synth settings and, optionally, a measurement through your audio interface. Folders, subfolders and quick tags.
+- Explainable classification from the name, the folder and the synth settings (an acoustic measurement through your audio interface is optional). Folders, subfolders and quick tags.
 - Families of duplicates and variants, collection analysis and map. Packs of 128 sorted into the four pages of Patch View, exported as numbered .syx + CSV for Components.
 
 ![02 · Look inside and edit](media/tracks-section-2.jpg)
@@ -185,7 +186,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 
 **Circuit Rhythm · Sample Library / Pack Builder**
 
-- **Cada sample, explicado:** lo mide y le propone una de 15 categorías diciendo por qué (nombre, carpeta y sonido). Decides con una tecla mientras escuchas.
+- **Cada sample, explicado:** lo mide y le propone una de 15 categorías y etiquetas diciendo por qué (nombre, carpeta, sonido, cómo es frente a los de su tipo en tu colección y cómo etiquetas tú los parecidos). Decides con una tecla mientras escuchas.
 - **Un sample, un sitio:** lo que suena y el tipo (loop o one-shot) deciden la carpeta, y la ficha muestra dónde se guardará. Subcarpetas y etiquetas propias.
 - **Un break se convierte en kit:** saca los golpes de un loop, acorta los loops que se repiten y exporta sus slices unidas o por separado.
 - **Mono reparado:** los estéreos que se cancelan al sumar se arreglan para la Rhythm; tu archivo sigue en estéreo. Afina al tono del pack e iguala el volumen por página.
@@ -196,10 +197,11 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Cada patch, en tu equipo:** lo escuchas en la Tracks (solo en la RAM) con una frase de prueba adecuada, desde el primer pad del Circuit con ese patch, viendo qué notas suenan, y decides con una tecla. −8va / +8va se oyen al momento. Etiquetas según el tipo de patch y exportar un patch con un clic.
 - **La anatomía del patch:** el recorrido de la señal y una receta en lenguaje claro sacada de los bytes; macros en directo con plantillas, y **Macros en vivo**: giras las macros en el Circuit con el bucle sonando y guardas esa posición en el patch.
 - **Laboratorio de sonido:** mutar, cruzar dos patches o mezclar de A a B en directo.
+- **Etiquetas sugeridas** con su porqué: de los ajustes del patch, de su nombre y de cómo etiquetas tú los parecidos, también con tus etiquetas inventadas.
 - **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada toca la memoria del equipo.
 - **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro, y packs de 128 para Components.
 
-**Versiones:** Rhythm 2.9 · Tracks 3.13 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 2.10 · Tracks 3.14 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

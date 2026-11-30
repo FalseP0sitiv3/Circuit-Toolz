@@ -4,12 +4,13 @@ import { splitMessages, parseMessage, detectBank, buildReplaceCurrent, readName,
 import { fingerprints, sha256, groupDuplicates, quickHash } from './compare.js';
 import { readZip, writeZip } from './zip.js';
 import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE, CAT_TAGS } from './classify.js';
+import { ruleTags, buildTagModel, learnedTags, mergeSuggestions } from './tagsuggest.js';
 import { analyze, hasFeature, integrityCheck } from './patch.js';
 import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.13.0';
+export const APP_VERSION = '3.14.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -61,7 +62,7 @@ export function groupReport(rep) {
 }
 // Metadatos propios de cada versión (el resto es del sonido y se comparte entre el original y sus variantes).
 const VERSION_KEYS = new Set(['adopted', 'quickOct']);
-function newMeta() { return { category: null, subtype: null, usage: [], descriptors: [], tags: [], fav: false, rating: 0, notes: '', review: 'pending', classStatus: 'proposed', classAt: null }; }
+function newMeta() { return { category: null, subtype: null, usage: [], descriptors: [], tags: [], tagNo: [], fav: false, rating: 0, notes: '', review: 'pending', classStatus: 'proposed', classAt: null }; }
 
 export class Library {
   constructor(store) { this.store = store; this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; this.settings = {}; this._cache = new Map(); this.listeners = new Set(); }
@@ -474,7 +475,7 @@ export class Library {
   }
   // Reanálisis de toda la biblioteca: vuelve a clasificar con tus reglas y subcarpetas actuales y prepara cambios para revisar.
   async reanalyze({ nnMin = 0.7, progress } = {}) {
-    this._cache.clear(); this._nn = null;
+    this._cache.clear(); this._nn = null; this._tm = null;
     const RANK = { manual: 5, corroborated: 4, textual: 3, technical: 2, ambiguous: 1, none: 0 };
     const live = this.patches.filter((p) => { const st = this.changeState(p); return st === 'original' || st === 'adopted'; }).filter((p) => p.meta.review !== 'discard');
     const out = { cat: [], nn: [], sub: [], tags: [], conflict: [], none: [], weak: [], total: live.length, at: Date.now() };
@@ -495,11 +496,9 @@ export class Library {
         if (c.category && c.category !== m.category && RANK[c.certainty] >= 4) out.conflict.push({ id: p.id, from: m.category, to: c.category, why: 'nombre y carpeta' });
         else { const g = this.neighbourGuess(p); if (g && g.cat !== m.category && g.share >= 0.85 && g.n >= 5) out.conflict.push({ id: p.id, from: m.category, to: g.cat, why: `${g.n} de ${g.k} parecidos` }); }
       }
-      const have = new Set(m.tags || []);
-      const fx = this.fxOf(p).map((x) => x.t).filter((t) => !have.has(t));
-      const ch = c.descriptors.filter((d) => !d.declared).map((d) => d.label).filter((t) => !have.has(t));
-      const nm = c.descriptors.filter((d) => d.declared).map((d) => d.label).filter((t) => !have.has(t));
-      if (fx.length || ch.length || nm.length) out.tags.push({ id: p.id, fx, ch, nm });
+      // v3.14: etiquetas sugeridas (ajustes, nombre y lo que etiquetas tú), con su porqué
+      const sug = this.tagSuggestions(p, { max: 8 }).filter((x) => x.score >= 0.55);
+      if (sug.length) out.tags.push({ id: p.id, sug });
     }
     progress?.(live.length, live.length);
     return out;
@@ -509,7 +508,9 @@ export class Library {
     const catItems = [...(opts.cat ? rep.cat : []), ...(opts.nn ? rep.nn : [])];
     if (catItems.length) { const by = new Map(catItems.map((x) => [x.id, x])); await this.updateMeta([...by.keys()], { category: (p) => by.get(p.id).to, subtype: (p) => (opts.sub ? by.get(p.id).sub : null), classStatus: 'accepted', classAt: now() }, `Reanálisis: categoría en ${by.size} patch(es)`); done.push(`${by.size} categorías`); }
     if (opts.sub && rep.sub.length) { const by = new Map(rep.sub.map((x) => [x.id, x])); await this.updateMeta([...by.keys()], { subtype: (p) => by.get(p.id).sub }, `Reanálisis: subcarpeta en ${by.size} patch(es)`); done.push(`${by.size} subcarpetas`); }
-    const tagItems = rep.tags.map((x) => ({ id: x.id, t: [...(opts.fx ? x.fx : []), ...(opts.ch ? x.ch : []), ...(opts.nm ? x.nm : [])] })).filter((x) => x.t.length);
+    // v3.14: las etiquetas elegidas (opts.tags), en los patches a los que se sugieren, salvo los quitados (opts.skip «id|etiqueta»)
+    const want = new Set(opts.tags || []), skip = new Set(opts.skip || []);
+    const tagItems = rep.tags.map((x) => ({ id: x.id, t: x.sug.map((y) => y.t).filter((t) => want.has(t) && !skip.has(x.id + '|' + t)) })).filter((x) => x.t.length);
     if (tagItems.length) { const by = new Map(tagItems.map((x) => [x.id, x.t])); await this.updateMeta([...by.keys()], { tags: (p) => [...new Set([...(p.meta.tags || []), ...by.get(p.id)])] }, `Reanálisis: etiquetas en ${by.size} patch(es)`); done.push(`etiquetas en ${by.size}`); }
     this._nn = null;
     return done;
@@ -518,6 +519,29 @@ export class Library {
   wordsOf(p) { const k = p.name + '|' + p.fileName; if (!this._words) this._words = new Map(); const c = this._words.get(p.id); if (c && c.k === k) return c.w; const w = nameWords(p.name, p.fileName); this._words.set(p.id, { k, w }); return w; }
   wordIndex(list = this.faces()) { const n = new Map(); for (const p of list) for (const w of this.wordsOf(p)) n.set(w, (n.get(w) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
+  // ---------- v3.14 · Etiquetas sugeridas ----------
+  // De los ajustes (y lo medido), del nombre y de lo que etiquetas tú; sin las que ya tiene ni las que rechazaste.
+  tagItem(p) { const m = p.meta; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: this.wordsOf(p), v: this.vecOf(p) }; }
+  tagModel() {
+    const key = this.history.length + '|' + this.patches.length;
+    if (this._tm?.key === key) return this._tm.model;
+    const model = buildTagModel(this.faces().filter((p) => p.meta.review !== 'discard').map((p) => this.tagItem(p)));
+    this._tm = { key, model }; return model;
+  }
+  tagSuggestions(p, { max = 12 } = {}) {
+    if (!p) return [];
+    const inf = this.info(p), m = p.meta, cat = m.category || inf.cls.category || null;
+    const desc = inf.cls.descriptors.filter((d) => d.declared).map((d) => ({ t: d.label, src: 'name', why: `«${d.term}» en el nombre`, score: 0.8 }));
+    const fx = this.fxOf(p).map((x) => ({ t: x.t, src: x.k === 'name' ? 'name' : 'par', why: x.why, score: x.k === 'name' ? 0.8 : 0.6 }));
+    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p) });
+    const learned = learnedTags(this.tagModel(), this.tagItem(p));
+    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max });
+  }
+  // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
+  async rejectTags(ids, tags) {
+    const t = tags.map((x) => String(x).trim()).filter(Boolean); if (!t.length) return null;
+    return this.updateMeta(ids, { tagNo: (p) => [...new Set([...(p.meta.tagNo || []), ...t])] }, `Sugerencia descartada: ${t.join(', ')}`);
+  }
   get tagPalette() { return Array.isArray(this.settings.tagPalette) ? this.settings.tagPalette : TAG_PALETTE; }
   // v3.12: etiquetas útiles según el tipo de patch (las tuyas, si las has cambiado)
   catTags(cat) { const u = this.settings.catTags; return cat ? (u && Array.isArray(u[cat]) ? u[cat] : CAT_TAGS[cat] || []) : []; }

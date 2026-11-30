@@ -1109,3 +1109,16 @@ button.stat.w strong{color:var(--warn)}
 .mlbars{width:30px;height:12px} .mlbars rect{fill:var(--dim)} .mltk.sel .mlbars rect{fill:var(--o)}
 .mlwarn{color:var(--warn)}
 @media (max-width:1100px){.mlbody{grid-template-columns:minmax(0,1fr)}.mlknobs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* v3.14 · etiquetas sugeridas */
+.tsugs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 4px}
+.tsugs .mlabel{margin:0 4px 0 0}
+.tsug{display:inline-flex;align-items:center}
+.tsug .tagc{border-style:dashed;border-radius:13px 0 0 13px;border-right:0}
+.tsug .tagc.multi{border-style:solid}
+.tsug .tno{border-radius:0 13px 13px 0}
+.tno{height:22px;min-width:20px;padding:0 6px;border:1.5px solid var(--line2);background:var(--ink);color:var(--dim);cursor:pointer;font:500 12px var(--fs);border-radius:11px}
+.tno:hover{color:var(--tx);border-color:var(--dim)}
+.tagc.learn{border-color:var(--o)}
+.qsug{margin-top:6px}
+.tsgroups tr.open td{background:var(--ink)}
+.tsgroups .tq{height:22px}

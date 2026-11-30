@@ -86,7 +86,7 @@ function purgeAsk(ids) {
 // ---------- atajos ----------
 const KEYS_HELP = () => [
   [t('Siempre'), [['Ctrl K', t('paleta: ir a, hacer o buscar un sample')], ['.', t('abrir o cerrar «Sample actual»')], ['/', t('buscar')], ['Ctrl Z', t('deshacer la última eliminación (en Packs, el último cambio del pack)')], ['?', t('esta ayuda')]]],
-  [t('Escucha y biblioteca'), [[t('Espacio'), t('escuchar')], ['Alt V', t('pegar las etiquetas del portapapeles')], ['Alt ' + t('Mayús') + ' V', t('copiar las etiquetas del sample')], ['← → ↑ ↓', t('anterior / siguiente')], ['K S C H O Y T E', t('baterías (en un loop: Drum loop › ese instrumento)')], ['B L P X V', t('bajo, synth, atmos, FX y voz')], ['D M', t('loops de batería o melódicos de varios instrumentos')], ['W', t('loop / one-shot: la carpeta cambia con el tipo')], [t('Intro'), t('aceptar la propuesta')], ['G', t('subcarpeta propuesta')], ['1–5 · 0', t('valorar / quitar valoración')], ['F', t('favorito')], [t('Supr'), t('eliminar (a la papelera) y pasar al siguiente')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado» sin eliminar')], ['Alt 1–9', t('poner o quitar una etiqueta rápida')], ['R', t('original / como en la Rhythm')], ['Tab', 'A/B'], [t('Mayús') + ' 1–8', t('barrer una macro')]]],
+  [t('Escucha y biblioteca'), [[t('Espacio'), t('escuchar')], ['Alt 0', t('añadir las etiquetas sugeridas más seguras')], ['Alt V', t('pegar las etiquetas del portapapeles')], ['Alt ' + t('Mayús') + ' V', t('copiar las etiquetas del sample')], ['← → ↑ ↓', t('anterior / siguiente')], ['K S C H O Y T E', t('baterías (en un loop: Drum loop › ese instrumento)')], ['B L P X V', t('bajo, synth, atmos, FX y voz')], ['D M', t('loops de batería o melódicos de varios instrumentos')], ['W', t('loop / one-shot: la carpeta cambia con el tipo')], [t('Intro'), t('aceptar la propuesta')], ['G', t('subcarpeta propuesta')], ['1–5 · 0', t('valorar / quitar valoración')], ['F', t('favorito')], [t('Supr'), t('eliminar (a la papelera) y pasar al siguiente')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado» sin eliminar')], ['Alt 1–9', t('poner o quitar una etiqueta rápida')], ['R', t('original / como en la Rhythm')], ['Tab', 'A/B'], [t('Mayús') + ' 1–8', t('barrer una macro')]]],
   [t('Packs'), [['← → ↑ ↓', t('moverse por los slots')], [t('Espacio'), t('escuchar')], [t('Supr'), t('vaciar el slot')], ['Ctrl Z', t('deshacer')]]],
   [t('Canciones'), [[t('Espacio'), t('escuchar / parar')], ['N', t('otra canción')], ['P', t('otros patrones')], ['E', t('otra estructura')], ['1–5', t('estrategia')]]],
 ];
@@ -94,8 +94,8 @@ function showKeys() {
   modal(`<h2>${t('Atajos de teclado')}</h2><div class="keyshelp">${KEYS_HELP().map(([g, l]) => `<div><h4>${g}</h4><dl>${l.map(([k, d]) => `<dt>${k.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Cerrar')}</button></div>`);
 }
-// etiquetas rápidas: las 9 primeras de la paleta
-const quickTags = () => { const p = palette(); return PALETTE_GROUPS.flatMap((g) => p[g]).slice(0, 9); };
+// etiquetas rápidas (Alt+1…9): v2.10, primero 5 de su tipo de sample y después la paleta
+const quickTags = (s = current()) => { const p = palette(), c = s ? catFor(s) || clsOf(s).cat : null; return [...new Set([...catTags(c).slice(0, 5), ...PALETTE_GROUPS.flatMap((g) => p[g])])].slice(0, 9); };
 
 Object.assign(ACT, {
   'trash-undo': () => undoTrash(),
@@ -125,6 +125,7 @@ document.addEventListener('keydown', (ev) => {
     if (ev.shiftKey) { if (current()) ACT.discard(); return; }
     ACT['trash-del'](); return;
   }
+  if (ev.altKey && ev.code === 'Digit0') { const s = current(); if (!s) return; ev.preventDefault(); ev.stopPropagation(); ACT['o-tag-det']({ dataset: { id: s.id } }); return; }
   if (ev.altKey && /^Digit[1-9]$/.test(ev.code)) {
     const tag = quickTags()[+ev.code.slice(5) - 1], s = current(); if (!tag || !s) return;
     ev.preventDefault(); ev.stopPropagation();

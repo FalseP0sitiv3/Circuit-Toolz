@@ -882,6 +882,53 @@ await test('exportar con tus cortes: recorte, ajuste al compás y acortar, con l
 });
 
 
+
+await test('v2.10 · etiquetas sugeridas: nombre, lo medido, frente a tu colección y lo que etiquetas tú', async () => {
+  const { ruleTags, collectionNorms, buildTagModel, learnedTags, suggestTags, swingOf, CAT_TAGS } = await import('../src/core/tagsuggest.js');
+  const band = (o = {}) => ({ sub: 0.05, low: 0.1, lowmid: 0.2, mid: 0.3, high: 0.25, air: 0.1, ...o });
+  const A = (o = {}) => ({ bands: band(o.bands), centroid: 3000, attackMs: 2, t40: 300, activeDur: 0.4, sustainDb: -30, flatness: 0.1, crestDb: 12, ...o, bands: band(o.bands) });
+  const tags = (s, cat, N) => ruleTags(s, cat, N).map((x) => x.tag + ':' + x.src);
+  // nombre
+  const nm = tags({ name: 'Kick 909 punchy swing.wav', path: 'x/Kick 909 punchy swing.wav' }, 'kick');
+  ok(nm.includes('909:name') && nm.includes('Con pegada:name') && nm.includes('Con swing:name'), 'del nombre: ' + nm);
+  // lo medido, en absoluto
+  const ab = tags({ name: 'k.wav', path: 'k.wav', analysis: A({ sr: 22050, stereo: true, corr: 0.3, bands: { sub: 0.4 }, f0conf: 0.92, midi: 36 }) }, 'kick');
+  for (const t of ['Lo-fi:sound', 'Ancho:sound', 'Sub:sound', 'Afinado:sound']) ok(ab.includes(t), t + ' en ' + ab);
+  const why = ruleTags({ name: 'k.wav', path: 'k.wav', analysis: A({ f0conf: 0.92, midi: 36 }) }, 'kick').find((x) => x.tag === 'Afinado');
+  ok(why.why === 'nota clara: {n}' && why.wp.n === 'C1', 'la nota va en los datos del porqué: ' + JSON.stringify(why));
+  ok(!tags({ name: 'h.wav', path: 'h.wav', analysis: A({ bands: { sub: 0.5 } }) }, 'hat').some((x) => x.startsWith('Sub')), 'Sub solo en bombos y bajos');
+  // swing y densidad en un loop
+  const sw = [], st = []; for (let b = 0; b < 8; b++) { sw.push(b * 0.25, b * 0.25 + 0.165); st.push(b * 0.25, b * 0.25 + 0.125); }
+  ok(swingOf({ loopBpm: 120, onsetTimes: sw }).u > 0.6 && Math.abs(swingOf({ loopBpm: 120, onsetTimes: st }).u - 0.5) < 0.02, 'swing medido');
+  const lp = tags({ name: 'l.wav', path: 'l.wav', analysis: A({ loopBpm: 120, onsetTimes: sw, onsets: 16, activeDur: 2, onsetRegularity: 0.5 }) }, 'dloop');
+  ok(lp.includes('Con swing:sound') && !lp.includes('Recto:sound'), 'loop con swing: ' + lp);
+  const ls = tags({ name: 'l.wav', path: 'l.wav', analysis: A({ loopBpm: 120, onsetTimes: st, onsets: 30, activeDur: 2, onsetRegularity: 0.95 }) }, 'dloop');
+  ok(ls.includes('Recto:sound') && ls.includes('Denso:sound'), 'loop recto y denso: ' + ls);
+  // frente a tu colección: el más brillante de 20 hats
+  const rows = Array.from({ length: 20 }, (_, i) => ({ cat: 'hat', a: A({ centroid: 2000 + i * 400, t40: 50 + i * 10 }) }));
+  const N = collectionNorms(rows);
+  const br = ruleTags({ name: 'h.wav', path: 'h.wav', analysis: rows[19].a }, 'hat', N).find((x) => x.tag === 'Brillante');
+  ok(br && br.src === 'coll' && br.wp.p >= 85 && br.wp.c === 'hat', 'más brillante que sus hats: ' + JSON.stringify(br));
+  ok(ruleTags({ name: 'h.wav', path: 'h.wav', analysis: rows[0].a }, 'hat', N).some((x) => x.tag === 'Oscuro' && x.src === 'coll'), 'y el más oscuro');
+  ok(!ruleTags({ name: 'h.wav', path: 'h.wav', analysis: rows[10].a }, 'hat', N).some((x) => ['Brillante', 'Oscuro'].includes(x.tag)), 'el del medio, ninguna');
+  ok(collectionNorms(rows.slice(0, 5)).hat === undefined, 'con pocos no se compara');
+  // aprendido: una etiqueta inventada pasa a los parecidos de su tipo, no a otros tipos
+  const items = [];
+  for (let i = 0; i < 12; i++) items.push({ id: 'h' + i, cat: 'hat', tags: i < 8 ? ['Zorg'] : [], words: i < 4 ? ['blip'] : [], v: [0, i * 0.01] });
+  for (let i = 0; i < 6; i++) items.push({ id: 'k' + i, cat: 'kick', tags: ['Boom'], words: [], v: [0, i * 0.01] });
+  const M = buildTagModel(items);
+  const lh = learnedTags(M, { id: 'q', cat: 'hat', tags: [], words: [], v: [0, 0.03] }).map((x) => x.tag);
+  ok(lh.includes('Zorg') && !lh.includes('Boom'), 'aprende dentro de su tipo: ' + lh);
+  ok(learnedTags(M, { id: 'q', cat: 'snare', tags: [], words: [], v: [0, 0] }).length === 0, 'sin referencias de su tipo, nada');
+  // todo junto: sin las que tiene ni las descartadas; varias fuentes suben la puntuación
+  const s = { name: 'Hat lofi.wav', path: 'Hat lofi.wav', analysis: A({ sr: 22050 }) };
+  const all = suggestTags(s, { cat: 'hat', N, model: M, item: { id: 's', cat: 'hat', tags: [], words: [], v: [0, 0.02] }, have: [], no: ['Zorg'] });
+  const lofi = all.find((x) => x.tag === 'Lo-fi');
+  ok(lofi && lofi.srcs.includes('name') && lofi.srcs.includes('sound') && lofi.score > 0.8, 'Lo-fi por el nombre y por el archivo');
+  ok(!all.some((x) => x.tag === 'Zorg'), 'la descartada no sale');
+  ok(Object.keys(CAT_TAGS).length === 15, 'etiquetas para los 15 tipos');
+});
+
 console.log(results.join('\n'));
 console.log(`\n${pass} correctas, ${fail} con fallo`);
 process.exit(fail ? 1 : 0);

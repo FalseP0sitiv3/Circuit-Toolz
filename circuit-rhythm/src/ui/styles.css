@@ -469,3 +469,10 @@ select.prole{padding:2px 6px;font-size:13px}
 .prep .monoab .btn{margin-right:3px}
 .prep .monostereo{font-size:12px}
 .monoab .btn.on{color:var(--ink);border-color:var(--dim)}
+/* v2.10 · etiquetas sugeridas */
+.chip2.hint{border-style:dashed}
+.tsug{display:inline-flex;align-items:stretch}
+.tsug .chip2{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
+.tsug .chip2.multi{border-style:solid}
+.tno{min-width:22px;padding:2px 6px;border:1px dashed var(--line2);border-left:0;border-radius:0 5px 5px 0;background:transparent;color:inherit;opacity:.65;cursor:pointer;font-size:11px}
+.tno:hover{opacity:1}

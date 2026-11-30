@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     ok(inpack < 0 or J('(id) => window.__crsl.S.pack.slots.indexOf(id)', q[0]) == inpack, 'y vuelve a su slot del pack')
     page.keyboard.press('Shift+Delete'); time.sleep(0.3)
     ok(J('(id) => window.__crsl.S.byId[id].user.discard === true', q[0]) and J('() => window.__crsl.S.samples.length') == n0, 'Mayús Supr solo descarta')
-    qt = J('() => { const p = window.__crsl.S.set.tagPal; return (p && p.fx && p.fx[0]) || "Reverb"; }')
+    qt = J('(id) => window.__crsl.quickTags(window.__crsl.S.byId[id])[0]', q[0])  # v2.10: primero las de su tipo de sample
     page.keyboard.press('Alt+1'); time.sleep(0.3)
     ok(qt in (J('(id) => window.__crsl.S.byId[id].user.tags || []', q[0])), 'Alt+1 pone la primera etiqueta rápida')
     ok(page.locator('.orgd .quick .chip2').count() == 9, 'etiquetas rápidas numeradas en Escucha')

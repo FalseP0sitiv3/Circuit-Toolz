@@ -57,8 +57,12 @@ with sync_playwright() as p:
     ok('Mayús+5: barrido de la macro 5 (CC 84)', pg.evaluate("window.__midiSent.filter(a=>a[0]===0xB0&&a[1]===84).length") > 40)
     pg.keyboard.press('4'); pg.wait_for_timeout(100); ok('Tecla 4: valoración', pg.evaluate("window.__ctpl.lib.byId(window.__ctpl.S.queue[window.__ctpl.S.qi]).meta.rating") == 4)
     pg.screenshot(path=SHOTS + '/03_audition.png')
-    # Medición con audio falso de Chrome
-    pg.click('.tabs-main button[data-v="device"]'); pg.click('button[data-act="audioList"]'); pg.wait_for_timeout(500)
+    # Medición con audio falso de Chrome. v3.14: es opcional y viene apagada (sin mediciones hechas)
+    no_meas = pg.locator('[data-act="measureSel"]').count() == 0
+    pg.click('.tabs-main button[data-v="device"]')
+    ok('Medición apagada de entrada: ni «Medir» en Escucha ni entrada de audio en Equipo', no_meas and pg.locator('button[data-act="audioList"]').count() == 0)
+    pg.check('input[data-act="measOn"]'); pg.wait_for_timeout(200)
+    pg.click('button[data-act="audioList"]'); pg.wait_for_timeout(500)
     opts = pg.evaluate("[...document.querySelectorAll('select[data-k=audioId] option')].map(o=>o.value).filter(Boolean)")
     if opts: pg.select_option('select[data-k="audioId"]', opts[0]); pg.wait_for_timeout(200)
     pg.click('.tabs-main button[data-v="audition"]'); pg.wait_for_selector('.hero h2'); target = pg.evaluate("window.__ctpl.S.queue[window.__ctpl.S.qi]")

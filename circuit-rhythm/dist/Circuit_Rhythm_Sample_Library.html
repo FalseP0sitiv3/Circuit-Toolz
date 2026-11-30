@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Rhythm · Sample Library 2.9.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 4f0e79bd53ea49a2 -->
+<!-- Circuit Rhythm · Sample Library 2.10.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 8800190cad2050ba -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -476,11 +476,18 @@ select.prole{padding:2px 6px;font-size:13px}
 .prep .monostereo{font-size:12px}
 .monoab .btn.on{color:var(--ink);border-color:var(--dim)}
 
+.chip2.hint{border-style:dashed}
+.tsug{display:inline-flex;align-items:stretch}
+.tsug .chip2{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
+.tsug .chip2.multi{border-style:solid}
+.tno{min-width:22px;padding:2px 6px;border:1px dashed var(--line2);border-left:0;border-radius:0 5px 5px 0;background:transparent;color:inherit;opacity:.65;cursor:pointer;font-size:11px}
+.tno:hover{opacity:1}
+
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌​‌​​​‌‌​​‌‌​​​‌‌​​​​​‌‌​​‌​‌​​‌‌​‌‌‌​​‌‌‌​​‌​‌‌​​​‌​​‌‌​​‌​​​​‌‌​‌​‌​​‌‌​​‌‌​‌‌​​‌​‌​‌‌​​​​‌​​‌‌​‌​​​​‌‌‌​​‌​‌‌​​​​‌​​‌‌​​‌​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
+  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​​​​‌‌​​​​​​‌‌​​​​​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​‌​‌​​‌‌​​​​​‌‌​​​‌​​‌‌​​​​‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="status" id="status"></div>
 </header>
@@ -495,8 +502,8 @@ const __LANG__ = "es";
 const __DICT__ = {};
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Rhythm_Sample_Library.html","en":"Circuit_Rhythm_Sample_Library_EN.html"}};
 const __NCS_TPL__ = "7da9ahRRGMfh/86b/SAGTGFhISEBi4AWIhYWwk6KgGCzJOQO0lgoIhZaTeMleL9H1pmAHwTsQtjnYdgzO3Pe7gz8Lq4uz7//6DJL8iDJ+YdPX74d3y5Jvr6swL2xSJZtd9eH+b/vtQEA7BidqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEJwUA0Ik6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6USfqRABAJ+pEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnagTAQCdqBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1ok4EAHSiTtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgDATnTiX95Obv4f1I0/th1uf/oMfTL8urau+3/7ysbbNnbXH8eb/ZOhTrY38+3TcdmcZrVOjo6S5Xas7/txejaburWy1yqrVjlolcNWedQqj1vlSasct8rTVjltleet8qJVXrXK61Z508r8fZ/PcjwH83GZvs7pcOxNJ2x8Vr8fnG6c68a5bnzXje/m++8262S+uvj8LFmsN2dnyeL9MAwB7sBP";
-const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.9.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"4f0e79bd53ea49a2"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌​‌​​​‌‌​​‌‌​​​‌‌​​​​​‌‌​​‌​‌​​‌‌​‌‌‌​​‌‌‌​​‌​‌‌​​​‌​​‌‌​​‌​​​​‌‌​‌​‌​​‌‌​​‌‌​‌‌​​‌​‌​‌‌​​​​‌​​‌‌​‌​​​​‌‌‌​​‌​‌‌​​​​‌​​‌‌​​‌​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
+const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.10.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"8800190cad2050ba"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​​​​‌‌​​​​​​‌‌​​​​​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​​‌‌​​​‌‌​‌‌​​​​‌​‌‌​​‌​​​​‌‌​​‌​​​‌‌​​​​​​‌‌​‌​‌​​‌‌​​​​​‌‌​​​‌​​‌‌​​​​‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
 // ---- src/core/wav.js ----
 // core/wav.js — lectura de WAV/AIFF/AIFC y escritura de WAV 16 bit mono.
 // Puro JS (sin Web Audio) para poder probarlo en Node y para conservar la frecuencia original.
@@ -3822,6 +3829,242 @@ function neighbourGuess(item, labeled, { k = 7, dist } = {}) {
 }
 const vecDist = (x, y) => { let s = 0; for (let i = 0; i < x.length; i++) s += (x[i] - y[i]) ** 2; return Math.sqrt(s); };
 
+// ---- src/core/tagsuggest.js ----
+// core/tagsuggest.js — v2.10 · Etiquetas sugeridas.
+// Cuatro fuentes, cada una con su porqué:
+//  1. El nombre (efectos y carácter: verb, dly, lofi, swing…).
+//  2. Lo medido, en absoluto: archivo de baja resolución, estéreo ancho, nota clara, mucho sub, swing, densidad…
+//  3. Lo medido, frente a tu colección: «más brillante que el 85 % de tus Hats». Se calcula por tipo de sample, así
+//     «Brillante» quiere decir lo mismo en un hat que en un bombo: lo es entre los suyos.
+//  4. Lo que etiquetas tú: tus etiquetas, también las que te inventes, pasan a los samples que suenan parecido a los
+//     que ya las llevan (de su mismo tipo) y a los que comparten una palabra del nombre con ellos.
+// Los porqués llevan {marcas} para traducirlos en la interfaz con t(why, wp).
+
+// Etiquetas útiles por tipo de sample: lo que no dicen la categoría ni la subcarpeta. Se pueden cambiar en
+// Carpetas y etiquetas (S.set.catTags).
+const CAT_TAGS = {
+  kick: ['Con pegada', 'Sub', 'Click', 'Corto', 'Largo', 'Afinado', 'Sucio', 'Suave'],
+  snare: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Ruidoso', 'Corto', 'Largo'],
+  clap: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Corto', 'Largo', 'Ancho'],
+  hat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Lo-fi', 'Ancho', 'Suave'],
+  ohat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Ancho'],
+  cymbal: ['Brillante', 'Oscuro', 'Largo', 'Metálico', 'Ancho', 'Lo-fi'],
+  tom: ['Afinado', 'Grave', 'Agudo', 'Corto', 'Largo', 'Con pegada'],
+  perc: ['Afinado', 'Madera', 'Metálico', 'Corto', 'Largo', 'Seco', 'Ruidoso'],
+  bass: ['Sub', 'Afinado', 'Corto', 'Largo', 'Sucio', 'Con pegada', 'Oscuro', 'Brillante'],
+  synth: ['Afinado', 'Acorde', 'Corto', 'Largo', 'Brillante', 'Oscuro', 'Ancho', 'Evoluciona'],
+  atmos: ['Oscuro', 'Brillante', 'Ancho', 'Evoluciona', 'Estático', 'Ruidoso', 'Grave'],
+  fx: ['Sube', 'Baja', 'Corto', 'Largo', 'Ruidoso', 'Metálico', 'Ancho'],
+  vox: ['Seco', 'Corto', 'Largo', 'Grave', 'Agudo', 'Afinado'],
+  dloop: ['Con swing', 'Recto', 'Denso', 'Minimal', 'Ancho', 'Lo-fi', 'Sucio'],
+  mloop: ['Con swing', 'Recto', 'Afinado', 'Denso', 'Minimal', 'Ancho', 'Evoluciona'],
+};
+const catTagsOf = (set, cat) => (cat ? (set && Array.isArray(set[cat]) ? set[cat] : CAT_TAGS[cat] || []) : []);
+
+// ---------- 1 · nombre (lo que no cubre detectTags) ----------
+const TAG_WORDS = {
+  'Con swing': ['swing', 'swung', 'shuffle', 'shuffled'],
+  Recto: ['straight'],
+  Madera: ['wood', 'wooden', 'block', 'woodblock', 'clave', 'claves', 'knock'],
+  Click: ['click', 'clicky', 'tick'],
+  Sub: ['sub', 'subby', 'subbass'],
+  Afinado: ['tuned', 'pitched', 'tonal'],
+  Corto: ['short', 'tight'],
+  Largo: ['long', 'boom', 'boomy'],
+  Gordo: ['fat', 'big', 'heavy', 'thick'],
+  Fino: ['thin', 'small', 'light'],
+  Suave: ['soft', 'smooth', 'gentle'],
+  'Con pegada': ['punch', 'punchy', 'hard'],
+  Ruidoso: ['noise', 'noisy', 'hiss'],
+  Ancho: ['wide', 'stereo'],
+  Evoluciona: ['evolving', 'evolve', 'morph', 'moving'],
+  Sube: ['rise', 'riser', 'up', 'uplifter'],
+  Baja: ['down', 'downlifter', 'fall'],
+  Acorde: ['chord', 'chords', 'chd', 'stab'],
+  'Orgánico': ['organic', 'acoustic', 'live', 'foley', 'real'],
+  '808': ['808', 'tr808'],
+  '909': ['909', 'tr909'],
+  '707': ['707', 'tr707'],
+  '606': ['606', 'tr606'],
+};
+const TS_WORD_TAG = new Map(); for (const [t, ws] of Object.entries(TAG_WORDS)) for (const w of ws) if (!TS_WORD_TAG.has(w)) TS_WORD_TAG.set(w, t);
+
+// ---------- 2 · lo medido, en absoluto ----------
+const TS_LOOPS = new Set(['dloop', 'mloop']);
+const tsNote = (m) => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 2);
+// Swing: dentro de cada corchea, dónde caen las semicorcheas de contratiempo (0,5 = recto; 0,6–0,7 = con swing)
+function swingOf(a) {
+  const bpm = a && a.loopBpm, ts = a && a.onsetTimes;
+  if (!bpm || !ts || ts.length < 8) return null;
+  const e8 = 60 / bpm / 2, t0 = ts[0], us = [];
+  for (const t of ts) { const u = (((t - t0) / e8) % 1 + 1) % 1; if (u > 0.3 && u < 0.85) us.push(u); }
+  if (us.length < 4) return null;
+  us.sort((x, y) => x - y);
+  return { u: us[us.length >> 1], n: us.length };
+}
+function tsSoundRules(a, cat, add) {
+  const oneShot = !TS_LOOPS.has(cat);
+  if (a.sr && a.sr <= 32000) add('Lo-fi', 'archivo a {k} kHz', { k: Math.round(a.sr / 100) / 10 });
+  else if (a.bits && a.bits <= 12) add('Lo-fi', 'archivo de {b} bits', { b: a.bits });
+  else if (['hat', 'ohat', 'cymbal'].includes(cat) && a.rolloff && a.rolloff < 5000) add('Lo-fi', 'sin agudos por encima de {k} kHz', { k: Math.round(a.rolloff / 100) / 10 });
+  if (a.stereo && a.corr != null && a.corr < 0.5) add('Ancho', 'estéreo ancho (correlación {c})', { c: Math.round(a.corr * 100) / 100 });
+  const lows = (a.bands.sub || 0);
+  if (['kick', 'bass'].includes(cat) && lows >= 0.3) add('Sub', '{p} % de la energía por debajo de 60 Hz', { p: Math.round(lows * 100) });
+  if (['kick', 'tom', 'perc', 'bass', 'synth', 'vox', 'mloop'].includes(cat) && a.f0conf >= 0.85 && !a.chordLike && a.midi != null) add('Afinado', 'nota clara: {n}', { n: tsNote(a.midi) });
+  if (['synth', 'mloop'].includes(cat) && a.chordLike) add('Acorde', 'suena a acorde, sin una nota clara', {});
+  if (cat === 'tom' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 110) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }); else if (a.f0 > 220) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }); }
+  if (cat === 'vox' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 160) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }); else if (a.f0 > 260) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }); }
+  if (['fx', 'atmos', 'synth'].includes(cat) && a.brightTrend >= 0.6) add('Sube', 'el brillo sube {o} octavas', { o: Math.round(a.brightTrend * 10) / 10 });
+  if (['fx', 'atmos', 'synth'].includes(cat) && a.brightTrend <= -0.6) add('Baja', 'el brillo baja {o} octavas', { o: Math.round(-a.brightTrend * 10) / 10 });
+  if (['atmos', 'synth', 'mloop'].includes(cat) && (a.activeDur || 0) >= 1.5) {
+    if (Math.abs(a.brightTrend || 0) >= 0.35 || (a.envDepthDb || 0) >= 12) add('Evoluciona', 'cambia de brillo o de nivel a lo largo del sonido', {});
+    else if (cat === 'atmos' && (a.envDepthDb || 0) <= 4 && Math.abs(a.brightTrend || 0) < 0.15) add('Estático', 'nivel y brillo constantes', {});
+  }
+  if (cat === 'atmos' && (a.bands.sub + a.bands.low + a.bands.lowmid) > 0.65) add('Grave', 'la mayor parte de la energía por debajo de 500 Hz', {});
+  if (!oneShot && a.loopBpm && a.activeDur) {
+    const per = (a.onsets || 0) / (a.activeDur * a.loopBpm / 60);
+    if (per >= 3) add('Denso', '{n} golpes por tiempo', { n: Math.round(per * 10) / 10 });
+    else if (per > 0 && per <= 1.2) add('Minimal', '{n} golpes por tiempo', { n: Math.round(per * 10) / 10 });
+    const sw = swingOf(a);
+    if (sw && sw.u >= 0.56) add('Con swing', 'las semicorcheas de contratiempo llegan tarde ({p} %)', { p: Math.round(sw.u * 100) });
+    else if (sw && Math.abs(sw.u - 0.5) <= 0.03 && (a.onsetRegularity || 0) >= 0.8) add('Recto', 'semicorcheas en su sitio', {});
+  }
+}
+
+// ---------- 3 · lo medido, frente a tu colección ----------
+// Medidas que se comparan entre los samples del mismo tipo (necesita al menos 12 con análisis)
+const tsTail = (a) => (a.t40 != null ? a.t40 : (a.activeDur || 0) * 1000);
+const TS_METRICS = {
+  bright: (a) => (a.centroid ? Math.log2(a.centroid) : null),
+  len: (a) => tsTail(a),
+  punch: (a) => (a.crestDb != null ? a.crestDb : null),
+  body: (a) => (a.bands ? (a.bands.low || 0) + (a.bands.lowmid || 0) : null),
+  top: (a) => (a.bands ? (a.bands.high || 0) + (a.bands.air || 0) : null),
+  noise: (a) => (a.flatness != null ? a.flatness : null),
+  width: (a) => (a.stereo && a.corr != null ? 1 - a.corr : null),
+  attack: (a) => (a.attackMs != null ? a.attackMs : null),
+};
+// rows: [{ cat, a }] → { [cat]: { n, [metric]: sorted values } }
+function collectionNorms(rows, { min = 12 } = {}) {
+  const by = {};
+  for (const { cat, a } of rows) {
+    if (!cat || !a || !a.bands || a.error || a.silent) continue;
+    const o = (by[cat] ||= { n: 0, v: {} }); o.n++;
+    for (const [k, f] of Object.entries(TS_METRICS)) { const x = f(a); if (x != null && Number.isFinite(x)) (o.v[k] ||= []).push(x); }
+  }
+  const out = {};
+  for (const [cat, o] of Object.entries(by)) { if (o.n < min) continue; out[cat] = { n: o.n }; for (const [k, v] of Object.entries(o.v)) if (v.length >= min) out[cat][k] = v.sort((x, y) => x - y); }
+  return out;
+}
+// Dónde cae un valor entre los suyos (0–1)
+const tsRank = (sorted, x) => { let lo = 0, hi = sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (sorted[m] < x) lo = m + 1; else hi = m; } return lo / sorted.length; };
+function tsRelRules(a, cat, N, add) {
+  const n = N && N[cat]; if (!n) return;
+  const R = (k) => { const f = TS_METRICS[k], x = f(a); return x != null && n[k] ? tsRank(n[k], x) : null; };
+  const oneShot = !TS_LOOPS.has(cat), pct = (r) => Math.round((r > 0.5 ? r : 1 - r) * 100);
+  const br = R('bright');
+  if (br != null && br >= 0.85) add('Brillante', 'más brillante que el {p} % de tus {c}', { p: pct(br), c: cat });
+  if (br != null && br <= 0.15) add('Oscuro', 'más oscuro que el {p} % de tus {c}', { p: pct(br), c: cat });
+  const ln = R('len');
+  if (oneShot && ln != null && ln >= 0.85) add('Largo', 'más largo que el {p} % de tus {c}', { p: pct(ln), c: cat });
+  if (oneShot && ln != null && ln <= 0.15) add('Corto', 'más corto que el {p} % de tus {c}', { p: pct(ln), c: cat });
+  if (['snare', 'clap', 'perc', 'vox'].includes(cat) && ln != null && ln <= 0.2) add('Seco', 'menos cola que el {p} % de tus {c}', { p: pct(ln), c: cat });
+  const pu = R('punch');
+  if (['kick', 'snare', 'clap', 'tom', 'bass'].includes(cat) && pu != null && pu >= 0.8 && (a.attackMs || 0) <= 10) add('Con pegada', 'más pegada que el {p} % de tus {c}', { p: pct(pu), c: cat });
+  const at = R('attack');
+  if (['kick', 'hat', 'snare', 'clap'].includes(cat) && at != null && at >= 0.85) add('Suave', 'ataque más lento que el {p} % de tus {c}', { p: pct(at), c: cat });
+  const bo = R('body');
+  if (['snare', 'clap'].includes(cat) && bo != null && bo >= 0.8) add('Gordo', 'más cuerpo que el {p} % de tus {c}', { p: pct(bo), c: cat });
+  if (['snare', 'clap'].includes(cat) && bo != null && bo <= 0.2) add('Fino', 'menos cuerpo que el {p} % de tus {c}', { p: pct(bo), c: cat });
+  const tp = R('top');
+  if (cat === 'kick' && tp != null && tp >= 0.85) add('Click', 'más ataque agudo que el {p} % de tus {c}', { p: pct(tp), c: cat });
+  const no = R('noise');
+  if (['snare', 'perc', 'atmos', 'fx', 'hat'].includes(cat) && no != null && no >= 0.85) add('Ruidoso', 'más ruido que el {p} % de tus {c}', { p: pct(no), c: cat });
+  const wi = R('width');
+  if (wi != null && wi >= 0.85 && a.corr < 0.85) add('Ancho', 'más abierto que el {p} % de tus {c} en estéreo', { p: pct(wi), c: cat });
+}
+
+// Reglas (nombre + medido + frente a tu colección) para un sample. cat: su tipo. N: collectionNorms.
+function ruleTags(s, cat, N = null) {
+  const out = [], seen = new Set(), allowed = new Set(CAT_TAGS[cat] || []);
+  const push = (tag, src, why, wp, score) => { const k = tag + '|' + src; if (seen.has(k)) return; seen.add(k); out.push({ tag, src, why, wp, score }); };
+  // detectTags (de antes): efectos y carácter del nombre y de lo medido
+  for (const x of detectTags(s, cat)) push(x.tag, x.src, x.why, null, x.src === 'name' ? 0.8 : 0.65);
+  for (const w of nameTokens(s)) { const tag = TS_WORD_TAG.get(w); if (tag) push(tag, 'name', `«${w}»`, null, 0.8); }
+  const a = s.analysis;
+  if (a && a.bands && !a.error && !a.silent) {
+    // las reglas de una etiqueta de tipo solo valen en ese tipo; las generales (Lo-fi, Ancho…) en todos
+    const add = (tag, why, wp) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'sound', why, wp, 0.65); };
+    tsSoundRules(a, cat, add);
+    const addR = (tag, why, wp) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'coll', why, wp, 0.7); };
+    tsRelRules(a, cat, N, addR);
+  }
+  return out;
+}
+const TS_ANY = new Set(['Lo-fi', 'Ancho', 'Brillante', 'Oscuro']);
+
+// ---------- 4 · aprendido de lo que etiquetas tú ----------
+// items: [{ id, cat, tags: [], words: [], v: number[] (ya normalizado) }]
+function buildTagModel(items, { minTagged = 10 } = {}) {
+  const tagged = items.filter((x) => x.tags && x.tags.length);
+  const byCat = new Map(); for (const x of tagged) { if (!x.cat) continue; if (!byCat.has(x.cat)) byCat.set(x.cat, []); byCat.get(x.cat).push(x); }
+  const words = new Map();
+  for (const x of tagged) for (const w of new Set(x.words || [])) {
+    let e = words.get(w); if (!e) words.set(w, (e = { n: 0, tags: new Map() }));
+    e.n++; for (const t of x.tags) e.tags.set(t, (e.tags.get(t) || 0) + 1);
+  }
+  return { tagged, byCat, words, ok: tagged.length >= minTagged };
+}
+const tsRate = (pool, t) => pool.reduce((s, x) => s + (x.tags.includes(t) ? 1 : 0), 0) / Math.max(1, pool.length);
+function learnedTags(model, item, { k = 8 } = {}) {
+  const out = [];
+  if (!model || !model.ok || !item) return out;
+  // a) los más parecidos de su mismo tipo (un hat no aprende de tus bombos); sin tipo, entre todos
+  const pool = item.cat ? model.byCat.get(item.cat) || [] : model.tagged;
+  k = Math.min(k, pool.length);
+  if (item.v && pool.length >= 5) {
+    const best = [];
+    for (const r of pool) {
+      if (r.id === item.id || !r.v) continue;
+      let d = 0; for (let i = 0; i < item.v.length; i++) { const z = item.v[i] - r.v[i]; d += z * z; }
+      if (best.length < k || d < best[best.length - 1].d) { best.push({ r, d }); best.sort((x, y) => x.d - y.d); if (best.length > k) best.pop(); }
+    }
+    const w = new Map(), n = new Map(); let tot = 0;
+    for (const { r, d } of best) { const x = 1 / (Math.sqrt(d) + 0.25); tot += x; for (const t of r.tags) { w.set(t, (w.get(t) || 0) + x); n.set(t, (n.get(t) || 0) + 1); } }
+    for (const [t, wt] of w) {
+      const share = wt / tot, cnt = n.get(t), base = tsRate(pool, t);
+      if (cnt >= 3 && share >= 0.45 && (share >= base * 1.3 || share >= 0.75)) out.push({ tag: t, src: 'learn', why: '{n} de tus {k} samples más parecidos la llevan', wp: { n: cnt, k: best.length }, score: Math.min(0.9, 0.45 + 0.45 * share) });
+    }
+  }
+  // b) palabras del nombre que comparte con lo que ya etiquetaste
+  for (const wd of new Set(item.words || [])) {
+    const e = model.words.get(wd); if (!e || e.n < 3 || e.n > model.tagged.length * 0.3) continue;
+    for (const [t, c] of e.tags) if (c >= 3 && c / e.n >= 0.75) out.push({ tag: t, src: 'learn', why: '«{w}» en el nombre: la llevan {n} de tus {k} samples con esa palabra', wp: { w: wd, n: c, k: e.n }, score: 0.5 + 0.35 * (c / e.n) });
+  }
+  return out;
+}
+
+// ---------- juntar ----------
+function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
+  const skip = new Set([...have, ...no].map((t) => String(t).toLowerCase())), by = new Map();
+  for (const x of lists.flat()) {
+    if (!x || !x.tag || skip.has(x.tag.toLowerCase())) continue;
+    const key = x.tag.toLowerCase(), cur = by.get(key);
+    if (!cur) { by.set(key, { tag: x.tag, score: x.score ?? 0.5, srcs: [x.src], src: x.src, why: x.why, wp: x.wp || null, more: [] }); continue; }
+    if ((x.score ?? 0.5) > cur.score) { cur.more.push({ src: cur.src, why: cur.why, wp: cur.wp }); Object.assign(cur, { score: x.score, src: x.src, why: x.why, wp: x.wp || null }); }
+    else cur.more.push({ src: x.src, why: x.why, wp: x.wp || null });
+    if (!cur.srcs.includes(x.src)) { cur.srcs.push(x.src); cur.score = Math.min(0.98, cur.score + 0.12); }
+  }
+  return [...by.values()].sort((a, b) => b.score - a.score || a.tag.localeCompare(b.tag)).slice(0, max);
+}
+
+// Todo junto para un sample: ctx = { cat, N (collectionNorms), model, item (para learnedTags), have, no }
+function suggestTags(s, ctx) {
+  const rules = ruleTags(s, ctx.cat, ctx.N);
+  const learned = ctx.model && ctx.item ? learnedTags(ctx.model, ctx.item) : [];
+  return mergeSuggestions([rules, learned], { have: ctx.have || [], no: ctx.no || [], max: ctx.max || 12 });
+}
+
 // ---- src/core/library.js ----
 // core/library.js — biblioteca en IndexedDB (solo navegador).
 // Las muestras de carpetas enlazadas NO se copian: se guarda el acceso a la carpeta y la ruta.
@@ -4083,7 +4326,7 @@ const Player = {
 
 
 
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -5732,7 +5975,7 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan() };
 }
 init();
 
@@ -6658,6 +6901,8 @@ document.addEventListener('keydown', (e) => {
 
 
 
+
+
 const GROUP_LABEL = () => ({ fx: t('Efectos'), char: t('Carácter'), use: t('Uso') });
 const taxOf = (cat) => taxonomy(S.set.tax, cat);
 const subName = (cat, id) => { const l = subLabelOf(S.set.tax, cat, id); return l == null ? null : t(l); };
@@ -6679,17 +6924,42 @@ function propsOf(s) {
   if (!p) {
     const cat = catFor(s) || clsOf(s).cat, auto = clsOf(s).auto?.cat;
     // v1.7: si cambiaste la categoría, también se ofrece lo detectado con la que proponía la herramienta
-    const det = detectTags(s, cat); if (auto && auto !== cat) for (const x of detectTags(s, auto)) if (!det.some((y) => y.tag === x.tag)) det.push(x);
+    // v2.10: etiquetas sugeridas (nombre, lo medido, frente a tu colección y lo que etiquetas tú)
+    const ctx = tagCtx(), have = tagsOf(s), no = s.user?.tagNo || [];
+    let det = suggestTags(s, { cat, N: ctx.N, model: ctx.model, item: ctx.item(s, cat), have, no, max: 14 });
+    if (auto && auto !== cat) det = mergeSuggestions([det, ruleTags(s, auto, ctx.N)], { have, no, max: 14 });
     let sub = proposeSub(s, cat, S.set.tax);
     // v2.9: la propuesta colocada («Closed hat» en un loop) ya dice qué suena: esa es la subcarpeta, salvo que el
     // nombre diga algo más concreto (Shakers)
     const c = clsOf(s);
     if (!s.user?.cat && c.placedSub && cat === c.cat && (!sub || sub.src !== 'name') && taxOf(cat).some((x) => x.id === c.placedSub)) sub = { id: c.placedSub, src: 'what', why: c.placedFrom };
-    p = { cat, sub, tags: det.filter((x) => !tagsOf(s).includes(x.tag)) }; _pc.set(s.id, p);
+    p = { cat, sub, tags: det }; _pc.set(s.id, p);
   }
   return p;
 }
 const whyOf = (x) => (x.src === 'name' ? t('por el nombre {w}', { w: esc(x.why) }) : x.src === 'what' ? t('es lo que suena: {c}', { c: catLabel(x.why) }) : t('por el sonido: {w}', { w: t(x.why) }));
+// v2.10 · porqué de una etiqueta sugerida, traducido con sus datos
+const tsWhy1 = (x) => (x.src === 'name' ? t('por el nombre {w}', { w: esc(x.why) }) : x.src === 'learn' ? t('aprendido: {w}', { w: esc(t(x.why, x.wp || {})) }) : x.src === 'coll' ? t('frente a tu colección: {w}', { w: esc(t(x.why, { ...(x.wp || {}), c: x.wp?.c ? CAT_FOLDER[x.wp.c] || x.wp.c : '' })) }) : t('por el sonido: {w}', { w: esc(t(x.why, x.wp || {})) }));
+const tagWhy = (x) => [x, ...(x.more || [])].map(tsWhy1).join(' · ');
+// Normas por tipo (para «más brillante que el 85 % de tus…») y modelo de lo que etiquetas tú: se rehacen al cambiar algo
+let _tsK = '', _tsV = null;
+function tagCtx() {
+  const k = S.ver + '|' + S.samples.length;
+  if (k === _tsK) return _tsV;
+  const rows = S.samples.filter((s) => !s.user?.discard).map((s) => ({ s, cat: catFor(s) || clsOf(s).cat, a: s.analysis }));
+  const N = collectionNorms(rows);
+  const vs = rows.map((r) => ({ r, v: featureVec(r.a) })).filter((x) => x.v);
+  const d = vs[0]?.v.length || 0, mu = Array(d).fill(0), sd = Array(d).fill(0);
+  for (const x of vs) x.v.forEach((y, i) => { mu[i] += y / vs.length; });
+  for (const x of vs) x.v.forEach((y, i) => { sd[i] += (y - mu[i]) ** 2 / vs.length; });
+  const vec = new Map(vs.map((x) => [x.r.s.id, x.v.map((y, i) => (y - mu[i]) / (Math.sqrt(sd[i]) || 1))]));
+  const model = buildTagModel(rows.map((r) => ({ id: r.s.id, cat: r.cat, tags: tagsOf(r.s), words: [...wordsOf(r.s)], v: vec.get(r.s.id) || null })));
+  _tsK = k; _tsV = { N, model, item: (s, cat) => ({ id: s.id, cat, tags: tagsOf(s), words: [...wordsOf(s)], v: vec.get(s.id) || null }) };
+  return _tsV;
+}
+// Las que se añaden de una vez («Añadir las sugeridas», Alt+0): las más seguras
+const sugTop = (s) => propsOf(s).tags.filter((x) => x.score >= 0.6).slice(0, 6);
+const catTags = (cat) => catTagsOf(S.set.catTags, cat);
 
 // ---------- cambios ----------
 async function setSub(list, sub) {
@@ -6783,11 +7053,13 @@ function orgDetailHTML(s, { compact = false } = {}) {
   const subRow = !cat ? `<span class="muted">${t('Elige primero la categoría.')}</span>`
     : `<span class="chips">${subs.map((x) => `<button class="chip2 ${u.sub === x.id ? 'on' : ''} ${!u.sub && p.sub?.id === x.id ? 'prop' : ''}" data-act="o-sub" data-v="${x.id}" data-id="${s.id}">${esc(t(x.label))}</button>`).join('')}<button class="chip2 add" data-act="o-sub-new" data-id="${s.id}" title="${t('Nueva subcarpeta en {c}', { c: catLabel(cat) })}">＋</button></span>`;
   const propLine = cat && !u.sub && p.sub ? `<div class="oprop">${t('Propuesta')}: <b>${esc(subName(cat, p.sub.id))}</b> <span class="muted">${whyOf(p.sub)}</span> <button class="btn small" data-act="o-sub-accept" data-id="${s.id}">${t('Aceptar')} <span class="kbd">G</span></button></div>` : '';
-  const det = p.tags.length ? `<div class="oprop">${t('Detectado')}: ${p.tags.map((x) => `<button class="chip2 prop" data-act="o-tag-add" data-v="${esc(x.tag)}" data-id="${s.id}" title="${esc(whyOf(x).replace(/<[^>]+>/g, ''))}">＋ ${esc(tagName(x.tag))}</button>`).join('')}${p.tags.length > 1 ? `<button class="btn small ghost" data-act="o-tag-det" data-id="${s.id}">${t('Añadir todas')}</button>` : ''}</div>` : '';
+  const top = sugTop(s);
+  const det = p.tags.length ? `<div class="oprop osug">${t('Sugeridas')}: ${p.tags.slice(0, 8).map((x) => `<span class="tsug"><button class="chip2 prop ${x.srcs.length > 1 ? 'multi' : ''} src-${x.src}" data-act="o-tag-add" data-v="${esc(x.tag)}" data-id="${s.id}" title="${esc(tagWhy(x).replace(/<[^>]+>/g, ''))}">＋ ${esc(tagName(x.tag))}</button><button class="tno" data-act="o-tag-no" data-v="${esc(x.tag)}" data-id="${s.id}" title="${t('No volver a sugerirla para este sample')}" aria-label="${t('No sugerir')} ${esc(tagName(x.tag))}">✕</button></span>`).join('')}${top.length > 1 ? `<button class="btn small ghost" data-act="o-tag-det" data-id="${s.id}" title="Alt+0 · ${esc(top.map((x) => tagName(x.tag)).join(', '))}">${t('Añadir {n}', { n: top.length })}</button>` : ''}</div>` : '';
   const mine = tags.length ? tags.map((x) => `<span class="chip2 on">${esc(tagName(x))}<button data-act="o-tag-del" data-v="${esc(x)}" data-id="${s.id}" aria-label="${t('Quitar')}">✕</button></span>`).join('') : `<span class="muted">${t('Sin etiquetas.')}</span>`;
-  const qt = quickTags();
-  const palHTML = PALETTE_GROUPS.map((g) => `<div class="palg"><span class="lbl">${GL[g]}</span>${pal[g].map((x) => { const qn = qt.indexOf(x); return `<button class="chip2 ${tags.includes(x) ? 'on' : ''}" data-act="o-tag-tog" data-v="${esc(x)}" data-id="${s.id}" ${qn >= 0 ? `title="Alt+${qn + 1}"` : ''}>${esc(tagName(x))}${qn >= 0 ? `<sup>${qn + 1}</sup>` : ''}</button>`; }).join('')}</div>`).join('');
-  const quick = `<div class="quick"><span class="lbl">${t('Etiquetas rápidas')}</span>${qt.map((x, i) => `<button class="chip2 ${tags.includes(x) ? 'on' : ''}" data-act="o-tag-tog" data-v="${esc(x)}" data-id="${s.id}" title="Alt+${i + 1}">${esc(tagName(x))}<sup>${i + 1}</sup></button>`).join('')}</div>`;
+  const qt = quickTags(s), ct = catTags(cat), sugSet = new Set(p.tags.map((x) => x.tag));
+  const groups = [...(ct.length ? [['cat', t('Para {c}', { c: catLabel(cat) }), ct]] : []), ...PALETTE_GROUPS.map((g) => [g, GL[g], pal[g]])];
+  const palHTML = groups.map(([g, gl, list]) => `<div class="palg"><span class="lbl">${gl}</span>${list.map((x) => { const qn = qt.indexOf(x); return `<button class="chip2 ${tags.includes(x) ? 'on' : ''} ${!tags.includes(x) && sugSet.has(x) ? 'hint' : ''}" data-act="o-tag-tog" data-v="${esc(x)}" data-id="${s.id}" ${qn >= 0 ? `title="Alt+${qn + 1}"` : ''}>${esc(tagName(x))}${qn >= 0 ? `<sup>${qn + 1}</sup>` : ''}</button>`; }).join('')}</div>`).join('');
+  const quick = `<div class="quick"><span class="lbl">${t('Etiquetas rápidas')}</span>${qt.map((x, i) => `<button class="chip2 ${tags.includes(x) ? 'on' : ''} ${!tags.includes(x) && sugSet.has(x) ? 'hint' : ''}" data-act="o-tag-tog" data-v="${esc(x)}" data-id="${s.id}" title="Alt+${i + 1}">${esc(tagName(x))}<sup>${i + 1}</sup></button>`).join('')}</div>`;
   return `<div class="orgd ${compact ? 'compact' : ''}">
     ${destHTML(s)}
     ${kindHTML(s)}
@@ -6861,10 +7133,11 @@ function tagPlan() {
   const by = {};
   for (const s of S.samples) {
     if (s.user?.discard) continue;
-    for (const x of propsOf(s).tags) { const o = (by[x.tag] ||= { ids: [], name: 0, sound: 0 }); o.ids.push(s.id); o[x.src]++; }
+    for (const x of propsOf(s).tags) { if (x.score < 0.55) continue; const o = (by[x.tag] ||= { ids: [], src: {}, items: [] }); o.ids.push(s.id); o.items.push({ s, x }); for (const k of x.srcs) o.src[k] = (o.src[k] || 0) + 1; }
   }
-  return Object.entries(by).sort((a, b) => b[1].ids.length - a[1].ids.length);
+  return Object.entries(by).sort((a, b) => b[1].ids.length - a[1].ids.length || a[0].localeCompare(b[0]));
 }
+const SRC_WORD = () => ({ name: t('nombre'), sound: t('sonido'), coll: t('colección'), learn: t('aprendido') });
 function reanHTML() {
   const K = knnData(), th = S._knnTh ?? 0.8;
   const strong = K.guesses.filter((x) => x.g.conf >= th);
@@ -6890,10 +7163,11 @@ function reanHTML() {
     <div class="subplan">${CATS.filter((c) => sp[c.id]).map((c) => `<div class="spc"><div class="row"><b style="color:${catVar(c.id)}">${catLabel(c.id)}</b><span class="muted">${sp[c.id].n}</span><span class="grow"></span><button class="btn small" data-act="o-sub-cat" data-v="${c.id}">${t('Aceptar')}</button></div>
       <div class="chips">${Object.entries(sp[c.id].subs).sort((a, b) => b[1].length - a[1].length).map(([id, ids]) => `<button class="chip2" data-act="o-sub-peek" data-c="${c.id}" data-v="${id}" title="${t('Ver en la lista')}">${esc(subName(c.id, id))} <span class="n">${ids.length}</span></button>`).join('')}</div></div>`).join('')}</div>` : `<p class="muted">${t('Todos los samples con categoría tienen subcarpeta, o no hay propuestas.')}</p>`}
   </section>
-  <section class="panel"><h2>${t('Efectos y carácter detectados')}</h2>
-    <p class="note" style="margin-top:0">${t('Del nombre (reverb, dly, dist, lofi…) y de lo medido (colas largas en percusión, ataques al revés, suciedad en bombos y bajos).')}</p>
-    ${tp.length ? `<div class="chips">${tp.map(([tag, o]) => `<button class="chip2" data-act="o-dt-add" data-v="${esc(tag)}">＋ ${esc(tagName(tag))} <span class="n">${o.ids.length}</span> <span class="dim">${o.name ? t('{n} por nombre', { n: o.name }) : ''}${o.name && o.sound ? ' · ' : ''}${o.sound ? t('{n} por sonido', { n: o.sound }) : ''}</span></button>`).join('')}</div>
-      <p class="note">${t('Cada botón añade la etiqueta a todos esos samples. Puedes quitarla luego desde la ficha o en Carpetas y etiquetas.')}</p>` : `<p class="muted">${t('Nada nuevo detectado.')}</p>`}
+  <section class="panel"><h2>${t('Etiquetas sugeridas')}</h2>
+    <p class="note" style="margin-top:0">${t('Del nombre (reverb, dly, lofi, swing…), de lo medido (cola, estéreo, nota, sub, swing…), de cómo suena frente a los de su tipo en tu colección («más brillante que el 85 % de tus Closed-Hats») y de cómo etiquetas tú los samples parecidos, también con tus etiquetas inventadas. Abre una para ver por qué sale en cada sample.')}</p>
+    ${tp.length ? `<div class="chips">${tp.map(([tag, o]) => `<button class="chip2 ${S._tsOpen === tag ? 'on' : ''}" data-act="o-dt-open" data-v="${esc(tag)}">${esc(tagName(tag))} <span class="n">${o.ids.length}</span> <span class="dim">${Object.entries(o.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => SRC_WORD()[k] + ' ' + n).join(' · ')}</span></button>`).join('')}</div>
+      ${(() => { const o = tp.find(([x]) => x === S._tsOpen); if (!o) return `<p class="note">${t('Pulsa una etiqueta para revisarla; desde ahí la añades a todos o descartas la de un sample.')}</p>`; const [tag, g] = o; return `<div class="row" style="margin-top:10px"><b>${esc(tagName(tag))}</b><span class="muted">${t('{n} samples', { n: g.ids.length })}</span><span class="grow"></span><button class="btn primary" data-act="o-dt-add" data-v="${esc(tag)}">${t('Añadir a los {n}', { n: g.ids.length })}</button><button class="btn" data-act="o-dt-listen" data-v="${esc(tag)}">${t('Revisarlas escuchando')}</button></div>
+        <table class="t otab">${g.items.slice(0, 200).map(({ s: x, x: y }) => `<tr><td><button class="btn small ghost" data-act="o-play" data-id="${x.id}" aria-label="${t('Escuchar')}">▶</button></td><td class="nmc"><button class="lnk" data-act="o-open" data-id="${x.id}">${esc(x.name)}</button></td><td class="dim">${tagWhy(y)}</td><td class="acts"><button class="btn small ghost" data-act="o-tag-no" data-v="${esc(tag)}" data-id="${x.id}" title="${t('No volver a sugerirla para este sample')}">✕</button></td></tr>`).join('')}</table>${g.items.length > 200 ? `<p class="muted">${t('… y {n} más', { n: g.items.length - 200 })}</p>` : ''}`; })()}` : `<p class="muted">${t('Nada nuevo detectado.')}</p>`}
   </section></div>`;
 }
 
@@ -6915,6 +7189,10 @@ function taxHTML() {
     <p class="note" style="margin-top:0">${t('Las etiquetas que aparecen a mano en cada ficha y en la selección múltiple. Añade las que uses a menudo.')}</p>
     ${PALETTE_GROUPS.map((g) => `<div class="palg"><span class="lbl">${GL[g]}</span>${pal[g].map((x) => `<span class="chip2">${esc(tagName(x))}<button data-act="o-pal-del" data-g="${g}" data-v="${esc(x)}" aria-label="${t('Quitar')}">✕</button></span>`).join('')}<input class="opalnew" data-g="${g}" placeholder="${t('Añadir y Intro')}" maxlength="24"></div>`).join('')}
     ${S.set.tagPal ? `<button class="btn small ghost" data-act="o-pal-reset">${t('Restablecer la paleta')}</button>` : ''}
+    <div class="sep"></div>
+    <h3>${t('Etiquetas por tipo de sample')}</h3>
+    <p class="note" style="margin-top:0">${t('Salen primero en la ficha («Para Kick») y en las etiquetas rápidas (Alt+1…5) de cada tipo. Las que sugiere el sonido llevan borde discontinuo.')}</p>
+    ${CATS.map((c) => `<div class="palg"><span class="lbl" style="color:${catVar(c.id)}">${catLabel(c.id)}</span>${catTags(c.id).map((x) => `<span class="chip2">${esc(tagName(x))}<button data-act="o-ct-del" data-c="${c.id}" data-v="${esc(x)}" aria-label="${t('Quitar')}">✕</button></span>`).join('')}<input class="octnew" data-c="${c.id}" placeholder="${t('Añadir y Intro')}" maxlength="24">${Array.isArray(S.set.catTags?.[c.id]) ? `<button class="btn small ghost" data-act="o-ct-reset" data-c="${c.id}" title="${t('Volver a las de fábrica')}">↺</button>` : ''}</div>`).join('')}
     <div class="sep"></div>
     <h3>${t('Tus etiquetas')}</h3>
     ${tags.length ? `<div class="chips">${tags.map(([x, n]) => `<span class="chip2"><button class="lnk" data-act="o-tag-filter" data-v="${esc(x)}">${esc(tagName(x))}</button> <span class="n">${n}</span><button data-act="o-tag-purge" data-v="${esc(x)}" title="${t('Quitarla de todos los samples')}">✕</button></span>`).join('')}</div>` : `<p class="muted">${t('Todavía no has puesto etiquetas.')}</p>`}
@@ -6966,7 +7244,9 @@ Object.assign(ACT, {
   'o-tag-add': (el) => tagAdd(sOf(el), el.dataset.v),
   'o-tag-tog': async (el) => { const s = sOf(el); if (tagsOf(s).includes(el.dataset.v)) await removeTag([s], el.dataset.v); else await addTags([s], [el.dataset.v]); refresh(); },
   'o-tag-del': async (el) => { await removeTag([sOf(el)], el.dataset.v); refresh(); },
-  'o-tag-det': async (el) => { const s = sOf(el); await addTags([s], propsOf(s).tags.map((x) => x.tag)); refresh(); },
+  'o-tag-det': async (el) => { const s = sOf(el); const tg = sugTop(s).map((x) => x.tag); if (!tg.length) return toast(t('Nada seguro que añadir'), 'warn', 1600); await addTags([s], tg); toast(t('Etiquetas: {t}', { t: tg.map(tagName).join(', ') }), 'ok', 1600); refresh(); },
+  // v2.10: descartar una sugerencia para ese sample (no vuelve a salir)
+  'o-tag-no': async (el) => { const s = sOf(el); if (!s) return; s.user ||= {}; s.user.tagNo = [...new Set([...(s.user.tagNo || []), el.dataset.v])]; invalidateAll(); await saveSample(s); toast(t('«{t}» no se volverá a sugerir para este sample', { t: esc(tagName(el.dataset.v)) }), 'ok', 1600); refresh(); },
   'o-word': (el) => { const w = el.dataset.v, on = S.f.words || []; S.f.words = on.includes(w) ? on.filter((x) => x !== w) : [...on, w]; renderView(); },
   'o-play': (el) => play(S.byId[el.dataset.id]),
   'o-open': (el) => { S.sel = el.dataset.id; S.libMode = 'list'; S.f = { ...S.f, q: '', cat: 'all', cert: 'all', flag: 'all', tag: '', sub: '', words: [] }; renderView(); },
@@ -6982,6 +7262,8 @@ Object.assign(ACT, {
   'o-sub-cat': async (el) => { const sp = subPlan()[el.dataset.v]; if (!sp) return; let n = 0; for (const [id, ids] of Object.entries(sp.subs)) { await setSub(ids.map((x) => S.byId[x]), id); n += ids.length; } toast(t('{n} samples en su subcarpeta.', { n })); renderView(); },
   'o-sub-allcats': async () => { const sp = subPlan(); let n = 0; for (const o of Object.values(sp)) for (const [id, ids] of Object.entries(o.subs)) { await setSub(ids.map((x) => S.byId[x]), id); n += ids.length; } toast(t('{n} samples en su subcarpeta.', { n })); renderView(); },
   'o-sub-peek': (el) => { S.libMode = 'list'; S.f = { ...S.f, q: '', cat: el.dataset.c, cert: 'all', flag: 'all', tag: '', sub: 'none', words: [] }; renderView(); },
+  'o-dt-open': (el) => { S._tsOpen = S._tsOpen === el.dataset.v ? null : el.dataset.v; renderView(); },
+  'o-dt-listen': (el) => { const o = tagPlan().find(([x]) => x === el.dataset.v); if (!o) return; S.multi = new Set(o[1].ids); S.listen.src = 'sel'; go('listen'); },
   'o-dt-add': async (el) => { const o = tagPlan().find(([x]) => x === el.dataset.v); if (!o) return; const n = await addTags(o[1].ids.map((x) => S.byId[x]), [el.dataset.v]); toast(t('«{t}» en {n} samples.', { t: esc(tagName(el.dataset.v)), n })); renderView(); },
   'o-tax-up': async (el) => { await saveTax(moveSubfolder(S.set.tax, el.dataset.c, el.dataset.v, -1)); renderView(); },
   'o-tax-down': async (el) => { await saveTax(moveSubfolder(S.set.tax, el.dataset.c, el.dataset.v, 1)); renderView(); },
@@ -6993,6 +7275,8 @@ Object.assign(ACT, {
   'o-tax-reset': async (el) => { await saveTax(resetTax(S.set.tax, el.dataset.c)); renderView(); },
   'o-pal-del': async (el) => { const p = palette(); p[el.dataset.g] = p[el.dataset.g].filter((x) => x !== el.dataset.v); S.set.tagPal = p; await saveSettings(); renderView(); },
   'o-pal-reset': async () => { delete S.set.tagPal; await saveSettings(); renderView(); },
+  'o-ct-del': async (el) => { const c = el.dataset.c; S.set.catTags = { ...(S.set.catTags || {}), [c]: catTags(c).filter((x) => x !== el.dataset.v) }; invalidateAll(); await saveSettings(); renderView(); },
+  'o-ct-reset': async (el) => { const ct = { ...(S.set.catTags || {}) }; delete ct[el.dataset.c]; S.set.catTags = ct; invalidateAll(); await saveSettings(); renderView(); },
   'o-tag-filter': (el) => { S.libMode = 'list'; S.f = { ...S.f, tag: el.dataset.v }; renderView(); },
   'o-tag-purge': async (el) => { const n = await removeTag(S.samples, el.dataset.v); if (S.f.tag === el.dataset.v) S.f.tag = ''; toast(t('«{t}» quitada de {n} samples.', { t: esc(tagName(el.dataset.v)), n })); renderView(); },
   'multi-org': () => modal(bulkHTML()),
@@ -7009,6 +7293,7 @@ document.addEventListener('keydown', async (ev) => {
   if (el.classList.contains('otag')) { ev.preventDefault(); ev.stopPropagation(); if (v) await tagAdd(S.byId[el.dataset.id], v); }
   else if (el.classList.contains('obulknew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const n = await addTags(selList(), [v]); rebulk(t('«{t}» en {n} samples.', { t: esc(v), n })); } }
   else if (el.classList.contains('otaxnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const r = addSubfolder(S.set.tax, el.dataset.c, v); await saveTax(r.tax); renderView(); } }
+  else if (el.classList.contains('octnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const c = el.dataset.c, cur = catTags(c); if (!cur.includes(v)) S.set.catTags = { ...(S.set.catTags || {}), [c]: [...cur, v.slice(0, 24)] }; invalidateAll(); await saveSettings(); renderView(); } }
   else if (el.classList.contains('opalnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const p = palette(); if (!p[el.dataset.g].includes(v)) p[el.dataset.g] = [...p[el.dataset.g], v.slice(0, 24)]; S.set.tagPal = p; await saveSettings(); renderView(); } }
   else if (el.id === 'o-newsub') { ev.preventDefault(); ev.stopPropagation(); document.querySelector('[data-act="o-sub-new-ok"]')?.click(); }
   else if (el.classList.contains('otax')) { ev.preventDefault(); el.blur(); }
@@ -8455,7 +8740,7 @@ function purgeAsk(ids) {
 // ---------- atajos ----------
 const KEYS_HELP = () => [
   [t('Siempre'), [['Ctrl K', t('paleta: ir a, hacer o buscar un sample')], ['.', t('abrir o cerrar «Sample actual»')], ['/', t('buscar')], ['Ctrl Z', t('deshacer la última eliminación (en Packs, el último cambio del pack)')], ['?', t('esta ayuda')]]],
-  [t('Escucha y biblioteca'), [[t('Espacio'), t('escuchar')], ['Alt V', t('pegar las etiquetas del portapapeles')], ['Alt ' + t('Mayús') + ' V', t('copiar las etiquetas del sample')], ['← → ↑ ↓', t('anterior / siguiente')], ['K S C H O Y T E', t('baterías (en un loop: Drum loop › ese instrumento)')], ['B L P X V', t('bajo, synth, atmos, FX y voz')], ['D M', t('loops de batería o melódicos de varios instrumentos')], ['W', t('loop / one-shot: la carpeta cambia con el tipo')], [t('Intro'), t('aceptar la propuesta')], ['G', t('subcarpeta propuesta')], ['1–5 · 0', t('valorar / quitar valoración')], ['F', t('favorito')], [t('Supr'), t('eliminar (a la papelera) y pasar al siguiente')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado» sin eliminar')], ['Alt 1–9', t('poner o quitar una etiqueta rápida')], ['R', t('original / como en la Rhythm')], ['Tab', 'A/B'], [t('Mayús') + ' 1–8', t('barrer una macro')]]],
+  [t('Escucha y biblioteca'), [[t('Espacio'), t('escuchar')], ['Alt 0', t('añadir las etiquetas sugeridas más seguras')], ['Alt V', t('pegar las etiquetas del portapapeles')], ['Alt ' + t('Mayús') + ' V', t('copiar las etiquetas del sample')], ['← → ↑ ↓', t('anterior / siguiente')], ['K S C H O Y T E', t('baterías (en un loop: Drum loop › ese instrumento)')], ['B L P X V', t('bajo, synth, atmos, FX y voz')], ['D M', t('loops de batería o melódicos de varios instrumentos')], ['W', t('loop / one-shot: la carpeta cambia con el tipo')], [t('Intro'), t('aceptar la propuesta')], ['G', t('subcarpeta propuesta')], ['1–5 · 0', t('valorar / quitar valoración')], ['F', t('favorito')], [t('Supr'), t('eliminar (a la papelera) y pasar al siguiente')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado» sin eliminar')], ['Alt 1–9', t('poner o quitar una etiqueta rápida')], ['R', t('original / como en la Rhythm')], ['Tab', 'A/B'], [t('Mayús') + ' 1–8', t('barrer una macro')]]],
   [t('Packs'), [['← → ↑ ↓', t('moverse por los slots')], [t('Espacio'), t('escuchar')], [t('Supr'), t('vaciar el slot')], ['Ctrl Z', t('deshacer')]]],
   [t('Canciones'), [[t('Espacio'), t('escuchar / parar')], ['N', t('otra canción')], ['P', t('otros patrones')], ['E', t('otra estructura')], ['1–5', t('estrategia')]]],
 ];
@@ -8463,8 +8748,8 @@ function showKeys() {
   modal(`<h2>${t('Atajos de teclado')}</h2><div class="keyshelp">${KEYS_HELP().map(([g, l]) => `<div><h4>${g}</h4><dl>${l.map(([k, d]) => `<dt>${k.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join('')}</dt><dd>${d}</dd>`).join('')}</dl></div>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Cerrar')}</button></div>`);
 }
-// etiquetas rápidas: las 9 primeras de la paleta
-const quickTags = () => { const p = palette(); return PALETTE_GROUPS.flatMap((g) => p[g]).slice(0, 9); };
+// etiquetas rápidas (Alt+1…9): v2.10, primero 5 de su tipo de sample y después la paleta
+const quickTags = (s = current()) => { const p = palette(), c = s ? catFor(s) || clsOf(s).cat : null; return [...new Set([...catTags(c).slice(0, 5), ...PALETTE_GROUPS.flatMap((g) => p[g])])].slice(0, 9); };
 
 Object.assign(ACT, {
   'trash-undo': () => undoTrash(),
@@ -8494,6 +8779,7 @@ document.addEventListener('keydown', (ev) => {
     if (ev.shiftKey) { if (current()) ACT.discard(); return; }
     ACT['trash-del'](); return;
   }
+  if (ev.altKey && ev.code === 'Digit0') { const s = current(); if (!s) return; ev.preventDefault(); ev.stopPropagation(); ACT['o-tag-det']({ dataset: { id: s.id } }); return; }
   if (ev.altKey && /^Digit[1-9]$/.test(ev.code)) {
     const tag = quickTags()[+ev.code.slice(5) - 1], s = current(); if (!tag || !s) return;
     ev.preventDefault(); ev.stopPropagation();

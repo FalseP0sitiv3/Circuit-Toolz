@@ -12,7 +12,8 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - While listening, **Del** deletes a patch (to a bin, **Ctrl Z** undoes), **Alt 1–9** toggles quick tags and **?** lists every shortcut.
 - One sound, one version: whatever you edit (octave, macros, parameters…) adds up in a single version per sound, the one that plays and gets exported; the original is always kept. Bulk corrections the tool isn't sure about wait as proposals.
 - Every patch plays as if you pressed the Circuit's first pad with it loaded (middle C plus the patch's own keyboard octave), so you can move from one patch to the next and judge them on the same note. **−8va / +8va** change the patch and you hear it straight away; **▼ ▲** (**<** / **Shift <**) move what you play for the whole category, like the Circuit's buttons. The tool tells you when most patches of the same kind sound an octave higher or lower. **Esc** or moving to the next patch cuts the phrase at once.
-- Tags for each kind of patch (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…), suggested from the patch's settings when they can be read there.
+- **Suggested tags**, each with its reason: from the patch's settings (Squelchy, Plucky, Warm, Wobbly…), from its name (slide → Glide, 303 → Acidic) and from how you tag similar patches, your own invented tags included. **×** drops one for that sound, **Alt 0** adds the safest ones, and *Organise → Reanalyse → Suggested tags* reviews them across the whole library, tag by tag. Each kind of patch has its own quick tags (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…).
+- Acoustic measurement (the Circuit's audio output into an audio interface) is optional: turn it on in *Device* if you have that set up.
 - **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows them, keeps takes you can go back to or A/B against what's saved (only the knobs that change are sent, the loop keeps playing), and saves the positions you like into the patch as its starting point, or as a new sound.
 - **Export** a patch straight away as a .syx (its current version or the original, with its pattern as .mid), or a selection as a .zip.
 - Copy a patch's folder and tags (**Shift V**) and paste them onto the one you're listening to or onto a selection (**V**). Each patch shows the exact folder and file name *Sort on disk* will give it.
@@ -22,7 +23,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - `npm test` — core tests (Node 20+)
 - `npm run build` — writes both HTML files to `dist/` and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
 - `node tests/make-fixtures.mjs` — synthetic fixtures in `tests/out`
-- `python3 tests/browser_test.py`, `python3 tests/song_ui.py [file]`, `python3 tests/listen_ui.py [file]`, `python3 tests/phrase_ui.py [file]`, `python3 tests/livemacros_ui.py [file]`, `python3 tests/flows_ui.py tests/out`, `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
+- `python3 tests/browser_test.py`, `python3 tests/song_ui.py [file]`, `python3 tests/listen_ui.py [file]`, `python3 tests/phrase_ui.py [file]`, `python3 tests/livemacros_ui.py [file]`, `python3 tests/tagsuggest_ui.py [file]`, `python3 tests/flows_ui.py tests/out`, `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
 
 ## Configure for your website
 Edit `src/site.json` and rebuild: brand name, site URL, Ko-fi, GitHub and issues links (empty links are hidden), licence, and the file names used by the language switch.

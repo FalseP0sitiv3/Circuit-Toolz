@@ -120,10 +120,53 @@ test('v3.1 · Parecido con lo ya clasificado y reanálisis de la biblioteca', as
   const r = await lib.reanalyze();
   const nn = r.nn.map((x) => [lib.byId(x.id).name, x.to]).sort();
   assert.deepEqual(nn.filter(([n]) => n.startsWith('Mystery')), [['Mystery One', 'bass'], ['Mystery Two', 'pad']]);
-  assert.ok(r.tags.some((x) => lib.byId(x.id).name === 'Dly Thing' && x.fx.includes('Delay')));
-  const done = await lib.applyReanalysis(r, { nn: true, sub: true, fx: true });
+  assert.ok(r.tags.some((x) => lib.byId(x.id).name === 'Dly Thing' && x.sug.some((y) => y.t === 'Delay' && y.src === 'name')));
+  const done = await lib.applyReanalysis(r, { nn: true, sub: true, tags: ['Delay'] });
   assert.ok(done.length >= 2);
   assert.equal(by('Mystery One').meta.category, 'bass'); assert.equal(by('Mystery One').meta.subtype, 'sub');
   assert.ok(by('Dly Thing').meta.tags.includes('Delay'));
   const r2 = await lib.reanalyze(); assert.equal(r2.nn.filter((x) => lib.byId(x.id).name.startsWith('Mystery')).length, 0, 'tras aplicar no se repite');
+});
+
+test('v3.14 · Etiquetas sugeridas: ajustes, nombre, lo que etiquetas tú y lo que rechazas', async () => {
+  const { ruleTags, learnedTags, buildTagModel, mergeSuggestions } = await import('../src/core/tagsuggest.js');
+  const { analyze } = await import('../src/core/patch.js');
+  // 1 · ajustes: un acid mono con portamento, resonancia y envolvente corta al filtro
+  const acid = analyze(initPayload('X', { 32: 0, 33: 40, 35: 62, 66: 100, 68: 110, 76: 40, 77: 0, 64: 30, 70: 0, 71: 40, 72: 0 }));
+  const r = ruleTags(acid, { cat: 'bass' }).map((x) => x.t);
+  for (const t of ['Mono', 'Glide', 'Squelchy', 'Acidic', 'Short', 'Resonant']) assert.ok(r.includes(t), t + ' en ' + r.join(','));
+  assert.ok(!r.includes('Chord-friendly') && !r.includes('Lush'), 'nada de pad en un bajo');
+  const pad = analyze(initPayload('P', { 32: 2, 70: 80, 73: 100, 72: 110, 102: 60 }));
+  const rp = ruleTags(pad, { cat: 'pad' }).map((x) => x.t);
+  for (const t of ['Slow attack', 'Long release', 'Chord-friendly', 'Soft']) assert.ok(rp.includes(t), t + ' en ' + rp.join(','));
+  assert.ok(!rp.includes('Mono') && !rp.includes('Squelchy'));
+  assert.deepEqual(ruleTags(pad, {}).filter((x) => ['Slow attack', 'Long release'].includes(x.t)), [], 'sin tipo, solo las generales');
+  // lo medido cuenta como fuente propia
+  const meas = ruleTags(pad, { cat: 'pad', measured: [{ id: 'm-dark' }] }).find((x) => x.t === 'Dark');
+  assert.equal(meas.src, 'meas');
+  // 2 · nombre
+  const nm = ruleTags(null, { words: ['slide', 'hoover', 'dub'] });
+  assert.deepEqual(nm.map((x) => [x.t, x.src]), [['Glide', 'name'], ['Rave', 'name'], ['Dub', 'name']]);
+  // 3 · aprendido: «Hypnotic» y una etiqueta inventada pasan a los parecidos y a los que comparten palabra
+  const items = [];
+  for (let i = 0; i < 12; i++) items.push({ id: 'a' + i, root: 'a' + i, cat: 'bass', tags: i < 6 ? ['Hypnotic', 'Kortex'] : [], words: i < 4 ? ['zorg'] : ['bass'], v: [0, i * 0.01] });
+  for (let i = 0; i < 12; i++) items.push({ id: 'b' + i, root: 'b' + i, cat: 'bass', tags: ['Bright'], words: ['other'], v: [5, 5 + i * 0.01] });
+  const model = buildTagModel(items);
+  const near = learnedTags(model, { id: 'q', root: 'q', cat: 'bass', tags: [], words: [], v: [0, 0.02] }).map((x) => x.t);
+  assert.ok(near.includes('Hypnotic') && near.includes('Kortex') && !near.includes('Bright'), near.join(','));
+  const far = learnedTags(model, { id: 'q', root: 'q', cat: 'bass', tags: [], words: ['zorg'], v: [5, 5.02] });
+  assert.ok(far.some((x) => x.t === 'Kortex' && /zorg/.test(x.why)), 'por la palabra del nombre');
+  assert.ok(far.some((x) => x.t === 'Bright' && /parecidos/.test(x.why)));
+  // juntar: una por etiqueta, varias fuentes suman, sin las que tiene ni las rechazadas
+  const m = mergeSuggestions([[{ t: 'Dark', src: 'par', why: 'a', score: 0.6 }, { t: 'Glide', src: 'name', why: 'b', score: 0.8 }], [{ t: 'dark', src: 'learn', why: 'c', score: 0.7 }, { t: 'Mono', src: 'par', why: 'd', score: 0.6 }]], { have: ['Mono'], no: ['glide'] });
+  assert.deepEqual(m.map((x) => x.t), ['Dark']); assert.ok(m[0].score > 0.7 && m[0].srcs.length === 2 && m[0].why === 'a · c');
+  // en la biblioteca: sugeridas, rechazar y que no vuelvan
+  const lib = await new Library(new MemoryStore()).load();
+  await lib.importInputs([['Slide Acid', { 32: 0, 33: 40, 35: 62, 66: 100, 68: 110, 76: 40, 77: 0, 64: 30, 70: 0, 71: 40, 72: 0 }]].map(([n, set]) => ({ name: n + '.syx', path: 'Lib', bytes: syx(initPayload(n, set)) })));
+  const p = lib.patches[0]; await lib.setCategory([p.id], 'bass');
+  const sg = lib.tagSuggestions(p);
+  const glide = sg.find((x) => x.t === 'Glide');
+  assert.ok(glide && glide.srcs.includes('name') && glide.srcs.includes('par'), 'Glide por el nombre y por los ajustes');
+  await lib.rejectTags([p.id], ['Glide']); assert.ok(!lib.tagSuggestions(p).some((x) => x.t === 'Glide'), 'rechazada no vuelve');
+  await lib.addTags([p.id], ['Mono']); assert.ok(!lib.tagSuggestions(p).some((x) => x.t === 'Mono'), 'la que ya tiene no se sugiere');
 });

@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.10 · 30 Nov 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.10](media/rhythm-whats-new-2.10.jpg)
+
+- **Suggested tags, with reasons.** From the name (swing, 909, lofi…) and from what is measured: a low-resolution file, wide stereo, lots of sub, a clear note, a chord, a sound that rises, falls or evolves, and in loops how busy they are and whether they swing.
+- **Compared with your own collection.** Each sample is measured against the others of its type: “brighter than 92 % of your Closed-Hats”, longer, punchier, more body, noisier, wider.
+- **Learns from how you tag.** Your tags, invented ones included, are suggested for samples that sound alike or share a word in the name. ✕ drops a suggestion for that sample, Alt 0 adds the safest ones, and Reanalyse reviews them tag by tag. Each type has its own quick tags, editable in Folders and tags.
+
 ### 2.9 · 23 Nov 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.9](media/rhythm-whats-new-2.9.jpg)
@@ -33,6 +41,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.14 · 30 Nov 2026
+
+![Circuit Tools · What's new · Tracks, version 3.14](media/tracks-whats-new-3.14.jpg)
+
+- **Suggested tags, with reasons.** Read from the patch's settings (Squelchy, Plucky, Warm, Wobbly, Evolving…), from its name (slide → Glide, 303 → Acidic, hoover → Rave) and, if you have measured it, from the measurement. More quick tags for each kind of patch.
+- **Learns from how you tag.** Your tags, invented ones included, are suggested for patches of the same kind that are set up alike, or that share a word in the name. × drops a suggestion for that sound, Alt 0 adds the safest ones.
+- **Review them tag by tag.** Organise → Reanalyse → Suggested tags lists each tag with how many patches and where it comes from; open one to hear each patch and see why. Acoustic measurement is now optional, switched on in Device.
 
 ### 3.13 · 30 Nov 2026
 

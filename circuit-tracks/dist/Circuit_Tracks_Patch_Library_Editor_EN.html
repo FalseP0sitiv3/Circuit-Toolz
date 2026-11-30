@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Tracks · Patch Library / Editor 3.12.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint ddcd80a26c25c394 -->
+<!-- Circuit Tracks · Patch Library / Editor 3.13.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint b4c113b9bb148399 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1048,6 +1048,40 @@ button.stat.w strong{color:var(--warn)}
 .phvs .lt{font:11px var(--fm);color:var(--mute);margin-left:3px}
 .hero > .mlabel .btn{background:transparent;color:var(--paperInk);border-color:rgba(0,0,0,.28)}
 .hero > .mlabel .btn:hover{background:rgba(0,0,0,.06)}
+
+.mlpill{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;background:none;color:var(--dim);cursor:pointer;font:600 12.5px var(--fc);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.mlpill:hover{color:var(--tx);border-color:var(--dim)}
+.mlpill.on{color:var(--tx);border-color:var(--o)}
+.mlive{border-top:1px solid var(--line);background:var(--panel);padding:8px 14px 10px;max-height:46vh;overflow:auto}
+.mlive.min{padding-bottom:8px}
+.mlh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mlt{font:700 12px var(--fc);letter-spacing:.12em;text-transform:uppercase;color:var(--tx)}
+.mls{font-size:12.5px;color:var(--dim)} .mls b{color:var(--tx)}
+.mlh .lk{font-size:16px;padding:0 4px}
+.mlauto{display:inline-flex;align-items:center;gap:5px}
+.mlbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:14px;margin-top:8px;align-items:start}
+.mlknobs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.mlk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);color:var(--dim);cursor:pointer;min-width:0;text-align:center}
+.mlk:hover{border-color:var(--line2)}
+.mlk .no{font:600 11px var(--fc);letter-spacing:.08em}
+.mlk .kn{width:44px;height:44px} .mlk .kn svg{width:100%;height:100%}
+.mlk .v{font:600 15px var(--fm);color:var(--tx)}
+.mlk .was{font:11px var(--fm);color:var(--mute)}
+.mlk .fn{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlk .fx{font:11px var(--fm);color:var(--o);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlk.moved{border-color:var(--o)} .mlk.moved .was{color:var(--dim)}
+.mlk.off{opacity:.55}
+.mlside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mlacts,.mlsave{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mltakes{display:flex;gap:5px;flex-wrap:wrap}
+.mltk{display:inline-flex;flex:none;white-space:nowrap;align-items:center;border:1px solid var(--line2);border-radius:var(--r);background:var(--raise)}
+.mltk > button:first-child{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--dim);padding:3px 4px 3px 7px;cursor:pointer;font-size:12px}
+.mltk b{color:var(--tx);font:600 12px var(--fm)} .mltk small{color:var(--mute);font:10.5px var(--fm)}
+.mltk.sel{border-color:var(--o)} .mltk.sel b{color:var(--o)}
+.mltk .lk{padding:0 6px}
+.mlbars{width:30px;height:12px} .mlbars rect{fill:var(--dim)} .mltk.sel .mlbars rect{fill:var(--o)}
+.mlwarn{color:var(--warn)}
+@media (max-width:1100px){.mlbody{grid-template-columns:minmax(0,1fr)}.mlknobs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1056,8 +1090,8 @@ button.stat.w strong{color:var(--warn)}
 <script>(() => {
 'use strict';
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Tracks_Patch_Library_Editor.html","en":"Circuit_Tracks_Patch_Library_Editor_EN.html"}};
-const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.12.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"ddcd80a26c25c394"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​‌​​​‌‌​​‌​​​‌‌​​​‌‌​‌‌​​‌​​​​‌‌‌​​​​​‌‌​​​​​‌‌​​​​‌​​‌‌​​‌​​​‌‌​‌‌​​‌‌​​​‌‌​​‌‌​​‌​​​‌‌​‌​‌​‌‌​​​‌‌​​‌‌​​‌‌​​‌‌‌​​‌​​‌‌​‌​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
+const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.13.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"b4c113b9bb148399"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌​​​‌‌​​​‌‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​‌‌​​​‌​​​‌‌‌​​‌​‌‌​​​‌​​‌‌​​​‌​​​‌‌​​​‌​​‌‌​‌​​​​‌‌‌​​​​​‌‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
 // ---- core/params.js ----
 // Mapa técnico del formato de patch de Circuit Tracks (340 bytes).
 // Cada entrada lleva su nivel de evidencia:
@@ -2637,6 +2671,10 @@ class CircuitSession {
     this.timer = opts.timer === undefined ? (fn, ms) => setTimeout(fn, ms) : opts.timer;
     this.q = []; this.sounding = new Map(); this.sentUntil = -Infinity; this.pumping = false;
     this.ticks = []; this.running = false; this.macroPos = [new Array(8).fill(null), new Array(8).fill(null)]; this.capture = null;
+    // v3.13 · Macros en vivo: qué carga tiene cada synth (la última que mandó la herramienta; pgm si se cambió de
+    // patch en el equipo) y de dónde salió cada posición de macro ('patch' al cargarlo, 'device' al girar en el
+    // Circuit, 'tool' si la manda la herramienta).
+    this.sent = [null, null]; this.macroSrc = [new Array(8).fill(null), new Array(8).fill(null)]; this.macroCCs = 0;
     if (input) {
       this.listener = (e) => this.onMessage(e.data, e.timeStamp || this.clock());
       if (input.addEventListener) input.addEventListener('midimessage', this.listener); else input.onmidimessage = this.listener;
@@ -2716,12 +2754,30 @@ class CircuitSession {
     return t;
   }
   // Sustituye el patch en RAM (no escribe en flash). Devuelve el instante en que se envía.
-  sendPatch(payload, synth = 0, notBefore = 0) { return this.sysex(buildReplaceCurrent(payload, synth, 0x64), notBefore); }
+  // v3.13: anota qué carga tiene el synth y que sus macros vuelven a las posiciones guardadas en ella.
+  sendPatch(payload, synth = 0, notBefore = 0) {
+    const t = this.sysex(buildReplaceCurrent(payload, synth, 0x64), notBefore);
+    if (synth === 0 || synth === 1) {
+      this.sent[synth] = { payload, at: t };
+      for (let k = 0; k < 8; k++) { this.macroPos[synth][k] = payload[204 + 17 * k]; this.macroSrc[synth][k] = 'patch'; }
+      this.onMacro?.(synth, null, null, 'patch');
+    }
+    return t;
+  }
+  // v3.13: pone las macros del equipo en estas posiciones (null = esa no se toca), al momento, sin volver a cargar el patch.
+  setMacros(synth, values) {
+    values.forEach((v, k) => { if (v === null || v === undefined) return; this.raw([0xB0 | this.channels[synth], 80 + k, Math.max(0, Math.min(127, v | 0))]); this.macroPos[synth][k] = v; this.macroSrc[synth][k] = 'tool'; });
+    this.onMacro?.(synth, null, null, 'tool');
+  }
   note(synth, note, vel, at, dur) {
     const ch = this.channels[synth];
     this.put([0x90 | ch, note & 127, vel & 127], at); this.put([0x80 | ch, note & 127, 0], (at ?? this.clock()) + dur);
   }
-  cc(synth, num, value, at, final = false) { this.put([0xB0 | this.channels[synth], num, Math.max(0, Math.min(127, value | 0))], at, final); }
+  cc(synth, num, value, at, final = false) {
+    this.put([0xB0 | this.channels[synth], num, Math.max(0, Math.min(127, value | 0))], at, final);
+    // un giro en la mesa de macros (sin marca de tiempo): el equipo queda ahí (v3.13)
+    if (at === undefined && num >= 80 && num <= 87 && (synth === 0 || synth === 1)) { this.macroPos[synth][num - 80] = Math.max(0, Math.min(127, value | 0)); this.macroSrc[synth][num - 80] = 'tool'; this.onMacro?.(synth, num - 80, value, 'tool'); }
+  }
   stopAll() {
     try { this.out?.clear?.(); } catch { /* algunas implementaciones no tienen clear */ }
     this.silence();
@@ -2769,7 +2825,9 @@ class CircuitSession {
     if (st === 0xFC) { this.running = false; this.onTransport?.(false); return; }
     if (st !== 0xF0) {
       const type = st & 0xF0, ch = st & 0x0F;
-      if (type === 0xB0 && data[1] >= 80 && data[1] <= 87) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.macroPos[synth][data[1] - 80] = data[2]; this.onMacro?.(synth, data[1] - 80, data[2]); } }
+      if (type === 0xB0 && data[1] >= 80 && data[1] <= 87) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.macroPos[synth][data[1] - 80] = data[2]; this.macroSrc[synth][data[1] - 80] = 'device'; this.macroCCs++; this.onMacro?.(synth, data[1] - 80, data[2], 'device'); } }
+      // v3.13: se ha elegido otro patch en el equipo (PGM Tx): ya no es el que mandó la herramienta
+      if (type === 0xC0) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.sent[synth] = { pgm: data[1], at }; this.onProgram?.(synth, data[1]); } }
       if (this.capture && (type === 0x90 || type === 0x80)) this.capture.events.push({ at, on: type === 0x90 && data[2] > 0, n: data[1], v: data[2], ch });
       return;
     }
@@ -2908,7 +2966,7 @@ function findCircuitPorts(access) {
 
 
 
-const APP_VERSION = '3.12.0';
+const APP_VERSION = '3.13.0';
 const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -3089,9 +3147,10 @@ class Library {
     await this.deletePatches(chain); return root;
   }
   // Duplicar: un sonido nuevo e independiente (otra fila, sus propias carpetas y su propio nombre).
-  async duplicateSound(p, suffix = ' 2') {
-    const src = this.currentVersion(this.rootOf(p)), pl = new Uint8Array(src.payload);
-    const nm = (readName(pl).name || src.name || 'Patch').slice(0, 16 - suffix.length) + suffix; pl.set(encodeName(nm), 0);
+  // payload (v3.13): la copia con otra carga (p. ej. las macros tomadas del equipo); name: su nombre (16 caracteres).
+  async duplicateSound(p, suffix = ' 2', { payload = null, name = null } = {}) {
+    const src = this.currentVersion(this.rootOf(p)), pl = new Uint8Array(payload || src.payload);
+    const nm = name ? String(name).slice(0, 16) : (readName(pl).name || src.name || 'Patch').slice(0, 16 - suffix.length) + suffix; pl.set(encodeName(nm), 0);
     const c = await this.createVariant(src.id, pl, 'copy', `Copy of “${src.name}»`, '');
     c.parentId = null; c.copyOf = this.rootOf(p).id; c.rootId = c.id; c.meta.adopted = false; delete c.meta.quickOct;
     await this.store.putMany('patches', [c]); this.emit(); return c;
@@ -5219,9 +5278,45 @@ function labCloseness(a, b) {
   return 1 - s / PARAMS.length;
 }
 
+// ---- core/livemacros.js ----
+// core/livemacros.js — v3.13 · Macros en vivo: tomar en el ordenador las posiciones de macro que dejas en el
+// Circuit Tracks mientras suena algo, compararlas y guardarlas como posición inicial del patch.
+// El equipo manda la posición de cada macro al girarla (CC 80–87 en el canal de su synth, con CC Tx activo; de
+// fábrica, sí). La posición inicial de la macro k vive en el byte 204 + 17·k del patch.
+
+const MACRO_POS = (k) => 204 + 17 * k;
+// Las 8 posiciones guardadas en un patch.
+function positionsOf(payload) { return Array.from({ length: 8 }, (_, k) => payload[MACRO_POS(k)]); }
+// Copia del patch con estas posiciones (null = se deja la guardada).
+function withPositions(payload, pos) {
+  const out = new Uint8Array(payload);
+  pos.forEach((v, k) => { if (v !== null && v !== undefined) out[MACRO_POS(k)] = Math.max(0, Math.min(127, v | 0)); });
+  return out;
+}
+// Knobs en los que difieren dos juegos de posiciones (null = desconocido, no cuenta).
+function diffKnobs(a, b) { const out = []; for (let k = 0; k < 8; k++) if (a[k] !== null && a[k] !== undefined && b[k] !== null && b[k] !== undefined && a[k] !== b[k]) out.push(k); return out; }
+// Completa lo desconocido con lo guardado.
+const filled = (pos, saved) => pos.map((v, k) => (v === null || v === undefined ? saved[k] : v));
+// «M1 0→64 · M3 20→90»
+function describeMove(saved, pos) { return diffKnobs(saved, pos).map((k) => `M${k + 1} ${saved[k]}→${pos[k]}`).join(' · '); }
+// Añade una toma: no repite la última ni lo que ya está guardado. Las tomas marcadas (keep) no se pierden al llegar
+// al máximo; las automáticas más antiguas, sí. Devuelve { takes, added }.
+function addTake(takes, pos, saved, { auto = false, at = Date.now(), max = 8, id } = {}) {
+  const p = filled(pos, saved);
+  if (!diffKnobs(saved, p).length) return { takes, added: null };
+  const last = takes[takes.length - 1];
+  if (last && !diffKnobs(last.pos, p).length) return { takes, added: null };
+  const n = takes.reduce((m, t) => Math.max(m, t.n), 0) + 1;
+  const take = { id: id || `t${at}-${n}`, n, pos: p, auto, at, keep: false };
+  let list = [...takes, take];
+  while (list.length > max) { const i = list.findIndex((t) => !t.keep && t !== take); if (i < 0) break; list.splice(i, 1); }
+  return { takes: list, added: take };
+}
+
 // ---- ui/app.js ----
 // Circuit Tracks · Patch Library / Editor — interfaz.
 // Archivo de interfaz: se empaqueta con el núcleo en un único ámbito (build.mjs).
+
 
 
 
@@ -5447,12 +5542,14 @@ function render() {
     <div class="brand" aria-label="Circuit Tracks · Patch Library"><b class="wm"><span class="wm1">Circuit${raw(__WM__)}</span><span class="wm2">Tracks</span></b><span>Patch Library</span></div>
     <label class="gsearch">${raw(IC.search)}<input id="gsearch" type="search" placeholder="Search the library: name, folder, tag…" value="${S.q.text}" aria-label="Search"><kbd>/</kbd><button type="button" class="kbtn" data-act="palOpen" title="Actions (Ctrl K)">Ctrl K</button><button type="button" class="kbtn" data-act="keysHelp" title="Keyboard shortcuts (?)">?</button></label>
     ${cur() ? html`<button class="curpill ${S.dock && !lib3 ? 'on' : ''}" data-act="dockToggle" title="Current patch: open it from any section (. key · Ctrl K to search actions)"><i></i><span>${cur().name}</span></button>` : ''}
+    ${d ? html`<button class="mlpill ${ML.open ? 'on' : ''}" data-act="mlToggle" title="Live macros: turn the Circuit's macros and save them into the patch">Macros</button>` : ''}
     <button class="devpill ${d ? 'on' : ''}" data-act="view" data-v="device" title="Device">${raw('<i></i>')}${d ? d.name + (tempoNow() ? ' · ' + tempoNow() + ' BPM' : '') : 'No device'}</button>
     ${pubLangSwitch('hdr')}
   </header>
   <div class="specline" aria-hidden="true"></div>
   <nav class="tabs-main" aria-label="Sections">${TABS.map(([id, l], i) => html`<button class="${S.view === id ? 'on' : ''}" data-act="view" data-v="${id}"><small>${String(i + 1).padStart(2, '0')}</small>${l}</button>`)}${(() => { const b = lib.backupStatus(); return lib.patches.length && b.pending && (b.days === null || b.days >= 3) ? html`<button class="count warnbk" data-act="view" data-v="data" title="Your library only lives in this browser">⚠ ${b.last ? 'Backup: ' + b.days + ' d' : 'No backup'}</button>` : ''; })()}${(() => { const n = lib.patches.filter((p) => p.kind === 'variant' && lib.isVersion(p) && lib.changeState(p) === 'draft').length, tidy = versionsPlanNow().sounds.length; return html`${n ? html`<button class="count chgpill" data-act="view" data-v="changes" title="${n} proposed change(s) (octave, macros, templates…): listen and apply or discard them in Changes">● ${n} ${n === 1 ? 'proposal' : 'proposals'}</button>` : ''}${tidy ? html`<button class="count warnbk" data-act="tidyOpen" title="Chained versions, branches and repeated copies from earlier versions: tidy them in one step (can be undone)">⚠ Tidy versions · ${tidy}</button>` : ''}`; })()}<span class="count">${lib.faces().length} patches · ${storeKind === 'indexeddb' ? 'saved locally' : 'temporary memory'}</span></nav>
   ${lib3 ? html`<main class="main lib ${S.sel && S.mobileOpen ? 'open' : ''}">${renderListPane()}${renderCenter()}${renderInspector()}</main>` : html`<main class="main page ${S.dock && cur() ? 'docked' : ''}" id="full"><div class="page-in">${renderFull()}</div>${S.dock && cur() ? renderDock() : ''}</main>`}
+  ${raw(mlHTML())}
   ${pubFooter()}${pubCompatHTML()}
   <div class="drop" id="drop">Drop .syx, .zip, folders or a .json backup</div>
   <input type="file" id="fileIn" multiple accept=".syx,.sysex,.zip,.json,.bin,.circuittrackspack,.circuitpack" hidden>
@@ -5511,7 +5608,7 @@ function wordsBar() {
   const q = S.q, base = lib.faces();
   const idx = lib.wordIndex(base).filter(([w, n]) => n >= 2 || (q.words || []).includes(w)), lim = S.wordsAll ? 160 : 36, tags = lib.allTags();
   const known = (w) => matchText(w).hits.length > 0;
-  return html`<div class="wordsbar"><div class="wb-row"><span class="mlabel">Words in the name</span><span class="wb-chips">${idx.slice(0, lim).map(([w, n]) => html`<button class="wq ${(q.words || []).includes(w) ? 'on' : ''} ${known(w) ? 'k' : ''}" data-act="qWord" data-w="${w}" title="${known(w) ? 'The tool already uses it to propose a category or subfolder' : 'A word from your names'}">${w}<small>${n}</small></button>`)}${idx.length > lim || S.wordsAll ? html`<button class="lk" data-act="wordsMore">${S.wordsAll ? 'menos' : `+${idx.length - lim} more`}</button>` : ''}</span></div>
+  return html`<div class="wordsbar"><div class="wb-row"><span class="mlabel">Words in the name</span><span class="wb-chips">${idx.slice(0, lim).map(([w, n]) => html`<button class="wq ${(q.words || []).includes(w) ? 'on' : ''} ${known(w) ? 'k' : ''}" data-act="qWord" data-w="${w}" title="${known(w) ? 'The tool already uses it to propose a category or subfolder' : 'A word from your names'}">${w}<small>${n}</small></button>`)}${idx.length > lim || S.wordsAll ? html`<button class="lk" data-act="wordsMore">${S.wordsAll ? 'less' : `+${idx.length - lim} more`}</button>` : ''}</span></div>
     ${tags.length ? html`<div class="wb-row"><span class="mlabel">Tags</span><span class="wb-chips">${tags.slice(0, 60).map(([t, n]) => html`<button class="wq tg ${(q.tags || []).includes(t) ? 'on' : ''}" data-act="qTag" data-t="${t}">${t}<small>${n}</small></button>`)}</span></div>` : ''}
     ${q.words?.length ? html`<div class="wb-row"><span class="note">${filteredPatches().length} with “${q.words.join(' + ')}” in the name:</span><button class="btn small" data-act="wordToTag">Tag them</button><button class="btn small" data-act="wordsToFolder">Select them</button></div>` : ''}</div>`;
 }
@@ -5664,6 +5761,7 @@ function paletteItems(q) {
     for (const [t, l] of EDIT_TABS) add('Edit', `${l} of the patch`, () => A.goEdit({ dataset: { t } }));
     add('Patch', 'Add to pack', () => { S.sel = id; A.addToBank(); });
     add('Patch', 'Export…', () => { S.sel = id; exportModal([id]); });
+    if (S.dev.session) add('Device', 'Live macros', () => mlOpen());
     add('Patch', 'Mark to discard', async () => { await lib.updateMeta([id], { review: 'discard' }, 'Marked to discard'); rerender(); });
     for (const c of CATEGORIES) { add('Folder', `Folder: ${c.label}`, async () => { await lib.setCategory([id], c.id, null); rerender(); }); for (const x of lib.tax[c.id]) add('Folder', `Folder: ${c.label} / ${x.label}`, async () => { await lib.setSubfolder([id], c.id, x.id); rerender(); }); }
     for (const t of [...new Set([...lib.tagPalette.flatMap((g) => g.tags), ...lib.allTags().map(([t]) => t)])]) add('Label', `${inTags.has(t) ? 'Remove' : 'Tag'}: ${t}`, async () => { await lib.addTags([id], [t], inTags.has(t)); rerender(); });
@@ -5715,7 +5813,7 @@ function renderInspector() {
   return html`<aside class="pane insp"><div class="pane-b">
     <div class="label"><div class="k">Patch${lib.changeState(p) === 'adopted' ? ' · edited' : p.copyOf ? ' · copy' : ''} · ${COMPAT_LABEL[cp.status]}</div><h2>${p.name || '(no name)'}</h2>
       <div class="tags">${cat ? html`<span class="${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span>${['Mono', 'Mono AG', 'Poly'][p.payload[32]]}</span>${(m.tags || []).slice(0, 4).map((t) => html`<span>${t}</span>`)}</div>
-      <dl class="meta"><dt>First pad</dt><dd>${(() => { const so = soundOff(p); return html`suena ${noteLbl(PAD_NOTE + (S.dev.root || 0) + so.semis)}${so.source === 'measured' ? ' · measured' : reg.confidence === 'doubtful' ? ' (dudoso)' : ''}`; })()}${reg.keyboardOctave ? ` · kbd. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origin</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
+      <dl class="meta"><dt>First pad</dt><dd>${(() => { const so = soundOff(p); return html`sounds ${noteLbl(PAD_NOTE + (S.dev.root || 0) + so.semis)}${so.source === 'measured' ? ' · measured' : reg.confidence === 'doubtful' ? ' (uncertain)' : ''}`; })()}${reg.keyboardOctave ? ` · kbd. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origin</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
       <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export</button><button class="ib" data-act="addToBank" title="Add to pack">+ Pack</button></div><div class="spec"></div></div>
     ${chgInspector(p)}
     ${inspFolder(p, inf)}
@@ -5922,13 +6020,13 @@ function macroBoard(p, inf) {
   const destOptions = (cur) => MGROUP_ORDER.filter((g) => g !== 'unknown').map((g) => html`<optgroup label="${MGROUP_TITLE[g]}">${MACRO_DESTS.map((d, i) => d.group === g ? html`<option value="${i}" ${i === cur ? 'selected' : ''}>${macroDestName(i, dec).t}${d.group === 'matrix' && dec.matrix[i - 50]?.active ? ' · ' + macroDestName(i, dec).sub : ''}</option>` : '')}</optgroup>`);
   const savebar = html`<div class="msave ${dirty ? 'dirty' : ''}">${dirty ? html`<span>Test position <b>${pos}</b> · saved in the patch: <b>${k.position}</b></span><button class="btn small primary" data-act="mSavePos">Save ${pos} as the starting position</button><button class="btn small" data-act="mResetPos">Back to ${k.position}</button>`
     : html`<span>Turn the knob to see (and hear, with the device connected) how each destination changes. <b>Turning saves nothing.</b></span>`}<span class="sp"></span>
-    <button class="btn small" data-act="sweep" data-k="${S.knob}" ${live ? '' : 'disabled'} title="Holds a note and moves the macro 0→127→0 (CC ${80 + S.knob})">${raw(IC.play)}Sweep</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="-1" ${S.knob ? '' : 'disabled'} title="Swap with the macro on the left">◀</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="1" ${S.knob < 7 ? '' : 'disabled'} title="Swap with the macro on the right">▶</button></div>`;
+    <button class="btn small" data-act="mlOpen" ${live ? '' : 'disabled'} title="Turn the macros on the Circuit itself: this board follows them and you can save them into the patch">From the Circuit</button><button class="btn small" data-act="sweep" data-k="${S.knob}" ${live ? '' : 'disabled'} title="Holds a note and moves the macro 0→127→0 (CC ${80 + S.knob})">${raw(IC.play)}Sweep</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="-1" ${S.knob ? '' : 'disabled'} title="Swap with the macro on the left">◀</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="1" ${S.knob < 7 ? '' : 'disabled'} title="Swap with the macro on the right">▶</button></div>`;
   const routes = used.map((sl) => { const n = macroDestName(sl.dest, dec), open = S.mOpen === `${p.id}:${S.knob}:${sl.slot}`;
     return html`<div class="mroute ${sl.state === 'active' ? '' : 'inert'}" data-s="${sl.slot}"><div class="mhead"><span class="ab">${'ABCD'[sl.slot]}</span><b>${n.t}</b>${n.sub ? html`<span class="note">${n.sub}</span>` : ''}<span class="sp"></span><span class="amt ${sl.depthSigned < 0 ? 'neg' : ''}">${sgnN(sl.depthSigned)}</span><button class="btn small" data-act="mOpen" data-v="${S.knob}:${sl.slot}">${open ? 'Close' : 'Edit'}</button></div>
       ${meterHtml(sl, p, pos)}<p class="say">${routeSentence(sl, othersOf(sl.dest))}</p>
       ${open ? html`<div class="ed"><label>Destination<select data-act="mroute" data-k="${S.knob}" data-s="${sl.slot}" data-f="dest">${destOptions(sl.dest)}</select></label>
         <label>Knob range: from<input type="number" min="0" max="127" value="${sl.start}" data-act="mroute" data-k="${S.knob}" data-s="${sl.slot}" data-f="start"></label>
-        <label>hasta<input type="number" min="0" max="127" value="${sl.end}" data-act="mroute" data-k="${S.knob}" data-s="${sl.slot}" data-f="end"></label>
+        <label>to<input type="number" min="0" max="127" value="${sl.end}" data-act="mroute" data-k="${S.knob}" data-s="${sl.slot}" data-f="end"></label>
         <label>Amount ${sgnN(sl.depthSigned)}<input type="range" min="0" max="127" value="${sl.depth}" data-act="mroute" data-k="${S.knob}" data-s="${sl.slot}" data-f="depth"></label>
         <button class="btn small danger" data-act="mclear" data-k="${S.knob}" data-s="${sl.slot}">Remove destination</button></div>` : ''}</div>`; });
   const detail = html`<div class="box mdetail"><h3>Macro ${S.knob + 1} · ${knobName(k, dec)} <small>${p.kind === 'variant' ? (lib.changeState(p) === 'adopted' ? 'edited' : 'copy') : 'original · saving or editing creates its version'}</small></h3>${savebar}
@@ -5938,14 +6036,15 @@ function macroBoard(p, inf) {
   return html`${deck}${detail}`;
 }
 // Giro en vivo: actualiza knob, lectura y medidores sin redibujar toda la vista; manda el CC si hay equipo.
-function knobLive(k, v) {
+// send = false (v3.13): el giro viene del propio Circuit (Macros en vivo); no se manda nada de vuelta.
+function knobLive(k, v, send = true) {
   const p = cur(); if (!p) return;
   v = Math.max(0, Math.min(127, Math.round(v)));
   (S.mtest ||= {})[p.id] ||= {}; if (S.mtest[p.id][k] === v) return; S.mtest[p.id][k] = v;
   const el = document.querySelector(`.mk[data-knob="${k}"]`), kn = lib.info(p).macros.knobs[k];
   if (el) { el.querySelector('.kn').innerHTML = bigKnob(v, kn.position, kn.activeCount); const vv = el.querySelector('.val'); vv.textContent = v; vv.classList.toggle('test', v !== kn.position); el.setAttribute('aria-valuenow', v); }
   if (k === S.knob) for (const sl of kn.slots) { const box = document.querySelector(`.mroute[data-s="${sl.slot}"]`); if (!box || sl.state === 'empty') continue; const mt = box.querySelector('.meter'); if (!mt) continue; const tmp = document.createElement('div'); tmp.innerHTML = meterHtml(sl, p, v).s ?? meterHtml(sl, p, v); mt.replaceWith(tmp.children[0]); box.querySelector('.mread').replaceWith(tmp.children[0]); }
-  const s = S.dev.session;
+  const s = send && S.dev.session;
   if (s) { if (S.mSentFor !== p.id + ':' + p.modifiedAt) { s.sendPatch(p.payload, S.dev.synth); S.mSentFor = p.id + ':' + p.modifiedAt; } const now = performance.now(); if (!S.mLastCC || now - S.mLastCC > 12) { s.cc(S.dev.synth, 80 + k, v); S.mLastCC = now; } }
 }
 function bindKnobs() {
@@ -6045,7 +6144,7 @@ function tabIdentity(p, inf) {
     ${p.kind === 'variant' ? html`<label class="lab" style="margin-top:8px">Internal name (16 ASCII)<input class="field" data-act="rename" maxlength="16" value="${p.name}"></label>` : ''}</div>
   <div class="box"><h3>File</h3><dl class="kv">
     <dt>Version</dt><dd>${p.id !== root.id ? 'Edited' + (p.ops?.length ? ' (' + p.ops.join(' · ') + ')' : '') + ' · the original is still kept' : copy ? html`Copy of <a href="#" data-act="pick" data-id="${faceOf(copy).id}">${copy.name}</a>` : p.meta.lab ? 'Born in the Lab' : 'Original'}${np ? ` · ${np} pending proposal(s)` : ''}</dd>
-    <dt>File</dt><dd>${root.fileName || p.fileName || '—'}${f?.reconstructed ? ' (reconstruido)' : ''}</dd>
+    <dt>File</dt><dd>${root.fileName || p.fileName || '—'}${f?.reconstructed ? ' (rebuilt)' : ''}</dd>
     ${f ? html`<dt>SHA-256</dt><dd style="font-family:var(--mono);font-size:11px">${f.sha256.slice(0, 32)}…</dd><dt>Messages</dt><dd>${f.messageCount ?? 1}${f.isBank ? ' · bank of 64' : ''} · nº ${p.msgIndex + 1}</dd>` : ''}
     <dt>Header</dt><dd>${p.header.product === 0x60 ? 'Original Circuit (0x60)' : 'Circuit Tracks (0x64)'} · cmd ${p.header.command} · loc. ${p.header.location}</dd>
     ${p.alsoFoundIn?.length ? html`<dt>Also in</dt><dd>${p.alsoFoundIn.join(' · ')}</dd>` : ''}<dt>Listens</dt><dd>${m.auditions || 0}${m.lastAudition ? ' · last ' + m.lastAudition.slice(0, 10) : ''}</dd></dl>
@@ -6138,7 +6237,7 @@ function sendBox(pt, p) {
     ${d.startsWith('midi') ? html`<p class="note">MIDI 1/2 send their notes out to another device. Whether the Circuit records into those tracks the notes it receives over USB isn't documented: check it with a short pattern.</p>` : ''}
     ${drum ? html`<details class="kit" ${kit.some(Boolean) ? 'open' : ''}><summary>Sound for each Drum (optional)</summary><p class="note">Choose one of the Circuit's 64 samples for each track. It's sent as CC on channel ${destChannel('drums') + 1} before listening or recording (CC 8, 18, 44 and 50, as in Novation's guide). It changes the project open on the Circuit: save it with Save if you like it.</p>
       <div class="kitrow">${[0, 1, 2, 3].map((l) => html`<label class="lab">Drum ${l + 1}<select class="field" data-act="drumKit" data-lane="${l}"><option value="0" ${kit[l] ? '' : 'selected'}>Unchanged</option>${Array.from({ length: 64 }, (_, k) => html`<option value="${k + 1}" ${kit[l] === k + 1 ? 'selected' : ''}>Sample ${k + 1} · page ${Math.floor(k / 16) + 1}, pad ${(k % 16) + 1}</option>`)}</select></label>`)}</div></details>` : ''}
-    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Listen on ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Loop</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Stop</button>
+    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Listen on ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Loop</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Stop</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="With the loop playing, turn the macros on the Circuit and save them into the patch">Live macros</button>
       <span class="sp"></span><button class="btn rec" data-act="patRec" ${live && !S.recording ? '' : 'disabled'}>● ${S.recording ? 'Recording…' : 'Record on the Circuit'}</button></div>
     ${live ? '' : html`<p class="note" style="margin-top:6px">Connect the Circuit Tracks by USB in <a href="#" data-act="view" data-v="device">Device</a> to listen and record. Without the device you can generate, edit and export to .mid.</p>`}</div>`;
 }
@@ -6242,8 +6341,10 @@ async function patPlay(loop) {
   const d = patDest(), synthIdx = d === 'synth1' ? 0 : d === 'synth2' ? 1 : -1;
   if (isDrumMode()) await sendDrumKit();
   const pt = S.pat, { events, ccs } = patternEvents(pt, { channel: destChannel(d), drumChannel: destChannel('drums'), lanes: recLanes() });
+  // v3.13: macros que el patrón mueve en cada vuelta (Macros en vivo avisa: lo que gires ahí, lo pisa)
+  S.patMacroLanes = synthIdx >= 0 && loop ? [...new Set(ccs.filter((c) => c.ch === destChannel(d) && c.num >= 80 && c.num <= 87).map((c) => c.num - 80))].sort() : [];
   let t0 = s.clock() + 60;
-  if (synthIdx >= 0 && p && S.recPatch !== false) t0 = s.sendPatch(p.payload, synthIdx) + (S.dev.patchDelay ?? 80);
+  if (synthIdx >= 0 && p && S.recPatch !== false) { t0 = s.sendPatch(p.payload, synthIdx) + (S.dev.patchDelay ?? 80); ML.synth = synthIdx; }
   // v3.11: la vuelta siguiente la pide la cola del envío (sigue en su sitio con la pestaña oculta; Esc la cancela)
   const go = (start) => { const r = s.playEvents(events, { tempo: pt.tempo, steps: pt.steps, swing: pt.swing, start, ccs }); if (S.patLooping) s.after(r.loopEnd, () => { if (S.patLooping && S.dev.session === s) go(r.loopEnd); }); };
   go(t0);
@@ -6301,7 +6402,7 @@ async function mtRecord(listenOnly) {
   if (listenOnly) { s.playEvents(b.events, { tempo, steps: N, swing: 0, ccs: b.ccs }); return; }
   await runRecord(b.events, b.ccs, N, tempo, names, b.events.length, 'notes and hits');
 }
-function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
+function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; S.patMacroLanes = []; const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
 async function patNameBox(def) { return modal('Pattern name', html`<input class="field" id="patNm" value="${def}" maxlength="60" style="width:100%">`, [{ label: 'Cancel', value: null }, { label: 'Save', primary: true, value: (m) => $('#patNm', m).value.trim() || def }]); }
 async function patStore(asNew) {
   const list = [...(lib.settings.patterns || [])];
@@ -6487,7 +6588,7 @@ function orgFolders() {
     <div class="box"><h3>${CAT_LABEL[cat]} <small>${r.saved} saved · ${r.prop} proposed · ${r.noSub} no subfolder</small></h3>
       <div class="fold-list"><div class="fold-row fold-hd"><span>Subfolder</span><span class="num">Yours</span><span class="num">Proposed</span><span></span></div>
         ${list.map((x, i) => { const n = r.subs[x.id] || { saved: 0, prop: 0 }; return html`<div class="fold-row"><input class="field fold-in" data-act="fRename" data-c="${cat}" data-s="${x.id}" value="${x.label}" maxlength="40" aria-label="Subfolder name"><span class="num">${n.saved || '·'}</span><span class="num dimc">${n.prop || '·'}</span>
-          <span class="fold-acts">${n.saved || n.prop ? html`<a href="#" data-act="ask" data-q='${JSON.stringify({ category: cat, subtype: x.id })}'>ver</a>` : ''}<button class="lk" data-act="fMove" data-c="${cat}" data-s="${x.id}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="lk" data-act="fMove" data-c="${cat}" data-s="${x.id}" data-d="1" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="lk" data-act="fDel" data-c="${cat}" data-s="${x.id}" aria-label="Remove">Remove</button></span></div>`; })}
+          <span class="fold-acts">${n.saved || n.prop ? html`<a href="#" data-act="ask" data-q='${JSON.stringify({ category: cat, subtype: x.id })}'>show</a>` : ''}<button class="lk" data-act="fMove" data-c="${cat}" data-s="${x.id}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button class="lk" data-act="fMove" data-c="${cat}" data-s="${x.id}" data-d="1" ${i < list.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button class="lk" data-act="fDel" data-c="${cat}" data-s="${x.id}" aria-label="Remove">Remove</button></span></div>`; })}
         <div class="fold-row"><input class="field fold-in" data-act="fAdd" data-c="${cat}" placeholder="+ New subfolder (Enter)" maxlength="40"><span class="num">${r.noSub ? r.noSub : ''}</span><span class="note">${r.noSub ? 'no subfolder' : ''}</span><span></span></div></div>
       <div class="row2" style="margin-top:10px;flex-wrap:wrap;gap:6px">${r.pending.length ? html`<button class="btn accent" data-act="fAccept" data-c="${cat}">Accept ${r.pending.length} proposed subfolder(s) in ${CAT_LABEL[cat]}</button>` : html`<span class="note">No pending proposed subfolders in ${CAT_LABEL[cat]}.</span>`}<span class="sp"></span>${custom ? html`<button class="btn small" data-act="fReset" data-c="${cat}">Back to the tool’s defaults</button>` : ''}</div>
       ${r.pending.length ? html`<p class="note" style="margin-top:6px">Proposals: ${Object.entries(r.propSubs).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${lib.subLabel(cat, k) || k} ${n}`).join(' · ')}. They are saved with the category; you can change them one by one in the card.</p>` : ''}
@@ -6561,10 +6662,10 @@ function orgRegister() {
       <label class="note"><input type="checkbox" class="chk" data-act="regTuneChk" ${S.regTune ? 'checked' : ''}> centre cents</label></div>
     <div class="regrows"><div class="regrow hd"><span>Group</span><span class="num">Patches</span><span>Mostly sounds at</span><span class="num">Off</span><span>Target</span><span>What</span><span></span></div>
     ${rows.map((r) => html`<div class="regrow ${r.skip ? 'skip' : ''}"><a href="#" data-act="regOpen" data-g="${r.k}"><b>${r.label}</b></a><span class="num">${r.n}</span><span>${pc(r.rep.mode)}</span>
-      <span class="num">${r.rep.off.length ? html`${r.rep.off.length}${r.rep.summary.doubtful ? html` <small class="dimc" title="dudosos">(${r.rep.summary.doubtful}?)</small>` : ''}` : html`<span class="dot ok"></span>`}</span>
+      <span class="num">${r.rep.off.length ? html`${r.rep.off.length}${r.rep.summary.doubtful ? html` <small class="dimc" title="uncertain">(${r.rep.summary.doubtful}?)</small>` : ''}` : html`<span class="dot ok"></span>`}</span>
       <select class="sel" data-act="regPlanSel" data-g="${r.k}" data-f="target">${regTargetOpts(r.rep, r.pl.target)}</select>
       <select class="sel" data-act="regPlanSel" data-g="${r.k}" data-f="mode" ${r.skip ? 'disabled' : ''}><option value="full" ${r.mode === 'full' ? 'selected' : ''}>Octave and pitch</option><option value="octave" ${r.mode === 'octave' ? 'selected' : ''}>Octave only</option></select>
-      <span class="regacts">${r.fix.length ? html`<button class="btn small" data-act="regFixGroup" data-g="${r.k}">Correct ${r.fix.length}</button>` : ''}<button class="lk" data-act="regOpen" data-g="${r.k}">detalle</button></span></div>`)}</div>
+      <span class="regacts">${r.fix.length ? html`<button class="btn small" data-act="regFixGroup" data-g="${r.k}">Correct ${r.fix.length}</button>` : ''}<button class="lk" data-act="regOpen" data-g="${r.k}">details</button></span></div>`)}</div>
     <div class="actbox" style="margin-top:12px"><div><b>${total ? `Correct the whole plan: ${total} patches in ${rows.filter((r) => r.fix.length).length} groups` : 'Nothing to correct with this plan'}</b><p class="note">Each sound keeps a single version; it can be undone (Ctrl Z, Changes). ${nDrafts ? html`There are <a href="#" data-act="regView" data-v="review">${nDrafts} doubtful one(s) to review</a>.` : ''}</p></div>
       <label class="lab">When creating them<select class="field" data-act="regSet" data-k="regAdopt"><option value="smart" ${adoptMode === 'smart' ? 'selected' : ''}>Accept clear ones; doubtful as drafts</option><option value="all" ${adoptMode === 'all' ? 'selected' : ''}>Accept them all now</option><option value="none" ${adoptMode === 'none' ? 'selected' : ''}>All as drafts</option></select></label>
       <button class="btn accent" data-act="regFixPlan" ${total ? '' : 'disabled'}>Correct everything</button>${nDrafts ? html`<button class="btn" data-act="regView" data-v="review">Quick review (${nDrafts})</button>` : ''}</div>
@@ -6726,7 +6827,7 @@ function viewAudition() {
       <select class="sel" data-act="phrase" style="max-width:none" aria-label="Test phrase"><option value="auto" ${S.phrase === 'auto' ? 'selected' : ''}>Automatic (${tp.src === 'att' ? 'attached pattern: ' : ''}${tp.label})</option>${Object.entries({ ...PHRASES, ...S.customPhrases }).map(([k, f]) => html`<option value="${k}" ${S.phrase === k ? 'selected' : ''}>${f.custom ? '● ' : ''}${f.label}</option>`)}${(lib.settings.patterns || []).length ? html`<optgroup label="Your patterns">${lib.settings.patterns.filter((x) => x.kind !== 'drum').map((x) => html`<option value="pat:${x.id}" ${S.phrase === 'pat:' + x.id ? 'selected' : ''}>▦ ${x.name}</option>`)}</optgroup>` : ''}</select>
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-listen</label><label class="note" title="The phrase starts again until you press Esc or move to another patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> loop</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> advance when deciding</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
-    <div class="box"><h3>Macros on the device <small>holds a note and sweeps 0→127→0 · Shift+1…8</small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'no effect'}</small></button>`)}</div></div>
+    <div class="box"><h3>Macros on the device <small>holds a note and sweeps 0→127→0 · Shift+1…8 · <a href="#" data-act="mlOpen">or turn them on the Circuit and save them</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'no effect'}</small></button>`)}</div></div>
     <div class="box"><h3>Decide <small>key = category and next · Enter = accept the proposal (or confirm yours) · 1–5 rating · F favourite · Del delete · ← → navigate · ? all shortcuts</small></h3>
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
       <div class="row2" style="margin-top:8px"><button class="btn primary" data-act="audAccept" ${c.category || m.category ? '' : 'disabled'}>${m.category ? 'Confirm' : 'Accept proposal'} <span class="kbd">ENTER</span></button><button class="btn" data-act="audReview" data-r="keep">Keep</button><button class="btn" data-act="audReview" data-r="discard" title="Stays in the library but is not exported">Discard <span class="kbd">SHIFT DEL</span></button><button class="btn danger" data-act="audDelete" title="Out of the library (to the bin; Ctrl+Z undoes)">Delete <span class="kbd">DEL</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favourite' : '♡ Favourite'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Next ▶</button><button class="btn" data-act="openSel">Open card</button></div>
@@ -6901,9 +7002,8 @@ function viewDevice() {
       <p class="note">Clock received: <b id="clockBpm">${ct ? ct + ' BPM' : 'not arriving (turn on Clock Tx in Setup View or start the device)'}</b></p>
       <div class="row2" style="margin-top:6px"><button class="btn small ${S.capturing ? 'primary' : ''}" data-act="capture" ${s && d.inId ? '' : 'disabled'}>${S.capturing ? '■ Stop and save phrase' : '● Capture phrase from the pads'}</button><span class="note">Play in the device's Note View (Note Tx on). It's quantised to 16ths.</span></div>
       ${Object.keys(S.customPhrases).length ? html`<table class="t" style="margin-top:6px">${Object.entries(S.customPhrases).map(([k, ph]) => html`<tr><td>${ph.label}</td><td>${ph.notes.length} notes</td><td><button class="btn small" data-act="phraseTry" data-k="${k}" ${s ? '' : 'disabled'}>▶</button> <button class="btn small danger" data-act="phraseDel" data-k="${k}">✕</button></td></tr>`)}</table>` : ''}</div></div>
-  <div class="grid2"><div class="box"><h3>Device macros</h3><p class="note">With CC Tx on, turning the Circuit Tracks macros sends their positions (CC 80–87). You can save them in the selected patch's version without writing them to the device.</p>
-      <div class="sweeps" id="liveMacros">${(s?.macroPos[d.synth] || new Array(8).fill(null)).map((v, i) => html`<div class="btn" style="cursor:default">M${i + 1}<small>${v ?? '—'}</small></div>`)}</div>
-      <div class="row2" style="margin-top:8px"><button class="btn small" data-act="saveLiveMacros" ${s && S.sel ? '' : 'disabled'}>Save positions in “${S.sel ? lib.byId(S.sel)?.name : '—'}»</button></div></div>
+  <div class="grid2"><div class="box"><h3>Live macros</h3><p class="note">With something playing (a looping pattern, the phrase with «loop» or the Circuit's own sequencer), turn the macros on the device: the tool sees where you leave them (CC 80–87, with <b>CC Tx</b> on in Setup View: pad 28, orange; on by default). Keep takes and put the one you like into the patch as its starting position.</p>
+      <div class="row2" style="margin-top:8px"><button class="btn small" data-act="mlOpen" ${s ? '' : 'disabled'}>Open Live macros</button><span class="note">${s ? (s.macroCCs ? `${s.macroCCs} turns received` : 'No turns received yet') : ''}</span></div></div>
     <div class="box"><h3>Acoustic measurement <small>optional</small></h3><p class="note">Circuit Tracks audio output → interface → choose the input. A test note is recorded with the browser's processing turned off.</p>
       <div class="row2"><button class="btn small" data-act="audioList">Choose input</button>${S.audioInputs ? html`<select class="sel" data-act="devSet" data-k="audioId" style="max-width:none">${[html`<option value="">— none —</option>`, ...S.audioInputs.map((a) => html`<option value="${a.deviceId}" ${d.audioId === a.deviceId ? 'selected' : ''}>${a.label || 'Input ' + a.deviceId.slice(0, 6)}</option>`)]}</select>` : d.audioId ? html`<span class="note">Saved input</span>` : ''}</div>
       <div style="margin-top:8px"><div class="mlabel">Level</div><div class="meter"><i id="lvl"></i></div><div class="row2" style="margin-top:6px"><button class="btn small" data-act="audioTest" ${d.audioId ? '' : 'disabled'}>Test level 3 s</button><label class="lab">Measurement note<input class="field" type="number" min="24" max="84" value="${d.measureNote}" data-act="devSet" data-k="measureNote" style="width:80px"></label></div></div>
@@ -6959,7 +7059,7 @@ function openSession() {
   if (!out) return;
   // v3.11: envío justo a tiempo (ver core/midi.js): parar o pasar al siguiente patch corta de verdad lo que quedaba.
   const s = new CircuitSession(out, inp || null, undefined, S.dev.channels, { jit: true, hidden: () => document.hidden });
-  s.onMacro = (synth) => { if (S.view === 'device' && synth === S.dev.synth) { const box = $('#liveMacros'); if (box) box.innerHTML = s.macroPos[synth].map((v, i) => `<div class="btn" style="cursor:default">M${i + 1}<small>${v ?? '—'}</small></div>`).join(''); } };
+  s.onMacro = (...a) => mlOnMacro(...a); s.onProgram = (...a) => mlOnProgram(...a); // v3.13: Macros en vivo
   S.dev.session = s;
   clearInterval(S.clockTimer); S.clockTimer = setInterval(() => { const el = $('#clockBpm'); if (el) { const t = s.clockTempo(); el.textContent = t ? t + ' BPM' : 'not arriving (turn on Clock Tx in Setup View or start the device)'; } }, 1000);
 }
@@ -7456,12 +7556,7 @@ const A = {
   },
   phraseTry: (el) => { const s = S.dev.session; if (s) { s.stopAll(); s.playPhrase(S.customPhrases[el.dataset.k], S.dev.synth, { tempo: tempoNow() }); } },
   phraseDel: async (el) => { delete S.customPhrases[el.dataset.k]; await saveSettings(); rerender(); },
-  saveLiveMacros: async () => {
-    const p = cur(), pos = S.dev.session?.macroPos[S.dev.synth] || [];
-    if (!pos.some((v) => v !== null)) { toast('No positions have arrived yet: turn the device macros (CC Tx on)'); return; }
-    const pl = new Uint8Array(p.payload); pos.forEach((v, k) => { if (v !== null) pl[204 + 17 * k] = v; });
-    await variantFrom(p, pl, 'macro-positions', 'Macro positions captured from the device'); rerender();
-  },
+  saveLiveMacros: () => mlOpen(), // v3.13: ahora en Macros en vivo
   readCurrent: async () => { try { const pl = await S.dev.session.requestCurrent(S.dev.synth); await importDump([{ n: 'active', payload: pl }]); } catch (e) { toast(e.message, 6000); } },
   readStored: async () => {
     if (!(await confirmBox('Read patches 1–64', `Patches 1–64 will be selected one by one on Synth ${S.dev.synth + 1} and their dump will be requested (about 10 s). It changes the track's active patch; it doesn't modify the device memory.`, 'Read'))) return;
@@ -7547,6 +7642,7 @@ function bindGlobal() {
     const el = e.target;
     if (el.dataset.q) { S.q[el.dataset.q] = el.value; if (el.dataset.q === 'category') S.q.subtype = ''; rerender(); return; }
     const act = el.dataset.act; if (!act) return; const p = cur();
+    if (act === 'mlAuto') { await lib.setSetting('mlAuto', el.checked); return; }
     if (act === 'opt') { S[el.dataset.k] = el.checked; if (el.dataset.k === 'loopPhrase' && !el.checked && S.looping) A.audStop(); saveSettings(); return; }
     if (act === 'qsrc') { buildQueue(el.value); S.qi = 0; saveSettings(); rerender(); return; }
     if (act === 'phrase') { S.phrase = el.value; rerender(); return; }
@@ -7666,7 +7762,7 @@ async function walk(entry, path, out) {
   do { batch = await new Promise((res) => reader.readEntries(res, () => res([]))); for (const e of batch) await walk(e, path ? path + '/' + entry.name : entry.name, out); } while (batch.length);
 }
 window.addEventListener('DOMContentLoaded', () => { init().catch((e) => { document.body.innerHTML = '<pre style="color:#fff;padding:20px">Startup error: ' + esc(e.message) + '</pre>'; }); });
-window.__ctpl = { origin: __ORIGIN__, get lib() { return lib; }, S, A, planMid, get songTl() { return sgTl(); }, testPlan: (id, sel) => { const p = lib.byId(id); return p && testPlan(p, sel); }, currentPlan, diskPathOf: (id) => diskPathOf(lib.byId(id)) };
+window.__ctpl = { origin: __ORIGIN__, get lib() { return lib; }, S, A, planMid, get songTl() { return sgTl(); }, testPlan: (id, sel) => { const p = lib.byId(id); return p && testPlan(p, sel); }, currentPlan, diskPathOf: (id) => diskPathOf(lib.byId(id)), get ml() { const t = mlTarget(); return { ML, t: { status: t.status, synth: t.synth, id: t.p?.id, name: t.p?.name, isFace: t.isFace, pgm: t.pgm }, st: mlState(t), takes: mlTakesOf(t) }; } };
 
 // ---- ui/song_ui.js ----
 // Circuit Tracks · sección Canciones (v2.7). Se empaqueta después de app.js, en el mismo ámbito.
@@ -8197,7 +8293,7 @@ Object.assign(A, {
 
 
 const LAB_GROUP_LABEL = { osc: 'Oscillators', filter: 'Filter', env: 'Envelopes', mod: 'LFO', fx: 'Effects' };
-const LAB_BLOCK_LABEL = { osc1: 'oscillator 1', osc2: 'oscillator 2', mixer: 'mezcla', filter: 'filter', env1: 'env 1', env2: 'env 2', env3: 'env 3', lfo1: 'LFO 1', lfo2: 'LFO 2', fx: 'efectos', eq: 'EQ', matrix: 'matriz' };
+const LAB_BLOCK_LABEL = { osc1: 'oscillator 1', osc2: 'oscillator 2', mixer: 'mixer', filter: 'filter', env1: 'env 1', env2: 'env 2', env3: 'env 3', lfo1: 'LFO 1', lfo2: 'LFO 2', fx: 'effects', eq: 'EQ', matrix: 'matrix' };
 const LB = { forId: null, mode: 'mutate', amount: 'medium', groups: ['filter', 'env', 'mod', 'fx'], seed: 1, cands: null, bId: null, multi: false, t: 50, saved: {} };
 
 function labPartners(p) {
@@ -8311,7 +8407,7 @@ async function labSavePayload(p, payload, name, lab) {
   toastAct(`Saved as a new patch “${np.name}” in Lab/${p.name}`, 'Open it', () => { S.sel = np.id; S.view = 'library'; S.ctab = 'lab'; rerender(); });
   return np;
 }
-const LAB_AMOUNT_TEXT = { subtle: 'sutil', medium: 'media', wild: 'salvaje' };
+const LAB_AMOUNT_TEXT = { subtle: 'subtle', medium: 'medium', wild: 'wild' };
 
 document.addEventListener('change', (e) => {
   const el = e.target;
@@ -8695,6 +8791,202 @@ async function exportRun(list, o) {
 Object.assign(A, {
   expOpen: (el) => exportModal(el?.dataset?.id ? [el.dataset.id] : cur() ? [cur().id] : []),
   expSel: () => exportModal([...S.multi]),
+});
+
+// ---- ui/livemacros_ui.js ----
+// ui/livemacros_ui.js — v3.13 · Macros en vivo.
+// Mientras suena algo (un patrón en bucle, la frase con «repetir», el secuenciador del propio Circuit), giras las
+// macros en el equipo y la herramienta lo ve: el Circuit manda la posición de cada macro al girarla (CC 80–87 en el
+// canal de su synth, con CC Tx activo; de fábrica, sí).
+//  · Panel fijo (encima del pie) que se abre solo al girar una macro: los 8 knobs como están en el equipo, la
+//    posición guardada en el patch y qué hace cada uno («Cutoff 40 → 92»).
+//  · Qué patch hay en el equipo: el último que mandó la herramienta (core/midi.js · sent). Si eliges otro en el
+//    Circuit (Program Change), se dice y se puede leer cuál es.
+//  · Tomas: al dejar de girar 1,2 s se guarda una sola (automática). «Tomar» la guarda a mano (esas no se pierden).
+//    Un clic en una toma devuelve el equipo a ella (solo CC: el bucle sigue sonando). A/B entre la toma y lo guardado.
+//  · Guardar lo que suena: las posiciones pasan a ser las del patch (en su versión; el original se conserva), o un
+//    sonido nuevo con ellas.
+//  · Con la mesa de macros abierta en el mismo patch, sus knobs y medidores siguen al equipo.
+//  · Avisa si el patrón en bucle mueve alguna de esas macros (lo que gires ahí, lo pisa en cada vuelta).
+
+const ML = { open: false, dismissed: false, min: false, takes: {}, sel: null, ab: null, quiet: null, raf: 0, tc: null, reading: false, synth: null };
+const mlAutoOpen = () => lib.settings.mlAuto !== false;
+// el synth que se sigue: el de la última macro girada en el equipo (la pista que tienes elegida en el Circuit),
+// el del patrón en bucle o, si no, el de Equipo
+const mlSynth = () => ML.synth ?? (S.dev.synth || 0);
+
+// Qué sonido de la biblioteca tiene el synth del equipo.
+//  status: 'off' (sin equipo) · 'none' (la herramienta aún no ha mandado nada) · 'pgm' (se eligió otro patch en el
+//  Circuit) · 'foreign' (lo que suena no es de la biblioteca: Laboratorio, una propuesta…) · 'ok'.
+function mlTarget() {
+  const s = S.dev.session; if (!s) return { status: 'off' };
+  const syn = mlSynth(), sent = s.sent[syn];
+  if (!sent) return { status: 'none', synth: syn };
+  if (sent.pgm !== undefined) return { status: 'pgm', pgm: sent.pgm, synth: syn };
+  const key = `${syn}|${sent.at}|${S.version}`;
+  if (ML.tc?.key === key) return ML.tc.val;
+  const pl = sent.payload; let face = null, isFace = false;
+  for (const f of lib.faces()) { if (f.payload === pl) { face = f; isFace = true; break; } const r = lib.rootOf(f); if (r.payload === pl) { face = f; break; } }
+  if (!face) for (const f of lib.faces()) { if (lib.sameSound(f.payload, pl)) { face = f; isFace = true; break; } const r = lib.rootOf(f); if (lib.sameSound(r.payload, pl)) { face = f; break; } }
+  const val = face ? { status: 'ok', synth: syn, p: face, load: pl, isFace } : { status: 'foreign', synth: syn, load: pl };
+  ML.tc = { key, val }; return val;
+}
+// Posiciones en el equipo (lo desconocido, como en la carga que tiene) y las guardadas en el patch.
+function mlState(t = mlTarget()) {
+  const s = S.dev.session; if (!s || !t.load) return null;
+  const saved = positionsOf(t.p ? t.p.payload : t.load), loadPos = positionsOf(t.load);
+  const live = s.macroPos[t.synth].map((v, k) => (v === null || v === undefined ? loadPos[k] : v));
+  return { saved, live, moved: diffKnobs(saved, live) };
+}
+const mlTakesOf = (t) => (t?.p ? (ML.takes[lib.rootOf(t.p).id] ||= []) : []);
+
+// Qué hace un knob en esa posición frente a la guardada (su primera ruta con efecto): el valor del parámetro
+// antes y ahora, «40 → 92»; el nombre del parámetro va en el título (la celda ya lo nombra).
+function mlEffect(p, kn, from, to) {
+  const sl = kn.slots.find((x) => x.state === 'active'); if (!sl) return null;
+  const dp = destParam(sl.dest); if (!dp) return null;
+  const base = p.payload[dp.off], a = macroReach(sl, from, base, dp.min, dp.max).value, b = macroReach(sl, to, base, dp.min, dp.max).value;
+  return a === b ? null : { label: sl.info.label, text: `${dp.show(a)} → ${dp.show(b)}` };
+}
+const mlBars = (pos) => raw(`<svg class="mlbars" viewBox="0 0 40 14" aria-hidden="true">${pos.map((v, k) => `<rect x="${k * 5 + 0.5}" y="${13 - (v / 127) * 12}" width="4" height="${Math.max(1, (v / 127) * 12)}"/>`).join('')}</svg>`);
+const mlTime = (at) => new Date(at).toTimeString().slice(0, 8);
+
+function mlHTML() {
+  const s = S.dev.session;
+  if (!s || !ML.open) return '<div id="mlive" hidden></div>';
+  const t = mlTarget(), st = mlState(t), takes = mlTakesOf(t), syn = t.synth ?? mlSynth();
+  const p = t.p, inf = p ? lib.info(p) : null, dec = inf?.an.decoded;
+  const head = html`<div class="mlh"><span class="mlt">Live macros</span>
+    <span class="mls">${t.status === 'ok' ? html`On the Circuit · Synth ${syn + 1}: <b>${p.name}</b>${t.isFace ? '' : html` <span class="note">(its original is playing; it is saved into your version)</span>`}` : t.status === 'foreign' ? html`On the Circuit · Synth ${syn + 1}: <b>a sound that is not in your library</b>` : t.status === 'pgm' ? html`On the Circuit · Synth ${syn + 1}: <b>patch no. ${t.pgm + 1}</b>, chosen on the device` : html`Synth ${syn + 1}: play a patch from here to start`}</span>
+    <span class="sp"></span><label class="note mlauto" title="The panel opens when you turn a macro on the Circuit"><input type="checkbox" class="chk" data-act="mlAuto" ${mlAutoOpen() ? 'checked' : ''}> open on turn</label>
+    <button class="lk" data-act="mlMin" aria-label="${ML.min ? 'Expand' : 'Collapse'}">${ML.min ? '▴' : '▾'}</button><button class="lk" data-act="mlClose" aria-label="Close">×</button></div>`;
+  if (ML.min) return html`<div id="mlive" class="mlive min">${head}</div>`.s;
+  let body;
+  if (t.status === 'none') body = html`<p class="note">Play a patch (Space), loop a pattern in Patterns or the phrase with «loop», and turn the Circuit's macros. If a patch is already playing on the Circuit: <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Reading…' : 'Read which one'}</button></p>`;
+  else if (t.status === 'pgm') body = html`<p class="note">You chose another patch on the Circuit. <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Reading…' : 'Read which one'}</button> or play one from here.</p>`;
+  else {
+    const kn = inf ? inf.macros.knobs : null, src = s.macroSrc[syn];
+    const cells = st.live.map((v, k) => {
+      const sv = st.saved[k], moved = v !== sv, kk = kn?.[k], fx = moved && kk ? mlEffect(p, kk, sv, v) : null;
+      return html`<button class="mlk ${moved ? 'moved' : ''} ${kk && !kk.activeCount ? 'off' : ''} ${src[k] === 'device' ? 'dev' : ''}" data-act="mlKnob" data-k="${k}" title="${kk ? knobName(kk, dec) + ' · ' + kk.summary : ''}">
+        <span class="no">M${k + 1}</span><span class="kn">${raw(bigKnob(v, sv, kk ? kk.activeCount : 1))}</span><b class="v">${v}</b>
+        <span class="was">${moved ? html`saved ${sv}` : 'as saved'}</span><span class="fn">${kk ? knobName(kk, dec) : '—'}</span>${fx ? html`<span class="fx" title="${fx.label}: ${fx.text}">${fx.text}</span>` : ''}</button>`;
+    });
+    const sel = takes.find((x) => x.id === ML.sel), canSave = t.status === 'ok' && st.moved.length > 0;
+    const lanes = (S.patLooping && S.patMacroLanes?.length) ? S.patMacroLanes : [];
+    const hint = !s.macroCCs ? html`Turn a macro on the Circuit. If nothing moves here, turn on <b>CC Tx</b> in the device's Setup View (pad 28, orange) and press Play to exit. <a href="#" data-act="mlRead">Read the positions from the device</a>`
+      : t.status === 'foreign' ? 'What is playing is not a patch from your library (Lab, a proposal…): save it there first.'
+      : 'A take is kept when you stop turning. Clicking a take sends the Circuit back to it without stopping the sound.';
+    body = html`<div class="mlbody"><div class="mlknobs">${cells}</div>
+      <div class="mlside">
+        <div class="mlacts"><button class="btn small" data-act="mlTakeNow" title="Keep a take of the macros as they are now">● Take</button>
+          <button class="btn small ${ML.ab ? 'on' : ''}" data-act="mlAB" ${(sel || st.moved.length) ? '' : 'disabled'} title="Switches the device between ${sel ? 'take T' + sel.n : 'how they are now'} and what is saved in the patch">A/B ${ML.ab === 'saved' ? '· saved is playing' : ML.ab === 'take' && sel ? '· playing T' + sel.n : ''}</button>
+          <button class="btn small" data-act="mlSaved" ${st.moved.length ? '' : 'disabled'} title="Returns the device's macros to what is saved in the patch">↺ Saved</button></div>
+        <div class="mltakes">${takes.length ? [...takes].reverse().map((x) => html`<span class="mltk ${x.id === ML.sel ? 'sel' : ''} ${x.auto ? 'auto' : ''}"><button data-act="mlTake" data-id="${x.id}" title="Send the Circuit back to this take: ${describeMove(st.saved, x.pos) || 'as saved'}">${mlBars(x.pos)}<b>T${x.n}</b><small>${x.auto ? 'auto · ' : ''}${mlTime(x.at)}</small></button><button class="lk" data-act="mlTakeDel" data-id="${x.id}" aria-label="Remove take T${x.n}">×</button></span>`) : html`<span class="note">No takes yet</span>`}</div>
+        <div class="mlsave"><button class="btn small primary" data-act="mlSave" ${canSave ? '' : 'disabled'} title="${canSave ? describeMove(st.saved, st.live) : ''}">Save to «${p ? p.name : '—'}»</button><button class="btn small" data-act="mlSaveNew" ${canSave ? '' : 'disabled'}>As a new sound…</button>
+          ${canSave ? html`<span class="note mono">${describeMove(st.saved, st.live)}</span>` : st && !st.moved.length && t.status === 'ok' ? html`<span class="note">They are as saved in the patch</span>` : ''}</div>
+        ${lanes.length ? html`<p class="note mlwarn">The looping pattern moves ${lanes.map((k) => 'M' + (k + 1)).join(', ')}: what you turn there is overwritten on every pass.</p>` : ''}
+        <p class="note">${hint}</p></div></div>`;
+  }
+  return html`<div id="mlive" class="mlive" role="region" aria-label="Live macros">${head}${body}</div>`.s;
+}
+// Redibuja solo el panel (con el siguiente fotograma: los giros llegan a ráfagas).
+function mlPaint() {
+  if (ML.raf) return;
+  ML.raf = requestAnimationFrame(() => { ML.raf = 0; const el = $('#mlive'); if (el) el.outerHTML = mlHTML(); else rerender(); });
+}
+
+// Lo que llega del equipo (y de la herramienta) por la sesión.
+function mlOnMacro(synth, k, v, src) {
+  if (src === 'device' && synth !== mlSynth()) { ML.synth = synth; ML.tc = null; }
+  if (synth !== mlSynth()) return;
+  if (src === 'patch') { ML.ab = null; ML.tc = null; }
+  if (src === 'device') {
+    if (!ML.open && !ML.dismissed && mlAutoOpen()) { ML.open = true; ML.min = false; ML.ab = null; rerender(); }
+    ML.ab = null;
+    clearTimeout(ML.quiet); ML.quiet = setTimeout(mlAutoTake, 1200);
+    // la mesa de macros (vista Macros o pestaña Macros de la ficha), si muestra este mismo patch, sigue al equipo
+    const t = mlTarget(), p = cur();
+    if (t.p && p && p.id === t.p.id && k !== null) knobLive(k, v, false);
+  }
+  // al devolver el equipo a una toma o a lo guardado desde el panel, la mesa también
+  if (src === 'tool' && k === null) { const t = mlTarget(), p = cur(), st = mlState(t); if (t.p && p && st && p.id === t.p.id) st.live.forEach((x, i) => knobLive(i, x, false)); }
+  if (ML.open) mlPaint();
+}
+function mlOnProgram(synth) { if (synth === mlSynth()) { ML.tc = null; if (ML.open) mlPaint(); } }
+function mlAutoTake() {
+  const t = mlTarget(), st = mlState(t); if (!st || !t.p) return;
+  const r = addTake(mlTakesOf(t), st.live, st.saved, { auto: true });
+  if (r.added) { ML.takes[lib.rootOf(t.p).id] = r.takes; if (ML.open) mlPaint(); }
+}
+// Pone el equipo en estas posiciones (solo los knobs que cambian).
+function mlSend(pos) {
+  const s = S.dev.session, t = mlTarget(), st = mlState(t); if (!s || !st) return;
+  s.setMacros(t.synth, pos.map((v, k) => (v === st.live[k] ? null : v)));
+}
+async function mlSaveTo(asNew) {
+  const t = mlTarget(), st = mlState(t); if (!st || t.status !== 'ok' || !st.moved.length) return;
+  const p = t.p, move = describeMove(st.saved, st.live), pl = withPositions(p.payload, st.live);
+  if (asNew) {
+    const def = `${p.name}`.slice(0, 13) + ' M';
+    const name = await modal('As a new sound', html`<p class="note">A new, independent sound with these macro positions (${move}). «${p.name}» does not change.</p><input class="field" id="mlName" value="${def}" maxlength="16" style="width:100%" aria-label="Name (16 characters)">`,
+      [{ label: 'Cancel', value: null }, { label: 'Create', primary: true, value: (m) => $('#mlName', m).value.trim() || def }]);
+    if (!name) return;
+    const c = await lib.duplicateSound(p, ' M', { payload: pl, name });
+    await lib.noteOp?.(c, `Macros taken from the device: ${move}`);
+    S.rowsKey = ''; toast(`New sound «${c.name}» with the device's macros (${move})`, 4500);
+  } else {
+    const v = await lib.editSound(p, pl, 'macro-positions', `Macros taken from the device: ${move}`);
+    if (t.isFace && S.dev.session) S.dev.session.sent[t.synth] = { payload: v.payload, at: S.dev.session.sent[t.synth]?.at ?? 0 }; // el equipo ya suena así
+    if (S.mtest) delete S.mtest[p.id];
+    S.rowsKey = ''; toast(`Saved in «${v.name}»: ${move}. The original is still kept (Version → Back to the original).`, 5000);
+  }
+  ML.tc = null; ML.ab = null; rerender();
+}
+// Leer del equipo el patch activo: cuál es (si está en la biblioteca) y, si el volcado las trae, sus macros.
+async function mlRead() {
+  const s = S.dev.session; if (!s) return;
+  ML.reading = true; mlPaint();
+  try {
+    const syn = mlSynth(), pl = await s.requestCurrent(syn), pos = positionsOf(pl);
+    // el mismo sonido aunque las macros estén en otro sitio; si hay varios (un «sonido nuevo» con otras
+    // posiciones), el que tenga las posiciones más parecidas a las del equipo
+    const same = (a) => { for (let i = 0; i < 340; i++) if (a[i] !== pl[i] && !(i >= 204 && (i - 204) % 17 === 0 && i < 340)) return false; return true; };
+    let face = null, hit = null, best = 9;
+    for (const f of lib.faces()) for (const a of [f.payload, lib.rootOf(f).payload]) { if (!same(a)) continue; const d = diffKnobs(positionsOf(a), pos).length; if (d < best) { best = d; face = f; hit = a; } }
+    if (!face) { toast('The patch on the device is not in your library: import it in Device → Read active patch', 6000); return; }
+    s.sent[syn] = { payload: hit, at: s.clock() }; // el original o la versión: lo que de verdad tiene el equipo
+    pos.forEach((v, k) => { s.macroPos[syn][k] = v; s.macroSrc[syn][k] = 'dump'; });
+    ML.tc = null; toast(`On the device: «${face.name}»`, 3000);
+  } catch (e) { toast(e.message, 6000); } finally { ML.reading = false; mlPaint(); }
+}
+function mlOpen() { ML.open = true; ML.min = false; ML.dismissed = false; rerender(); }
+
+Object.assign(A, {
+  mlToggle: () => { if (ML.open) { ML.open = false; ML.dismissed = true; } else mlOpen(); rerender(); },
+  mlOpen: () => mlOpen(),
+  mlClose: () => { ML.open = false; ML.dismissed = true; rerender(); },
+  mlMin: () => { ML.min = !ML.min; rerender(); },
+  mlTakeNow: () => {
+    const t = mlTarget(), st = mlState(t); if (!st || !t.p) return;
+    const r = addTake(mlTakesOf(t), st.live, st.saved, { auto: false });
+    if (!r.added) { toast(st.moved.length ? 'That is already the latest take' : 'They are as saved in the patch: turn a macro'); return; }
+    r.added.keep = true; ML.takes[lib.rootOf(t.p).id] = r.takes; ML.sel = r.added.id; toast(`Take T${r.added.n}: ${describeMove(st.saved, r.added.pos)}`, 2500); mlPaint();
+  },
+  mlTake: (el) => { const t = mlTarget(), x = mlTakesOf(t).find((q) => q.id === el.dataset.id); if (!x) return; mlSend(x.pos); ML.sel = x.id; ML.ab = 'take'; mlPaint(); },
+  mlTakeDel: (el) => { const t = mlTarget(), list = mlTakesOf(t), i = list.findIndex((q) => q.id === el.dataset.id); if (i >= 0) list.splice(i, 1); if (ML.sel === el.dataset.id) ML.sel = null; mlPaint(); },
+  mlAB: () => {
+    const t = mlTarget(), st = mlState(t); if (!st || !t.p) return;
+    let x = mlTakesOf(t).find((q) => q.id === ML.sel);
+    if (!x) { const r = addTake(mlTakesOf(t), st.live, st.saved, { auto: false }); x = r.added || mlTakesOf(t).at(-1); if (!x) return; if (r.added) { r.added.keep = true; ML.takes[lib.rootOf(t.p).id] = r.takes; } ML.sel = x.id; }
+    if (ML.ab === 'saved') { mlSend(x.pos); ML.ab = 'take'; } else { mlSend(st.saved); ML.ab = 'saved'; }
+    mlPaint();
+  },
+  mlSaved: () => { const st = mlState(); if (!st) return; mlSend(st.saved); ML.ab = 'saved'; mlPaint(); },
+  mlSave: () => mlSaveTo(false),
+  mlSaveNew: () => mlSaveTo(true),
+  mlRead: () => mlRead(),
+  mlKnob: (el) => { const t = mlTarget(); if (!t.p) return; S.sel = t.p.id; S.view = 'macros'; S.knob = +el.dataset.k; rerender(); },
 });
 
 })();</script>

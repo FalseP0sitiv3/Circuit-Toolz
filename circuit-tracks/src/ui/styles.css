@@ -1074,3 +1074,38 @@ button.stat.w strong{color:var(--warn)}
 .phvs .lt{font:11px var(--fm);color:var(--mute);margin-left:3px}
 .hero > .mlabel .btn{background:transparent;color:var(--paperInk);border-color:rgba(0,0,0,.28)}
 .hero > .mlabel .btn:hover{background:rgba(0,0,0,.06)}
+
+/* v3.13 · Macros en vivo: panel encima del pie, los 8 knobs como están en el Circuit */
+.mlpill{display:inline-flex;align-items:center;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;background:none;color:var(--dim);cursor:pointer;font:600 12.5px var(--fc);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.mlpill:hover{color:var(--tx);border-color:var(--dim)}
+.mlpill.on{color:var(--tx);border-color:var(--o)}
+.mlive{border-top:1px solid var(--line);background:var(--panel);padding:8px 14px 10px;max-height:46vh;overflow:auto}
+.mlive.min{padding-bottom:8px}
+.mlh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mlt{font:700 12px var(--fc);letter-spacing:.12em;text-transform:uppercase;color:var(--tx)}
+.mls{font-size:12.5px;color:var(--dim)} .mls b{color:var(--tx)}
+.mlh .lk{font-size:16px;padding:0 4px}
+.mlauto{display:inline-flex;align-items:center;gap:5px}
+.mlbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:14px;margin-top:8px;align-items:start}
+.mlknobs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.mlk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--raise);color:var(--dim);cursor:pointer;min-width:0;text-align:center}
+.mlk:hover{border-color:var(--line2)}
+.mlk .no{font:600 11px var(--fc);letter-spacing:.08em}
+.mlk .kn{width:44px;height:44px} .mlk .kn svg{width:100%;height:100%}
+.mlk .v{font:600 15px var(--fm);color:var(--tx)}
+.mlk .was{font:11px var(--fm);color:var(--mute)}
+.mlk .fn{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlk .fx{font:11px var(--fm);color:var(--o);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlk.moved{border-color:var(--o)} .mlk.moved .was{color:var(--dim)}
+.mlk.off{opacity:.55}
+.mlside{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mlacts,.mlsave{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mltakes{display:flex;gap:5px;flex-wrap:wrap}
+.mltk{display:inline-flex;flex:none;white-space:nowrap;align-items:center;border:1px solid var(--line2);border-radius:var(--r);background:var(--raise)}
+.mltk > button:first-child{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--dim);padding:3px 4px 3px 7px;cursor:pointer;font-size:12px}
+.mltk b{color:var(--tx);font:600 12px var(--fm)} .mltk small{color:var(--mute);font:10.5px var(--fm)}
+.mltk.sel{border-color:var(--o)} .mltk.sel b{color:var(--o)}
+.mltk .lk{padding:0 6px}
+.mlbars{width:30px;height:12px} .mlbars rect{fill:var(--dim)} .mltk.sel .mlbars rect{fill:var(--o)}
+.mlwarn{color:var(--warn)}
+@media (max-width:1100px){.mlbody{grid-template-columns:minmax(0,1fr)}.mlknobs{grid-template-columns:repeat(4,minmax(0,1fr))}}

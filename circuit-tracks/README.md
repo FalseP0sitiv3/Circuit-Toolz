@@ -13,6 +13,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - One sound, one version: whatever you edit (octave, macros, parameters…) adds up in a single version per sound, the one that plays and gets exported; the original is always kept. Bulk corrections the tool isn't sure about wait as proposals.
 - Every patch plays as if you pressed the Circuit's first pad with it loaded (middle C plus the patch's own keyboard octave), so you can move from one patch to the next and judge them on the same note. **−8va / +8va** change the patch and you hear it straight away; **▼ ▲** (**<** / **Shift <**) move what you play for the whole category, like the Circuit's buttons. The tool tells you when most patches of the same kind sound an octave higher or lower. **Esc** or moving to the next patch cuts the phrase at once.
 - Tags for each kind of patch (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…), suggested from the patch's settings when they can be read there.
+- **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows them, keeps takes you can go back to or A/B against what's saved (only the knobs that change are sent, the loop keeps playing), and saves the positions you like into the patch as its starting point, or as a new sound.
 - **Export** a patch straight away as a .syx (its current version or the original, with its pattern as .mid), or a selection as a .zip.
 - Copy a patch's folder and tags (**Shift V**) and paste them onto the one you're listening to or onto a selection (**V**). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - Nothing is uploaded anywhere: your library lives in your browser (IndexedDB). Patches are only ever sent to the device's RAM, never to its flash. Download backups from *Data*.
@@ -21,13 +22,13 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - `npm test` — core tests (Node 20+)
 - `npm run build` — writes both HTML files to `dist/` and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
 - `node tests/make-fixtures.mjs` — synthetic fixtures in `tests/out`
-- `python3 tests/browser_test.py`, `python3 tests/song_ui.py [file]`, `python3 tests/listen_ui.py [file]`, `python3 tests/phrase_ui.py [file]`, `python3 tests/flows_ui.py tests/out`, `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
+- `python3 tests/browser_test.py`, `python3 tests/song_ui.py [file]`, `python3 tests/listen_ui.py [file]`, `python3 tests/phrase_ui.py [file]`, `python3 tests/livemacros_ui.py [file]`, `python3 tests/flows_ui.py tests/out`, `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
 
 ## Configure for your website
 Edit `src/site.json` and rebuild: brand name, site URL, Ko-fi, GitHub and issues links (empty links are hidden), licence, and the file names used by the language switch.
 
 ## Hardware notes
-Pattern and song recording by MIDI clock and Drum/MIDI track recording over USB follow Novation's Programmer's Reference. If something behaves differently on your unit, please open an issue.
+Pattern and song recording by MIDI clock and Drum/MIDI track recording over USB follow Novation's Programmer's Reference. Live macros need **CC Tx** on (Setup View, pad 28 lit orange; it is on by default). If something behaves differently on your unit, please open an issue.
 
 ## Credits
 Protocol per Novation's Circuit Tracks Programmer's Reference. Fonts: Archivo, Barlow Condensed, JetBrains Mono (SIL OFL, see `licenses/`).

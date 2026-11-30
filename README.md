@@ -14,7 +14,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.9 · Tracks 3.12 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.9 · Tracks 3.13 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
@@ -23,7 +23,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | **Every sample explained.** A category with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, from the Circuit's first pad, sent only to the unit's RAM. |
 | **One key per sample.** Listen, press a key, and the next one plays. | **The anatomy of a patch.** Its signal flow, and a plain-language recipe read from the bytes. |
 | **A break becomes a kit.** Hits cut from loops, repeated bars removed, slices kept as separate samples. | **Sound Lab.** Mutate a patch, cross two of them, or morph from A to B live on the unit. |
-| **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **One sound, one version.** Your edits add up in a single version, and the original is always kept. |
+| **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
 | **Packs that fit.** 128 pads and 228 seconds always in view, straight to Components or the microSD card. | **Patterns and songs.** Recorded into the sequencer, with the tool as master clock. |
 
 ---
@@ -116,9 +116,12 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 <img src="media/tracks-lab.jpg" width="49%" alt="Sound Lab: eight variations of a patch">
 </p>
 
+![Live macros: the macros turned on the Circuit, with takes to go back to and the positions ready to save into the patch](media/tracks-livemacros.jpg)
+
 - **Anatomy**: the signal flow of every patch; click a block to edit it, and a plain-language recipe generated from the bytes.
 - **Macros**: what each knob moves, turned live on the unit. Templates for all 8 macros.
 - **Sound Lab**: mutate (8 variations per click), cross two patches block by block, or morph from A to B live.
+- **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows every knob and shows what it moves; when you stop turning it keeps a take. Go back to any take or A/B it against what's saved without stopping the loop, then save the positions into the patch as its starting point, or as a new sound.
 - **One sound, one version**: what you edit adds up in a single version per sound (the one that plays and gets exported); the original is always kept and one click takes you back. Nothing is written to the unit's flash.
 
 ![03 · Patterns and songs](media/tracks-section-3.jpg)
@@ -191,12 +194,12 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 **Circuit Tracks · Patch Library / Editor**
 
 - **Cada patch, en tu equipo:** lo escuchas en la Tracks (solo en la RAM) con una frase de prueba adecuada, desde el primer pad del Circuit con ese patch, viendo qué notas suenan, y decides con una tecla. −8va / +8va se oyen al momento. Etiquetas según el tipo de patch y exportar un patch con un clic.
-- **La anatomía del patch:** el recorrido de la señal y una receta en lenguaje claro sacada de los bytes; macros en directo con plantillas.
+- **La anatomía del patch:** el recorrido de la señal y una receta en lenguaje claro sacada de los bytes; macros en directo con plantillas, y **Macros en vivo**: giras las macros en el Circuit con el bucle sonando y guardas esa posición en el patch.
 - **Laboratorio de sonido:** mutar, cruzar dos patches o mezclar de A a B en directo.
 - **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada toca la memoria del equipo.
 - **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro, y packs de 128 para Components.
 
-**Versiones:** Rhythm 2.9 · Tracks 3.12 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 2.9 · Tracks 3.13 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

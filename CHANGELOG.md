@@ -34,6 +34,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 3.13 · 30 Nov 2026
+
+![Circuit Tools · What's new · Tracks, version 3.13](media/tracks-whats-new-3.13.jpg)
+
+- **Live macros.** With a loop playing (a pattern, the test phrase on repeat or the Circuit's own sequencer), turn the macros on the Circuit itself. The tool follows every knob (CC 80–87, with CC Tx on), shows its saved position and what it moves, and opens on its own the first time you turn one.
+- **Takes and A/B.** When you stop turning, it keeps a take; "Take" keeps one by hand. Go back to any take, A/B it against what's saved or return to the saved positions: only the knobs that change are sent, so the loop keeps playing.
+- **Save them into the patch.** The positions on the unit become the patch's starting positions, in its version (the original is kept), or a new sound. If you pick another patch on the Circuit, the tool notices and can read which one it is.
+
 ### 3.12 · 30 Nov 2026
 
 ![Circuit Tools · What's new · Tracks, version 3.12](media/tracks-whats-new-3.12.jpg)

@@ -24,6 +24,10 @@ export class CircuitSession {
     this.timer = opts.timer === undefined ? (fn, ms) => setTimeout(fn, ms) : opts.timer;
     this.q = []; this.sounding = new Map(); this.sentUntil = -Infinity; this.pumping = false;
     this.ticks = []; this.running = false; this.macroPos = [new Array(8).fill(null), new Array(8).fill(null)]; this.capture = null;
+    // v3.13 · Macros en vivo: qué carga tiene cada synth (la última que mandó la herramienta; pgm si se cambió de
+    // patch en el equipo) y de dónde salió cada posición de macro ('patch' al cargarlo, 'device' al girar en el
+    // Circuit, 'tool' si la manda la herramienta).
+    this.sent = [null, null]; this.macroSrc = [new Array(8).fill(null), new Array(8).fill(null)]; this.macroCCs = 0;
     if (input) {
       this.listener = (e) => this.onMessage(e.data, e.timeStamp || this.clock());
       if (input.addEventListener) input.addEventListener('midimessage', this.listener); else input.onmidimessage = this.listener;
@@ -103,12 +107,30 @@ export class CircuitSession {
     return t;
   }
   // Sustituye el patch en RAM (no escribe en flash). Devuelve el instante en que se envía.
-  sendPatch(payload, synth = 0, notBefore = 0) { return this.sysex(buildReplaceCurrent(payload, synth, 0x64), notBefore); }
+  // v3.13: anota qué carga tiene el synth y que sus macros vuelven a las posiciones guardadas en ella.
+  sendPatch(payload, synth = 0, notBefore = 0) {
+    const t = this.sysex(buildReplaceCurrent(payload, synth, 0x64), notBefore);
+    if (synth === 0 || synth === 1) {
+      this.sent[synth] = { payload, at: t };
+      for (let k = 0; k < 8; k++) { this.macroPos[synth][k] = payload[204 + 17 * k]; this.macroSrc[synth][k] = 'patch'; }
+      this.onMacro?.(synth, null, null, 'patch');
+    }
+    return t;
+  }
+  // v3.13: pone las macros del equipo en estas posiciones (null = esa no se toca), al momento, sin volver a cargar el patch.
+  setMacros(synth, values) {
+    values.forEach((v, k) => { if (v === null || v === undefined) return; this.raw([0xB0 | this.channels[synth], 80 + k, Math.max(0, Math.min(127, v | 0))]); this.macroPos[synth][k] = v; this.macroSrc[synth][k] = 'tool'; });
+    this.onMacro?.(synth, null, null, 'tool');
+  }
   note(synth, note, vel, at, dur) {
     const ch = this.channels[synth];
     this.put([0x90 | ch, note & 127, vel & 127], at); this.put([0x80 | ch, note & 127, 0], (at ?? this.clock()) + dur);
   }
-  cc(synth, num, value, at, final = false) { this.put([0xB0 | this.channels[synth], num, Math.max(0, Math.min(127, value | 0))], at, final); }
+  cc(synth, num, value, at, final = false) {
+    this.put([0xB0 | this.channels[synth], num, Math.max(0, Math.min(127, value | 0))], at, final);
+    // un giro en la mesa de macros (sin marca de tiempo): el equipo queda ahí (v3.13)
+    if (at === undefined && num >= 80 && num <= 87 && (synth === 0 || synth === 1)) { this.macroPos[synth][num - 80] = Math.max(0, Math.min(127, value | 0)); this.macroSrc[synth][num - 80] = 'tool'; this.onMacro?.(synth, num - 80, value, 'tool'); }
+  }
   stopAll() {
     try { this.out?.clear?.(); } catch { /* algunas implementaciones no tienen clear */ }
     this.silence();
@@ -156,7 +178,9 @@ export class CircuitSession {
     if (st === 0xFC) { this.running = false; this.onTransport?.(false); return; }
     if (st !== 0xF0) {
       const type = st & 0xF0, ch = st & 0x0F;
-      if (type === 0xB0 && data[1] >= 80 && data[1] <= 87) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.macroPos[synth][data[1] - 80] = data[2]; this.onMacro?.(synth, data[1] - 80, data[2]); } }
+      if (type === 0xB0 && data[1] >= 80 && data[1] <= 87) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.macroPos[synth][data[1] - 80] = data[2]; this.macroSrc[synth][data[1] - 80] = 'device'; this.macroCCs++; this.onMacro?.(synth, data[1] - 80, data[2], 'device'); } }
+      // v3.13: se ha elegido otro patch en el equipo (PGM Tx): ya no es el que mandó la herramienta
+      if (type === 0xC0) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.sent[synth] = { pgm: data[1], at }; this.onProgram?.(synth, data[1]); } }
       if (this.capture && (type === 0x90 || type === 0x80)) this.capture.events.push({ at, on: type === 0x90 && data[2] > 0, n: data[1], v: data[2], ch });
       return;
     }

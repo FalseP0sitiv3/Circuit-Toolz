@@ -179,3 +179,41 @@ test('MIDI · envío justo a tiempo: parar o pasar al siguiente corta de verdad 
   const s2 = new CircuitSession(out, null, () => t); const k = sent.length; s2.playPhrase(PHRASES.bass, 0, { start: t });
   assert.equal(sent.length - k, PHRASES.bass.notes.length * 2);
 });
+
+test('v3.13 · Macros en vivo: la sesión sabe qué patch hay y dónde están sus macros', async () => {
+  const { positionsOf, withPositions, diffKnobs, addTake, describeMove } = await import('../src/core/livemacros.js');
+  let t = 0; const sent = [], listeners = [];
+  const out = { send: (d) => sent.push(Array.from(d)) }, inp = { addEventListener: (_, f) => listeners.push(f) };
+  const s = new CircuitSession(out, inp, () => t, [0, 1]);
+  const ev = []; s.onMacro = (...a) => ev.push(a); s.onProgram = (...a) => ev.push(['pgm', ...a]);
+  const pl = new Uint8Array(340); for (let k = 0; k < 8; k++) pl[204 + 17 * k] = 10 * k;
+  s.sendPatch(pl, 0);
+  assert.equal(s.sent[0].payload, pl, 'anota la carga que tiene Synth 1');
+  assert.deepEqual(s.macroPos[0], positionsOf(pl), 'al cargar el patch, las macros vuelven a lo guardado');
+  assert.deepEqual(ev.at(-1), [0, null, null, 'patch']);
+  // girar M3 en el equipo: llega CC 82 por el canal 1
+  listeners.forEach((f) => f({ data: new Uint8Array([0xB0, 82, 99]), timeStamp: 5 }));
+  assert.equal(s.macroPos[0][2], 99); assert.equal(s.macroSrc[0][2], 'device'); assert.deepEqual(ev.at(-1), [0, 2, 99, 'device']);
+  listeners.forEach((f) => f({ data: new Uint8Array([0xB1, 80, 7]) }));
+  assert.equal(s.macroPos[1][0], 7, 'Synth 2 por su canal');
+  // la herramienta las pone en su sitio sin recargar el patch
+  const n0 = sent.length; s.setMacros(0, [null, 64, null, null, null, null, null, 0]);
+  assert.deepEqual(sent.slice(n0), [[0xB0, 81, 64], [0xB0, 87, 0]], 'solo los CC de las que cambian');
+  assert.equal(s.macroSrc[0][1], 'tool');
+  s.cc(0, 83, 50); assert.equal(s.macroPos[0][3], 50, 'un giro de la mesa de macros también');
+  s.cc(0, 84, 5, 100); assert.equal(s.macroPos[0][4], 40, 'lo programado (barridos) no cuenta como posición');
+  // cambiar de patch en el equipo
+  listeners.forEach((f) => f({ data: new Uint8Array([0xC0, 12]) }));
+  assert.equal(s.sent[0].pgm, 12); assert.deepEqual(ev.at(-1), ['pgm', 0, 12]);
+  // posiciones y tomas
+  const pos = positionsOf(pl); assert.deepEqual(diffKnobs(pos, [0, 10, 99, 30, 40, 50, 60, 70]), [2]);
+  const w = withPositions(pl, [null, null, 99]); assert.equal(w[204 + 34], 99); assert.equal(w[204], 0); assert.notEqual(w, pl);
+  assert.equal(describeMove(pos, [0, 10, 99, 30, 40, 50, 60, 0]), 'M3 20→99 · M8 70→0');
+  let r = addTake([], pos, pos); assert.equal(r.added, null, 'igual que lo guardado: no es una toma');
+  r = addTake([], [0, 10, 99, null, 40, 50, 60, 70], pos, { auto: true, at: 1 }); assert.equal(r.takes.length, 1); assert.equal(r.added.pos[3], 30, 'lo que no se sabe, lo guardado');
+  assert.equal(addTake(r.takes, [0, 10, 99, 30, 40, 50, 60, 70], pos).added, null, 'no repite la última');
+  let takes = r.takes; for (let i = 0; i < 10; i++) takes = addTake(takes, [i, 10, 20, 30, 40, 50, 60, 70], pos, { at: 2 + i }).takes;
+  assert.equal(takes.length, 8, 'como mucho 8');
+  takes[0].keep = true; takes = addTake(takes, [0, 0, 0, 0, 0, 0, 0, 0], pos, { at: 99 }).takes;
+  assert.ok(takes[0].keep && takes.length === 8, 'las marcadas no se pierden');
+});

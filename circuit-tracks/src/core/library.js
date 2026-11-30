@@ -9,7 +9,7 @@ import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.12.0';
+export const APP_VERSION = '3.13.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -190,9 +190,10 @@ export class Library {
     await this.deletePatches(chain); return root;
   }
   // Duplicar: un sonido nuevo e independiente (otra fila, sus propias carpetas y su propio nombre).
-  async duplicateSound(p, suffix = ' 2') {
-    const src = this.currentVersion(this.rootOf(p)), pl = new Uint8Array(src.payload);
-    const nm = (readName(pl).name || src.name || 'Patch').slice(0, 16 - suffix.length) + suffix; pl.set(encodeName(nm), 0);
+  // payload (v3.13): la copia con otra carga (p. ej. las macros tomadas del equipo); name: su nombre (16 caracteres).
+  async duplicateSound(p, suffix = ' 2', { payload = null, name = null } = {}) {
+    const src = this.currentVersion(this.rootOf(p)), pl = new Uint8Array(payload || src.payload);
+    const nm = name ? String(name).slice(0, 16) : (readName(pl).name || src.name || 'Patch').slice(0, 16 - suffix.length) + suffix; pl.set(encodeName(nm), 0);
     const c = await this.createVariant(src.id, pl, 'copy', `Copia de «${src.name}»`, '');
     c.parentId = null; c.copyOf = this.rootOf(p).id; c.rootId = c.id; c.meta.adopted = false; delete c.meta.quickOct;
     await this.store.putMany('patches', [c]); this.emit(); return c;

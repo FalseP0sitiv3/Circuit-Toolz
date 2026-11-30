@@ -256,7 +256,7 @@ export const PHRASES = {
   keys: { label: 'Acordes en negras', base: 60, notes: [[0, 3, 7], [0, 3, 7], [-2, 2, 5], [-4, 0, 3]].flatMap((ch, i) => ch.map((n) => ({ t: i * 4, n, d: 3, v: 95 }))), tail: 1500 },
   perc: { label: 'Golpes', base: 48, notes: seq([0, null, null, null, 0, null, 12, null, 0, null, null, null, 0, 0, null, null], 1, 120), tail: 500 },
   long: { label: 'Nota larga (FX / drone)', base: 48, notes: [{ t: 0, n: 0, d: 24, v: 100 }], tail: 3000 },
-  test: { label: 'Nota de medición (C3, 1,5 s)', base: 48, notes: [{ t: 0, n: 0, d: 6, v: 100 }], tail: 1500 }
+  test: { label: 'Nota sola: el primer pad (1,5 s)', base: 60, notes: [{ t: 0, n: 0, d: 6, v: 100 }], tail: 1500 }
 };
 export function phraseFor(category, subtype) {
   if (category === 'bass') return subtype === 'sub' ? 'sub' : subtype === 'acid' ? 'acid' : 'bass';

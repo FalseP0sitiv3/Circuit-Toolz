@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok('Mayús Supr solo marca «Descartar»', E("window.__ctpl.lib.patches.length") == n0 and E(f"window.__ctpl.lib.byId('{first}').meta.review") == 'discard')
     # etiquetas rápidas
     pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(200)
-    cur = E("window.__ctpl.S.queue[window.__ctpl.S.qi]"); qt = E("window.__ctpl.lib.tagPalette.flatMap(g => g.tags)[0]")
+    cur = E("window.__ctpl.S.queue[window.__ctpl.S.qi]"); qt = pg.locator('.qtags [data-act="audTag"]').first.get_attribute('data-t')  # v3.12: las de su tipo de patch van primero
     pg.keyboard.press('Alt+1'); pg.wait_for_timeout(300)
     ok('Alt+1 pone la primera etiqueta rápida', qt in (E(f"window.__ctpl.lib.byId('{cur}').meta.tags") or []), qt)
     ok('Las etiquetas rápidas se ven en Escucha', pg.locator('.qtags .tq').count() == 9)

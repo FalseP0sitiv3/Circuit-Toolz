@@ -238,15 +238,22 @@ test('Biblioteca nueva: borra patches y conserva lo elegido', async () => {
   assert.equal(lib2.patches.length, 1);
 });
 
-test('v3.11 · Dónde suena cada sonido, lo habitual de su grupo y dónde se toca la frase', async () => {
-  const { soundOffset, offsetNorms, normFor, placePhrase, planScope } = await import('../src/core/organize.js');
-  // parámetros: octava de teclado × 12 + semitonos del oscilador que manda
+test('v3.12 · Dónde suena cada sonido con el primer pad y lo habitual de su grupo', async () => {
+  const { soundOffset, offsetNorms, normFor, octaveDev, planScope, PAD_NOTE } = await import('../src/core/organize.js');
+  assert.equal(PAD_NOTE, 60, 'el primer pad en la octava por defecto: Do central');
+  // parámetros: octava de teclado × 12 + semitonos del oscilador que manda (el primer pad la incluye siempre)
   assert.equal(soundOffset({ payload: initPayload('A') }).semis, 0);
-  assert.equal(soundOffset({ payload: initPayload('B', { 35: 63 }) }).semis, -12);
-  assert.equal(soundOffset({ payload: initPayload('B', { 35: 63 }) }, undefined, { ignoreKbd: true }).semis, 0, 'si la octava de teclado no cuenta');
-  // medición: manda si es de ese sonido (110 Hz tocando Do2 = MIDI 48 → La1 = 45 → −3 st)
+  const lowKbd = soundOffset({ payload: initPayload('B', { 35: 62 }) });
+  assert.deepEqual([lowKbd.semis, lowKbd.kbd, lowKbd.engine], [-24, -2, 0], 'teclado −2: el pad toca 2 oct abajo; el motor no mueve la nota MIDI');
+  const yes = soundOffset({ payload: initPayload('B', { 35: 62 }) }, undefined, { kbdMidi: 'yes' });
+  assert.deepEqual([yes.semis, yes.engine], [-24, -24], 'si el Circuit aplica la octava de teclado al MIDI, la pone el motor');
+  assert.deepEqual([soundOffset({ payload: initPayload('C', { 42: 52 }) }).semis, soundOffset({ payload: initPayload('C', { 42: 52 }) }).engine], [-12, -12], 'osciladores: mueven pads y MIDI');
+  // medición: manda si es de ese sonido (110 Hz tocando Do2 = MIDI 48 → La1 = 45 → −3 st que suma el motor)
   const pl = initPayload('M'), rec = { payload: pl, fp: fingerprints(pl), acoustic: { desc: { f0: 110, pitchClarity: 0.9 }, protocol: { note: 48, fp: fingerprints(pl).synth } } };
   assert.deepEqual([soundOffset(rec).semis, soundOffset(rec).source], [-3, 'medido']);
+  const plk = initPayload('K', { 35: 63 }), reck = { payload: plk, fp: fingerprints(plk), acoustic: { desc: { f0: 110, pitchClarity: 0.9 }, protocol: { note: 48, fp: fingerprints(plk).synth } } };
+  assert.equal(soundOffset(reck).semis, -15, 'medido sin la octava de teclado (no mueve el MIDI): el pad suma −12');
+  assert.equal(soundOffset(reck, undefined, { kbdMidi: 'yes' }).semis, -3, 'si el equipo la aplica, la medición ya la lleva');
   const other = initPayload('M', { 42: 52 }); // otro sonido con la medición del primero
   assert.equal(soundOffset({ ...rec, payload: other, fp: fingerprints(other) }).source, 'parámetros', 'medición de otro sonido: no cuenta');
   assert.equal(soundOffset(rec, other).source, 'parámetros', 'otra carga (una propuesta, el B de un A/B): por parámetros');
@@ -258,13 +265,12 @@ test('v3.11 · Dónde suena cada sonido, lo habitual de su grupo y dónde se toc
   assert.equal(normFor(nm, 'lead').source, 'pocos', 'con menos de 3, sin referencia');
   assert.deepEqual(normFor(offsetNorms(it, { targets: { bass: { target: '-24' } } }), 'bass', 'sub'), { norm: -24, n: 7, source: 'objetivo', key: 'bass' });
   assert.equal(normFor(offsetNorms(it, { targets: { bass: { target: 'skip' } } }), 'bass', 'sub').source, 'coleccion', '«No corregir» no es un objetivo');
-  // colocar la frase: solo octavas enteras
-  assert.deepEqual(placePhrase(36, -24, -12, 'fit'), { played: 48, comp: 12, dev: -1, mode: 'fit' });
-  assert.deepEqual(placePhrase(36, -24, -12, 'circuit'), { played: 36, comp: 0, dev: -1, mode: 'circuit' });
-  assert.equal(placePhrase(36, -7, 0).dev, -1, '7 semitonos o más ya es otra octava');
-  assert.equal(placePhrase(36, -5, 0).dev, 0, 'una cuarta no lo es');
-  assert.equal(placePhrase(36, 24, 0).comp, -24);
-  assert.equal(placePhrase(36, 12, null).dev, 0, 'sin referencia no se mueve');
+  // cuántas octavas se aparta (solo informa)
+  assert.equal(octaveDev(-24, -12), -1);
+  assert.equal(octaveDev(-7, 0), -1, '7 semitonos o más ya es otra octava');
+  assert.equal(octaveDev(-5, 0), 0, 'una cuarta no lo es');
+  assert.equal(octaveDev(24, 0), 2);
+  assert.equal(octaveDev(12, null), 0, 'sin referencia, nada');
   // ordenar en disco: también la selección
   const lib = new Library(new MemoryStore()); await lib.load();
   await lib.importInputs(['A', 'B', 'C'].map((n) => ({ name: n + '.syx', path: '', bytes: syx(initPayload(n, { 64: n.charCodeAt(0) })) })));

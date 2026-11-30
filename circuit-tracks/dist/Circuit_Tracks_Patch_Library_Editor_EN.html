@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Tracks · Patch Library / Editor 3.11.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 0c5eab10129392bd -->
+<!-- Circuit Tracks · Patch Library / Editor 3.12.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint ddcd80a26c25c394 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1026,15 +1026,9 @@ button.stat.w strong{color:var(--warn)}
 .propc{border:1px dashed var(--line2);border-radius:6px;padding:7px 9px;margin-top:6px}
 .tidybox{border-left:3px solid var(--warn)}
 
-.phmode{display:inline-flex;margin-top:8px;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
-.phmode button{border:0;background:none;padding:4px 10px;font:600 11.5px var(--fs);color:var(--mute);cursor:pointer}
-.phmode button+button{border-left:1px solid var(--line2)}
-.phmode button.on{background:var(--raise2);color:var(--tx)}
-.phmode button:hover:not(.on){color:var(--dim)}
-.phdev{margin-top:8px;color:var(--warn)}
-.phdev b{color:var(--warn)}
-.phdev .btn{margin-left:6px}
-.phwhy{margin-top:6px}
+.phvs{margin-top:8px}
+.phvs.phdev b:not(.mono){color:var(--warn)}
+.tn.pocta .octq{margin:0}
 .clipf{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 4px}
 .clipk{border:1px solid var(--line2);border-radius:12px;background:none;padding:2px 9px;font-size:12px;color:var(--mute);cursor:pointer}
 .clipk b{font-weight:600}
@@ -1042,6 +1036,18 @@ button.stat.w strong{color:var(--warn)}
 .tagp.clip.off{border-color:var(--line2);opacity:.55}
 .savein{font-size:12px;word-break:break-word}
 .savein b{font-weight:600;color:var(--tx)}
+.pallab{font:600 12.5px var(--fs);color:var(--dim)}
+
+.expo{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px 14px;align-items:start}
+.expo .lbl{font:600 11px var(--fs);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.exopt{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.exopt input{margin-top:3px}
+.exopt > span{display:flex;flex-direction:column;gap:1px}
+.exopt .note{margin:0}
+.hero > .mlabel{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phvs .lt{font:11px var(--fm);color:var(--mute);margin-left:3px}
+.hero > .mlabel .btn{background:transparent;color:var(--paperInk);border-color:rgba(0,0,0,.28)}
+.hero > .mlabel .btn:hover{background:rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -1050,8 +1056,8 @@ button.stat.w strong{color:var(--warn)}
 <script>(() => {
 'use strict';
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Tracks_Patch_Library_Editor.html","en":"Circuit_Tracks_Patch_Library_Editor_EN.html"}};
-const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.11.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"0c5eab10129392bd"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌​​​​​‌‌​​​‌‌​​‌‌​‌​‌​‌‌​​‌​‌​‌‌​​​​‌​‌‌​​​‌​​​‌‌​​​‌​​‌‌​​​​​​‌‌​​​‌​​‌‌​​‌​​​‌‌‌​​‌​​‌‌​​‌‌​​‌‌‌​​‌​​‌‌​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
+const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.12.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"ddcd80a26c25c394"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​‌​​​‌‌​​‌​​​‌‌​​​‌‌​‌‌​​‌​​​​‌‌‌​​​​​‌‌​​​​​‌‌​​​​‌​​‌‌​​‌​​​‌‌​‌‌​​‌‌​​​‌‌​​‌‌​​‌​​​‌‌​‌​‌​‌‌​​​‌‌​​‌‌​​‌‌​​‌‌‌​​‌​​‌‌​‌​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
 // ---- core/params.js ----
 // Mapa técnico del formato de patch de Circuit Tracks (340 bytes).
 // Cada entrada lleva su nivel de evidencia:
@@ -2069,6 +2075,35 @@ const TAG_PALETTE = [
   { name: 'Character', tags: ['Dark', 'Warm', 'Bright', 'Deep', 'Punchy', 'Soft', 'Metallic', 'Hypnotic', 'Aggressive', 'Wide'] },
   { name: 'Use', tags: ['Intro', 'Groove', 'Break', 'Build', 'Drop', 'Live', 'Layer'] }
 ];
+// v3.12 · Etiquetas útiles según el tipo de patch: lo que no dicen la categoría ni la subcarpeta (cómo se toca,
+// cuánto dura, para qué sirve). Cada usuario puede cambiarlas (settings.catTags). TAG_HINTS: rasgos de los ajustes
+// (core/patch.js) que sugieren una etiqueta; salen con borde discontinuo.
+const CAT_TAGS = {
+  bass: ['Mono', 'Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Offbeat'],
+  lead: ['Mono', 'Glide', 'Detuned', 'Resonant', 'Bright', 'Hook', 'Screaming', 'Thin'],
+  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Dirty', 'Chord-friendly'],
+  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Filter mod'],
+  pad: ['Slow attack', 'Long release', 'Lush', 'Cold', 'Movement', 'Static', 'Background'],
+  pluck: ['Tight', 'Ringing', 'Glassy', 'Resonant', 'Arp-friendly', 'Melodic'],
+  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Filter mod'],
+  brass: ['Short', 'Long', 'Bright', 'Soft', 'Detuned'],
+  strings: ['Slow attack', 'Long release', 'Lush', 'Bright', 'Dark'],
+  bell: ['Ringing', 'Tight', 'Metallic', 'Glassy', 'Melodic'],
+  perc: ['Short', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Layer'],
+  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Glitch', 'Ear candy'],
+  drone: ['Movement', 'Static', 'Noisy', 'Tonal', 'Low', 'High', 'Background'],
+  transition: ['Build', 'Drop', 'Long', 'Noisy', 'Pitch sweep'],
+  arp: ['Hypnotic', 'Melodic', 'Short', 'Glide', 'Bright'],
+  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive'],
+};
+const TAG_HINTS = {
+  Mono: ['mono'], Glide: ['glide'], Short: ['short-decay', 'percussive'], Tight: ['short-decay', 'percussive'], Percussive: ['percussive'],
+  Long: ['sustained', 'long-release'], Sustained: ['sustained'], 'Long release': ['long-release'], 'Long tail': ['long-release'], Ringing: ['long-decay'],
+  'Slow attack': ['slow-attack'], Gritty: ['distortion', 'filter-drive'], Dirty: ['distortion', 'filter-drive'], Rumble: ['deep-register'], Low: ['deep-register', 'low-register'], High: ['high-register'],
+  Resonant: ['high-res'], Bright: ['open-filter'], Mellow: ['low-cutoff'], Detuned: ['detuned', 'density'], Lush: ['detuned', 'density', 'chorus'],
+  Movement: ['lfo-mod'], Hypnotic: ['lfo-mod'], 'Filter mod': ['filter-env'], 'Pitch drop': ['pitch-env'], 'Pitch sweep': ['pitch-env'], Noisy: ['noise'], Metallic: ['ringmod'],
+  'One-shot': ['percussive'], 'Chord-friendly': ['poly'],
+};
 const FX_WORDS = { delay: 'Delay', dly: 'Delay', echo: 'Delay', echoes: 'Delay', dub: 'Delay', reverb: 'Reverb', verb: 'Reverb', rev: 'Reverb', hall: 'Reverb', room: 'Reverb', space: 'Reverb', spacey: 'Reverb', spacy: 'Reverb', plate: 'Reverb', chorus: 'Chorus', phaser: 'Phaser', phase: 'Phaser', flanger: 'Phaser', dist: 'Distortion', distortion: 'Distortion', distorted: 'Distortion', fuzz: 'Distortion', crush: 'Distortion', bitcrush: 'Distortion', eq: 'EQ' };
 // Efectos que se pueden leer en el nombre (delay, reverb…) o en el patch (chorus, phaser, distorsión, EQ).
 // Delay y reverb son efectos del proyecto en el Circuit Tracks: en un patch solo pueden venir del nombre.
@@ -2834,7 +2869,7 @@ const PHRASES = {
   keys: { label: 'Chords on quarter notes', base: 60, notes: [[0, 3, 7], [0, 3, 7], [-2, 2, 5], [-4, 0, 3]].flatMap((ch, i) => ch.map((n) => ({ t: i * 4, n, d: 3, v: 95 }))), tail: 1500 },
   perc: { label: 'Hits', base: 48, notes: seq([0, null, null, null, 0, null, 12, null, 0, null, null, null, 0, 0, null, null], 1, 120), tail: 500 },
   long: { label: 'Long note (FX / drone)', base: 48, notes: [{ t: 0, n: 0, d: 24, v: 100 }], tail: 3000 },
-  test: { label: 'Measurement note (C3, 1.5 s)', base: 48, notes: [{ t: 0, n: 0, d: 6, v: 100 }], tail: 1500 }
+  test: { label: 'Single note: the first pad (1.5 s)', base: 60, notes: [{ t: 0, n: 0, d: 6, v: 100 }], tail: 1500 }
 };
 function phraseFor(category, subtype) {
   if (category === 'bass') return subtype === 'sub' ? 'sub' : subtype === 'acid' ? 'acid' : 'bass';
@@ -2873,7 +2908,7 @@ function findCircuitPorts(access) {
 
 
 
-const APP_VERSION = '3.11.0';
+const APP_VERSION = '3.12.0';
 const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -3382,6 +3417,8 @@ class Library {
   wordIndex(list = this.faces()) { const n = new Map(); for (const p of list) for (const w of this.wordsOf(p)) n.set(w, (n.get(w) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
   get tagPalette() { return Array.isArray(this.settings.tagPalette) ? this.settings.tagPalette : TAG_PALETTE; }
+  // v3.12: etiquetas útiles según el tipo de patch (las tuyas, si las has cambiado)
+  catTags(cat) { const u = this.settings.catTags; return cat ? (u && Array.isArray(u[cat]) ? u[cat] : CAT_TAGS[cat] || []) : []; }
   allTags() { const n = new Map(); for (const p of this.faces()) for (const t of p.meta.tags || []) n.set(t, (n.get(t) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
 
   async setCategory(ids, category, subtype = null) {
@@ -4116,13 +4153,15 @@ function registerReport(patches, catOf, category = 'bass', target = null, opts =
   const items = list.map((p) => {
     const r = pitchInfo(p.payload), m = p.acoustic?.desc;
     let measured = null;
-    if (m && !m.silent && m.f0 && p.acoustic.protocol?.note !== undefined && measureFits(p)) { // v3.11: solo si es de este sonido
+    if (m && !m.silent && m.f0 && p.acoustic.protocol?.note !== undefined && measureFits(p)) { // solo si es de este sonido (3.11)
       const st = 12 * Math.log2(m.f0 / 440) + 69 - p.acoustic.protocol.note;
       measured = { f0: m.f0, octaveOffset: m.octaveOffset, semis: Math.round(st), cents: Math.round((st - Math.round(st)) * 100), clarity: m.pitchClarity };
     }
     const reliableMeasure = measured && (measured.clarity ?? 1) > 0.6;
-    const calc = opts.ignoreKbd ? r.osc[r.root] : r.effective;
-    const effective = reliableMeasure ? measured.semis : calc;
+    // v3.12: todo respecto al primer pad (octava de teclado incluida). Lo medido es lo que el motor suma a la nota
+    // que le llega por MIDI: se le suma la octava de teclado salvo que el Circuit ya la aplique a esas notas.
+    const calc = r.effective;
+    const effective = reliableMeasure ? measured.semis + (opts.kbdMidi === 'yes' ? 0 : 12 * r.keyboardOctave) : calc;
     return { id: p.id, effective, calc, source: reliableMeasure ? 'measured' : 'parameters', confidence: reliableMeasure ? 'medida' : r.confidence, reasons: r.reasons, keyboardOctave: r.keyboardOctave, osc: r.osc, root: r.root, interval: r.interval, centsRoot: r.centsRoot, macroPitch: r.macroPitch, measured };
   });
   const counts = new Map(); items.forEach((x) => counts.set(x.effective, (counts.get(x.effective) || 0) + 1));
@@ -4140,27 +4179,35 @@ function registerReport(patches, catOf, category = 'bass', target = null, opts =
     summary: { octave: off.filter((x) => x.problem === 'octave').length, tone: off.filter((x) => x.problem === 'pitch').length, both: off.filter((x) => x.problem === 'octave and pitch').length, doubtful: off.filter((x) => x.confidence === 'doubtful').length, detuned: items.filter((x) => x.detuned).length } };
 }
 
-// ---------- v3.11 · Dónde suena cada sonido y dónde se toca su frase de prueba ----------
-// Semitonos que el patch mueve la nota que recibe. Manda una medición de esa misma carga (f0 clara a una nota
-// conocida: la prueba directa); si no hay, sus parámetros (octava de teclado y semitonos del oscilador que manda).
+// ---------- v3.12 · Dónde suena cada sonido con el primer pad ----------
+// El primer pad del Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
+// (Do3 / C3 en Ableton). Cada patch guarda su octava de teclado (byte 35): «el teclado vuelve a la octava por defecto
+// del patch» (guía de Novation). Con un bajo en −2, el primer pad toca Do1.
+// Lo que suena con el primer pad = 60 + octava de teclado × 12 + semitonos del oscilador que manda.
+// La octava de teclado mueve los pads; si mueve también las notas que llegan por MIDI no lo dice la guía:
+// kbdMidi 'yes' (comprobado: también las mueve) · 'no' o sin comprobar: solo los pads.
+const PAD_NOTE = 60;
+// Semitonos que suena el patch respecto al Do central al pulsar el primer pad (semis), su octava de teclado (kbd) y
+// lo que el motor de sonido suma a una nota que llega por MIDI (engine). Manda una medición de ese mismo sonido (f0
+// clara a una nota conocida); si no, sus parámetros.
 // rec: el registro con la medición (acoustic) · payload: la carga que se va a tocar (por defecto, la del registro).
-// Una medición vale si es de esa carga: desde 3.11 guarda la huella de su sonido (protocol.fp = fp.synth, sin el
-// nombre; library.stampAcoustic se la pone a las de antes cuando cambia la carga).
+// Una medición vale si es de esa carga: guarda la huella de su sonido (protocol.fp = fp.synth, sin el nombre;
+// library.stampAcoustic se la pone a las de antes cuando cambia la carga).
 const measureFits = (rec) => { const a = rec?.acoustic; return !!a && (!a.protocol?.fp || !rec.fp?.synth || a.protocol.fp === rec.fp.synth); };
 function measuredSemis(rec) {
   const a = rec?.acoustic, m = a?.desc;
   if (!measureFits(rec) || !m || m.silent || !m.f0 || a.protocol?.note === undefined || (m.pitchClarity ?? 1) <= 0.6) return null;
   return Math.round(12 * Math.log2(m.f0 / 440) + 69 - a.protocol.note) || 0; // sin −0
 }
-function soundOffset(rec, payload = rec?.payload, { ignoreKbd = false } = {}) {
-  const r = pitchInfo(payload), calc = ignoreKbd ? r.osc[r.root] : r.effective;
-  const ms = payload === rec?.payload ? measuredSemis(rec) : null;
-  if (ms !== null) return { semis: ms, calc, source: 'measured', confidence: 'medida' };
-  return { semis: calc, calc, source: 'parameters', confidence: r.confidence };
+function soundOffset(rec, payload = rec?.payload, { kbdMidi = null } = {}) {
+  const r = pitchInfo(payload), kbd = r.keyboardOctave, kbdOnMidi = kbdMidi === 'yes' ? 12 * kbd : 0;
+  const ms = payload === rec?.payload ? measuredSemis(rec) : null; // lo medido es lo que el motor suma a la nota que le llega
+  if (ms !== null) return { semis: ms - kbdOnMidi + 12 * kbd, engine: ms, kbd, calc: r.effective, source: 'measured', confidence: 'medida' };
+  return { semis: r.effective, engine: r.effective - 12 * kbd + kbdOnMidi, kbd, calc: r.effective, source: 'parameters', confidence: r.confidence };
 }
 const modeOf = (vals) => { const c = new Map(); for (const v of vals) c.set(v, (c.get(v) || 0) + 1); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null; };
-// Lo habitual de cada grupo: la moda de lo que mueven sus sonidos, por categoría y por categoría / subcarpeta.
-// items: [{ cat, sub, semis }] · targets: objetivos de «Octava y tono» ({ bass: { target: '-12' }, 'bass:sub': … }).
+// Lo habitual de cada grupo: la moda de dónde suenan sus sonidos con el primer pad, por categoría y por
+// categoría / subcarpeta. items: [{ cat, sub, semis }] · targets: objetivos de «Octava y tono» ({ bass: { target: '-12' }, 'bass:sub': … }).
 function offsetNorms(items, { targets = {}, min = 3 } = {}) {
   const by = new Map(), add = (k, v) => (by.get(k) || by.set(k, []).get(k)).push(v);
   for (const x of items) { if (!x.cat) continue; add(x.cat, x.semis); if (x.sub) add(x.cat + '/' + x.sub, x.semis); }
@@ -4177,16 +4224,11 @@ function normFor(norms, cat, sub) {
   for (const k of sub ? [cat + '/' + sub, cat] : [cat]) { const g = norms.groups.get(k); if (g && g.n >= norms.min) return { norm: g.norm, n: g.n, source: 'coleccion', key: k }; }
   return { norm: null, n: norms.groups.get(cat)?.n || 0, source: 'pocos', key: cat };
 }
-// Dónde se toca la frase. base: su octava (estilo + la que elegiste para el grupo) · semis: lo que mueve este
-// patch · norm: lo que mueven los de su grupo.
-//  · dev: cuántas octavas se aparta el patch de su grupo (solo octavas enteras: un patch a una quinta no es
-//    «otra octava»; misma regla que «Octava y tono»: 7 semitonos o más).
-//  · 'fit' (en su registro): la frase sube o baja esas octavas y el patch suena donde los de su grupo.
-//  · 'circuit': la misma frase para todo el grupo, como tus patrones en el equipo: el que está fuera suena fuera.
-function placePhrase(base, semis, norm, mode = 'fit') {
-  const d = norm === null || norm === undefined ? 0 : semis - norm, dev = Math.abs(d) >= 7 ? Math.round(d / 12) : 0;
-  const comp = mode === 'fit' ? -dev * 12 : 0;
-  return { played: base + comp, comp, dev, mode };
+// Cuántas octavas se aparta un patch de su grupo. Solo octavas enteras (7 semitonos o más, la regla de «Octava y
+// tono»): un patch a una quinta no es «otra octava». Solo informa: nada se mueve solo.
+function octaveDev(semis, norm) {
+  const d = norm === null || norm === undefined ? 0 : semis - norm;
+  return Math.abs(d) >= 7 ? Math.round(d / 12) : 0;
 }
 
 // Transponer n semitonos. Métodos:
@@ -5253,8 +5295,16 @@ function showKeys() {
   if (document.querySelector('.modal')) return;
   modal('Keyboard shortcuts', html`<div class="keyshelp">${KEYS_HELP.map(([g, l]) => html`<div><h4>${g}</h4><dl>${l.map(([k, d]) => html`<dt>${k.split(' ').map((x) => html`<kbd>${x}</kbd>`)}</dt><dd>${d}</dd>`)}</dl></div>`)}</div>`);
 }
-// Etiquetas rápidas: las 9 primeras de la paleta, con Alt+1…9
-const quickTags = () => lib.tagPalette.flatMap((g) => g.tags).slice(0, 9);
+// Etiquetas rápidas con Alt+1…9 (v3.12): primero las de su tipo de patch (5) y después las de la paleta (sin los
+// efectos, que se detectan solos).
+const catOfP = (p) => { const r = p && lib.rootOf(p); return r ? r.meta.category || lib.info(r).cls.category || null : null; };
+const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Effects').flatMap((g) => g.tags)])].slice(0, 9);
+// Las de su tipo de patch que sugieren sus ajustes (borde discontinuo), con el porqué.
+function catTagHints(p, inf) {
+  const fs = new Map((inf.an.features || []).map((f) => [f.id, f.label])), out = new Map();
+  for (const t of lib.catTags(catOfP(p))) { const id = (TAG_HINTS[t] || []).find((x) => fs.has(x)); if (id) out.set(t, { t, k: 'par', why: fs.get(id) }); }
+  return out;
+}
 function download(name, data, mime = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type: mime });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click();
@@ -5293,10 +5343,10 @@ const phraseObj = (k) => (k && k.startsWith?.('pat:') ? (findPattern(k.slice(4))
 // (testStyle); semilla del sonido (su original), así sus versiones suenan con lo mismo; «Otro» la cambia.
 function autoStyleFor(p) { const g = phraseGroupOf(p); return testStyle(g.cat, g.sub); }
 function autoSeedOf(p) { const r = lib.rootOf(p); let h = 7; for (const ch of String(r.fp?.payload || r.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % 9973) + 1 + (S.autoSeed[r.id] || 0) * 7919; }
-// oct: dónde tocarlo (v3.11: lo decide testPlan, con la octava colocada para este patch); sin él, la de su grupo.
+// oct: dónde tocarlo (v3.12: desde el primer pad con este patch; lo decide testPlan).
 function autoPat(p, oct = null) {
-  const r = lib.rootOf(p), style = autoStyleFor(r), g = phraseGroupOf(r);
-  if (oct === null) oct = testOctave(style, g.cat, g.sub) + phraseShiftOf(g);
+  const r = lib.rootOf(p), style = autoStyleFor(r);
+  if (oct === null) { const P = padOf(r); oct = P.sent - P.key; }
   const key = `${r.id}|${S.autoSeed[r.id] || 0}|${style}|${S.dev.root}|${tempoNow()}|${oct}`;
   if (S.autoCache?.key === key) return S.autoCache.pat;
   const pat = generatePattern({ style, root: S.dev.root || 0, scale: 'minor', steps: 16, tempo: tempoNow(), seed: autoSeedOf(r), octave: oct });
@@ -5316,7 +5366,7 @@ function nnHint(p, compact = false) {
 }
 // Ficha y patch acoplado: la frase de prueba del sonido (la misma que en Escucha).
 function inspPattern(p) { return html`<div class="isec">${testBox(p, 'insp')}</div>`; }
-// El patrón generado tal como suena ahora para este patch (con su octava colocada).
+// El patrón generado tal como suena ahora para este patch (desde su primer pad).
 function heardAutoPat(p) { const tp = testPlan(p, 'auto'); return tp.src === 'gen' ? tp.pat : autoPat(p); }
 async function autoAttach(p) {
   const pt = heardAutoPat(p), name = `${p.name || 'Patch'} · ${STYLES[pt.style]?.label || pt.style}`.slice(0, 60);
@@ -5426,7 +5476,7 @@ function renderActions() {
    <button class="btn" data-act="autoTagModal" ${lib.patches.length ? '' : 'disabled'} title="Accept proposals in bulk">${raw(IC.tag)}Auto tag</button>
    <button class="btn" data-act="detectDups" ${lib.patches.length ? '' : 'disabled'}>${raw(IC.dup)}Duplicates</button>
    <button class="btn" data-act="buildPackModal" ${lib.patches.length ? '' : 'disabled'}>${raw(IC.banks)}Build pack</button>
-   <button class="btn" data-act="exportSyx" ${p ? '' : 'disabled'}>${raw(IC.data)}Export SYX</button>
+   <button class="btn" data-act="expOpen" ${p ? '' : 'disabled'}>${raw(IC.data)}Export…</button>
    <button class="btn" data-act="backup">${raw(IC.cloud)}Backup JSON</button>`;
 }
 // ---------- biblioteca: lista ----------
@@ -5454,7 +5504,7 @@ function renderListPane() {
       <ol class="steps"><li><b>Import your patches</b> — .syx files, a .zip, a whole folder or a .json backup (the v5 one too). Or drag them here.</li><li><b>Listen and decide</b> — each patch plays on the Circuit Tracks (RAM only) and one key sorts it.</li><li><b>Sort them and build packs</b> — your own folders and subfolders, 128-slot packs and full songs.</li></ol>
       <p class="note">Nothing leaves your computer: no accounts, no servers.</p>
       <div class="row2" style="justify-content:center"><button class="btn primary" data-act="import">${raw(IC.imp)}Import files</button><button class="btn" data-act="importDir">Folder</button></div></div>`}</div>
-    <div class="lfoot"><span>${n} of ${lib.faces().length}${selCount ? ` · <b>${selCount}</b> selected` : ''}</span>${selCount ? html`<div class="row2"><button class="btn small" data-act="queueSel">Listen</button><button class="btn small" data-act="bulkAccept">Accept proposals</button><select class="sel" data-act="bulkCat" style="height:27px;font-size:12px"><option value="">Folder…</option>${folderOptions()}</select><button class="btn small" data-act="bulkTags">Tags…</button><button class="btn small" data-act="bulkAutoAttach" title="Attaches each one’s generated pattern">Patterns</button><select class="sel" data-act="bulkOct" style="height:27px;font-size:12px" aria-label="Transpose"><option value="">Octave…</option>${[-24, -12, 12, 24].map((n) => html`<option value="${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</select><select class="sel" data-act="bulkCollection" style="height:27px;font-size:12px"><option value="">Collection…</option>${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="${c.id}">${c.name}</option>`)}<option value="__new">+ New</option></select><button class="btn small" data-act="bulkZip">ZIP</button><button class="btn small danger" data-act="bulkDelete">Delete</button><button class="btn small" data-act="clearSel">✕</button></div>` : html`<span>${S.selMode ? 'Tap to select' : 'Shift+click or «Select» for several'}</span>`}</div></section>`;
+    <div class="lfoot"><span>${n} of ${lib.faces().length}${selCount ? ` · <b>${selCount}</b> selected` : ''}</span>${selCount ? html`<div class="row2"><button class="btn small" data-act="queueSel">Listen</button><button class="btn small" data-act="bulkAccept">Accept proposals</button><select class="sel" data-act="bulkCat" style="height:27px;font-size:12px"><option value="">Folder…</option>${folderOptions()}</select><button class="btn small" data-act="bulkTags">Tags…</button><button class="btn small" data-act="bulkAutoAttach" title="Attaches each one’s generated pattern">Patterns</button><select class="sel" data-act="bulkOct" style="height:27px;font-size:12px" aria-label="Transpose"><option value="">Octave…</option>${[-24, -12, 12, 24].map((n) => html`<option value="${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</select><select class="sel" data-act="bulkCollection" style="height:27px;font-size:12px"><option value="">Collection…</option>${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="${c.id}">${c.name}</option>`)}<option value="__new">+ New</option></select><button class="btn small" data-act="expSel" title="A .zip with the .syx of each one (and its .mid if it has a pattern)">⤓ Export</button><button class="btn small danger" data-act="bulkDelete">Delete</button><button class="btn small" data-act="clearSel">✕</button></div>` : html`<span>${S.selMode ? 'Tap to select' : 'Shift+click or «Select» for several'}</span>`}</div></section>`;
 }
 // Palabras sacadas de los nombres y tus etiquetas, como filtros de un clic (se combinan: todas deben cumplirse)
 function wordsBar() {
@@ -5613,7 +5663,7 @@ function paletteItems(q) {
     add('Patch', 'Open in Patterns', () => A.patOpenFor({ dataset: { id } }));
     for (const [t, l] of EDIT_TABS) add('Edit', `${l} of the patch`, () => A.goEdit({ dataset: { t } }));
     add('Patch', 'Add to pack', () => { S.sel = id; A.addToBank(); });
-    add('Patch', 'Export .syx', () => { S.sel = id; A.exportSyx(); });
+    add('Patch', 'Export…', () => { S.sel = id; exportModal([id]); });
     add('Patch', 'Mark to discard', async () => { await lib.updateMeta([id], { review: 'discard' }, 'Marked to discard'); rerender(); });
     for (const c of CATEGORIES) { add('Folder', `Folder: ${c.label}`, async () => { await lib.setCategory([id], c.id, null); rerender(); }); for (const x of lib.tax[c.id]) add('Folder', `Folder: ${c.label} / ${x.label}`, async () => { await lib.setSubfolder([id], c.id, x.id); rerender(); }); }
     for (const t of [...new Set([...lib.tagPalette.flatMap((g) => g.tags), ...lib.allTags().map(([t]) => t)])]) add('Label', `${inTags.has(t) ? 'Remove' : 'Tag'}: ${t}`, async () => { await lib.addTags([id], [t], inTags.has(t)); rerender(); });
@@ -5665,8 +5715,8 @@ function renderInspector() {
   return html`<aside class="pane insp"><div class="pane-b">
     <div class="label"><div class="k">Patch${lib.changeState(p) === 'adopted' ? ' · edited' : p.copyOf ? ' · copy' : ''} · ${COMPAT_LABEL[cp.status]}</div><h2>${p.name || '(no name)'}</h2>
       <div class="tags">${cat ? html`<span class="${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span>${['Mono', 'Mono AG', 'Poly'][p.payload[32]]}</span>${(m.tags || []).slice(0, 4).map((t) => html`<span>${t}</span>`)}</div>
-      <dl class="meta"><dt>Playing C</dt><dd>${(() => { const so = soundOff(p); return html`${describePitch(so.semis)}${so.source === 'measured' ? ' · measured' : reg.confidence === 'doubtful' ? ' (dudoso)' : ''}`; })()}${reg.keyboardOctave ? ` · kbd. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origin</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
-      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="ib" data-act="exportSyx" title="Export .syx">.syx</button><button class="ib" data-act="addToBank" title="Add to pack">+ Pack</button></div><div class="spec"></div></div>
+      <dl class="meta"><dt>First pad</dt><dd>${(() => { const so = soundOff(p); return html`suena ${noteLbl(PAD_NOTE + (S.dev.root || 0) + so.semis)}${so.source === 'measured' ? ' · measured' : reg.confidence === 'doubtful' ? ' (dudoso)' : ''}`; })()}${reg.keyboardOctave ? ` · kbd. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origin</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
+      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export</button><button class="ib" data-act="addToBank" title="Add to pack">+ Pack</button></div><div class="spec"></div></div>
     ${chgInspector(p)}
     ${inspFolder(p, inf)}
     ${inspTags(p, inf)}
@@ -5706,13 +5756,15 @@ function inspFolder(p, inf) {
     ${S.showEv ? html`<table class="t" style="margin-top:8px">${[...c.evidence].sort((x, y) => (y.pts || y.subPts || 0) - (x.pts || x.subPts || 0)).map((e) => html`<tr><td>${catName(e.cat, e.sub)}</td><td class="note">${e.source}: ${e.why}</td><td class="num">${e.pts || (e.subPts ? '+' + e.subPts : '')}</td></tr>`)}</table><p class="note">${CERTAINTY[c.certainty].help}</p>` : ''}</div>`;
 }
 function inspTags(p, inf) {
-  const m = p.meta, tags = m.tags || [], fx = lib.fxOf(p), pal = lib.tagPalette, inPal = new Set(pal.flatMap((g) => g.tags));
-  const sugMap = new Map(); for (const x of [...fx, ...autoTags(p, inf).filter((x) => x.k !== 'cat')]) if (!sugMap.has(x.t)) sugMap.set(x.t, x);
+  const m = p.meta, tags = m.tags || [], fx = lib.fxOf(p), cat = catOfP(p);
+  // v3.12: primero, las útiles para su tipo de patch («Para Bass»)
+  const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'For ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette], inPal = new Set(pal.flatMap((g) => g.tags));
+  const sugMap = new Map(); for (const x of [...fx, ...catTagHints(p, inf).values(), ...autoTags(p, inf).filter((x) => x.k !== 'cat')]) if (!sugMap.has(x.t)) sugMap.set(x.t, x);
   const sug = [...sugMap.values()].filter((x) => !tags.includes(x.t) && !inPal.has(x.t));
   return html`<div class="isec"><div class="mlabel"><span>Tags</span><span>${tags.length || ''}</span></div>
     <div class="tagbox">${tags.map((t) => html`<span class="tagp">${t}<button data-act="tagDel" data-t="${t}" aria-label="Remove ${t}">×</button></span>`)}<input class="tagin" data-act="tagIn" list="tagList" placeholder="${tags.length ? 'Add…' : 'Type a tag and press Enter'}" aria-label="Add tag"></div>
     <datalist id="tagList">${[...new Set([...lib.allTags().map(([t]) => t), ...inPal, ...DESCRIPTORS])].map((t) => html`<option value="${t}">`)}</datalist>
-    <div class="tagpal">${pal.map((g) => html`<div class="tpg"><span class="tpn">${g.name}</span><span class="tpc">${g.tags.map((t) => { const on = tags.includes(t), hint = sugMap.get(t); const qn = quickTags().indexOf(t); return html`<button class="tq ${on ? 'on' : ''} ${!on && hint ? 'hint' : ''}" data-act="tagToggle" data-t="${t}" aria-pressed="${on}" title="${hint ? hint.why || ({ name: 'From the name', meas: 'Measured', par: 'From the settings', pdesc: 'Character read from the settings', use: 'Use' }[hint.k] || '') : qn >= 0 ? 'Alt+' + (qn + 1) : ''}">${t}${qn >= 0 ? html`<sup>${qn + 1}</sup>` : ''}</button>`; })}</span></div>`)}</div>
+    <div class="tagpal">${pal.map((g) => html`<div class="tpg"><span class="tpn">${g.name}</span><span class="tpc">${g.tags.map((t) => { const on = tags.includes(t), hint = sugMap.get(t); const qn = quickTags(p).indexOf(t); return html`<button class="tq ${on ? 'on' : ''} ${!on && hint ? 'hint' : ''}" data-act="tagToggle" data-t="${t}" aria-pressed="${on}" title="${hint ? hint.why || ({ name: 'From the name', meas: 'Measured', par: 'From the settings', pdesc: 'Character read from the settings', use: 'Use' }[hint.k] || '') : qn >= 0 ? 'Alt+' + (qn + 1) : ''}">${t}${qn >= 0 ? html`<sup>${qn + 1}</sup>` : ''}</button>`; })}</span></div>`)}</div>
     ${sug.length ? html`<div class="chips" style="margin-top:6px">${sug.map((x) => html`<button class="tagc ${x.k}" data-act="addTag" data-t="${x.t}" title="${x.why || { use: 'Use', name: 'From the name', meas: 'Measured', par: 'From the settings', pdesc: 'Character read from the settings' }[x.k] || ''}">+ ${x.t}</button>`)}</div>` : ''}
     ${tagClipHTML()}<p class="note" style="margin-top:4px"><a href="#" data-act="orgFolders" data-c="">Edit quick tags</a> · dashed border: suggested by the name or the patch.</p></div>`;
 }
@@ -5739,7 +5791,7 @@ async function regFixGroups(keys, quiet = false) {
   S.rowsKey = ''; rerender();
   return { created, adopted: adopt.length, groups };
 }
-function revAutoPlay() { if (S.view !== 'organize' || S.regView !== 'review' || !S.dev.session) return; const q = regQueue(), v = q[Math.min(S.revI || 0, q.length - 1)]; if (v) playTest(faceOf(v), proposalApplied(v), { mode: 'circuit' }); }
+function revAutoPlay() { if (S.view !== 'organize' || S.regView !== 'review' || !S.dev.session) return; const q = regQueue(), v = q[Math.min(S.revI || 0, q.length - 1)]; if (v) playTest(faceOf(v), proposalApplied(v)); }
 function measuredMini(p) {
   const a = p.acoustic; if (!a) return html`<p class="note" style="margin-top:8px">No acoustic measurement.${S.dev.session && S.dev.audioId ? html` <a href="#" data-act="measureSel">Measure now</a>` : ''}</p>`;
   const d = a.desc; if (d.silent) return html`<p class="note" style="margin-top:8px">Measurement without signal.</p>`;
@@ -5997,7 +6049,7 @@ function tabIdentity(p, inf) {
     ${f ? html`<dt>SHA-256</dt><dd style="font-family:var(--mono);font-size:11px">${f.sha256.slice(0, 32)}…</dd><dt>Messages</dt><dd>${f.messageCount ?? 1}${f.isBank ? ' · bank of 64' : ''} · nº ${p.msgIndex + 1}</dd>` : ''}
     <dt>Header</dt><dd>${p.header.product === 0x60 ? 'Original Circuit (0x60)' : 'Circuit Tracks (0x64)'} · cmd ${p.header.command} · loc. ${p.header.location}</dd>
     ${p.alsoFoundIn?.length ? html`<dt>Also in</dt><dd>${p.alsoFoundIn.join(' · ')}</dd>` : ''}<dt>Listens</dt><dd>${m.auditions || 0}${m.lastAudition ? ' · last ' + m.lastAudition.slice(0, 10) : ''}</dd></dl>
-    <div class="row2" style="margin-top:8px"><button class="btn small" data-act="exportSyx">Export .syx</button>${f ? html`<button class="btn small" data-act="exportOriginal">Original file</button>` : ''}<button class="btn small" data-act="queueOne">Listening</button><button class="btn small" data-act="duplicate">Duplicate as a new sound</button><button class="btn small danger" data-act="deleteOne">Delete</button></div></div>`;
+    <div class="row2" style="margin-top:8px"><button class="btn small" data-act="expOpen">⤓ Export…</button>${f ? html`<button class="btn small" data-act="exportOriginal">Original file</button>` : ''}<button class="btn small" data-act="queueOne">Listening</button><button class="btn small" data-act="duplicate">Duplicate as a new sound</button><button class="btn small danger" data-act="deleteOne">Delete</button></div></div>`;
 }
 function tabCompat(p) {
   const c = compatOf(p), lv = { ok: ['o', IC.okc], info: ['i', IC.inf], warn: ['w', IC.warn] };
@@ -6355,12 +6407,12 @@ function abPlay(v) {
   const root = lib.rootOf(v), prop = lib.changeState(v) === 'draft';
   const a = prop ? faceOf(v).payload : root.payload, b = prop ? proposalApplied(v) : v.payload;
   s.stopAll();
-  // v3.11: la frase de A para los dos (sin compensar la octava): así se oye lo que cambia. B espera en la cola del
-  // envío y se cancela con Esc (antes seguía sonando).
-  const tp = testPlan(faceOf(v), 'auto', 'circuit', a), opt = (t) => ({ tempo: tempoNow(), root: tp.root, start: t + (S.dev.patchDelay ?? 80) });
+  // Cada uno desde su primer pad (si B cambia la octava de teclado, se oye como en los pads). B espera en la cola del
+  // envío y se cancela con Esc (3.11).
+  const ta = testPlan(faceOf(v), 'auto', a), tb = testPlan(faceOf(v), 'auto', b), opt = (tp, t) => ({ tempo: tempoNow(), root: tp.root, start: t + (S.dev.patchDelay ?? 80) });
   toast(prop ? 'A: as it is → B: with the proposal' : 'A: original → B: your version', 4000);
-  const ra = s.playPhrase(tp.ph, S.dev.synth, opt(s.sendPatch(a, S.dev.synth)));
-  s.playPhrase(tp.ph, S.dev.synth, opt(s.sendPatch(b, S.dev.synth, ra.end)));
+  const ra = s.playPhrase(ta.ph, S.dev.synth, opt(ta, s.sendPatch(a, S.dev.synth)));
+  s.playPhrase(tb.ph, S.dev.synth, opt(tb, s.sendPatch(b, S.dev.synth, ra.end)));
 }
 function renderFull() { return { patterns: viewPatterns, songs: viewSongs, changes: viewChanges, audition: viewAudition, organize: viewOrganize, analyze: viewAnalyze, macros: viewMacroStudio, analyzeOld: viewMap, audit: viewAudit, banks: viewBanks, device: viewDevice, data: viewData }[S.view](); }
 
@@ -6445,7 +6497,11 @@ function orgFolders() {
   <div class="box" style="margin-top:12px"><h3>Quick tags <small>shown as buttons on each patch card</small></h3>
     <div class="palrows">${lib.tagPalette.map((g, i) => html`<div class="palrow"><input class="field" data-act="palName" data-i="${i}" value="${g.name}" aria-label="Group name"><input class="field" data-act="palTags" data-i="${i}" value="${g.tags.join(', ')}" aria-label="Group tags" placeholder="Separated by commas"><button class="lk" data-act="palDel" data-i="${i}">Remove</button></div>`)}</div>
     <div class="row2" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn small" data-act="palAdd">+ Group</button>${Array.isArray(lib.settings.tagPalette) ? html`<button class="btn small" data-act="palReset">Back to the tool’s defaults</button>` : ''}<span class="sp"></span><button class="btn small accent" data-act="fxAutoTag">Tag detected effects</button></div>
-    <p class="note" style="margin-top:6px">Delay and reverb are project effects on the Circuit Tracks, not patch effects: the tool only detects them in the name (delay, dly, echo, verb, hall, space…). Chorus, phaser, distortion and EQ are also read from the patch itself.</p></div>`;
+    <p class="note" style="margin-top:6px">Delay and reverb are project effects on the Circuit Tracks, not patch effects: the tool only detects them in the name (delay, dly, echo, verb, hall, space…). Chorus, phaser, distortion and EQ are also read from the patch itself.</p></div>
+  <div class="box" style="margin-top:12px"><h3>Tags by patch type <small>shown first on the patch card and in Audition, by the patch's category</small></h3>
+    <div class="palrows">${CATEGORIES.filter((c) => CAT_TAGS[c.id] || lib.settings.catTags?.[c.id]).map((c) => html`<div class="palrow"><span class="pallab">${c.label}</span><input class="field" data-act="catTagsIn" data-c="${c.id}" value="${lib.catTags(c.id).join(', ')}" aria-label="Tags for ${c.label}" placeholder="Separated by commas"></div>`)}</div>
+    <div class="row2" style="margin-top:8px;flex-wrap:wrap;gap:6px">${lib.settings.catTags ? html`<button class="btn small" data-act="catTagsReset">Back to the tool’s defaults</button>` : ''}</div>
+    <p class="note" style="margin-top:6px">With a dashed border, the ones the patch's settings suggest (Mono, Glide, Slow attack…).</p></div>`;
 }
 function orgArch() {
   const groups = architectureGroups(lib.faces(), S.archLevel), inG = groups.reduce((n, g) => n + g.size, 0);
@@ -6468,7 +6524,7 @@ function regLive() {
 }
 function regReportFor(k, live = regLive()) {
   const t = regPlanOf(k).target;
-  return registerReport(live, regKeyOf, k, t === undefined || t === null || t === 'skip' || t === '' ? null : +t, { ignoreKbd: kbdMode() === 'no' });
+  return registerReport(live, regKeyOf, k, t === undefined || t === null || t === 'skip' || t === '' ? null : +t, { kbdMidi: kbdMode() }); // v3.12: respecto al primer pad
 }
 function regReport() { return regReportFor(S.regCat); }
 const regModeOf = (k) => regPlanOf(k).mode || 'full';
@@ -6542,10 +6598,11 @@ function orgRegisterDetail() {
   const adoptMode = S.regAdopt || 'smart';
   const sm = rep.summary, live = !!S.dev.session, canVerify = live && S.dev.audioId;
   return html`${regCrumbs(regLabel(S.regCat))}${howTo([['Choose', 'category and target (by default, what\'s usual in your collection).'], ['Audition', '«▶ corrected» plays it on the Circuit without saving anything (RAM only).'], ['Correct', 'each patch in its version (doubtful ones, as a proposal), in this browser\'s library. The original is kept.'], ['Export', 'in Sort on disk, each sound\'s version takes the original\'s place and name. Your files are not touched.']])}
-  <p class="note">Note heard when playing a C: <b>keyboard octave × 12 + semitones of the leading oscillator</b> (the loudest; if they sound similar, the lowest). That way an added fifth doesn't count as «another pitch». If a patch has been measured with the audio input, the measurement wins. The default target is what's most usual in <b>tu</b> collection.</p>
-  <div class="verify ${km !== 'unknown' ? 'ok' : ''}"><div style="flex:1;min-width:260px"><span class="mlabel">Keyboard octave (byte 35) and external MIDI notes</span><div class="note" style="margin-top:3px">${km === 'yes' ? html`<b>Measured on your unit:</b> the patch's keyboard octave also transposes notes arriving over MIDI. It's included in the calculation.` : km === 'no' ? html`<b>Measured on your unit:</b> the keyboard octave only affects the pads; external MIDI notes aren't transposed. It's ignored in the calculation and the correction uses the oscillators.` : html`<b>It's counted in the calculation.</b> The Novation guide documents it as a voice parameter (CC 13), not as the pad octave, which suggests it transposes the sound. ${kbdShare(rep)} If it doesn't affect the notes you send from Ableton, they'll sound higher than the table says. To measure it, “Check with the device” does it in a few seconds with the audio input.`}</div></div>
-    <button class="btn ${km === 'unknown' ? 'accent' : 'small'}" data-act="regVerify" ${canVerify && !S.verifying ? '' : 'disabled'} title="${canVerify ? '' : 'Connect the device and choose an audio input in Device'}">${S.verifying ? 'Measuring…' : km === 'unknown' ? 'Check with the device' : 'Check again'}</button>
-    <select class="field" style="width:auto" data-act="regKbd"><option value="unknown" ${km === 'unknown' ? 'selected' : ''}>Counted (default)</option><option value="yes" ${km === 'yes' ? 'selected' : ''}>Affects external MIDI</option><option value="no" ${km === 'no' ? 'selected' : ''}>Only affects the pads</option></select></div>
+  <p class="note">Where each patch sounds <b>with the Circuit's first pad</b> (middle C, C3 in Ableton): <b>keyboard octave × 12 + semitones of the leading oscillator</b> (the loudest; if they sound similar, the lowest). That way an added fifth doesn't count as «another pitch». If a patch has been measured with the audio input, the measurement wins. The default target is what's most usual in <b>tu</b> collection.</p>
+  <div class="verify ${km !== 'unknown' ? 'ok' : ''}"><div style="flex:1;min-width:260px"><span class="mlabel">Keyboard octave (byte 35) and MIDI notes</span><div class="note" style="margin-top:3px">${km === 'yes' ? html`<b>Checked:</b> the patch's keyboard octave moves the pads and also the notes that arrive over MIDI. The tool sends middle C and the unit applies it.` : km === 'no' ? html`<b>Checked:</b> the keyboard octave only moves the pads. The tool adds it to what it sends, so it sounds like the first pad. It doesn't count for notes already in your patterns: corrections use the oscillators.` : html`<b>Not checked.</b> On the pads it always counts («the keyboard resets to the default octave for the Patch», Novation's guide). The tool adds it to what it sends so it sounds like the first pad. Check it by ear in a moment: if the unit also applied it to MIDI notes, it would sound moved twice.`}</div></div>
+    <button class="btn ${km === 'unknown' ? 'accent' : 'small'}" data-act="kbdEar" ${live ? '' : 'disabled'} title="${live ? 'Two identical notes, with the keyboard octave at 0 and at +1' : 'Connect the device in Device'}">${km === 'unknown' ? 'Check by ear' : 'Check by ear again'}</button>
+    <button class="btn small" data-act="regVerify" ${canVerify && !S.verifying ? '' : 'disabled'} title="${canVerify ? 'Measures it with the audio input' : 'Connect the device and choose an audio input in Device'}">${S.verifying ? 'Measuring…' : 'Measure with the audio input'}</button>
+    <select class="field" style="width:auto" data-act="regKbd"><option value="unknown" ${km === 'unknown' ? 'selected' : ''}>Not checked</option><option value="yes" ${km === 'yes' ? 'selected' : ''}>Also moves MIDI</option><option value="no" ${km === 'no' ? 'selected' : ''}>Only moves the pads</option></select></div>
   <div class="grid3"><label class="lab">Group<select class="field" data-act="regSet" data-k="regCat">${regGroups().map((g) => html`<option value="${g.k}" ${S.regCat === g.k ? 'selected' : ''}>${g.label} (${g.n})</option>`)}</select></label>
     <label class="lab">Target<select class="field" data-act="regPlanSel" data-g="${S.regCat}" data-f="target">${regTargetOpts(rep, regPlanOf(S.regCat).target)}</select></label>
     <label class="lab">What to correct<select class="field" data-act="regPlanSel" data-g="${S.regCat}" data-f="mode"><option value="full" ${regModeOf(S.regCat) === 'full' ? 'selected' : ''}>Octave and pitch (to the exact target)</option><option value="octave" ${regModeOf(S.regCat) === 'octave' ? 'selected' : ''}>Octave only (keeps the pitch)</option></select></label>
@@ -6656,7 +6713,7 @@ function viewAudition() {
   ${live ? html`<div class="banner ok">${raw(IC.okc)}<span>Connected to <b>${S.dev.session.name}</b> · Synth ${S.dev.synth + 1} (channel ${S.dev.channels[S.dev.synth] + 1}) · ${tempoNow()} BPM${S.followClock && S.dev.session.clockTempo() ? ' (device clock)' : ''}${S.dev.audioId ? ' · measurement on' : ''}</span><span style="flex:1"></span><button class="btn small" data-act="view" data-v="device">Settings</button></div>` : html`<div class="banner">${raw(IC.warn)}<span>No device connected: you can still decide, but listening on the Circuit Tracks is the reliable way to classify.</span><button class="btn small primary" data-act="midiConnect">Connect Circuit Tracks</button></div>`}
   <div class="aud">${queueHtml}
   <div class="stage">
-    <div class="hero"><div class="mlabel">${S.qi + 1} / ${S.queue.length} · ${p.folderPath || p.fileName || ''}</div><h2>${p.name}${chgBadge(p)}</h2>
+    <div class="hero"><div class="mlabel"><span>${S.qi + 1} / ${S.queue.length} · ${p.folderPath || p.fileName || ''}</span><button class="btn small" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export…</button></div><h2>${p.name}${chgBadge(p)}</h2>
       <div class="meta"><div class="audfolder"><div class="mlabel"><span>Folder</span><span>${saved ? 'yours · ' + REVIEW[m.review].toLowerCase() : cat ? 'proposed · ' + CERTAINTY[c.certainty].label.toLowerCase() : 'no proposal'}</span></div>
           <div class="row2" style="gap:6px"><select class="sel" data-act="audCatSel" aria-label="Category of the patch that is playing">${cat ? '' : html`<option value="">Choose category…</option>`}${CATEGORIES.map((x) => html`<option value="${x.id}" ${x.id === cat ? 'selected' : ''}>${x.label}${!saved && x.id === c.category ? ' (proposed)' : ''}</option>`)}</select>${!saved && c.category ? html`<button class="btn small primary" data-act="audAccept" title="Accept the proposal and move to the next one">Accept <span class="kbd">ENTER</span></button>` : ''}</div>
           ${subs.length ? html`<div class="subchips" style="margin-top:6px">${subs.map((x) => html`<button class="subc ${saved && m.subtype === x.id ? 'on' : ''} ${propSub === x.id ? 'prop' : ''}" data-act="audSub" data-c="${cat}" data-s="${x.id}" aria-pressed="${saved && m.subtype === x.id}" title="${propSub === x.id ? 'Proposal' : ''}">${x.label}</button>`)}</div>` : ''}
@@ -6673,8 +6730,8 @@ function viewAudition() {
     <div class="box"><h3>Decide <small>key = category and next · Enter = accept the proposal (or confirm yours) · 1–5 rating · F favourite · Del delete · ← → navigate · ? all shortcuts</small></h3>
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
       <div class="row2" style="margin-top:8px"><button class="btn primary" data-act="audAccept" ${c.category || m.category ? '' : 'disabled'}>${m.category ? 'Confirm' : 'Accept proposal'} <span class="kbd">ENTER</span></button><button class="btn" data-act="audReview" data-r="keep">Keep</button><button class="btn" data-act="audReview" data-r="discard" title="Stays in the library but is not exported">Discard <span class="kbd">SHIFT DEL</span></button><button class="btn danger" data-act="audDelete" title="Out of the library (to the bin; Ctrl+Z undoes)">Delete <span class="kbd">DEL</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favourite' : '♡ Favourite'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Next ▶</button><button class="btn" data-act="openSel">Open card</button></div>
-      <div class="row2" style="margin-top:8px">${octBtnsHTML(p)}</div>${tagClipHTML()}
-      <div class="qtags"><span class="mlabel">Quick tags</span>${quickTags().map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}">${t}<sup>${i + 1}</sup></button>`)}</div></div>
+      ${tagClipHTML()}
+      <div class="qtags"><span class="mlabel">Quick tags${catOfP(p) && lib.catTags(catOfP(p)).length ? html` · for ${CAT_LABEL[catOfP(p)]}` : ''}</span>${(() => { const hints = catTagHints(p, inf); return quickTags(p).map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''} ${!(m.tags || []).includes(t) && hints.has(t) ? 'hint' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}${hints.has(t) ? ' · ' + hints.get(t).why : ''}">${t}<sup>${i + 1}</sup></button>`); })()}</div></div>
   </div></div>`;
 }
 // Toca el sonido con su frase de prueba (testPlan, igual en toda la herramienta). payload: otra carga (p. ej. «▶ corregido»).
@@ -7203,8 +7260,7 @@ const A = {
   regKeep: async (el) => { await lib.updateMeta([el.dataset.id], { regKeep: true }, 'Octave: fine as it is'); rerender(); },
   regUnkeep: async (el) => { const ids = lib.faces().filter((p) => p.meta.regKeep && regKeyOf(p) === el.dataset.g).map((p) => p.id); if (ids.length) await lib.updateMeta(ids, { regKeep: false }, 'Octave: analyse again'); rerender(); },
   regTuneChk: (el) => { S.regTune = el.checked; rerender(); },
-  // v3.11: original y corregido con la misma frase, sin colocar la octava (si no, la corrección no se oiría)
-  revPlay: (el) => { const q = regQueue(), v = q[Math.min(S.revI || 0, q.length - 1)]; if (!v) return; playTest(faceOf(v), el.dataset.w === 'o' ? null : proposalApplied(v), { mode: 'circuit' }); },
+  revPlay: (el) => { const q = regQueue(), v = q[Math.min(S.revI || 0, q.length - 1)]; if (!v) return; playTest(faceOf(v), el.dataset.w === 'o' ? null : proposalApplied(v)); },
   revOk: async () => { const v = regQueue()[Math.min(S.revI || 0, regQueue().length - 1)]; if (!v) return; await lib.adoptVariants([v.id], true); rerender(); revAutoPlay(); },
   revDrop: async () => { const v = regQueue()[Math.min(S.revI || 0, regQueue().length - 1)]; if (!v) return; await lib.deletePatches([v.id]); S.rowsKey = ''; rerender(); revAutoPlay(); },
   revKeep: async () => { const v = regQueue()[Math.min(S.revI || 0, regQueue().length - 1)]; if (!v) return; await lib.updateMeta([lib.rootOf(v).id], { regKeep: true }, 'Octave: fine as it is'); await lib.deletePatches([v.id], true); S.rowsKey = ''; rerender(); revAutoPlay(); },
@@ -7329,6 +7385,7 @@ const A = {
   palAdd: async () => { const pal = structuredClone(lib.tagPalette); pal.push({ name: 'New group', tags: [] }); await lib.setSetting('tagPalette', pal); rerender(); },
   palDel: async (el) => { const pal = structuredClone(lib.tagPalette); pal.splice(+el.dataset.i, 1); await lib.setSetting('tagPalette', pal); rerender(); },
   palReset: async () => { await lib.setSetting('tagPalette', null); rerender(); },
+  catTagsReset: async () => { await lib.setSetting('catTags', null); rerender(); },
   setSub: async (el) => { const p = cur(), c = el.dataset.c, sb = el.dataset.s; if (!p) return; const on = p.meta.category === c && p.meta.subtype === sb; await lib.setSubfolder([p.id], c, on ? null : sb); rerender(); },
   subNew: (el) => { S.subNew = el.dataset.c; rerender(); $('.subnew')?.focus(); },
   tagDel: async (el) => { await lib.addTags([S.sel], [el.dataset.t], true); rerender(); $('.tagin')?.focus(); },
@@ -7342,9 +7399,7 @@ const A = {
   },
   autoNext: () => { const p = cur(); if (!p) return; const r = lib.rootOf(p); S.autoSeed[r.id] = (S.autoSeed[r.id] || 0) + 1; rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); },
   phOct: (el) => shiftPhrase(cur(), +el.dataset.d),
-  // v3.11: cómo se coloca la octava de la frase (para toda la herramienta) y arreglar el patch que se aparta
-  phMode: async (el) => { const m = el.dataset.m === 'circuit' ? 'circuit' : 'fit'; await lib.setSetting('phraseMode', m); rerender(); toast(m === 'fit' ? 'In its register: every patch sounds where the rest of its group does' : 'As on the Circuit: its group\'s phrase; a patch out of octave sounds out', 3500); if (S.dev.session && S.playing) audPlay(cur()); },
-  phFix: (el) => quickOctave(lib.byId(el.dataset.id) || cur(), +el.dataset.n),
+  kbdEar: () => kbdEarModal(),
   autoAttach: async () => { const p = cur(); if (!p || patternOf(p)) return; const r = await autoAttach(p); toast(`Pattern attached to “${p.name}”. It’s in Patterns if you want to edit it.`); rerender(); return r; },
   autoDetach: async () => { const p = cur(); if (!p?.meta.patternId) return; await lib.updateMeta([p.id], { patternId: null }, `Pattern removed from ${p.name}`); rerender(); },
   autoOpen: () => { const p = cur(); if (!p) return; const pt = heardAutoPat(p); S.patMode = 'synth'; S.pat = { ...pt }; S.patOpts = { ...DEFAULTS, style: pt.style, root: pt.root, scale: pt.scale, steps: pt.steps, tempo: pt.tempo, seed: autoSeedOf(p) }; S.patId = null; S.view = 'patterns'; rerender(); },
@@ -7524,6 +7579,7 @@ function bindGlobal() {
     if (act === 'devCh2') { const k = el.dataset.k; if (k === 'dr') S.dev.chDrum = +el.value; else { S.dev.chMidi = [...(S.dev.chMidi || [2, 3])]; S.dev.chMidi[+k.slice(1)] = +el.value; } await saveSettings(); rerender(); return; }
     if (act === 'devSet') { const k = el.dataset.k; S.dev[k] = ['synth', 'tempo', 'root', 'measureNote', 'patchDelay'].includes(k) ? +el.value : el.value; if (k === 'outId' || k === 'inId') openSession(); await saveSettings(); rerender(); return; }
     if (act === 'reanOpt') { S.reanOpt = { ...S.reanOpt, [el.dataset.k]: el.checked }; rerender(); return; }
+    if (act === 'catTagsIn') { const m = { ...(lib.settings.catTags || {}) }; m[el.dataset.c] = [...new Set(el.value.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 16); await lib.setSetting('catTags', m); rerender(); return; }
     if (act === 'palName' || act === 'palTags') { const pal = structuredClone(lib.tagPalette), g = pal[+el.dataset.i]; if (act === 'palName') g.name = el.value.trim() || g.name; else g.tags = [...new Set(el.value.split(',').map((x) => x.trim()).filter(Boolean))]; await lib.setSetting('tagPalette', pal); rerender(); return; }
     if (act === 'fRename') { await lib.renameSubfolder(el.dataset.c, el.dataset.s, el.value); rerender(); return; }
     if (act === 'fAdd' && el.value.trim()) { await lib.addSubfolder(el.dataset.c, el.value); rerender(); $('[data-act="fAdd"]')?.focus(); return; }
@@ -7610,7 +7666,7 @@ async function walk(entry, path, out) {
   do { batch = await new Promise((res) => reader.readEntries(res, () => res([]))); for (const e of batch) await walk(e, path ? path + '/' + entry.name : entry.name, out); } while (batch.length);
 }
 window.addEventListener('DOMContentLoaded', () => { init().catch((e) => { document.body.innerHTML = '<pre style="color:#fff;padding:20px">Startup error: ' + esc(e.message) + '</pre>'; }); });
-window.__ctpl = { origin: __ORIGIN__, get lib() { return lib; }, S, A, planMid, get songTl() { return sgTl(); }, testPlan: (id, sel, mode) => { const p = lib.byId(id); return p && testPlan(p, sel, mode); }, currentPlan, diskPathOf: (id) => diskPathOf(lib.byId(id)) };
+window.__ctpl = { origin: __ORIGIN__, get lib() { return lib; }, S, A, planMid, get songTl() { return sgTl(); }, testPlan: (id, sel) => { const p = lib.byId(id); return p && testPlan(p, sel); }, currentPlan, diskPathOf: (id) => diskPathOf(lib.byId(id)) };
 
 // ---- ui/song_ui.js ----
 // Circuit Tracks · sección Canciones (v2.7). Se empaqueta después de app.js, en el mismo ámbito.
@@ -8324,8 +8380,7 @@ async function quickOctave(p0, n) {
   if (S.dev.session) quickPlay(root, faceOf(root).payload);
   toast(now.id === root.id && root.kind !== 'variant' ? `«${root.name}” sounds like the original again` : `«${root.name}»: ${fmtSemis(total / 12)} oct from the original${t.problems?.length ? ' · ' + t.problems[0] : ''}`, 4000);
 }
-// v3.11: la frase de su grupo sin colocar la octava, para que se oiga lo que ha cambiado
-function quickPlay(p, payload) { playTest(p, payload, { mode: 'circuit' }); }
+function quickPlay(p, payload) { playTest(p, payload); }
 
 // ---------- portapapeles (v3.11: también la carpeta, como en la herramienta de la Rhythm 2.5) ----------
 // Copia la carpeta (categoría y subcarpeta: la tuya o, si no hay, la propuesta que ves en la ficha) y las etiquetas
@@ -8426,33 +8481,36 @@ Object.assign(A, {
 //    (octava de teclado y osciladores): «suena Do0, el patch baja 12 st».
 //  · La octava de la frase se cambia ahí mismo (◀ ▶, teclas < y >) sin tocar el patch y se recuerda por
 //    categoría / subcarpeta. Con un patrón adjunto, ◀ ▶ mueven el propio patrón (es lo que se exporta como .mid).
-// v3.11 · la octava se coloca sola (core/organize.js · soundOffset, offsetNorms, normFor, placePhrase).
-//  · Cada sonido se compara con lo habitual de su grupo (categoría / subcarpeta): la moda de lo que mueven los
-//    demás, o el objetivo de «Octava y tono» si lo fijaste. Se cuenta en octavas enteras.
-//  · «En su registro» (por defecto): la frase sube o baja esas octavas y cada patch suena donde los de su grupo.
-//    «Como en el Circuit»: la frase de su grupo para todos; el que está fuera de octava se oye fuera.
-//  · El recuadro avisa de lo que se aparta («1 oct más grave que tus Bajos») y lo arregla con un clic (octava
-//    rápida). Al comparar octavas (A/B, revisión, −8va / +8va) se toca tal cual, para que se oiga el cambio.
-//  · Los patrones (adjunto o elegido) y las frases capturadas se tocan con sus notas: son música, no una prueba.
+// v3.11 colocaba sola la octava de la frase según lo habitual del grupo. Se quitó en 3.12: al subir un patch una
+// octava, la frase bajaba otra y el cambio no se oía.
+// v3.12 · cada patch suena como al pulsar el primer pad del Circuit con ese patch cargado (core/organize.js · PAD_NOTE,
+// soundOffset). El primer pad es el Do central (MIDI 60, Do3 / C3 en Ableton) más la octava de teclado del patch.
+//  · −8va / +8va cambian el patch y se oyen siempre. ▼ ▲ (teclas < y Mayús <) suben o bajan lo que tocas para toda
+//    la categoría, como los botones del Circuit; no cambian el patch.
+//  · Si la mayoría de los patches de su grupo suenan en otra octava con el primer pad, se dice; nada se mueve solo.
+//  · La octava de teclado mueve los pads del Circuit. Si mueve también las notas que llegan por MIDI se comprueba de
+//    oído (kbdMidi): si sí, se manda el Do central y la octava la pone el equipo; si no o sin comprobar, se manda ya movida.
+//  · Los patrones (adjunto o elegido) y las frases capturadas se tocan con sus notas, como el secuenciador.
 //  · Repetir: la frase vuelve a empezar hasta Esc o hasta pasar a otro patch (el envío justo a tiempo lo corta).
 
-// Grupo (categoría / subcarpeta, la tuya o la propuesta) cuya octava de frase se recuerda.
+// Grupo del patch (categoría / subcarpeta, la tuya o la propuesta): elige el estilo de la frase y con qué se compara.
 function phraseGroupOf(p) {
   // tu carpeta; si no tienes subcarpeta y la propuesta es de tu misma categoría, su subcarpeta (afina el estilo de la frase)
   const r = lib.rootOf(p), inf = lib.info(r), saved = !!r.meta.category, cat = r.meta.category || inf.cls.category || null;
   const sub = (saved ? r.meta.subtype || (inf.cls.category === cat ? inf.cls.subtype : null) : inf.cls.subtype) || null;
-  return { cat, sub, key: cat ? cat + (sub ? '/' + sub : '') : '', label: cat ? catName(cat, sub) : 'patches without a category' };
+  return { cat, sub, key: cat ? cat + (sub ? '/' + sub : '') : '', label: cat ? catName(cat, sub) : 'patches without a category', catLabel: cat ? catName(cat, null) : 'patches without a category' };
 }
-function phraseShiftOf(g) { const m = lib.settings.phraseOct || {}; return m[g.key] ?? (g.sub ? m[g.cat] : undefined) ?? 0; }
-async function setPhraseShift(g, v) { const m = { ...(lib.settings.phraseOct || {}) }; m[g.key] = Math.max(-36, Math.min(36, v)); await lib.setSetting('phraseOct', m); }
-const phraseMode = () => (lib.settings.phraseMode === 'circuit' ? 'circuit' : 'fit');
-// Cuánto mueve el patch la nota que recibe: medido (si la medición es de esa carga) o por sus parámetros.
+// ▼ ▲: octavas que subes o bajas lo que tocas, para toda la categoría (como los botones del Circuit). v3.12: por
+// categoría (antes también por subcarpeta: esas se ignoran, para que todos los bajos se comparen con la misma nota).
+function phraseShiftOf(g) { return (lib.settings.padOct || {})[g.cat || '-'] || 0; }
+async function setPhraseShift(g, v) { const m = { ...(lib.settings.padOct || {}) }; m[g.cat || '-'] = Math.max(-4, Math.min(4, v)); await lib.setSetting('padOct', m); }
+// Dónde suena el patch con el primer pad: medido (si la medición es de esa carga) o por sus parámetros.
 // load: la carga que se va a tocar (una propuesta, el original de un A/B…); por defecto, la versión del sonido.
 function soundOff(p, load = null) {
   const r = lib.rootOf(p), f = faceOf(r), x = load ? [f, r].find((q) => q.payload === load) : f;
-  return soundOffset(x || { payload: load }, load || f.payload, { ignoreKbd: kbdMode() === 'no' });
+  return soundOffset(x || { payload: load }, load || f.payload, { kbdMidi: kbdMode() });
 }
-// Lo habitual de cada grupo (se recalcula cuando cambia la biblioteca, el plan de octava o la octava de teclado).
+// Lo habitual de cada grupo con el primer pad (se recalcula cuando cambia la biblioteca, el plan de octava o la prueba de la octava de teclado).
 let _nm = null;
 function phraseNorms() {
   const k = S.version + '|' + kbdMode() + '|' + JSON.stringify(lib.settings.regPlan || {});
@@ -8468,39 +8526,45 @@ const noteLbl = (n) => (n === null || n === undefined ? '—' : noteName(n));
 const noteHTML = (n) => (n === null || n === undefined ? '—' : html`${noteName(n)}${noteName(n) !== letterName(n) ? html`<span class="lt">${letterName(n)}</span>` : ''}`);
 
 // Qué se va a tocar para este patch y en qué notas.
-//  sel: 'auto' (la regla de toda la herramienta) o lo elegido en Escucha · mode: 'fit' | 'circuit' (por defecto, el
-//  tuyo) · load: la carga que se tocará (por defecto, la versión del sonido); cuenta para «Suena» y para la octava.
-function testPlan(p, sel = S.view === 'audition' ? S.phrase : 'auto', mode = phraseMode(), load = null) {
-  const r = lib.rootOf(p), g = phraseGroupOf(r), shift = phraseShiftOf(g), so = soundOff(r, load), nm = phraseNormOf(g);
-  let ph, root = 0, src, label, tonic = null, pat = null, place = null;
+//  sel: 'auto' (la regla de toda la herramienta) o lo elegido en Escucha · load: la carga que se tocará (por defecto,
+//  la versión del sonido); cuenta para la octava de teclado, «Suena» y la comparación con su grupo.
+//  · pad: la nota del primer pad con este patch (Do central + octava de teclado + ▼ ▲ de su categoría + tónica).
+//  · tonic: la primera nota que se manda (sin la octava de teclado si el equipo la aplica a las notas MIDI).
+//  · heard: la que suena al mandar la tónica.
+// El primer pad con este patch: la nota que toca el Circuit (pad) y la que se manda por MIDI para sonar igual (sent).
+function padOf(p, load = null) {
+  const r = lib.rootOf(p), g = phraseGroupOf(r), shift = phraseShiftOf(g), so = soundOff(r, load), key = S.dev.root || 0;
+  const pad = PAD_NOTE + 12 * shift + 12 * so.kbd + key;
+  return { pad, sent: pad - (kbdMode() === 'yes' ? 12 * so.kbd : 0), key, shift, so, g };
+}
+function testPlan(p, sel = S.view === 'audition' ? S.phrase : 'auto', load = null) {
+  const r = lib.rootOf(p), P = padOf(r, load), g = P.g, shift = P.shift, so = P.so, nm = phraseNormOf(g), key = P.key, pad = P.pad, padSent = P.sent;
+  let ph, root = 0, src, label, tonic = null, pat = null;
   if (!sel || sel === 'auto') {
     const att = patternOf(r);
     if (att) { ph = patternToPhrase(att); pat = att; src = 'att'; label = att.name; }
-    else { place = placePhrase(testOctave(autoStyleFor(r), g.cat, g.sub) + shift, so.semis, nm.norm, mode); pat = autoPat(r, place.played); ph = patternToPhrase(pat); src = 'gen'; label = STYLES[pat.style]?.label || pat.style; tonic = pat.octave + pat.root; }
+    else { pat = autoPat(r, padSent - key); ph = patternToPhrase(pat); src = 'gen'; label = STYLES[pat.style]?.label || pat.style; tonic = padSent; }
   } else if (sel.startsWith('pat:')) { pat = findPattern(sel.slice(4)); ph = pat ? patternToPhrase(pat) : PHRASES.test; src = pat ? 'pat' : 'fixed'; label = pat?.name || PHRASES.test.label; }
   else {
     const f = PHRASES[sel] || S.customPhrases[sel] || PHRASES.test;
     if (f.custom) { ph = f; src = 'cap'; label = f.label; }
-    else { place = placePhrase((f.base || 0) + shift, so.semis, nm.norm, mode); ph = { ...f, base: place.played }; root = S.dev.root || 0; src = 'fixed'; label = f.label; tonic = ph.base + root; }
+    else { ph = { ...f, base: padSent - key }; root = key; src = 'fixed'; label = f.label; tonic = padSent; } // desde el primer pad
   }
   const rg = phraseRange(ph, root);
-  // si la octava compensada se sale del teclado MIDI, se toca sin compensar
-  if (place?.comp && (rg.lo < 0 || rg.hi > 127)) return testPlan(p, sel, 'circuit', load);
   if (tonic === null && pat && pat.octave !== undefined && pat.octave !== null) tonic = pat.octave + (pat.root || 0);
   if (tonic === null) tonic = rg.lo;
-  // fuera de octava respecto a lo habitual de su grupo: es del patch, no depende del modo
-  const dev = placePhrase(0, so.semis, nm.norm).dev;
-  return { ph, root, src, label, tonic, lo: rg.lo, hi: rg.hi, off: so.semis, so, nm, dev, comp: place?.comp || 0, mode, shift, group: g, sound: r, pat, steps: ph.steps || Math.max(16, ...ph.notes.map((x) => Math.ceil(x.t + x.d))) };
+  const fromPad = src === 'gen' || src === 'fixed';
+  return { ph, root, src, label, tonic, pad, fromPad, play: fromPad ? pad : tonic, heard: tonic + so.engine, lo: rg.lo, hi: rg.hi, off: so.semis, so, nm, dev: octaveDev(so.semis, nm.norm), shift, group: g, sound: r, pat, steps: ph.steps || Math.max(16, ...ph.notes.map((x) => Math.ceil(x.t + x.d))) };
 }
 // Envía el patch a la RAM (o la carga que se indique, p. ej. una propuesta o un resultado del Laboratorio) y toca su frase.
-//  mode: 'circuit' al comparar octavas (que se oiga el cambio) · loop: repetir hasta Esc o el siguiente patch.
-function playTest(p, payload, { mode, loop = false } = {}) {
+//  loop: repetir hasta Esc o el siguiente patch.
+function playTest(p, payload, { loop = false } = {}) {
   const s = S.dev.session; if (!s || !p) return null;
   s.stopAll();
-  const load = payload || faceOf(p).payload, tp = testPlan(p, undefined, mode, load), t = s.sendPatch(load, S.dev.synth);
+  const load = payload || faceOf(p).payload, tp = testPlan(p, undefined, load), t = s.sendPatch(load, S.dev.synth);
   return s.playPhrase(loop ? { ...tp.ph, steps: tp.steps } : tp.ph, S.dev.synth, { tempo: tempoNow(), root: tp.root, start: t + (S.dev.patchDelay ?? 80), loop });
 }
-// ◀ ▶: la frase una octava abajo o arriba (sin tocar el patch). Con patrón adjunto, se mueve el patrón.
+// ▼ ▲: lo que tocas una octava abajo o arriba para toda la categoría (sin tocar el patch). Con patrón adjunto, se mueve el patrón.
 async function shiftPhrase(p, d) {
   if (!p) return;
   const tp = testPlan(p);
@@ -8510,45 +8574,128 @@ async function shiftPhrase(p, d) {
     const moved = transposePattern(tp.pat, d); if (!moved) return;
     await lib.setSetting('patterns', (lib.settings.patterns || []).map((x) => (x.id === tp.pat.id ? { ...moved, opts: { ...(x.opts || {}), octave: moved.octave } } : x)));
     toast(`Pattern «${tp.pat.name}»: ${noteLbl(tp.tonic + d)}${tp.src === 'att' ? ' (its .mid too)' : ''}`);
-  } else { await setPhraseShift(tp.group, tp.shift + d); toast(`${tp.group.cat ? tp.group.label : 'Uncategorised'} · sounds at ${noteLbl(tp.tonic + d + tp.off)}`, 2600); }
+  } else {
+    const n = tp.shift + d / 12; await setPhraseShift(tp.group, n);
+    toast(`${tp.group.catLabel}: you play ${noteLbl(tp.pad + d)}${n ? ` (${fmtSemis(n)} oct, like ${n > 0 ? '▲' : '▼'} on the Circuit)` : ' (the first pad)'}`, 2600);
+  }
   rerender(); if (S.dev.session) audPlay(p);
 }
-// Si el patch se aparta de su grupo: el aviso, con el arreglo a un clic (va en su propia línea).
-function phraseDev(tp, p) {
-  if (!tp.dev) return '';
-  const n = Math.abs(tp.dev), grp = tp.group.label, ref = tp.nm.source === 'objetivo' ? 'the «Octave and pitch» target' : 'the usual in your collection';
-  return html`<p class="note phdev">${tp.dev < 0 ? html`This patch sounds <b>${n} oct lower</b> than your ${grp}` : html`This patch sounds <b>${n} oct higher</b> than your ${grp}`} (${ref}). <button class="btn small" data-act="phFix" data-id="${p.id}" data-n="${-tp.dev * 12}" title="Raises or lowers the patch so it sounds like the rest of its group. It goes into its version; the original stays saved.">${tp.dev < 0 ? '+' : '−'}${n} oct to the patch</button></p>`;
+// Dónde suena este patch comparado con la mayoría de su grupo (solo informa).
+function phraseVs(tp) {
+  const nm = tp.nm, g = tp.group; if (!g.cat || nm.source === 'pocos') return '';
+  const ref = PAD_NOTE + (S.dev.root || 0) + nm.norm, grp = g.label, n = Math.abs(tp.dev);
+  const who = nm.source === 'objetivo' ? html`Your target for ${grp} (Octave and pitch): <b class="mono">${noteHTML(ref)}</b>.` : html`Most of your ${grp} sound at <b class="mono">${noteHTML(ref)}</b>.`;
+  if (!tp.dev) return html`<p class="note phvs">${who} This one, the same.</p>`;
+  return html`<p class="note phvs phdev">${who} This one sounds <b>${n} oct ${tp.dev < 0 ? 'lower' : 'higher'}</b>.</p>`;
 }
-// Cómo se coloca la frase.
-function phraseWhy(tp) {
-  const g = tp.group, c = Math.abs(tp.comp / 12);
-  if (tp.src === 'att') return 'With an attached pattern its notes are played: ◀ ▶ move the pattern itself (its .mid too).';
-  if (tp.src === 'cap') return 'The captured phrase plays as it is.';
-  if (tp.src === 'pat') return 'Your pattern plays with its own notes.';
-  const moved = !tp.comp ? '' : tp.comp > 0 ? html`The phrase goes up ${c} oct so this patch sounds in its register. ` : html`The phrase goes down ${c} oct so this patch sounds in its register. `;
-  const same = !tp.dev && g.cat && tp.nm.source !== 'pocos' ? html`Sounds like your ${g.label}. ` : '';
-  return html`${moved}${same}The phrase octave is remembered for <b>${g.label}</b>; it doesn't change the patch.`;
-}
-// Recuadro de la frase de prueba: rejilla, de dónde sale, qué notas se tocan, cómo suenan y la octava.
+// Recuadro de la frase de prueba: rejilla, de dónde sale, qué tocas (el primer pad), cómo suena y la octava del patch.
 function testBox(p, where = 'aud') {
   const tp = testPlan(p, where === 'aud' ? S.phrase : 'auto'), live = !!S.dev.session, auto = where !== 'aud' || S.phrase === 'auto';
   const roll = { steps: tp.steps, notes: tp.ph.notes.map((x) => ({ ...x, n: x.n + (tp.ph.base || 0) + tp.root })) };
   const why = tp.src === 'att' ? (lib.rootOf(p).meta.patternId ? 'attached pattern' : 'original\'s pattern') : tp.src === 'gen' ? `generated for ${tp.group.cat ? tp.group.label : 'a patch without a category'}` : tp.src === 'pat' ? 'your pattern' : tp.src === 'cap' ? 'captured phrase' : 'fixed phrase';
-  const heard = tp.tonic + tp.off, att = tp.src === 'att';
-  const range = tp.lo === tp.hi ? noteLbl(tp.lo) : `${noteLbl(tp.lo)}–${noteLbl(tp.hi)}`;
+  const att = tp.src === 'att', kb = tp.so.kbd;
+  const playTitle = tp.fromPad ? `The Circuit's first pad with this patch (MIDI ${tp.pad})${kb ? `: the patch sets the keyboard ${fmtSemis(kb)} oct` : ''}${tp.shift ? ` and ${fmtSemis(tp.shift)} oct with ▼ ▲` : ''}` : `MIDI ${tp.tonic}`;
   return html`<div class="tbox"><div class="mlabel"><span>Test phrase</span><span>${why}</span></div>
     <button class="mroll-w ${att ? 'att' : ''}" data-act="${att ? 'patOpenFor' : tp.src === 'gen' ? 'autoOpen' : 'noop'}" data-id="${p.id}" title="${tp.src === 'gen' || att ? 'Open in Patterns to edit it' : ''}">${miniRoll(roll)}</button>
     <p class="note tlabel"><b>${tp.label}</b>${tp.src === 'gen' ? html` · ${NOTE_NAMES_ES[tp.pat.root]} minor · ${tp.pat.steps} steps` : ''}</p>
-    <div class="tnotes"><span class="tn" title="MIDI ${tp.tonic}"><i>Root</i><b class="mono">${noteHTML(tp.tonic)}</b></span>
-      ${tp.src === 'cap' ? '' : html`<span class="octq"><button class="btn small" data-act="phOct" data-d="-12" data-id="${p.id}" title="Plays the phrase one octave lower (key ${LT}). It doesn't change the patch.">◀ 8va</button><button class="btn small" data-act="phOct" data-d="12" data-id="${p.id}" title="Plays the phrase one octave higher (Shift ${LT}). It doesn't change the patch.">8va ▶</button></span>`}
-      <span class="tn" title="MIDI ${tp.lo}–${tp.hi}"><i>Notes</i><b class="mono">${range}</b></span>
-      <span class="tn ${tp.dev ? 'moved' : ''}" title="${tp.so.source === 'measured' ? 'The note you hear when the root is played, measured with your device' : 'The note you hear when the tonic is played, with this patch\'s keyboard octave and semitones'}"><i>Sounds</i><b class="mono">${noteHTML(heard)}</b>${tp.off ? html`<small>the patch ${fmtSemis(tp.off)} st${tp.so.source === 'measured' ? ' · measured' : ''}</small>` : tp.so.source === 'measured' ? html`<small>measured</small>` : ''}</span></div>
-    ${tp.src === 'gen' || tp.src === 'fixed' ? html`<div class="phmode" role="group" aria-label="Phrase octave"><button class="${tp.mode === 'fit' ? 'on' : ''}" data-act="phMode" data-m="fit" aria-pressed="${tp.mode === 'fit'}" title="The phrase moves up or down whole octaves so every patch sounds in its group's register">In its register</button><button class="${tp.mode === 'circuit' ? 'on' : ''}" data-act="phMode" data-m="circuit" aria-pressed="${tp.mode === 'circuit'}" title="Its group's phrase for all: a patch out of octave sounds out, as with your patterns on the device">As on the Circuit</button></div>` : ''}
-    ${phraseDev(tp, p)}<p class="note phwhy">${phraseWhy(tp)}</p>
+    <div class="tnotes"><span class="tn" title="${playTitle}"><i>${tp.fromPad ? 'You play (first pad)' : 'Starts at'}</i><b class="mono">${noteHTML(tp.play)}</b>${tp.fromPad && (kb || tp.shift) ? html`<small>${[kb ? `patch keyboard ${fmtSemis(kb)} oct` : '', tp.shift ? `${fmtSemis(tp.shift)} oct ▼▲` : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>
+      ${tp.src === 'cap' ? '' : html`<span class="octq" title="${tp.fromPad ? `Like ▼ ▲ on the Circuit: what you play, an octave down or up, for all your ${tp.group.catLabel}. It doesn't change the patch. (keys ${LT} and Shift ${LT})` : `Moves the pattern an octave (keys ${LT} and Shift ${LT})`}"><button class="btn small" data-act="phOct" data-d="-12" data-id="${p.id}" aria-label="Play an octave lower">▼</button><button class="btn small" data-act="phOct" data-d="12" data-id="${p.id}" aria-label="Play an octave higher">▲</button></span>`}
+      <span class="tn ${tp.dev ? 'moved' : ''}" title="${tp.so.source === 'measured' ? 'What you hear, measured with your unit' : 'What you hear: the note you play plus the patch\'s oscillator semitones'}"><i>Sounds</i><b class="mono">${noteHTML(tp.heard)}</b>${tp.so.source === 'measured' ? html`<small>measured</small>` : ''}</span>
+      <span class="tn pocta"><i>The patch</i>${octBtnsHTML(p)}</span></div>
+    ${phraseVs(tp)}
+    ${kb && kbdMode() === 'unknown' && tp.fromPad ? html`<p class="note">Does it sound different from the Circuit's first pad? <a href="#" data-act="kbdEar">Check the keyboard octave by ear</a></p>` : ''}
     ${auto ? html`<div class="row2" style="margin-top:6px;flex-wrap:wrap;gap:5px"><button class="btn small" data-act="listenSel" ${live ? '' : 'disabled'} title="${live ? 'Space' : 'Connect the device in Device'}">${raw(IC.play)}Listen</button>
       ${att ? html`${lib.rootOf(p).meta.patternId ? html`<button class="btn small" data-act="autoDetach">Remove</button>` : ''}<button class="btn small" data-act="patOpenFor" data-id="${p.id}">Edit</button>` : tp.src === 'gen' ? html`<button class="btn small" data-act="autoNext" title="Another variation${where === 'aud' ? '' : ' (G)'}">Another</button><button class="btn small accent" data-act="autoAttach" title="${where === 'aud' ? '' : 'A'}">Attach to patch</button>` : ''}</div>
     ${tp.src === 'gen' && where !== 'aud' ? html`<p class="note" style="margin-top:6px">If you like how it sounds, attach it: it's saved in your patterns, it will always play with this patch and “Sort on disk” will put its .mid next to the .syx.</p>` : ''}` : ''}</div>`;
 }
+
+// Prueba de oído (v3.12): ¿la octava de teclado del patch mueve también las notas que llegan por MIDI? Se manda el
+// patch con la octava de teclado a 0 y a +1 y se toca la misma nota. Sin entrada de audio: decide quien escucha.
+function kbdEarPlay(p) {
+  const s = S.dev.session; if (!s || !p) return;
+  s.stopAll();
+  const a = new Uint8Array(faceOf(p).payload), b = new Uint8Array(a), d = S.dev.patchDelay ?? 80, n = PAD_NOTE - 12 + (S.dev.root || 0);
+  a[35] = 64; b[35] = 65;
+  const t1 = s.sendPatch(a, S.dev.synth); s.note(S.dev.synth, n, 100, t1 + d, 700);
+  const t2 = s.sendPatch(b, S.dev.synth, t1 + d + 1000); s.note(S.dev.synth, n, 100, t2 + d, 700);
+  s.sendPatch(faceOf(p).payload, S.dev.synth, t2 + d + 1000); // y vuelve a dejar el patch como está
+}
+async function kbdEarModal() {
+  const p = cur(); if (!S.dev.session) { toast('Connect the device in Device'); return; }
+  if (!p) { toast('Choose a patch with a clear pitch'); return; }
+  for (;;) {
+    kbdEarPlay(p);
+    const r = await modal('Keyboard octave and MIDI notes', html`<p>Two identical notes are sent from here, with «${p.name}»: the first with the patch's keyboard octave at 0 and the second at +1.</p><p class="note">On the Circuit's pads the keyboard octave always counts. This tells whether it also counts for what the tool sends, so what you hear here is the same as the first pad.</p>`,
+      [{ label: 'Cancel', value: null }, { label: 'Again', value: 'again' }, { label: 'They sounded the same', value: 'no' }, { label: 'The second, an octave higher', value: 'yes', primary: true }]);
+    if (r === 'again') continue;
+    S.dev.session?.stopAll();
+    if (r === 'yes' || r === 'no') {
+      await lib.setSetting('kbdMidi', r); if (r === 'no') S.regMethod = 'osc';
+      toast(r === 'yes' ? 'Noted: the Circuit also applies the keyboard octave to MIDI notes' : 'Noted: the keyboard octave only moves the pads; the tool adds it to what it sends', 5000);
+      rerender();
+    }
+    return;
+  }
+}
+
+// ---- ui/export_ui.js ----
+// ui/export_ui.js — v3.12: exportar el patch directamente, como en la herramienta de la Rhythm.
+//  · «⤓ Exportar…» en la ficha, en Escucha, en la barra de la Biblioteca y con varios seleccionados.
+//  · Qué: cómo suena ahora (su versión, la que se toca en el equipo) o el original; con su patrón (.mid) si tiene
+//    uno adjunto; nombre del archivo (uno) o cómo nombrarlos (varios).
+//  · Un patch: un .syx (o un .zip con el .syx y el .mid). Varios: un .zip.
+//  · El .syx es el de «Exportar .syx», Packs y «Ordenar en disco»: Components lo carga y la herramienta lo vuelve a
+//    leer. Al equipo se lleva con Components (la herramienta solo escribe en la RAM, nunca en la memoria del Circuit).
+
+function expState() {
+  const x = lib.settings.exp || {};
+  return { which: x.which === 'orig' ? 'orig' : 'cur', mid: x.mid !== false, naming: ['{name}', '{cat} - {name}'].includes(x.naming) ? x.naming : '{name}' };
+}
+const expCat = (p) => { const c = catOfP(p); return c ? CAT_LABEL[c] : 'Uncategorised'; };
+function expBase(p, naming) { return safeFile(naming === '{cat} - {name}' ? `${expCat(p)} - ${p.name}` : p.name); }
+// Lo que se exporta de un sonido: su carga (versión u original), su nombre y su patrón.
+function expItem(p0, which) {
+  const r = lib.rootOf(p0), f = faceOf(r), edited = f.id !== r.id, use = which === 'orig' ? r : f;
+  return { p: use, payload: use.payload, edited, pat: patternOf(r) };
+}
+function exportModal(ids) {
+  const list = [...new Set(ids.map((id) => faceOf(lib.byId(id))).filter(Boolean))];
+  if (!list.length) { toast('Nothing to export'); return; }
+  const x = expState(), one = list.length === 1, p = list[0], it = one && expItem(p, 'cur');
+  const anyEdited = list.some((q) => expItem(q, 'cur').edited), anyPat = list.some((q) => expItem(q, 'cur').pat);
+  const opt = (name, v, on, title, sub) => html`<label class="exopt"><input type="radio" name="${name}" value="${v}" ${on ? 'checked' : ''}><span><b>${title}</b><span class="note">${sub}</span></span></label>`;
+  const body = html`<div class="expo">
+    ${anyEdited ? html`<span class="lbl">What</span><div>${opt('exwhich', 'cur', x.which === 'cur', 'As it sounds now', one ? (it.edited ? 'Your version (the one that plays on the unit)' : 'No changes: it\'s the original') : 'Each sound\'s version; the ones you haven\'t touched, as they are')}${opt('exwhich', 'orig', x.which === 'orig', 'The original', 'As you imported it, without your changes')}</div>` : ''}
+    ${anyPat ? html`<span class="lbl">Pattern</span><div><label class="exopt"><input type="checkbox" class="chk" id="exmid" ${x.mid ? 'checked' : ''}><span><b>With its pattern (.mid)</b><span class="note">${one ? `«${it.pat.name}», next to the .syx` : 'for those with one attached, next to their .syx'}</span></span></label></div>` : ''}
+    <span class="lbl">${one ? 'File' : 'Names'}</span>
+    <div>${one ? html`<input class="field" id="exname" value="${expBase(p, x.naming)}" maxlength="60" aria-label="File name"><div class="note mono" style="margin-top:4px">.syx${anyPat ? ' (with the .mid, in a .zip)' : ''}</div>`
+      : html`${opt('exnaming', '{name}', x.naming === '{name}', 'Patch name', `${expBase(p, '{name}')}.syx`)}${opt('exnaming', '{cat} - {name}', x.naming === '{cat} - {name}', 'Category - name', `${expBase(p, '{cat} - {name}')}.syx`)}<div class="note" style="margin-top:4px">${list.length} patches in a .zip</div>`}</div>
+  </div>
+  <p class="note" style="margin-top:10px">One .syx per patch, the same format as Packs and «Sort on disk»: Components loads it into any slot and this tool reads it back. To store it on the Circuit, send it with Components (here it only goes to RAM).</p>`;
+  return modal(one ? `Export «${p.name}»` : `Export ${list.length} patches`, body, [{ label: 'Cancel', value: null }, { label: '⤓ Export', primary: true, value: (m) => ({
+    which: m.querySelector('input[name="exwhich"]:checked')?.value === 'orig' ? 'orig' : 'cur',
+    mid: m.querySelector('#exmid') ? m.querySelector('#exmid').checked : x.mid,
+    naming: m.querySelector('input[name="exnaming"]:checked')?.value || x.naming,
+    name: m.querySelector('#exname')?.value,
+  }) }]).then((r) => (r ? exportRun(list, r) : null));
+}
+async function exportRun(list, o) {
+  await lib.setSetting('exp', { which: o.which, mid: o.mid, naming: o.naming });
+  const files = [], used = new Set(), uniq = (n) => { let k = n, i = 2; while (used.has(k.toLowerCase())) k = `${n} (${i++})`; used.add(k.toLowerCase()); return k; };
+  let mids = 0;
+  for (const p of list) {
+    const it = expItem(p, o.which), base = uniq(list.length === 1 && o.name ? safeFile(o.name) : expBase(p, o.naming));
+    files.push({ path: base + '.syx', bytes: lib.exportSyx({ payload: it.payload }) });
+    if (o.mid && it.pat) { files.push({ path: base + '.mid', bytes: patternToMidi(it.pat, { channel: S.dev.channels?.[S.dev.synth] ?? 0, name: p.name }) }); mids++; }
+  }
+  if (files.length === 1) download(files[0].path, files[0].bytes);
+  else download(list.length === 1 ? files[0].path.replace(/\.syx$/, '.zip') : `Circuit Tracks - ${list.length} patches.zip`, writeZip(files), 'application/zip');
+  toast(list.length === 1 ? `Exported «${files[0].path}»${mids ? ' with its .mid' : ''}` : `${list.length} patches exported${mids ? ` (${mids} with its .mid)` : ''}`, 3000);
+}
+Object.assign(A, {
+  expOpen: (el) => exportModal(el?.dataset?.id ? [el.dataset.id] : cur() ? [cur().id] : []),
+  expSel: () => exportModal([...S.multi]),
+});
 
 })();</script>
 </body>

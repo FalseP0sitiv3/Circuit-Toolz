@@ -34,11 +34,19 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 3.12 · 30 Nov 2026
+
+![Circuit Tools · What's new · Tracks, version 3.12](media/tracks-whats-new-3.12.jpg)
+
+- **Every patch from the first pad.** Each patch plays as if you pressed the Circuit's first pad with it loaded: middle C plus the patch's own keyboard octave. −8va / +8va change the patch and you hear it at once; ▼ ▲ move what you play for the whole category, like the Circuit's buttons. The automatic octave placement of 3.11 is gone. A quick ear test tells the tool whether your unit also applies the keyboard octave to MIDI notes.
+- **Tags for each kind of patch.** Mono, Glide, Rumble for basses; Slow attack, Lush for pads; and so on. They come first on the patch card and in Audition (Alt+1…), suggested from the patch's settings when they can be read there, and you can change them.
+- **Export a patch in one click.** Its current version or the original, with its pattern as .mid; a selection as a .zip.
+
 ### 3.11 · 27 Nov 2026
 
 ![Circuit Tools · What's new · Tracks, version 3.11](media/tracks-whats-new-3.11.jpg)
 
-- **Every patch in its register.** The test phrase moves by whole octaves so each patch sounds where the rest of its group does (or, if you prefer, plays the group's phrase as on the Circuit). When a patch sits an octave away from its group, the tool says so and fixes it with one click.
+- **Every patch in its register.** The test phrase moved by whole octaves so each patch sounded where the rest of its group did (replaced in 3.12 by playing every patch from the first pad).
 - **The phrase stops when you move on.** Esc, the next patch, the second half of an A/B, a macro sweep, a looping pattern or a song: whatever was still queued no longer reaches the unit. New *loop* option while you listen.
 - **Copy the folder with the tags.** Shift V copies a patch's folder and tags, V pastes them; each part can be switched off. Each patch shows where *Sort on disk* will save it, and *Sort on disk* can work on just the selection.
 - Measurements belong to the sound that was measured: after an octave fix, the old one no longer counts.

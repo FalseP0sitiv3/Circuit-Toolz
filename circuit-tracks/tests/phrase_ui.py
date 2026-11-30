@@ -1,6 +1,7 @@
-# v3.11: envío justo a tiempo (Esc y el patch siguiente cortan de verdad, repetir, A/B cancelable), octava de la
-# frase colocada para cada patch (en su registro / como en el Circuit, aviso y arreglo de un clic), y lo traído de
-# la Rhythm (portapapeles con carpeta, «Se guarda en», ordenar en disco solo la selección). Equipo SIMULADO.
+# v3.11–3.12: envío justo a tiempo (Esc y el patch siguiente cortan de verdad, repetir, A/B cancelable); v3.12: cada
+# patch suena como el primer pad del Circuit (octava de teclado incluida), −8va / +8va se oyen siempre, ▼ ▲ por
+# categoría, comparación con su grupo, prueba de oído de la octava de teclado, etiquetas por tipo de patch y exportar;
+# y lo traído de la Rhythm (portapapeles con carpeta, «Se guarda en», ordenar en disco solo la selección). Equipo SIMULADO.
 # Uso: python3 tests/phrase_ui.py [html de dist/]
 import sys, os, re, threading, http.server, functools, json
 from playwright.sync_api import sync_playwright
@@ -43,24 +44,22 @@ with sync_playwright() as p:
     go(low); pg.locator('body').click(position={'x': 5, 'y': 400})
     pg.keyboard.press('Alt+ArrowDown'); pg.wait_for_timeout(500)
     E('window.__ctpl.A.audStop()')
-    tp = lambda pid, mode='fit': E(f"(() => {{ const t = window.__ctpl.testPlan(window.__ctpl.lib.byId('{pid}').id, 'auto', '{mode}'); return {{ dev: t.dev, comp: t.comp, tonic: t.tonic, off: t.off, src: t.src, norm: t.nm.norm, nsrc: t.nm.source }}; }})()")
+    tp = lambda pid: E(f"(() => {{ const t = window.__ctpl.testPlan(window.__ctpl.lib.byId('{pid}').id, 'auto'); return {{ dev: t.dev, tonic: t.tonic, heard: t.heard, pad: t.pad, src: t.src, norm: t.nm.norm, nsrc: t.nm.source }}; }})()")
+    first_note = lambda pid: E(f"(() => {{ const t = window.__ctpl.testPlan('{pid}', 'auto'); const n = [...t.ph.notes].sort((a, b) => a.t - b.t)[0]; return n.n + (t.ph.base || 0) + t.root; }})()")
     a, d = tp(ids[0]), tp(low)
-    ok('Lo habitual del grupo sale de la colección', a['nsrc'] == 'coleccion' and a['dev'] == 0 and a['comp'] == 0, a)
+    ok('Lo habitual del grupo sale de la colección', a['nsrc'] == 'coleccion' and a['dev'] == 0, a)
+    ok('Todos se tocan desde el primer pad: Do central (MIDI 60)', a['pad'] == 60 and a['tonic'] == 60, a)
     ok('El que se ha bajado una octava: 1 oct más grave que su grupo', d['dev'] == -1, d)
-    ok('En su registro: la frase sube una octava y suena donde los demás', d['comp'] == 12 and d['tonic'] + d['off'] == a['tonic'] + a['off'], (d, a))
-    c = tp(low, 'circuit')
-    ok('Como en el Circuit: la misma frase que el grupo (suena una octava abajo)', c['comp'] == 0 and c['tonic'] == a['tonic'] and c['tonic'] + c['off'] == a['tonic'] + a['off'] - 12, c)
+    ok('La frase no se mueve sola: misma nota, suena una octava más grave', d['tonic'] == a['tonic'] and d['heard'] == a['heard'] - 12, (d, a))
     go(low)
     box = pg.locator('.stage .tbox').first
-    ok('El recuadro avisa: «1 oct más grave que tus Bajos»', ('1 oct lower' if EN else '1 oct más grave') in box.inner_text(), box.inner_text()[:300])
-    ok('…y dice que la frase sube para compensarlo', ('the phrase goes up 1 oct' if EN else 'la frase sube 1 oct') in box.inner_text().lower())
-    ok('Botones En su registro / Como en el Circuit', pg.locator('.stage .phmode button').count() == 2 and pg.locator('.stage .phmode button.on[data-m="fit"]').count() == 1)
-    # tocar en su registro: la primera nota que sale es la de la frase colocada
+    ok('El recuadro lo dice: «Este suena 1 oct más grave»', ('this one sounds 1 oct lower' if EN else 'este suena 1 oct más grave') in box.inner_text().lower(), box.inner_text()[:400])
+    ok('…con «Tocas (primer pad)» y la octava del patch en el mismo recuadro', ('you play (first pad)' if EN else 'tocas (primer pad)') in box.inner_text().lower() and box.locator('[data-act="qOct"]').count() == 2)
+    ok('Sin modos que muevan la frase solos', pg.locator('.phmode, [data-act="phMode"], [data-act="phFix"]').count() == 0)
     E('window.__midiTs = []'); pg.keyboard.press('Space'); pg.wait_for_timeout(250)
-    first = E(f"(() => {{ const t = window.__ctpl.testPlan('{low}', 'auto'); const n = [...t.ph.notes].sort((a, b) => a.t - b.t)[0]; return n.n + (t.ph.base || 0) + t.root; }})()")
-    got = [x[0][1] for x in T() if (x[0][0] & 0xF0) == 0x90 and x[0][2] > 0]
-    ok('Espacio toca la frase compensada', got and got[0] == first, (got[:3], first))
-    ok('La frase no sale de golpe: el resto espera en la cola', 0 < len(got) < len(E(f"window.__ctpl.testPlan('{low}', 'auto').ph.notes")))
+    before = [x[0][1] for x in T() if (x[0][0] & 0xF0) == 0x90 and x[0][2] > 0]
+    ok('Espacio toca la frase desde el primer pad', before and before[0] == first_note(low), (before[:3], first_note(low)))
+    ok('La frase no sale de golpe: el resto espera en la cola', 0 < len(before) < len(E(f"window.__ctpl.testPlan('{low}', 'auto').ph.notes")))
     # Esc corta de verdad
     # el instante de Esc es el del All Notes Off que manda: después no debe salir ninguna nota
     t0 = now(); pg.keyboard.press('Escape'); pg.wait_for_timeout(1500)
@@ -74,25 +73,47 @@ with sync_playwright() as p:
     late = [x for x in ons_after(t_sw) if sx and x[1] < sx[-1][1]]
     ok('Al pasar al siguiente no sigue sonando la frase del anterior', sx and not late, (len(sx), len(late)))
     E('window.__ctpl.S.autoPlay = false'); E('window.__ctpl.A.audStop()')
-    # arreglar con un clic
-    go(low); pg.click('.stage .tbox [data-act="phFix"]'); pg.wait_for_timeout(600); E('window.__ctpl.A.audStop()')
-    ok('«+1 oct al patch» lo deja como los demás (vuelve a ser el original)', tp(low)['dev'] == 0 and E(f"window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{low}')).id") == low)
-    # modo como en el Circuit, para toda la herramienta y al recargar
-    pg.click('.stage .phmode button[data-m="circuit"]'); pg.wait_for_timeout(300)
-    ok('«Como en el Circuit» se guarda', E("window.__ctpl.lib.settings.phraseMode") == 'circuit' and pg.locator('.stage .phmode button.on[data-m="circuit"]').count() == 1)
+    # lo que pidió el usuario: suena grave → +8va → al volver a escuchar, se oye una octava más alto
+    go(low); E('window.__midiTs = []'); pg.click('.stage .tbox [data-act="qOct"][data-n="12"]'); pg.wait_for_timeout(600); E('window.__ctpl.A.audStop()')
+    ok('+8va lo deja como los demás (vuelve a ser el original)', tp(low)['dev'] == 0 and E(f"window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{low}')).id") == low)
+    E('window.__midiTs = []'); pg.locator('body').click(position={'x': 5, 'y': 400}); pg.keyboard.press('Space'); pg.wait_for_timeout(300); E('window.__ctpl.A.audStop()')
+    after = [x[0][1] for x in T() if (x[0][0] & 0xF0) == 0x90 and x[0][2] > 0]
+    sxa = [x[0] for x in T() if x[0][0] == 0xF0 and len(x[0]) == 350]
+    ok('Al volver a escuchar: mismas notas, el patch una octava más alto (se oye el cambio)', after and after[0] == before[0] and sxa and sxa[-1][9 + 42] - E(f"window.__ctpl.lib.byId('{low}').payload[42]") == 0 and tp(low)['heard'] == d['heard'] + 12, (after[:1], before[:1], tp(low)['heard'], d['heard']))
+    # ▼ ▲: lo que tocas, para toda la categoría, sin cambiar el patch; se guarda
+    pay0 = E(f"Array.from(window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{low}')).payload).join(',')")
+    pg.click('.stage .tbox [data-act="phOct"][data-d="12"]'); pg.wait_for_timeout(400); E('window.__ctpl.A.audStop()')
+    ok('▲: todos tus Bass se tocan una octava más arriba', tp(low)['pad'] == 72 and tp(ids[0])['pad'] == 72 and E("window.__ctpl.lib.settings.padOct.bass") == 1)
+    ok('…sin cambiar el patch', E(f"Array.from(window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{low}')).payload).join(',')") == pay0)
     pg.reload(); pg.wait_for_selector('.top .brand'); pg.wait_for_timeout(500)
-    ok('…y sigue al recargar', E("window.__ctpl.lib.settings.phraseMode") == 'circuit')
-    E("window.__ctpl.lib.setSetting('phraseMode', 'fit')")
+    ok('…y se recuerda al recargar', E("window.__ctpl.lib.settings.padOct.bass") == 1)
+    E("window.__ctpl.lib.setSetting('padOct', {})")
     if not E('!!window.__ctpl.S.dev.session'): pg.click('.tabs-main button[data-v="device"]'); pg.click('button[data-act="midiConnect"]'); pg.wait_for_timeout(300)
     pg.click('.tabs-main button[data-v="audition"]'); pg.wait_for_timeout(200); pg.select_option('select[data-act="qsrc"]', 'all'); pg.wait_for_timeout(200)
 
-    # ---------- −8va se oye tal cual (sin compensar) ----------
+    # ---------- la octava de teclado del patch: como el primer pad ----------
+    acid = by('Acid Line')  # octava de teclado −2 en los ejemplos
+    t_ac = E(f"(() => {{ const t = window.__ctpl.testPlan('{acid}', 'auto'); return {{ pad: t.pad, tonic: t.tonic, kbd: t.so.kbd, heard: t.heard }}; }})()")
+    ok('Teclado del patch −2: su primer pad toca Do1 (MIDI 36) y eso se manda', [t_ac['pad'], t_ac['tonic'], t_ac['kbd']] == [36, 36, -2], t_ac)
+    E("window.__ctpl.lib.setSetting('kbdMidi', 'yes')"); pg.wait_for_timeout(100)
+    t_y = E(f"(() => {{ const t = window.__ctpl.testPlan('{acid}', 'auto'); return {{ pad: t.pad, tonic: t.tonic, heard: t.heard }}; }})()")
+    ok('Si el equipo aplica la octava de teclado al MIDI: se manda el Do central y suena igual', [t_y['pad'], t_y['tonic'], t_y['heard']] == [36, 60, t_ac['heard']], (t_y, t_ac))
+    E("window.__ctpl.lib.setSetting('kbdMidi', null)"); pg.wait_for_timeout(100)
+    # prueba de oído: dos notas iguales con el teclado a 0 y a +1
+    go(acid); E('window.__midiTs = []'); E("setTimeout(() => window.__ctpl.A.kbdEar(), 0)"); pg.wait_for_selector('.modal [role=dialog]'); pg.wait_for_timeout(2600)
+    sx = [x[0] for x in T() if x[0][0] == 0xF0 and len(x[0]) == 350]
+    ok('Prueba de oído: el patch con la octava de teclado a 0 y a +1, y la misma nota', len(sx) >= 2 and sx[0][9 + 35] == 64 and sx[1][9 + 35] == 65 and len(set(x[0][1] for x in T() if (x[0][0] & 0xF0) == 0x90 and x[0][2] > 0)) == 1, [x[9 + 35] for x in sx])
+    pg.click('.modal .mfoot .btn[data-i="2"]'); pg.wait_for_timeout(300)
+    ok('«Sonaron igual» lo anota: solo mueve los pads', E("window.__ctpl.lib.settings.kbdMidi") == 'no')
+    E("window.__ctpl.lib.setSetting('kbdMidi', null)"); E('window.__ctpl.A.audStop()')
+
+    # ---------- −8va se oye siempre ----------
     go(ids[1]); pg.locator('body').click(position={'x': 5, 'y': 400})
-    circ = E(f"(() => {{ const t = window.__ctpl.testPlan('{ids[1]}', 'auto', 'circuit'); const n = [...t.ph.notes].sort((a, b) => a.t - b.t)[0]; return n.n + (t.ph.base || 0) + t.root; }})()")
+    fn = first_note(ids[1])
     E('window.__midiTs = []'); pg.keyboard.press('Alt+ArrowDown'); pg.wait_for_timeout(500); E('window.__ctpl.A.audStop()')
     got = [x[0][1] for x in T() if (x[0][0] & 0xF0) == 0x90 and x[0][2] > 0]
-    ok('Alt ↓ se oye con la frase de su grupo, sin compensar: se nota el cambio', got and got[0] == circ, (got[:2], circ))
-    ok('…y después el recuadro avisa de que está 1 oct más grave', tp(ids[1])['dev'] == -1)
+    ok('Alt ↓ se oye con la misma frase: se nota el cambio', got and got[0] == fn, (got[:2], fn))
+    ok('…y después el recuadro dice que está 1 oct más grave', tp(ids[1])['dev'] == -1)
 
     # ---------- A/B en Cambios: Esc cancela B ----------
     E('window.__midiTs = []'); E(f"window.__ctpl.A.chgAB({{dataset:{{id: window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{ids[1]}')).id}}}})"); pg.wait_for_timeout(300)
@@ -100,7 +121,7 @@ with sync_playwright() as p:
     ok('A/B: Esc entre A y B y B ya no llega', len([x for x in T() if x[0][0] == 0xF0 and len(x[0]) == 350]) == 1, len([x for x in T() if x[0][0] == 0xF0]))
     E('window.__midiTs = []'); E(f"window.__ctpl.A.chgAB({{dataset:{{id: window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{ids[1]}')).id}}}})"); pg.wait_for_timeout(5500)
     sx = [x for x in T() if x[0][0] == 0xF0 and len(x[0]) == 350]
-    ok('A/B sin parar: A y después B, con la misma frase', len(sx) == 2 and sx[0][0] != sx[1][0], len(sx))
+    ok('A/B sin parar: A y después B', len(sx) == 2 and sx[0][0] != sx[1][0], len(sx))
     E('window.__ctpl.A.audStop()')
 
     # ---------- barrido de macro: la versión que suena y en la tónica de su frase ----------
@@ -175,7 +196,58 @@ with sync_playwright() as p:
     if EN:
         E(f"window.__ctpl.S.sel = '{low}'; window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(300)
         txt = pg.locator('.insp').inner_text()
-        ok('Inglés: la ficha (frase, portapapeles, «Saved to») sin textos en español', 'saved to' in txt.lower() and 'in its register' in txt.lower() and not re.search(r'[áéíóúñ¿¡]', txt), (re.findall(r'\S*[áéíóúñ¿¡]\S*', txt)[:5], 'saved to' in txt.lower()))
+        ok('Inglés: la ficha (frase, portapapeles, «Saved to») sin textos en español', 'saved to' in txt.lower() and 'you play (first pad)' in txt.lower() and not re.search(r'[áéíóúñ¿¡]', txt), (re.findall(r'\S*[áéíóúñ¿¡]\S*', txt)[:5], 'saved to' in txt.lower()))
+    # ---------- etiquetas según el tipo de patch ----------
+    E(f"window.__ctpl.S.sel = '{acid}'; window.__ctpl.lib.setCategory(['{acid}'], 'bass', null); window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(400)
+    grp = pg.locator('.insp .tagpal .tpg').first
+    ok('Ficha: primero «Para Bass» con las suyas', grp.locator('.tpn').inner_text().lower() == ('for bass' if EN else 'para bass') and grp.locator('[data-t="Glide"]').count() == 1 and grp.locator('[data-t="Rumble"]').count() == 1, grp.inner_text()[:120])
+    feats = E(f"window.__ctpl.lib.info(window.__ctpl.lib.byId('{acid}')).an.features.map(f => f.id)")
+    sug = {'mono': 'Mono', 'glide': 'Glide', 'deep-register': 'Rumble', 'high-res': 'Resonant', 'short-decay': 'Short'}
+    want = [t for f, t in sug.items() if f in feats]
+    ok('…con borde discontinuo las que sugieren sus ajustes', want and all(grp.locator(f'[data-t="{t}"].hint').count() == 1 for t in want), (feats, want))
+    pg.click('.insp .tagpal [data-t="Glide"]'); pg.wait_for_timeout(200)
+    ok('Un clic la pone', 'Glide' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
+    pg.click('.tabs-main button[data-v="audition"]'); pg.wait_for_timeout(200); go(acid)
+    qt = [x.get_attribute('data-t') for x in pg.locator('.qtags [data-act="audTag"]').all()]
+    ok('Escucha: las etiquetas rápidas (Alt+1…) empiezan por las de Bass', qt[:5] == ['Mono', 'Glide', 'Short', 'Long', 'Round'] and len(qt) == 9, qt)
+    pg.locator('body').click(position={'x': 5, 'y': 400}); pg.keyboard.press('Alt+Digit5'); pg.wait_for_timeout(200)
+    ok('Alt+5 pone «Round»', 'Round' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
+    E("window.__ctpl.lib.setSetting('catTags', { bass: ['Tape', 'Mono'] })"); pg.wait_for_timeout(100)
+    ok('Se pueden cambiar por tipo de patch', E("window.__ctpl.lib.catTags('bass')") == ['Tape', 'Mono'] and E("window.__ctpl.lib.catTags('pad')")[0] == 'Slow attack')
+    E("window.__ctpl.lib.setSetting('catTags', null)")
+
+    # ---------- exportar el patch directamente ----------
+    E(f"window.__ctpl.S.sel = '{acid}'; window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(300)
+    pg.click('.insp .label [data-act="expOpen"]'); pg.wait_for_selector('.modal [role=dialog]')
+    ok('Ficha: «Exportar» abre la ventana con su nombre', pg.locator('.modal #exname').input_value() == 'Acid Line')
+    pg.fill('.modal #exname', 'Mi acid')
+    with pg.expect_download() as dl: pg.click('.modal .mfoot .btn.primary')
+    d1 = dl.value; b1 = open(d1.path(), 'rb').read()
+    ok('Un .syx con el nombre elegido y el patch', d1.suggested_filename == 'Mi acid.syx' and len(b1) == 350 and b1[0] == 0xF0 and list(b1[9:349]) == E(f"Array.from(window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{acid}')).payload)"), (d1.suggested_filename, len(b1)))
+    # con su patrón: .syx + .mid en un .zip
+    pg.click('.insp [data-act="autoAttach"]'); pg.wait_for_timeout(300)
+    pg.click('.insp .label [data-act="expOpen"]'); pg.wait_for_selector('.modal [role=dialog]')
+    ok('Con patrón adjunto ofrece su .mid', pg.locator('.modal #exmid').count() == 1 and pg.locator('.modal #exmid').is_checked())
+    with pg.expect_download() as dl: pg.click('.modal .mfoot .btn.primary')
+    d2 = dl.value; import zipfile; z = zipfile.ZipFile(d2.path())
+    ok('…y sale un .zip con el .syx y el .mid', d2.suggested_filename.endswith('.zip') and sorted(n[-4:] for n in z.namelist()) == ['.mid', '.syx'], (d2.suggested_filename, z.namelist()))
+    # el original, si está editado
+    E(f"window.__ctpl.S.sel = '{ids[1]}'; window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(300)
+    pg.click('.insp .label [data-act="expOpen"]'); pg.wait_for_selector('.modal [role=dialog]')
+    pg.check('.modal input[name="exwhich"][value="orig"]')
+    with pg.expect_download() as dl: pg.click('.modal .mfoot .btn.primary')
+    b3 = open(dl.value.path(), 'rb').read()
+    ok('Editado: «El original» exporta la carga del original', list(b3[9:349]) == E(f"Array.from(window.__ctpl.lib.byId('{ids[1]}').payload)") and list(b3[9:349]) != E(f"Array.from(window.__ctpl.lib.currentVersion(window.__ctpl.lib.byId('{ids[1]}')).payload)"))
+    E("window.__ctpl.lib.setSetting('exp', null)")
+    # varios: un .zip
+    sel3 = E("window.__ctpl.lib.faces().filter(p => p.name.startsWith('Bass B')).slice(0, 3).map(p => p.id)")
+    E(f"window.__ctpl.S.multi = new Set({json.dumps(sel3)}); window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(300)
+    pg.click('[data-act="expSel"]'); pg.wait_for_selector('.modal [role=dialog]')
+    pg.check('.modal input[name="exnaming"][value="{cat} - {name}"]')
+    with pg.expect_download() as dl: pg.click('.modal .mfoot .btn.primary')
+    z4 = zipfile.ZipFile(dl.value.path())
+    ok('Selección: un .zip con un .syx por patch, «Categoría - nombre»', dl.value.suggested_filename == 'Circuit Tracks - 3 patches.zip' and len(z4.namelist()) == 3 and all(n.startswith('Bass - Bass B') and n.endswith('.syx') for n in z4.namelist()), z4.namelist())
+    E("window.__ctpl.S.multi = new Set(); window.__ctpl.lib.setSetting('exp', null)")
     ok('Sin errores JavaScript', not errors, errors[:3])
     b.close()
 print(f"\n{sum(res)} / {len(res)} comprobaciones")

@@ -3,13 +3,13 @@
 import { splitMessages, parseMessage, detectBank, buildReplaceCurrent, readName, encodeName, sniffHead, FOREIGN } from './sysex.js';
 import { fingerprints, sha256, groupDuplicates, quickHash } from './compare.js';
 import { readZip, writeZip } from './zip.js';
-import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE } from './classify.js';
+import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE, CAT_TAGS } from './classify.js';
 import { analyze, hasFeature, integrityCheck } from './patch.js';
 import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.11.0';
+export const APP_VERSION = '3.12.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -518,6 +518,8 @@ export class Library {
   wordIndex(list = this.faces()) { const n = new Map(); for (const p of list) for (const w of this.wordsOf(p)) n.set(w, (n.get(w) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
   get tagPalette() { return Array.isArray(this.settings.tagPalette) ? this.settings.tagPalette : TAG_PALETTE; }
+  // v3.12: etiquetas útiles según el tipo de patch (las tuyas, si las has cambiado)
+  catTags(cat) { const u = this.settings.catTags; return cat ? (u && Array.isArray(u[cat]) ? u[cat] : CAT_TAGS[cat] || []) : []; }
   allTags() { const n = new Map(); for (const p of this.faces()) for (const t of p.meta.tags || []) n.set(t, (n.get(t) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); }
 
   async setCategory(ids, category, subtype = null) {

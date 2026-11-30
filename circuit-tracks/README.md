@@ -11,7 +11,9 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - Import .syx, .zip, folders or a JSON backup, connect the Circuit Tracks by USB in *Device*.
 - While listening, **Del** deletes a patch (to a bin, **Ctrl Z** undoes), **Alt 1–9** toggles quick tags and **?** lists every shortcut.
 - One sound, one version: whatever you edit (octave, macros, parameters…) adds up in a single version per sound, the one that plays and gets exported; the original is always kept. Bulk corrections the tool isn't sure about wait as proposals.
-- The test phrase plays each patch in its group's register (or the same phrase for the whole group, as on the Circuit) and tells you when a patch sits an octave away from the rest, with a one-click fix. It shows which notes are played and how they sound; **Esc** or moving to the next patch cuts it at once, and **<** / **Shift <** move it an octave without touching the patch.
+- Every patch plays as if you pressed the Circuit's first pad with it loaded (middle C plus the patch's own keyboard octave), so you can move from one patch to the next and judge them on the same note. **−8va / +8va** change the patch and you hear it straight away; **▼ ▲** (**<** / **Shift <**) move what you play for the whole category, like the Circuit's buttons. The tool tells you when most patches of the same kind sound an octave higher or lower. **Esc** or moving to the next patch cuts the phrase at once.
+- Tags for each kind of patch (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…), suggested from the patch's settings when they can be read there.
+- **Export** a patch straight away as a .syx (its current version or the original, with its pattern as .mid), or a selection as a .zip.
 - Copy a patch's folder and tags (**Shift V**) and paste them onto the one you're listening to or onto a selection (**V**). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - Nothing is uploaded anywhere: your library lives in your browser (IndexedDB). Patches are only ever sent to the device's RAM, never to its flash. Download backups from *Data*.
 

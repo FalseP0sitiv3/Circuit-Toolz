@@ -98,13 +98,15 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
   const items = list.map((p) => {
     const r = pitchInfo(p.payload), m = p.acoustic?.desc;
     let measured = null;
-    if (m && !m.silent && m.f0 && p.acoustic.protocol?.note !== undefined && measureFits(p)) { // v3.11: solo si es de este sonido
+    if (m && !m.silent && m.f0 && p.acoustic.protocol?.note !== undefined && measureFits(p)) { // solo si es de este sonido (3.11)
       const st = 12 * Math.log2(m.f0 / 440) + 69 - p.acoustic.protocol.note;
       measured = { f0: m.f0, octaveOffset: m.octaveOffset, semis: Math.round(st), cents: Math.round((st - Math.round(st)) * 100), clarity: m.pitchClarity };
     }
     const reliableMeasure = measured && (measured.clarity ?? 1) > 0.6;
-    const calc = opts.ignoreKbd ? r.osc[r.root] : r.effective;
-    const effective = reliableMeasure ? measured.semis : calc;
+    // v3.12: todo respecto al primer pad (octava de teclado incluida). Lo medido es lo que el motor suma a la nota
+    // que le llega por MIDI: se le suma la octava de teclado salvo que el Circuit ya la aplique a esas notas.
+    const calc = r.effective;
+    const effective = reliableMeasure ? measured.semis + (opts.kbdMidi === 'yes' ? 0 : 12 * r.keyboardOctave) : calc;
     return { id: p.id, effective, calc, source: reliableMeasure ? 'medido' : 'parámetros', confidence: reliableMeasure ? 'medida' : r.confidence, reasons: r.reasons, keyboardOctave: r.keyboardOctave, osc: r.osc, root: r.root, interval: r.interval, centsRoot: r.centsRoot, macroPitch: r.macroPitch, measured };
   });
   const counts = new Map(); items.forEach((x) => counts.set(x.effective, (counts.get(x.effective) || 0) + 1));
@@ -122,27 +124,35 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
     summary: { octave: off.filter((x) => x.problem === 'octava').length, tone: off.filter((x) => x.problem === 'tono').length, both: off.filter((x) => x.problem === 'octava y tono').length, doubtful: off.filter((x) => x.confidence === 'dudosa').length, detuned: items.filter((x) => x.detuned).length } };
 }
 
-// ---------- v3.11 · Dónde suena cada sonido y dónde se toca su frase de prueba ----------
-// Semitonos que el patch mueve la nota que recibe. Manda una medición de esa misma carga (f0 clara a una nota
-// conocida: la prueba directa); si no hay, sus parámetros (octava de teclado y semitonos del oscilador que manda).
+// ---------- v3.12 · Dónde suena cada sonido con el primer pad ----------
+// El primer pad del Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
+// (Do3 / C3 en Ableton). Cada patch guarda su octava de teclado (byte 35): «el teclado vuelve a la octava por defecto
+// del patch» (guía de Novation). Con un bajo en −2, el primer pad toca Do1.
+// Lo que suena con el primer pad = 60 + octava de teclado × 12 + semitonos del oscilador que manda.
+// La octava de teclado mueve los pads; si mueve también las notas que llegan por MIDI no lo dice la guía:
+// kbdMidi 'yes' (comprobado: también las mueve) · 'no' o sin comprobar: solo los pads.
+export const PAD_NOTE = 60;
+// Semitonos que suena el patch respecto al Do central al pulsar el primer pad (semis), su octava de teclado (kbd) y
+// lo que el motor de sonido suma a una nota que llega por MIDI (engine). Manda una medición de ese mismo sonido (f0
+// clara a una nota conocida); si no, sus parámetros.
 // rec: el registro con la medición (acoustic) · payload: la carga que se va a tocar (por defecto, la del registro).
-// Una medición vale si es de esa carga: desde 3.11 guarda la huella de su sonido (protocol.fp = fp.synth, sin el
-// nombre; library.stampAcoustic se la pone a las de antes cuando cambia la carga).
+// Una medición vale si es de esa carga: guarda la huella de su sonido (protocol.fp = fp.synth, sin el nombre;
+// library.stampAcoustic se la pone a las de antes cuando cambia la carga).
 export const measureFits = (rec) => { const a = rec?.acoustic; return !!a && (!a.protocol?.fp || !rec.fp?.synth || a.protocol.fp === rec.fp.synth); };
 export function measuredSemis(rec) {
   const a = rec?.acoustic, m = a?.desc;
   if (!measureFits(rec) || !m || m.silent || !m.f0 || a.protocol?.note === undefined || (m.pitchClarity ?? 1) <= 0.6) return null;
   return Math.round(12 * Math.log2(m.f0 / 440) + 69 - a.protocol.note) || 0; // sin −0
 }
-export function soundOffset(rec, payload = rec?.payload, { ignoreKbd = false } = {}) {
-  const r = pitchInfo(payload), calc = ignoreKbd ? r.osc[r.root] : r.effective;
-  const ms = payload === rec?.payload ? measuredSemis(rec) : null;
-  if (ms !== null) return { semis: ms, calc, source: 'medido', confidence: 'medida' };
-  return { semis: calc, calc, source: 'parámetros', confidence: r.confidence };
+export function soundOffset(rec, payload = rec?.payload, { kbdMidi = null } = {}) {
+  const r = pitchInfo(payload), kbd = r.keyboardOctave, kbdOnMidi = kbdMidi === 'yes' ? 12 * kbd : 0;
+  const ms = payload === rec?.payload ? measuredSemis(rec) : null; // lo medido es lo que el motor suma a la nota que le llega
+  if (ms !== null) return { semis: ms - kbdOnMidi + 12 * kbd, engine: ms, kbd, calc: r.effective, source: 'medido', confidence: 'medida' };
+  return { semis: r.effective, engine: r.effective - 12 * kbd + kbdOnMidi, kbd, calc: r.effective, source: 'parámetros', confidence: r.confidence };
 }
 const modeOf = (vals) => { const c = new Map(); for (const v of vals) c.set(v, (c.get(v) || 0) + 1); return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null; };
-// Lo habitual de cada grupo: la moda de lo que mueven sus sonidos, por categoría y por categoría / subcarpeta.
-// items: [{ cat, sub, semis }] · targets: objetivos de «Octava y tono» ({ bass: { target: '-12' }, 'bass:sub': … }).
+// Lo habitual de cada grupo: la moda de dónde suenan sus sonidos con el primer pad, por categoría y por
+// categoría / subcarpeta. items: [{ cat, sub, semis }] · targets: objetivos de «Octava y tono» ({ bass: { target: '-12' }, 'bass:sub': … }).
 export function offsetNorms(items, { targets = {}, min = 3 } = {}) {
   const by = new Map(), add = (k, v) => (by.get(k) || by.set(k, []).get(k)).push(v);
   for (const x of items) { if (!x.cat) continue; add(x.cat, x.semis); if (x.sub) add(x.cat + '/' + x.sub, x.semis); }
@@ -159,16 +169,11 @@ export function normFor(norms, cat, sub) {
   for (const k of sub ? [cat + '/' + sub, cat] : [cat]) { const g = norms.groups.get(k); if (g && g.n >= norms.min) return { norm: g.norm, n: g.n, source: 'coleccion', key: k }; }
   return { norm: null, n: norms.groups.get(cat)?.n || 0, source: 'pocos', key: cat };
 }
-// Dónde se toca la frase. base: su octava (estilo + la que elegiste para el grupo) · semis: lo que mueve este
-// patch · norm: lo que mueven los de su grupo.
-//  · dev: cuántas octavas se aparta el patch de su grupo (solo octavas enteras: un patch a una quinta no es
-//    «otra octava»; misma regla que «Octava y tono»: 7 semitonos o más).
-//  · 'fit' (en su registro): la frase sube o baja esas octavas y el patch suena donde los de su grupo.
-//  · 'circuit': la misma frase para todo el grupo, como tus patrones en el equipo: el que está fuera suena fuera.
-export function placePhrase(base, semis, norm, mode = 'fit') {
-  const d = norm === null || norm === undefined ? 0 : semis - norm, dev = Math.abs(d) >= 7 ? Math.round(d / 12) : 0;
-  const comp = mode === 'fit' ? -dev * 12 : 0;
-  return { played: base + comp, comp, dev, mode };
+// Cuántas octavas se aparta un patch de su grupo. Solo octavas enteras (7 semitonos o más, la regla de «Octava y
+// tono»): un patch a una quinta no es «otra octava». Solo informa: nada se mueve solo.
+export function octaveDev(semis, norm) {
+  const d = norm === null || norm === undefined ? 0 : semis - norm;
+  return Math.abs(d) >= 7 ? Math.round(d / 12) : 0;
 }
 
 // Transponer n semitonos. Métodos:

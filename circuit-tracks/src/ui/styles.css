@@ -1050,15 +1050,10 @@ button.stat.w strong{color:var(--warn)}
 .tidybox{border-left:3px solid var(--warn)}
 
 /* v3.11 · octava de la frase, portapapeles con carpeta y «Se guarda en» */
-.phmode{display:inline-flex;margin-top:8px;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
-.phmode button{border:0;background:none;padding:4px 10px;font:600 11.5px var(--fs);color:var(--mute);cursor:pointer}
-.phmode button+button{border-left:1px solid var(--line2)}
-.phmode button.on{background:var(--raise2);color:var(--tx)}
-.phmode button:hover:not(.on){color:var(--dim)}
-.phdev{margin-top:8px;color:var(--warn)}
-.phdev b{color:var(--warn)}
-.phdev .btn{margin-left:6px}
-.phwhy{margin-top:6px}
+/* v3.12 · el primer pad: comparación con su grupo y la octava del patch en el recuadro */
+.phvs{margin-top:8px}
+.phvs.phdev b:not(.mono){color:var(--warn)}
+.tn.pocta .octq{margin:0}
 .clipf{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 4px}
 .clipk{border:1px solid var(--line2);border-radius:12px;background:none;padding:2px 9px;font-size:12px;color:var(--mute);cursor:pointer}
 .clipk b{font-weight:600}
@@ -1066,3 +1061,16 @@ button.stat.w strong{color:var(--warn)}
 .tagp.clip.off{border-color:var(--line2);opacity:.55}
 .savein{font-size:12px;word-break:break-word}
 .savein b{font-weight:600;color:var(--tx)}
+.pallab{font:600 12.5px var(--fs);color:var(--dim)}
+
+/* v3.12 · exportar un patch (como en la Rhythm) */
+.expo{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px 14px;align-items:start}
+.expo .lbl{font:600 11px var(--fs);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.exopt{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.exopt input{margin-top:3px}
+.exopt > span{display:flex;flex-direction:column;gap:1px}
+.exopt .note{margin:0}
+.hero > .mlabel{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phvs .lt{font:11px var(--fm);color:var(--mute);margin-left:3px}
+.hero > .mlabel .btn{background:transparent;color:var(--paperInk);border-color:rgba(0,0,0,.28)}
+.hero > .mlabel .btn:hover{background:rgba(0,0,0,.06)}

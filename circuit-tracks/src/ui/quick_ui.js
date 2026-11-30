@@ -28,8 +28,7 @@ async function quickOctave(p0, n) {
   if (S.dev.session) quickPlay(root, faceOf(root).payload);
   toast(now.id === root.id && root.kind !== 'variant' ? `«${root.name}» vuelve a sonar como el original` : `«${root.name}»: ${fmtSemis(total / 12)} oct respecto al original${t.problems?.length ? ' · ' + t.problems[0] : ''}`, 4000);
 }
-// v3.11: la frase de su grupo sin colocar la octava, para que se oiga lo que ha cambiado
-function quickPlay(p, payload) { playTest(p, payload, { mode: 'circuit' }); }
+function quickPlay(p, payload) { playTest(p, payload); }
 
 // ---------- portapapeles (v3.11: también la carpeta, como en la herramienta de la Rhythm 2.5) ----------
 // Copia la carpeta (categoría y subcarpeta: la tuya o, si no hay, la propuesta que ves en la ficha) y las etiquetas

@@ -387,6 +387,35 @@ export const TAG_PALETTE = [
   { name: 'Carácter', tags: ['Dark', 'Warm', 'Bright', 'Deep', 'Punchy', 'Soft', 'Metallic', 'Hypnotic', 'Aggressive', 'Wide'] },
   { name: 'Uso', tags: ['Intro', 'Groove', 'Break', 'Build', 'Drop', 'Live', 'Layer'] }
 ];
+// v3.12 · Etiquetas útiles según el tipo de patch: lo que no dicen la categoría ni la subcarpeta (cómo se toca,
+// cuánto dura, para qué sirve). Cada usuario puede cambiarlas (settings.catTags). TAG_HINTS: rasgos de los ajustes
+// (core/patch.js) que sugieren una etiqueta; salen con borde discontinuo.
+export const CAT_TAGS = {
+  bass: ['Mono', 'Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Offbeat'],
+  lead: ['Mono', 'Glide', 'Detuned', 'Resonant', 'Bright', 'Hook', 'Screaming', 'Thin'],
+  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Dirty', 'Chord-friendly'],
+  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Filter mod'],
+  pad: ['Slow attack', 'Long release', 'Lush', 'Cold', 'Movement', 'Static', 'Background'],
+  pluck: ['Tight', 'Ringing', 'Glassy', 'Resonant', 'Arp-friendly', 'Melodic'],
+  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Filter mod'],
+  brass: ['Short', 'Long', 'Bright', 'Soft', 'Detuned'],
+  strings: ['Slow attack', 'Long release', 'Lush', 'Bright', 'Dark'],
+  bell: ['Ringing', 'Tight', 'Metallic', 'Glassy', 'Melodic'],
+  perc: ['Short', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Layer'],
+  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Glitch', 'Ear candy'],
+  drone: ['Movement', 'Static', 'Noisy', 'Tonal', 'Low', 'High', 'Background'],
+  transition: ['Build', 'Drop', 'Long', 'Noisy', 'Pitch sweep'],
+  arp: ['Hypnotic', 'Melodic', 'Short', 'Glide', 'Bright'],
+  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive'],
+};
+export const TAG_HINTS = {
+  Mono: ['mono'], Glide: ['glide'], Short: ['short-decay', 'percussive'], Tight: ['short-decay', 'percussive'], Percussive: ['percussive'],
+  Long: ['sustained', 'long-release'], Sustained: ['sustained'], 'Long release': ['long-release'], 'Long tail': ['long-release'], Ringing: ['long-decay'],
+  'Slow attack': ['slow-attack'], Gritty: ['distortion', 'filter-drive'], Dirty: ['distortion', 'filter-drive'], Rumble: ['deep-register'], Low: ['deep-register', 'low-register'], High: ['high-register'],
+  Resonant: ['high-res'], Bright: ['open-filter'], Mellow: ['low-cutoff'], Detuned: ['detuned', 'density'], Lush: ['detuned', 'density', 'chorus'],
+  Movement: ['lfo-mod'], Hypnotic: ['lfo-mod'], 'Filter mod': ['filter-env'], 'Pitch drop': ['pitch-env'], 'Pitch sweep': ['pitch-env'], Noisy: ['noise'], Metallic: ['ringmod'],
+  'One-shot': ['percussive'], 'Chord-friendly': ['poly'],
+};
 const FX_WORDS = { delay: 'Delay', dly: 'Delay', echo: 'Delay', echoes: 'Delay', dub: 'Delay', reverb: 'Reverb', verb: 'Reverb', rev: 'Reverb', hall: 'Reverb', room: 'Reverb', space: 'Reverb', spacey: 'Reverb', spacy: 'Reverb', plate: 'Reverb', chorus: 'Chorus', phaser: 'Phaser', phase: 'Phaser', flanger: 'Phaser', dist: 'Distortion', distortion: 'Distortion', distorted: 'Distortion', fuzz: 'Distortion', crush: 'Distortion', bitcrush: 'Distortion', eq: 'EQ' };
 // Efectos que se pueden leer en el nombre (delay, reverb…) o en el patch (chorus, phaser, distorsión, EQ).
 // Delay y reverb son efectos del proyecto en el Circuit Tracks: en un patch solo pueden venir del nombre.

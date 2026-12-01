@@ -1154,3 +1154,12 @@ button.stat.w strong{color:var(--warn)}
 .label .btn.rev.primary .kbd{border-color:var(--paperMute);color:var(--paper)}
 .label .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
 .label .revrow .note{color:var(--paperMute)}
+/* v3.17 · acciones en bloque */
+.lfoot.multi{flex-direction:column;align-items:stretch;gap:6px}
+.lfoot.multi .row2{gap:6px;flex-wrap:wrap}
+.lfoot .lsel{justify-content:flex-start;gap:12px;color:var(--tx)}
+.lfoot .lk{background:none;border:0;color:var(--dim);font:600 12px var(--fs);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.lfoot .lk:hover{color:var(--tx)}
+.lfoot .lacts2 .sel{height:27px;font-size:12px;flex:1 1 130px;max-width:none}
+.bslist{max-height:420px;overflow:auto}
+.bslist .tq{cursor:default}

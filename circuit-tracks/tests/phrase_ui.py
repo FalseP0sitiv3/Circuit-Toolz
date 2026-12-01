@@ -241,7 +241,7 @@ with sync_playwright() as p:
     # varios: un .zip
     sel3 = E("window.__ctpl.lib.faces().filter(p => p.name.startsWith('Bass B')).slice(0, 3).map(p => p.id)")
     E(f"window.__ctpl.S.multi = new Set({json.dumps(sel3)}); window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(300)
-    pg.click('[data-act="expSel"]'); pg.wait_for_selector('.modal [role=dialog]')
+    pg.select_option('select[data-act="bulkMore"]', 'export'); pg.wait_for_selector('.modal [role=dialog]')
     pg.check('.modal input[name="exnaming"][value="{cat} - {name}"]')
     with pg.expect_download() as dl: pg.click('.modal .mfoot .btn.primary')
     z4 = zipfile.ZipFile(dl.value.path())

@@ -43,7 +43,7 @@ with sync_playwright() as p:
     # en bloque
     pg.evaluate("(() => { const S = window.__ctpl.S, L = window.__ctpl.lib; S.multi = new Set(L.patches.filter(p => /^Pad B/.test(p.name)).slice(0, 5).map(p => p.id)); })()")
     pg.evaluate("window.__ctpl.A.view({dataset:{v:'library'}})"); pg.wait_for_timeout(200)
-    pg.click('button[data-act="bulkAutoAttach"]'); pg.wait_for_selector('.modal'); pg.click('.modal .btn.primary'); pg.wait_for_timeout(600)
+    pg.select_option('select[data-act="bulkMore"]', 'patterns'); pg.wait_for_selector('.modal'); pg.click('.modal .btn.primary'); pg.wait_for_timeout(600)
     ok('En bloque: 5 patrones generados adjuntados', pg.evaluate("[...window.__ctpl.S.multi].every(id => !!window.__ctpl.lib.byId(id).meta.patternId)"))
     pg.reload(); pg.wait_for_selector('.top .brand')
     ok('Se conservan al recargar', pg.evaluate(f"!!window.__ctpl.lib.byId('{pid}').meta.patternId"))

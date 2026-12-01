@@ -42,6 +42,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 3.17 · 1 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.17](media/tracks-whats-new-3.17.jpg)
+
+- **Select the whole list.** *Select the N* or Ctrl A takes everything in the list with your filter; Ctrl click adds one, Shift click a range, Esc clears.
+- **Suggested tags for a selection.** Each patch's suggestions grouped by tag, with how many and where they come from; the safest are ticked, each tag goes only where it was suggested, and it is all one change (Ctrl Z undoes it).
+- **Review or delete many at once.** ✓ Reviewed (or Enter) accepts the proposed folder and marks them reviewed in one undoable step; Delete asks first when there are more than 50. Less used actions sit under *More…*.
+
 ### 3.16 · 1 Dec 2026
 
 ![Circuit Tools · What's new · Tracks, version 3.16](media/tracks-whats-new-3.16.jpg)

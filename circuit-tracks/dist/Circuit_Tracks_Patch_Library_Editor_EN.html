@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Tracks · Patch Library / Editor 3.16.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint f53b1197d50ade2c -->
+<!-- Circuit Tracks · Patch Library / Editor 3.17.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint fe95a8a270c97b17 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1127,6 +1127,15 @@ button.stat.w strong{color:var(--warn)}
 .label .btn.rev.primary .kbd{border-color:var(--paperMute);color:var(--paper)}
 .label .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
 .label .revrow .note{color:var(--paperMute)}
+
+.lfoot.multi{flex-direction:column;align-items:stretch;gap:6px}
+.lfoot.multi .row2{gap:6px;flex-wrap:wrap}
+.lfoot .lsel{justify-content:flex-start;gap:12px;color:var(--tx)}
+.lfoot .lk{background:none;border:0;color:var(--dim);font:600 12px var(--fs);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.lfoot .lk:hover{color:var(--tx)}
+.lfoot .lacts2 .sel{height:27px;font-size:12px;flex:1 1 130px;max-width:none}
+.bslist{max-height:420px;overflow:auto}
+.bslist .tq{cursor:default}
 </style>
 </head>
 <body>
@@ -1135,8 +1144,8 @@ button.stat.w strong{color:var(--warn)}
 <script>(() => {
 'use strict';
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Tracks_Patch_Library_Editor.html","en":"Circuit_Tracks_Patch_Library_Editor_EN.html"}};
-const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.16.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"f53b1197d50ade2c"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​‌‌​​​‌‌​‌​‌​​‌‌​​‌‌​‌‌​​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌‌‌​‌‌​​‌​​​​‌‌​‌​‌​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​‌‌​​‌​‌​​‌‌​​‌​​‌‌​​​‌‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
+const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.17.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"fe95a8a270c97b17"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​‌‌​​‌‌​​‌​‌​​‌‌‌​​‌​​‌‌​‌​‌​‌‌​​​​‌​​‌‌‌​​​​‌‌​​​​‌​​‌‌​​‌​​​‌‌​‌‌‌​​‌‌​​​​​‌‌​​​‌‌​​‌‌‌​​‌​​‌‌​‌‌‌​‌‌​​​‌​​​‌‌​​​‌​​‌‌​‌‌‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
 // ---- core/params.js ----
 // Mapa técnico del formato de patch de Circuit Tracks (340 bytes).
 // Cada entrada lleva su nivel de evidencia:
@@ -3357,7 +3366,7 @@ function mergeSuggestions(lists, { have = [], no = [], max = 12, prefer = [] } =
 
 
 
-const APP_VERSION = '3.16.0';
+const APP_VERSION = '3.17.0';
 const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -3902,6 +3911,11 @@ class Library {
     const learned = learnedTags(this.tagModel(), this.tagItem(p));
     return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max, prefer: this.catTags(cat) });
   }
+  // v3.17 · Varias etiquetas, distintas para cada patch, en un solo cambio (se deshace entero). map: id → [etiquetas].
+  async applyTagMap(map, text) {
+    const ids = [...map.keys()].filter((id) => this.byId(id) && (map.get(id) || []).length); if (!ids.length) return null;
+    return this.updateMeta(ids, { tags: (p) => { const add = map.get(p.id) || [], v = add.filter((t) => VOICE_TAGS.includes(t)).at(-1); let cur = p.meta.tags || []; if (v) cur = cur.filter((t) => !VOICE_TAGS.includes(t) || t === v); return [...new Set([...cur, ...add.filter((t) => !VOICE_TAGS.includes(t) || t === v)])]; } }, text || `Suggested tags on ${ids.length} patch(es)`);
+  }
   // v3.16 · Mono o Poly: una u otra (poner una quita la otra); otra vez la misma, la quita.
   async setVoiceTag(ids, t) {
     if (!VOICE_TAGS.includes(t)) return null;
@@ -3916,9 +3930,18 @@ class Library {
     const list = ids.map((id) => this.byId(id)).filter(Boolean); if (!list.length) return null;
     const label = list.length === 1 ? `«${list[0].name}»` : `${list.length} patches`;
     if (!on) return this.updateMeta(list.map((p) => p.id), { review: 'pending' }, `Pending again: ${label}`);
-    const acc = list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => p.id);
-    if (acc.length) await this.acceptClassification(acc);
-    return this.updateMeta(list.map((p) => p.id), { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') }, `Reviewed: ${label}`);
+    // v3.17: aceptar la propuesta y marcar revisado es un solo cambio (Ctrl+Z deshace las dos cosas)
+    const C = new Map(list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => [p.id, this.info(p).cls]));
+    const A = (f, keep) => (p) => (C.has(p.id) ? f(C.get(p.id), p) : keep(p));
+    const changes = { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') };
+    if (C.size) Object.assign(changes, {
+      category: A((c) => c.category, (p) => p.meta.category), subtype: A((c) => c.subtype, (p) => p.meta.subtype),
+      usage: A((c, p) => [...new Set([...(p.meta.usage || []), ...c.usage])], (p) => p.meta.usage || []),
+      descriptors: A((c, p) => [...new Set([...(p.meta.descriptors || []), ...c.descriptors.filter((d) => d.declared).map((d) => d.label)])], (p) => p.meta.descriptors || []),
+      classStatus: A(() => 'accepted', (p) => p.meta.classStatus), classAt: A(() => now(), (p) => p.meta.classAt)
+    });
+    const extra = C.size ? { op: 'classify', action: 'accept', predicted: Object.fromEntries([...C].map(([id, c]) => [id, { category: c.category, certainty: c.certainty }])) } : {};
+    return this.updateMeta(list.map((p) => p.id), changes, `Reviewed: ${label}${C.size ? ` · ${C.size} with the proposed folder` : ''}`, extra);
   }
   // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
   async rejectTags(ids, tags) {
@@ -5834,7 +5857,7 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 const KEYS_HELP = [
   ['Always', [['Ctrl K', 'palette: go to, do or find a patch'], ['Alt ↓ / Alt ↑', 'lower / raise the patch one octave (Audition and Library)'], [`${LT} / Shift ${LT}`, 'the test phrase one octave down / up (doesn\'t change the patch)'], ['V', 'paste the tags from the clipboard'], ['Shift V', 'copy the patch\'s tags'], ['.', 'open or close “Current patch”'], ['/', 'buscar'], ['Ctrl Z', 'undo the last action (deletions too)'], ['?', 'this help']]],
   ['Audition', [['Space', 'escuchar'], ['Esc', 'parar'], ['← →', 'previous / next'], ['B L P K C U S A Q X D T R W G E', 'category'], ['Intro', 'reviewed: accepts the proposed folder (or yours) and moves to the next'], ['Shift Enter', 'back to pending'], ['Alt M / Alt P', 'Mono / Poly tag'], ['1–5', 'valorar'], ['F', 'favourite'], ['N', 'another variation of the phrase (this patch only)'], ['M', 'medir'], ['Alt 0', 'add the safest suggested tags'], ['Del', 'delete (to the bin) and move to the next'], ['Shift Del', 'mark as “Discard” without deleting'], ['Alt 1–9', 'add or remove a quick tag'], ['Shift 1–8', 'sweep a macro']]],
-  ['Library', [['↑ ↓', 'move through the list'], ['Space', 'escuchar'], ['Intro', 'reviewed and on to the next (or the selection)'], ['Shift Enter', 'back to pending'], ['Alt M / Alt P', 'Mono / Poly tag'], ['Del', 'delete the patch or the selection (to the bin)'], ['Alt 1–9', 'quick tag'], ['G', 'generated pattern: another one'], ['A', 'attach the generated pattern']]],
+  ['Library', [['↑ ↓', 'move through the list'], ['Space', 'escuchar'], ['Intro', 'reviewed and on to the next (or the selection)'], ['Shift Enter', 'back to pending'], ['Ctrl A', 'select everything in the list'], ['Ctrl click', 'select several'], ['Shift click', 'select a range'], ['Esc', 'clear the selection'], ['Alt 0', 'with a selection: its suggested tags, to tick and apply'], ['Alt M / Alt P', 'Mono / Poly tag'], ['Del', 'delete the patch or the selection (to the bin)'], ['Alt 1–9', 'quick tag'], ['G', 'generated pattern: another one'], ['A', 'attach the generated pattern']]],
   ['Organise · octave', [['Esc', 'back to the plan'], ['1 / 2', 'original / corrected'], ['Intro', 'aceptar'], ['Del', 'discard the correction'], ['K', 'it was fine'], ['← →', 'previous / next']]],
 ];
 function showKeys() {
@@ -6079,8 +6102,60 @@ function renderListPane() {
       <ol class="steps"><li><b>Import your patches</b> — .syx files, a .zip, a whole folder or a .json backup (the v5 one too). Or drag them here.</li><li><b>Listen and decide</b> — each patch plays on the Circuit Tracks (RAM only) and one key sorts it.</li><li><b>Sort them and build packs</b> — your own folders and subfolders, 128-slot packs and full songs.</li></ol>
       <p class="note">Nothing leaves your computer: no accounts, no servers.</p>
       <div class="row2" style="justify-content:center"><button class="btn primary" data-act="import">${raw(IC.imp)}Import files</button><button class="btn" data-act="importDir">Folder</button></div></div>`}</div>
-    <div class="lfoot"><span>${n} of ${lib.faces().length}${selCount ? ` · <b>${selCount}</b> selected` : ''}</span>${selCount ? html`<div class="row2"><button class="btn small" data-act="queueSel">Listen</button><button class="btn small" data-act="bulkAccept">Accept proposals</button><select class="sel" data-act="bulkCat" style="height:27px;font-size:12px"><option value="">Folder…</option>${folderOptions()}</select><button class="btn small" data-act="bulkTags">Tags…</button><button class="btn small" data-act="bulkAutoAttach" title="Attaches each one’s generated pattern">Patterns</button><select class="sel" data-act="bulkOct" style="height:27px;font-size:12px" aria-label="Transpose"><option value="">Octave…</option>${[-24, -12, 12, 24].map((n) => html`<option value="${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</select><select class="sel" data-act="bulkCollection" style="height:27px;font-size:12px"><option value="">Collection…</option>${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="${c.id}">${c.name}</option>`)}<option value="__new">+ New</option></select><button class="btn small" data-act="expSel" title="A .zip with the .syx of each one (and its .mid if it has a pattern)">⤓ Export</button><button class="btn small danger" data-act="bulkDelete">Delete</button><button class="btn small" data-act="clearSel">✕</button></div>` : html`<span>${S.selMode ? 'Tap to select' : 'Shift+click or «Select» for several'}</span>`}</div></section>`;
+    ${libFootHTML(n, selCount)}</section>`;
 }
+// v3.17 · Pie de la lista: sin selección, «Seleccionar los N» (Ctrl+A); con selección, lo que se hace en bloque. Lo
+// más usado delante (revisados, sugeridas, etiquetas, carpeta, eliminar) y el resto en una segunda fila.
+function libFootHTML(n, selCount) {
+  const all = filteredPatches().length;
+  if (!selCount) return html`<div class="lfoot"><span>${n} of ${lib.faces().length}</span><span class="row2" style="gap:8px">${all ? html`<button class="btn small" data-act="selAllF" title="Ctrl+A · everything in the list, with your current filter">☑ Select the ${all}</button>` : ''}<span>${S.selMode ? 'Tap to select' : 'Ctrl+click: several · Shift+click: a range'}</span></span></div>`;
+  return html`<div class="lfoot multi"><div class="row2 lsel"><span><b>${selCount}</b> selected</span>${selCount < all ? html`<button class="lk" data-act="selAllF" title="Ctrl+A">All (${all})</button>` : ''}<button class="lk" data-act="clearSel" title="Esc">None</button></div>
+    <div class="row2 lacts"><button class="btn small primary" data-act="bulkRevOk" title="Enter · accepts the proposed folder if there is none of yours">✓ Reviewed</button><button class="btn small" data-act="bulkSug" title="Alt+0 · the suggested tags of each one, to tick and apply">Suggested…</button><button class="btn small" data-act="bulkTags">Tags…</button><button class="btn small danger" data-act="bulkDelete" title="Del · to the bin (Ctrl+Z undoes)">Delete</button></div>
+    <div class="row2 lacts2"><select class="sel" data-act="bulkCat" aria-label="Folder"><option value="">Folder…</option>${folderOptions()}</select><select class="sel" data-act="bulkMore" aria-label="More actions"><option value="">More…</option><option value="listen">Listen to the selection</option><option value="accept">Accept the proposed folders</option><option value="patterns">Attach its generated pattern to each</option><option value="export">⤓ Export (.zip)</option><optgroup label="Status">${Object.entries(REVIEW).map(([k, v]) => html`<option value="rev:${k}">${v}</option>`)}</optgroup><optgroup label="Octave">${[-24, -12, 12, 24].map((n) => html`<option value="oct:${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</optgroup><optgroup label="Collection">${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="col:${c.id}">${c.name}</option>`)}<option value="col:__new">+ New collection</option></optgroup></select></div></div>`;
+}
+// v3.17 · Sugeridas en bloque: las etiquetas propuestas para cada patch de la selección, agrupadas por etiqueta. Salen
+// marcadas las más seguras (Mono / Poly, las del nombre, las que destacan frente a su tipo…); cada una se pone solo en
+// los patches a los que se sugiere, y todo es un solo cambio (Ctrl+Z lo deshace entero).
+const nextFrame = () => new Promise((r) => setTimeout(r, 0));
+async function bulkSugModal(ids) {
+  ids = [...new Set(ids)].filter((id) => lib.byId(id)); if (!ids.length) return;
+  if (ids.length > 150) { toast(`Working out the suggested tags of ${ids.length} patches…`, 1500); await nextFrame(); }
+  const by = new Map();
+  for (let i = 0; i < ids.length; i++) {
+    for (const y of lib.tagSuggestions(lib.byId(ids[i]), { max: 40 })) {
+      let g = by.get(y.t); if (!g) by.set(y.t, (g = { t: y.t, ids: [], src: {}, strong: 0 }));
+      g.ids.push(ids[i]); if (y.score >= 0.75) g.strong++; for (const k of y.srcs || [y.src]) g.src[k] = (g.src[k] || 0) + 1;
+    }
+    if (i % 150 === 149) await nextFrame();
+  }
+  const groups = [...by.values()].sort((a, b) => b.ids.length - a.ids.length || a.t.localeCompare(b.t));
+  if (!groups.length) { toast('No tags to suggest for the selection'); return; }
+  const name = (id) => lib.byId(id)?.name || '';
+  const r = await modal(`Suggested tags · ${ids.length} patch(es)`, html`<p class="note">Each tag only goes on the patches it is suggested for. The safest ones are ticked; tick or untick whatever you like. It is all one change: Ctrl+Z undoes it.</p>
+    <div class="row2" style="margin:8px 0"><button class="btn small" data-act="bsMark" data-m="all">Tick all</button><button class="btn small" data-act="bsMark" data-m="strong">Only the safest</button><button class="btn small" data-act="bsMark" data-m="none">None</button></div>
+    <div class="bslist"><table class="t"><tr><th></th><th>Label</th><th class="num">Patches</th><th>Where it comes from</th></tr>${groups.map((g) => html`<tr><td><input type="checkbox" class="chk bschk" value="${g.t}" data-strong="${g.strong * 2 >= g.ids.length ? 1 : 0}" ${g.strong * 2 >= g.ids.length ? 'checked' : ''} aria-label="Apply ${g.t}"></td><td><span class="tq">${g.t}</span></td><td class="num" title="${g.ids.slice(0, 12).map(name).join(', ')}${g.ids.length > 12 ? '…' : ''}">${g.ids.length} of ${ids.length}</td><td class="note">${Object.entries(g.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SRC_LABEL[k] || k} ${n}`).join(' · ')}</td></tr>`)}</table></div>`,
+    [{ label: 'Cancel', value: null }, { label: 'Apply the ticked ones', primary: true, value: (m) => [...m.querySelectorAll('.bschk:checked')].map((x) => x.value) }]);
+  if (!r || !r.length) return;
+  const pick = new Set(r), map = new Map();
+  for (const g of groups) if (pick.has(g.t)) for (const id of g.ids) (map.get(id) || map.set(id, []).get(id)).push(g.t);
+  const h = await lib.applyTagMap(map, `Suggested tags on ${map.size} patch(es): ${r.join(', ')}`);
+  toastAct(h ? `${r.length} tag(s) on ${map.size} patch(es)` : 'Nothing to apply', 'Undo · Ctrl Z', undoLast); rerender();
+}
+async function bulkToCollection(cid) {
+      let c = lib.collections.find((x) => x.id === cid);
+      if (cid === '__new') { const n = await modal('New manual collection', html`<input class="field" id="cn">`, [{ label: 'Cancel', value: null }, { label: 'Create', primary: true, value: (m) => $('#cn', m).value }]); if (!n) return rerender(); c = await lib.saveCollection({ name: n, kind: 'manual', ids: [] }); }
+      c.ids = [...new Set([...c.ids, ...S.multi])]; await lib.saveCollection(c); toast(`Added to «${c.name}»`); rerender();
+}
+async function bulkOctDo(n) { const k = await transposeIds([...S.multi], n); toast(`${k} patch(es) transposed ${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct (in each one's version; Ctrl Z undoes)`); rerender(); }
+// «Más…» del pie de la selección: lo que se usa menos, en un solo desplegable
+async function bulkMore(v) {
+  if (v === 'listen') return A.queueSel(); if (v === 'accept') return A.bulkAccept(); if (v === 'patterns') return A.bulkAutoAttach(); if (v === 'export') return A.expSel();
+  if (v.startsWith('rev:')) { const k = v.slice(4); await lib.updateMeta([...S.multi], { review: k }, `Status ${REVIEW[k]} en ${S.multi.size}`); rerender(); return; }
+  if (v.startsWith('oct:')) return bulkOctDo(+v.slice(4));
+  if (v.startsWith('col:')) return bulkToCollection(v.slice(4));
+}
+// Todos los de la lista (con el filtro que haya)
+function selectAllList() { const all = filteredPatches(); for (const p of all) S.multi.add(p.id); S.selAnchor = null; rerender(); toast(`${S.multi.size} selected · Esc to clear`, 1400); }
 // Palabras sacadas de los nombres y tus etiquetas, como filtros de un clic (se combinan: todas deben cumplirse)
 function wordsBar() {
   const q = S.q, base = lib.faces();
@@ -6244,6 +6319,15 @@ function paletteItems(q) {
     for (const c of CATEGORIES) { add('Folder', `Folder: ${c.label}`, async () => { await lib.setCategory([id], c.id, null); rerender(); }); for (const x of lib.tax[c.id]) add('Folder', `Folder: ${c.label} / ${x.label}`, async () => { await lib.setSubfolder([id], c.id, x.id); rerender(); }); }
     for (const t of [...new Set([...lib.tagPalette.flatMap((g) => g.tags), ...lib.allTags().map(([t]) => t)])]) add('Label', `${inTags.has(t) ? 'Remove' : 'Tag'}: ${t}`, async () => { await lib.addTags([id], [t], inTags.has(t)); rerender(); });
     const free = q.match(/^(?:etiqueta|tag)[:\s]+(.+)$/i); if (free) add('Label', `Tag: ${free[1].trim()}`, async () => { await lib.addTags([id], [free[1].trim()]); rerender(); });
+  }
+  // v3.17 · selección de la Biblioteca
+  add('Selection', 'Select everything in the list', () => { S.view = 'library'; selectAllList(); }, 'Ctrl A');
+  if (S.multi.size) {
+    const n = S.multi.size;
+    add('Selection', `Reviewed: the ${n} selected`, () => A.bulkRevOk(), 'Intro');
+    add('Selection', `Suggested tags of the ${n} seleccionados…`, () => bulkSugModal([...S.multi]), 'Alt 0');
+    add('Selection', `Delete the ${n} selected`, () => A.bulkDelete(), 'Del');
+    add('Selection', 'Clear the selection', () => A.clearSel(), 'Esc');
   }
   TABS.forEach(([v, l]) => add('Go to', `Go to ${l}`, () => A.view({ dataset: { v } })));
   add('Go to', 'Re-analyse the library', () => { S.view = 'organize'; S.orgTab = 'rean'; rerender(); });
@@ -7671,7 +7755,12 @@ const A = {
   dockLib: () => { const p = cur(); if (!p) return; S.sel = p.id; S.view = 'library'; S.mobileOpen = true; rerender(); },
   goEdit: (el) => { const p = cur(); if (!p) return; S.sel = p.id; S.view = 'library'; S.ctab = el.dataset.t; S.mobileOpen = true; rerender(); },
   palOpen: (el, e) => { e?.preventDefault?.(); openPalette(); },
-  pick: (el, e) => { e.preventDefault(); if (e.target.closest('[data-act="check"],[data-act="fav"],[data-act="openFam"]')) return; if (e.shiftKey || e.metaKey || e.ctrlKey || S.selMode) { const id = el.dataset.id; S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); rerender(); return; } S.sel = el.dataset.id; S.cmpB = ''; if (S.view !== 'library') { if (S.view === 'audition') S.view = 'library'; else { S.dock = true; S.editParams = false; rerender(); return; } } S.editParams = false; S.mobileOpen = true; S.knob = 0; S.block = null; rerender(); },
+  pick: (el, e) => { e.preventDefault(); if (e.target.closest('[data-act="check"],[data-act="fav"],[data-act="openFam"]')) return; if (e.shiftKey || e.metaKey || e.ctrlKey || S.selMode) {
+    // v3.17: Mayús+clic, un tramo desde el último pulsado (o desde el patch abierto); Ctrl+clic o «Seleccionar», uno a uno
+    const id = el.dataset.id, anchor = S.selAnchor || (!S.multi.size ? S.sel : null);
+    if (e.shiftKey && anchor && anchor !== id) { const rows = (S.rows || []).filter((r) => !r.header && r.p).map((r) => r.p.id), a = rows.indexOf(anchor), b = rows.indexOf(id); if (a >= 0 && b >= 0) { for (const x of rows.slice(Math.min(a, b), Math.max(a, b) + 1)) S.multi.add(x); S.selAnchor = id; rerender(); return; } }
+    S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); S.selAnchor = id; rerender(); return;
+  } S.selAnchor = null; S.sel = el.dataset.id; S.cmpB = ''; if (S.view !== 'library') { if (S.view === 'audition') S.view = 'library'; else { S.dock = true; S.editParams = false; rerender(); return; } } S.editParams = false; S.mobileOpen = true; S.knob = 0; S.block = null; rerender(); },
   pickMacros: (el, e) => { e.preventDefault(); S.sel = el.dataset.id; S.view = 'library'; S.ctab = 'macros'; S.mobileOpen = true; rerender(); },
   openSel: () => { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (!id) return; S.sel = id; S.view = 'library'; S.mobileOpen = true; rerender(); },
   closeDetail: () => { S.mobileOpen = false; rerender(); },
@@ -7679,7 +7768,11 @@ const A = {
   toggleFamilies: () => { S.families = !S.families; rerender(); },
   check: (el, e) => { e.stopPropagation(); el.checked ? S.multi.add(el.dataset.id) : S.multi.delete(el.dataset.id); rerenderList(); },
   selAll: (el) => { if (el.checked) filteredPatches().forEach((p) => S.multi.add(p.id)); else S.multi.clear(); rerenderList(); },
-  clearSel: () => { S.multi.clear(); rerenderList(); },
+  clearSel: () => { S.multi.clear(); S.selAnchor = null; rerenderList(); },
+  selAllF: () => selectAllList(),
+  bulkRevOk: async () => { const ids = [...S.multi]; if (!ids.length) return; await lib.markReviewed(ids); toastAct(`✓ Reviewed: ${ids.length} patches`, 'Undo · Ctrl Z', undoLast); rerender(); },
+  bulkSug: () => bulkSugModal([...S.multi]),
+  bsMark: (el) => { const m = el.closest('.modal'); if (!m) return; for (const c of m.querySelectorAll('.bschk')) c.checked = el.dataset.m === 'all' || (el.dataset.m === 'strong' && c.dataset.strong === '1'); },
   fav: async (el, e) => { e.stopPropagation(); const p = lib.byId(el.dataset.id); await lib.updateMeta([p.id], { fav: !p.meta.fav }, p.meta.fav ? 'Removed from favourites' : 'Favourite'); rerender(); },
   rate: async (el) => { const p = cur(); if (!p) return; const n = +el.dataset.n; await lib.updateMeta([p.id], { rating: p.meta.rating === n ? 0 : n }, 'Score ' + n); rerender(); },
   sort: (el) => { const k = el.dataset.k; S.sort = { by: k, dir: S.sort.by === k ? -S.sort.dir : 1 }; rerender(); },
@@ -8200,10 +8293,8 @@ function bindGlobal() {
     if (act === 'collectionSel') { if (el.value === '__save') { el.value = ''; A.newCollection(); return; } S.q.collection = el.value; rerender(); return; }
     if (act === 'regKbd') { await A.regKbd(el); return; }
     if (act === 'archLevel') { S.archLevel = el.value; S.openGroups.clear(); saveSettings(); rerender(); return; }
-    if (act === 'bulkOct' && el.value) {
-      const n = +el.value, adopt = { length: await transposeIds([...S.multi], n) };
-      toast(`${adopt.length} patch(es) transposed ${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct (in each one's version; Ctrl Z undoes)`); rerender(); return;
-    }
+    if (act === 'bulkOct' && el.value) { await bulkOctDo(+el.value); return; }
+    if (act === 'bulkMore' && el.value) { const v = el.value; el.value = ''; await bulkMore(v); return; }
     if (act === 'regPlanSel') { await regPlanSet(el.dataset.g, { [el.dataset.f]: el.value === '' ? null : el.value }); rerender(); return; }
     if (act === 'regSet') { S[el.dataset.k] = el.dataset.k === 'regTune' ? !!el.value : el.value; rerender(); return; }
     if (act === 'planSet') { S.plan[el.dataset.k] = el.value; rerender(); return; }
@@ -8239,11 +8330,7 @@ function bindGlobal() {
     if (act === 'slotEdit') { const pl = setSlot(p.payload, S.knob, +el.dataset.s, { [el.dataset.f]: +el.value }); await lib.editVariantBytes(p.id, [...pl].map((v, i) => [i, v]).filter(([i]) => i >= 204)); rerender(); return; }
     if (act === 'bulkCat' && el.value) { const [c, sb] = el.value.split(':'); const r = await lib.setCategory([...S.multi], c, sb || null); toast(r.history.text); rerender(); return; }
     if (act === 'bulkReview' && el.value) { await lib.updateMeta([...S.multi], { review: el.value }, `Status ${REVIEW[el.value]} en ${S.multi.size}`); rerender(); return; }
-    if (act === 'bulkCollection' && el.value) {
-      let c = lib.collections.find((x) => x.id === el.value);
-      if (el.value === '__new') { const n = await modal('New manual collection', html`<input class="field" id="cn">`, [{ label: 'Cancel', value: null }, { label: 'Create', primary: true, value: (m) => $('#cn', m).value }]); if (!n) return rerender(); c = await lib.saveCollection({ name: n, kind: 'manual', ids: [] }); }
-      c.ids = [...new Set([...c.ids, ...S.multi])]; await lib.saveCollection(c); toast(`Added to «${c.name}»`); rerender();
-    }
+    if (act === 'bulkCollection' && el.value) { await bulkToCollection(el.value); return; }
   });
   document.addEventListener('keydown', async (e) => {
     const act = e.target.dataset?.act;
@@ -8260,10 +8347,13 @@ function bindGlobal() {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
     if (e.altKey && (e.code === 'KeyM' || e.code === 'KeyP') && !e.ctrlKey && !e.metaKey && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (id && lib.byId(id)) { e.preventDefault(); A.voiceTag({ dataset: { t: e.code === 'KeyM' ? 'Mono' : 'Poly', id } }); } return; }
+    if (e.altKey && e.code === 'Digit0' && S.view === 'library' && S.multi.size) { e.preventDefault(); bulkSugModal([...S.multi]); return; }
     if (e.altKey && e.code === 'Digit0' && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (p) { e.preventDefault(); A.tagSugAll({ dataset: { id: p.id } }); } return; }
     if (e.altKey && /^Digit[1-9]$/.test(e.code) && ['audition', 'library'].includes(S.view)) { const t = quickTags()[+e.code.slice(5) - 1], id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (t && p) { e.preventDefault(); const on = (p.meta.tags || []).includes(t); lib.addTags([p.id], [t], on).then(() => { toast(`${on ? 'Removed' : 'Label'}: ${t}`, 1400); rerender(); }); } return; }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView && S.regView !== 'plan' && e.key === 'Escape') { e.preventDefault(); A.regView({ dataset: { v: 'plan' } }); return; }
     if ((e.key === '<' || e.key === '>') && ['audition', 'library'].includes(S.view) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); shiftPhrase(cur(), e.key === '>' ? 12 : -12); return; }
+    if (S.view === 'library' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllList(); return; }
+    if (S.view === 'library' && e.key === 'Escape' && S.multi.size) { e.preventDefault(); S.multi.clear(); S.selAnchor = null; if (S.dev.session) A.audStop(); rerender(); return; }
     // v3.11: Esc para lo que suena en cualquier sección (la frase, un barrido, un A/B, un patrón en bucle)
     if (e.key === 'Escape' && S.dev.session) { A.audStop(); if (S.patLooping) patStopNow(); return; }
     if (S.view === 'audition') {
@@ -8291,7 +8381,7 @@ function bindGlobal() {
     }
     if (S.view === 'library' && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) { e.preventDefault(); revLib(!e.shiftKey); return; }
     if (S.view === 'library' && e.code === 'Space' && S.sel) { e.preventDefault(); A.listenSel(); }
-    if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); trashIds(S.multi.size ? [...S.multi] : [S.sel]); return; }
+    if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); if (S.multi.size) A.bulkDelete(); else trashIds([S.sel]); return; }
     if (S.view === 'library' && S.sel && !e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.toLowerCase(); if (k === 'g') { e.preventDefault(); A.autoNext(); } else if (k === 'a') { e.preventDefault(); A.autoAttach(); } }
   });
   let depth = 0;

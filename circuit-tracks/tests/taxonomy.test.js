@@ -233,7 +233,28 @@ test('v3.16 · Etiquetas: descriptores frente a los de su tipo, hechos que lleva
   const lib2 = await new Library(new MemoryStore()).load();
   await lib2.importInputs([{ name: 'Rolling Bass 2.syx', path: 'Bass', bytes: syx(presets.monoBass()) }, { name: 'Other.syx', path: 'Lib', bytes: syx(presets.pluck()) }]);
   const [a, b] = lib2.patches; assert.ok(!a.meta.category && lib2.info(a).cls.category);
+  const hh = lib2.history.length;
   await lib2.markReviewed([a.id]); assert.equal(a.meta.review, 'reviewed'); assert.ok(a.meta.category, 'propuesta aceptada'); assert.ok(lib2.isReviewed(a));
+  assert.equal(lib2.history.length, hh + 1, 'aceptar y revisar: un solo cambio');
+  await lib2.undo(lib2.history.at(-1).id); assert.ok(!a.meta.category && a.meta.review === 'pending', 'Ctrl+Z deshace las dos cosas');
+  assert.ok(lib2.decisions().some((d) => d.id === a.id && d.action === 'accept' && d.predicted) === false, 'deshecho no cuenta');
+  await lib2.markReviewed([a.id]); assert.ok(lib2.decisions().some((d) => d.id === a.id && d.action === 'accept' && d.predicted), 'cuenta como aceptada para la calibración');
   await lib2.logAudition(b.id); await lib2.markReviewed([b.id]); assert.equal(lib2.byId(b.id).meta.review, 'listened');
   await lib2.markReviewed([a.id], false); assert.equal(a.meta.review, 'pending'); assert.ok(!lib2.isReviewed(a));
+});
+
+test('v3.17 · Etiquetas en bloque: cada patch las suyas, Mono / Poly sin choque, un solo cambio que se deshace', async () => {
+  const lib = await new Library(new MemoryStore()).load();
+  await lib.importInputs(['A', 'B', 'C'].map((n) => ({ name: n + '.syx', path: 'Lib', bytes: syx(initPayload(n, { 32: n === 'C' ? 2 : 0 })) })));
+  const [a, b, c] = ['A', 'B', 'C'].map((n) => lib.patches.find((p) => p.name === n));
+  await lib.addTags([b.id], ['Poly', 'Warm']);
+  const h0 = lib.history.length;
+  const h = await lib.applyTagMap(new Map([[a.id, ['Mono', 'Dark']], [b.id, ['Mono']], [c.id, []]]));
+  assert.ok(h && lib.history.length === h0 + 1, 'un solo cambio');
+  assert.deepEqual(lib.byId(a.id).meta.tags, ['Mono', 'Dark']);
+  assert.deepEqual(lib.byId(b.id).meta.tags, ['Warm', 'Mono'], 'Mono sustituye a Poly');
+  assert.deepEqual(lib.byId(c.id).meta.tags, [], 'sin nada que poner, no se toca');
+  await lib.undo(h.id);
+  assert.deepEqual(lib.byId(a.id).meta.tags, []); assert.deepEqual(lib.byId(b.id).meta.tags, ['Poly', 'Warm']);
+  assert.equal(await lib.applyTagMap(new Map()), null);
 });

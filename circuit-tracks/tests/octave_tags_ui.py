@@ -51,7 +51,7 @@ with sync_playwright() as p:
     # ---- transponer en bloque ----
     ids = E("window.__ctpl.lib.patches.filter(p => /^Arp B/.test(p.name)).slice(0, 3).map(p => p.id)")
     E(f"window.__ctpl.S.multi = new Set({ids}); window.__ctpl.A.view({{dataset:{{v:'library'}}}})"); pg.wait_for_timeout(200)
-    pg.select_option('select[data-act="bulkOct"]', '-12'); pg.wait_for_timeout(500)
+    pg.select_option('select[data-act="bulkMore"]', 'oct:-12'); pg.wait_for_timeout(500)
     ok('Octava −1 en bloque: variantes aceptadas', E(f"{ids}.every(id => {{ const L = window.__ctpl.lib, v = L.currentVersion(L.byId(id)); return v.id !== id && v.payload[35] === L.byId(id).payload[35] && (v.payload[42] === L.byId(id).payload[42] - 12) }})"))
     E("window.__ctpl.S.multi = new Set()")
     # ---- etiquetas rápidas ----

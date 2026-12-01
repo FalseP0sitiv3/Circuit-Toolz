@@ -69,7 +69,7 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
   ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'revisado: acepta la carpeta propuesta (o la tuya) y pasa al siguiente'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
-  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
+  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Ctrl A', 'seleccionar todos los de la lista'], ['Ctrl clic', 'seleccionar varios'], ['Mayús clic', 'seleccionar un tramo'], ['Esc', 'quitar la selección'], ['Alt 0', 'con una selección: sus etiquetas sugeridas, para marcar y aplicar'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
 function showKeys() {
@@ -314,8 +314,60 @@ function renderListPane() {
       <ol class="steps"><li><b>Importa tus patches</b> — archivos .syx, un .zip, una carpeta entera o una copia .json (también la de la v5). O arrástralos aquí.</li><li><b>Escucha y decide</b> — cada patch suena en el Circuit Tracks (solo en la RAM) y una tecla lo clasifica.</li><li><b>Ordénalos y monta packs</b> — carpetas y subcarpetas tuyas, packs de 128 y canciones enteras.</li></ol>
       <p class="note">Nada sale de tu ordenador: no hay cuentas ni servidores.</p>
       <div class="row2" style="justify-content:center"><button class="btn primary" data-act="import">${raw(IC.imp)}Importar archivos</button><button class="btn" data-act="importDir">Carpeta</button></div></div>`}</div>
-    <div class="lfoot"><span>${n} de ${lib.faces().length}${selCount ? ` · <b>${selCount}</b> seleccionados` : ''}</span>${selCount ? html`<div class="row2"><button class="btn small" data-act="queueSel">Escuchar</button><button class="btn small" data-act="bulkAccept">Aceptar propuestas</button><select class="sel" data-act="bulkCat" style="height:27px;font-size:12px"><option value="">Carpeta…</option>${folderOptions()}</select><button class="btn small" data-act="bulkTags">Etiquetas…</button><button class="btn small" data-act="bulkAutoAttach" title="Adjunta a cada uno su patrón generado">Patrones</button><select class="sel" data-act="bulkOct" style="height:27px;font-size:12px" aria-label="Transponer"><option value="">Octava…</option>${[-24, -12, 12, 24].map((n) => html`<option value="${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</select><select class="sel" data-act="bulkCollection" style="height:27px;font-size:12px"><option value="">Colección…</option>${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="${c.id}">${c.name}</option>`)}<option value="__new">+ Nueva</option></select><button class="btn small" data-act="expSel" title="Un .zip con el .syx de cada uno (y su .mid si tiene patrón)">⤓ Exportar</button><button class="btn small danger" data-act="bulkDelete">Eliminar</button><button class="btn small" data-act="clearSel">✕</button></div>` : html`<span>${S.selMode ? 'Toca para seleccionar' : 'Mayús+clic o «Seleccionar» para varios'}</span>`}</div></section>`;
+    ${libFootHTML(n, selCount)}</section>`;
 }
+// v3.17 · Pie de la lista: sin selección, «Seleccionar los N» (Ctrl+A); con selección, lo que se hace en bloque. Lo
+// más usado delante (revisados, sugeridas, etiquetas, carpeta, eliminar) y el resto en una segunda fila.
+function libFootHTML(n, selCount) {
+  const all = filteredPatches().length;
+  if (!selCount) return html`<div class="lfoot"><span>${n} de ${lib.faces().length}</span><span class="row2" style="gap:8px">${all ? html`<button class="btn small" data-act="selAllF" title="Ctrl+A · todos los de la lista, con el filtro que tengas">☑ Seleccionar los ${all}</button>` : ''}<span>${S.selMode ? 'Toca para seleccionar' : 'Ctrl+clic: varios · Mayús+clic: un tramo'}</span></span></div>`;
+  return html`<div class="lfoot multi"><div class="row2 lsel"><span><b>${selCount}</b> seleccionados</span>${selCount < all ? html`<button class="lk" data-act="selAllF" title="Ctrl+A">Todos (${all})</button>` : ''}<button class="lk" data-act="clearSel" title="Esc">Ninguno</button></div>
+    <div class="row2 lacts"><button class="btn small primary" data-act="bulkRevOk" title="Intro · acepta la carpeta propuesta si no hay una tuya">✓ Revisados</button><button class="btn small" data-act="bulkSug" title="Alt+0 · las sugeridas de cada uno, para marcar y aplicar">Sugeridas…</button><button class="btn small" data-act="bulkTags">Etiquetas…</button><button class="btn small danger" data-act="bulkDelete" title="Supr · a la papelera (Ctrl+Z deshace)">Eliminar</button></div>
+    <div class="row2 lacts2"><select class="sel" data-act="bulkCat" aria-label="Carpeta"><option value="">Carpeta…</option>${folderOptions()}</select><select class="sel" data-act="bulkMore" aria-label="Más acciones"><option value="">Más…</option><option value="listen">Escuchar la selección</option><option value="accept">Aceptar las propuestas de carpeta</option><option value="patterns">Adjuntar a cada uno su patrón generado</option><option value="export">⤓ Exportar (.zip)</option><optgroup label="Estado">${Object.entries(REVIEW).map(([k, v]) => html`<option value="rev:${k}">${v}</option>`)}</optgroup><optgroup label="Octava">${[-24, -12, 12, 24].map((n) => html`<option value="oct:${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</optgroup><optgroup label="Colección">${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="col:${c.id}">${c.name}</option>`)}<option value="col:__new">+ Nueva colección</option></optgroup></select></div></div>`;
+}
+// v3.17 · Sugeridas en bloque: las etiquetas propuestas para cada patch de la selección, agrupadas por etiqueta. Salen
+// marcadas las más seguras (Mono / Poly, las del nombre, las que destacan frente a su tipo…); cada una se pone solo en
+// los patches a los que se sugiere, y todo es un solo cambio (Ctrl+Z lo deshace entero).
+const nextFrame = () => new Promise((r) => setTimeout(r, 0));
+async function bulkSugModal(ids) {
+  ids = [...new Set(ids)].filter((id) => lib.byId(id)); if (!ids.length) return;
+  if (ids.length > 150) { toast(`Calculando las sugeridas de ${ids.length} patches…`, 1500); await nextFrame(); }
+  const by = new Map();
+  for (let i = 0; i < ids.length; i++) {
+    for (const y of lib.tagSuggestions(lib.byId(ids[i]), { max: 40 })) {
+      let g = by.get(y.t); if (!g) by.set(y.t, (g = { t: y.t, ids: [], src: {}, strong: 0 }));
+      g.ids.push(ids[i]); if (y.score >= 0.75) g.strong++; for (const k of y.srcs || [y.src]) g.src[k] = (g.src[k] || 0) + 1;
+    }
+    if (i % 150 === 149) await nextFrame();
+  }
+  const groups = [...by.values()].sort((a, b) => b.ids.length - a.ids.length || a.t.localeCompare(b.t));
+  if (!groups.length) { toast('No hay etiquetas que sugerir para la selección'); return; }
+  const name = (id) => lib.byId(id)?.name || '';
+  const r = await modal(`Etiquetas sugeridas · ${ids.length} patch(es)`, html`<p class="note">Cada etiqueta se pone solo en los patches a los que se sugiere. Marcadas, las más seguras; marca o desmarca las que quieras. Todo es un solo cambio: Ctrl+Z lo deshace.</p>
+    <div class="row2" style="margin:8px 0"><button class="btn small" data-act="bsMark" data-m="all">Marcar todas</button><button class="btn small" data-act="bsMark" data-m="strong">Solo las seguras</button><button class="btn small" data-act="bsMark" data-m="none">Ninguna</button></div>
+    <div class="bslist"><table class="t"><tr><th></th><th>Etiqueta</th><th class="num">Patches</th><th>De dónde sale</th></tr>${groups.map((g) => html`<tr><td><input type="checkbox" class="chk bschk" value="${g.t}" data-strong="${g.strong * 2 >= g.ids.length ? 1 : 0}" ${g.strong * 2 >= g.ids.length ? 'checked' : ''} aria-label="Aplicar ${g.t}"></td><td><span class="tq">${g.t}</span></td><td class="num" title="${g.ids.slice(0, 12).map(name).join(', ')}${g.ids.length > 12 ? '…' : ''}">${g.ids.length} de ${ids.length}</td><td class="note">${Object.entries(g.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SRC_LABEL[k] || k} ${n}`).join(' · ')}</td></tr>`)}</table></div>`,
+    [{ label: 'Cancelar', value: null }, { label: 'Aplicar las marcadas', primary: true, value: (m) => [...m.querySelectorAll('.bschk:checked')].map((x) => x.value) }]);
+  if (!r || !r.length) return;
+  const pick = new Set(r), map = new Map();
+  for (const g of groups) if (pick.has(g.t)) for (const id of g.ids) (map.get(id) || map.set(id, []).get(id)).push(g.t);
+  const h = await lib.applyTagMap(map, `Etiquetas sugeridas en ${map.size} patch(es): ${r.join(', ')}`);
+  toastAct(h ? `${r.length} etiqueta(s) en ${map.size} patch(es)` : 'Nada que aplicar', 'Deshacer · Ctrl Z', undoLast); rerender();
+}
+async function bulkToCollection(cid) {
+      let c = lib.collections.find((x) => x.id === cid);
+      if (cid === '__new') { const n = await modal('Nueva colección manual', html`<input class="field" id="cn">`, [{ label: 'Cancelar', value: null }, { label: 'Crear', primary: true, value: (m) => $('#cn', m).value }]); if (!n) return rerender(); c = await lib.saveCollection({ name: n, kind: 'manual', ids: [] }); }
+      c.ids = [...new Set([...c.ids, ...S.multi])]; await lib.saveCollection(c); toast(`Añadidos a «${c.name}»`); rerender();
+}
+async function bulkOctDo(n) { const k = await transposeIds([...S.multi], n); toast(`${k} patch(es) transpuestos ${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct (en la versión de cada uno; Ctrl Z deshace)`); rerender(); }
+// «Más…» del pie de la selección: lo que se usa menos, en un solo desplegable
+async function bulkMore(v) {
+  if (v === 'listen') return A.queueSel(); if (v === 'accept') return A.bulkAccept(); if (v === 'patterns') return A.bulkAutoAttach(); if (v === 'export') return A.expSel();
+  if (v.startsWith('rev:')) { const k = v.slice(4); await lib.updateMeta([...S.multi], { review: k }, `Estado ${REVIEW[k]} en ${S.multi.size}`); rerender(); return; }
+  if (v.startsWith('oct:')) return bulkOctDo(+v.slice(4));
+  if (v.startsWith('col:')) return bulkToCollection(v.slice(4));
+}
+// Todos los de la lista (con el filtro que haya)
+function selectAllList() { const all = filteredPatches(); for (const p of all) S.multi.add(p.id); S.selAnchor = null; rerender(); toast(`${S.multi.size} seleccionados · Esc para quitar`, 1400); }
 // Palabras sacadas de los nombres y tus etiquetas, como filtros de un clic (se combinan: todas deben cumplirse)
 function wordsBar() {
   const q = S.q, base = lib.faces();
@@ -479,6 +531,15 @@ function paletteItems(q) {
     for (const c of CATEGORIES) { add('Carpeta', `Carpeta: ${c.label}`, async () => { await lib.setCategory([id], c.id, null); rerender(); }); for (const x of lib.tax[c.id]) add('Carpeta', `Carpeta: ${c.label} / ${x.label}`, async () => { await lib.setSubfolder([id], c.id, x.id); rerender(); }); }
     for (const t of [...new Set([...lib.tagPalette.flatMap((g) => g.tags), ...lib.allTags().map(([t]) => t)])]) add('Etiqueta', `${inTags.has(t) ? 'Quitar' : 'Etiquetar'}: ${t}`, async () => { await lib.addTags([id], [t], inTags.has(t)); rerender(); });
     const free = q.match(/^(?:etiqueta|tag)[:\s]+(.+)$/i); if (free) add('Etiqueta', `Etiquetar: ${free[1].trim()}`, async () => { await lib.addTags([id], [free[1].trim()]); rerender(); });
+  }
+  // v3.17 · selección de la Biblioteca
+  add('Selección', 'Seleccionar todos los de la lista', () => { S.view = 'library'; selectAllList(); }, 'Ctrl A');
+  if (S.multi.size) {
+    const n = S.multi.size;
+    add('Selección', `Revisados: los ${n} seleccionados`, () => A.bulkRevOk(), 'Intro');
+    add('Selección', `Etiquetas sugeridas de los ${n} seleccionados…`, () => bulkSugModal([...S.multi]), 'Alt 0');
+    add('Selección', `Eliminar los ${n} seleccionados`, () => A.bulkDelete(), 'Supr');
+    add('Selección', 'Quitar la selección', () => A.clearSel(), 'Esc');
   }
   TABS.forEach(([v, l]) => add('Ir a', `Ir a ${l}`, () => A.view({ dataset: { v } })));
   add('Ir a', 'Reanalizar la biblioteca', () => { S.view = 'organize'; S.orgTab = 'rean'; rerender(); });
@@ -1906,7 +1967,12 @@ const A = {
   dockLib: () => { const p = cur(); if (!p) return; S.sel = p.id; S.view = 'library'; S.mobileOpen = true; rerender(); },
   goEdit: (el) => { const p = cur(); if (!p) return; S.sel = p.id; S.view = 'library'; S.ctab = el.dataset.t; S.mobileOpen = true; rerender(); },
   palOpen: (el, e) => { e?.preventDefault?.(); openPalette(); },
-  pick: (el, e) => { e.preventDefault(); if (e.target.closest('[data-act="check"],[data-act="fav"],[data-act="openFam"]')) return; if (e.shiftKey || e.metaKey || e.ctrlKey || S.selMode) { const id = el.dataset.id; S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); rerender(); return; } S.sel = el.dataset.id; S.cmpB = ''; if (S.view !== 'library') { if (S.view === 'audition') S.view = 'library'; else { S.dock = true; S.editParams = false; rerender(); return; } } S.editParams = false; S.mobileOpen = true; S.knob = 0; S.block = null; rerender(); },
+  pick: (el, e) => { e.preventDefault(); if (e.target.closest('[data-act="check"],[data-act="fav"],[data-act="openFam"]')) return; if (e.shiftKey || e.metaKey || e.ctrlKey || S.selMode) {
+    // v3.17: Mayús+clic, un tramo desde el último pulsado (o desde el patch abierto); Ctrl+clic o «Seleccionar», uno a uno
+    const id = el.dataset.id, anchor = S.selAnchor || (!S.multi.size ? S.sel : null);
+    if (e.shiftKey && anchor && anchor !== id) { const rows = (S.rows || []).filter((r) => !r.header && r.p).map((r) => r.p.id), a = rows.indexOf(anchor), b = rows.indexOf(id); if (a >= 0 && b >= 0) { for (const x of rows.slice(Math.min(a, b), Math.max(a, b) + 1)) S.multi.add(x); S.selAnchor = id; rerender(); return; } }
+    S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); S.selAnchor = id; rerender(); return;
+  } S.selAnchor = null; S.sel = el.dataset.id; S.cmpB = ''; if (S.view !== 'library') { if (S.view === 'audition') S.view = 'library'; else { S.dock = true; S.editParams = false; rerender(); return; } } S.editParams = false; S.mobileOpen = true; S.knob = 0; S.block = null; rerender(); },
   pickMacros: (el, e) => { e.preventDefault(); S.sel = el.dataset.id; S.view = 'library'; S.ctab = 'macros'; S.mobileOpen = true; rerender(); },
   openSel: () => { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (!id) return; S.sel = id; S.view = 'library'; S.mobileOpen = true; rerender(); },
   closeDetail: () => { S.mobileOpen = false; rerender(); },
@@ -1914,7 +1980,11 @@ const A = {
   toggleFamilies: () => { S.families = !S.families; rerender(); },
   check: (el, e) => { e.stopPropagation(); el.checked ? S.multi.add(el.dataset.id) : S.multi.delete(el.dataset.id); rerenderList(); },
   selAll: (el) => { if (el.checked) filteredPatches().forEach((p) => S.multi.add(p.id)); else S.multi.clear(); rerenderList(); },
-  clearSel: () => { S.multi.clear(); rerenderList(); },
+  clearSel: () => { S.multi.clear(); S.selAnchor = null; rerenderList(); },
+  selAllF: () => selectAllList(),
+  bulkRevOk: async () => { const ids = [...S.multi]; if (!ids.length) return; await lib.markReviewed(ids); toastAct(`✓ Revisados: ${ids.length} patches`, 'Deshacer · Ctrl Z', undoLast); rerender(); },
+  bulkSug: () => bulkSugModal([...S.multi]),
+  bsMark: (el) => { const m = el.closest('.modal'); if (!m) return; for (const c of m.querySelectorAll('.bschk')) c.checked = el.dataset.m === 'all' || (el.dataset.m === 'strong' && c.dataset.strong === '1'); },
   fav: async (el, e) => { e.stopPropagation(); const p = lib.byId(el.dataset.id); await lib.updateMeta([p.id], { fav: !p.meta.fav }, p.meta.fav ? 'Quitado de favoritos' : 'Favorito'); rerender(); },
   rate: async (el) => { const p = cur(); if (!p) return; const n = +el.dataset.n; await lib.updateMeta([p.id], { rating: p.meta.rating === n ? 0 : n }, 'Puntuación ' + n); rerender(); },
   sort: (el) => { const k = el.dataset.k; S.sort = { by: k, dir: S.sort.by === k ? -S.sort.dir : 1 }; rerender(); },
@@ -2435,10 +2505,8 @@ function bindGlobal() {
     if (act === 'collectionSel') { if (el.value === '__save') { el.value = ''; A.newCollection(); return; } S.q.collection = el.value; rerender(); return; }
     if (act === 'regKbd') { await A.regKbd(el); return; }
     if (act === 'archLevel') { S.archLevel = el.value; S.openGroups.clear(); saveSettings(); rerender(); return; }
-    if (act === 'bulkOct' && el.value) {
-      const n = +el.value, adopt = { length: await transposeIds([...S.multi], n) };
-      toast(`${adopt.length} patch(es) transpuestos ${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct (en la versión de cada uno; Ctrl Z deshace)`); rerender(); return;
-    }
+    if (act === 'bulkOct' && el.value) { await bulkOctDo(+el.value); return; }
+    if (act === 'bulkMore' && el.value) { const v = el.value; el.value = ''; await bulkMore(v); return; }
     if (act === 'regPlanSel') { await regPlanSet(el.dataset.g, { [el.dataset.f]: el.value === '' ? null : el.value }); rerender(); return; }
     if (act === 'regSet') { S[el.dataset.k] = el.dataset.k === 'regTune' ? !!el.value : el.value; rerender(); return; }
     if (act === 'planSet') { S.plan[el.dataset.k] = el.value; rerender(); return; }
@@ -2474,11 +2542,7 @@ function bindGlobal() {
     if (act === 'slotEdit') { const pl = setSlot(p.payload, S.knob, +el.dataset.s, { [el.dataset.f]: +el.value }); await lib.editVariantBytes(p.id, [...pl].map((v, i) => [i, v]).filter(([i]) => i >= 204)); rerender(); return; }
     if (act === 'bulkCat' && el.value) { const [c, sb] = el.value.split(':'); const r = await lib.setCategory([...S.multi], c, sb || null); toast(r.history.text); rerender(); return; }
     if (act === 'bulkReview' && el.value) { await lib.updateMeta([...S.multi], { review: el.value }, `Estado ${REVIEW[el.value]} en ${S.multi.size}`); rerender(); return; }
-    if (act === 'bulkCollection' && el.value) {
-      let c = lib.collections.find((x) => x.id === el.value);
-      if (el.value === '__new') { const n = await modal('Nueva colección manual', html`<input class="field" id="cn">`, [{ label: 'Cancelar', value: null }, { label: 'Crear', primary: true, value: (m) => $('#cn', m).value }]); if (!n) return rerender(); c = await lib.saveCollection({ name: n, kind: 'manual', ids: [] }); }
-      c.ids = [...new Set([...c.ids, ...S.multi])]; await lib.saveCollection(c); toast(`Añadidos a «${c.name}»`); rerender();
-    }
+    if (act === 'bulkCollection' && el.value) { await bulkToCollection(el.value); return; }
   });
   document.addEventListener('keydown', async (e) => {
     const act = e.target.dataset?.act;
@@ -2495,10 +2559,13 @@ function bindGlobal() {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
     if (e.altKey && (e.code === 'KeyM' || e.code === 'KeyP') && !e.ctrlKey && !e.metaKey && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (id && lib.byId(id)) { e.preventDefault(); A.voiceTag({ dataset: { t: e.code === 'KeyM' ? 'Mono' : 'Poly', id } }); } return; }
+    if (e.altKey && e.code === 'Digit0' && S.view === 'library' && S.multi.size) { e.preventDefault(); bulkSugModal([...S.multi]); return; }
     if (e.altKey && e.code === 'Digit0' && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (p) { e.preventDefault(); A.tagSugAll({ dataset: { id: p.id } }); } return; }
     if (e.altKey && /^Digit[1-9]$/.test(e.code) && ['audition', 'library'].includes(S.view)) { const t = quickTags()[+e.code.slice(5) - 1], id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (t && p) { e.preventDefault(); const on = (p.meta.tags || []).includes(t); lib.addTags([p.id], [t], on).then(() => { toast(`${on ? 'Quitada' : 'Etiqueta'}: ${t}`, 1400); rerender(); }); } return; }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView && S.regView !== 'plan' && e.key === 'Escape') { e.preventDefault(); A.regView({ dataset: { v: 'plan' } }); return; }
     if ((e.key === '<' || e.key === '>') && ['audition', 'library'].includes(S.view) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); shiftPhrase(cur(), e.key === '>' ? 12 : -12); return; }
+    if (S.view === 'library' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllList(); return; }
+    if (S.view === 'library' && e.key === 'Escape' && S.multi.size) { e.preventDefault(); S.multi.clear(); S.selAnchor = null; if (S.dev.session) A.audStop(); rerender(); return; }
     // v3.11: Esc para lo que suena en cualquier sección (la frase, un barrido, un A/B, un patrón en bucle)
     if (e.key === 'Escape' && S.dev.session) { A.audStop(); if (S.patLooping) patStopNow(); return; }
     if (S.view === 'audition') {
@@ -2526,7 +2593,7 @@ function bindGlobal() {
     }
     if (S.view === 'library' && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) { e.preventDefault(); revLib(!e.shiftKey); return; }
     if (S.view === 'library' && e.code === 'Space' && S.sel) { e.preventDefault(); A.listenSel(); }
-    if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); trashIds(S.multi.size ? [...S.multi] : [S.sel]); return; }
+    if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); if (S.multi.size) A.bulkDelete(); else trashIds([S.sel]); return; }
     if (S.view === 'library' && S.sel && !e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.toLowerCase(); if (k === 'g') { e.preventDefault(); A.autoNext(); } else if (k === 'a') { e.preventDefault(); A.autoAttach(); } }
   });
   let depth = 0;

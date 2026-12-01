@@ -11,7 +11,7 @@ import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.16.0';
+export const APP_VERSION = '3.17.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -556,6 +556,11 @@ export class Library {
     const learned = learnedTags(this.tagModel(), this.tagItem(p));
     return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max, prefer: this.catTags(cat) });
   }
+  // v3.17 · Varias etiquetas, distintas para cada patch, en un solo cambio (se deshace entero). map: id → [etiquetas].
+  async applyTagMap(map, text) {
+    const ids = [...map.keys()].filter((id) => this.byId(id) && (map.get(id) || []).length); if (!ids.length) return null;
+    return this.updateMeta(ids, { tags: (p) => { const add = map.get(p.id) || [], v = add.filter((t) => VOICE_TAGS.includes(t)).at(-1); let cur = p.meta.tags || []; if (v) cur = cur.filter((t) => !VOICE_TAGS.includes(t) || t === v); return [...new Set([...cur, ...add.filter((t) => !VOICE_TAGS.includes(t) || t === v)])]; } }, text || `Etiquetas sugeridas en ${ids.length} patch(es)`);
+  }
   // v3.16 · Mono o Poly: una u otra (poner una quita la otra); otra vez la misma, la quita.
   async setVoiceTag(ids, t) {
     if (!VOICE_TAGS.includes(t)) return null;
@@ -570,9 +575,18 @@ export class Library {
     const list = ids.map((id) => this.byId(id)).filter(Boolean); if (!list.length) return null;
     const label = list.length === 1 ? `«${list[0].name}»` : `${list.length} patches`;
     if (!on) return this.updateMeta(list.map((p) => p.id), { review: 'pending' }, `Pendiente otra vez: ${label}`);
-    const acc = list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => p.id);
-    if (acc.length) await this.acceptClassification(acc);
-    return this.updateMeta(list.map((p) => p.id), { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') }, `Revisado: ${label}`);
+    // v3.17: aceptar la propuesta y marcar revisado es un solo cambio (Ctrl+Z deshace las dos cosas)
+    const C = new Map(list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => [p.id, this.info(p).cls]));
+    const A = (f, keep) => (p) => (C.has(p.id) ? f(C.get(p.id), p) : keep(p));
+    const changes = { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') };
+    if (C.size) Object.assign(changes, {
+      category: A((c) => c.category, (p) => p.meta.category), subtype: A((c) => c.subtype, (p) => p.meta.subtype),
+      usage: A((c, p) => [...new Set([...(p.meta.usage || []), ...c.usage])], (p) => p.meta.usage || []),
+      descriptors: A((c, p) => [...new Set([...(p.meta.descriptors || []), ...c.descriptors.filter((d) => d.declared).map((d) => d.label)])], (p) => p.meta.descriptors || []),
+      classStatus: A(() => 'accepted', (p) => p.meta.classStatus), classAt: A(() => now(), (p) => p.meta.classAt)
+    });
+    const extra = C.size ? { op: 'classify', action: 'accept', predicted: Object.fromEntries([...C].map(([id, c]) => [id, { category: c.category, certainty: c.certainty }])) } : {};
+    return this.updateMeta(list.map((p) => p.id), changes, `Revisado: ${label}${C.size ? ` · ${C.size} con la carpeta propuesta` : ''}`, extra);
   }
   // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
   async rejectTags(ids, tags) {

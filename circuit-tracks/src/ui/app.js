@@ -57,7 +57,7 @@ const blankQ = () => ({ compat: '', macroIssues: false, text: '', category: '', 
 const S = {
   view: 'library', sel: null, multi: new Set(), q: blankQ(), sort: { by: 'name', dir: 1 }, tab: 'synth', envTab: 0, lfoTab: 0, knob: 0, profile: 'techno',
   cmpB: '', bank: null, page: 0, slotSel: -1, bankPick: '', rows: [], rowsKey: '', editParams: false, version: 0, families: true, openFam: new Set(),
-  autoSeed: {}, autoCache: null, queue: [], qi: 0, qsrc: 'pending', autoPlay: true, autoNext: true, phrase: 'auto', playing: false,
+  queue: [], qi: 0, qsrc: 'pending', autoPlay: true, autoNext: true, playing: false,
   dev: { access: null, session: null, outId: '', inId: '', synth: 0, tempo: 124, root: 0, audioId: '', measureNote: 48, stream: null, ctx: null, level: 0, channels: [0, 1], chMidi: [2, 3], chDrum: 9, patchDelay: 80 },
   mapColor: 'category', mapHidden: new Set(), mapHover: null, strip: true, customPhrases: {}, followClock: true, capturing: false, groupBy: 'family', ctab: 'anatomy', block: null, hoverRoute: null, orgTab: 'rean', openGroups: new Set(), regCat: 'bass', regFixMode: 'full', regTune: false, regShow: 'off', archLevel: 'engine-fx', verifying: false, regMethod: 'osc', regTarget: '', plan: { layout: 'category', naming: '{cat} - {name}', duplicates: 'folder', variants: 'family', scope: 'all' }, tplSel: '', tplMode: 'replace', live: false, templates: [], gsearch: ''
 };
@@ -68,7 +68,7 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 // Atajos (la tecla ? los muestra)
 const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
-  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'aceptar la propuesta'], ['1–5', 'valorar'], ['F', 'favorito'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
+  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'aceptar la propuesta'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
   ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
@@ -128,17 +128,19 @@ function patternOf(p) { for (let q = p, i = 0; q && i < 8; q = q.parentId && lib
 const phraseObj = (k) => (k && k.startsWith?.('pat:') ? (findPattern(k.slice(4)) ? patternToPhrase(findPattern(k.slice(4))) : PHRASES.test) : PHRASES[k] || S.customPhrases[k] || PHRASES.test);
 // ---------- Patrón generado para cada sonido (se puede adjuntar si funciona) ----------
 // v3.10: es la frase de prueba de toda la herramienta (ver ui/listen_ui.js). Estilo según la subcarpeta o la categoría
-// (testStyle); semilla del sonido (su original), así sus versiones suenan con lo mismo; «Otro» la cambia.
+// (testStyle); semilla del sonido (su original), así sus versiones suenan con lo mismo; «Otra variación» la cambia.
+// v3.15: estilo, escala, tónica, pasos, notas, duración, swing y variación salen de la frase de cada sonido (genOpts).
 function autoStyleFor(p) { const g = phraseGroupOf(p); return testStyle(g.cat, g.sub); }
-function autoSeedOf(p) { const r = lib.rootOf(p); let h = 7; for (const ch of String(r.fp?.payload || r.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % 9973) + 1 + (S.autoSeed[r.id] || 0) * 7919; }
-// oct: dónde tocarlo (v3.12: desde el primer pad con este patch; lo decide testPlan).
-function autoPat(p, oct = null) {
-  const r = lib.rootOf(p), style = autoStyleFor(r);
-  if (oct === null) { const P = padOf(r); oct = P.sent - P.key; }
-  const key = `${r.id}|${S.autoSeed[r.id] || 0}|${style}|${S.dev.root}|${tempoNow()}|${oct}`;
-  if (S.autoCache?.key === key) return S.autoCache.pat;
-  const pat = generatePattern({ style, root: S.dev.root || 0, scale: 'minor', steps: 16, tempo: tempoNow(), seed: autoSeedOf(r), octave: oct });
-  S.autoCache = { key, pat }; return pat;
+function autoSeedOf(p, v = 0) { const r = lib.rootOf(p); let h = 7; for (const ch of String(r.fp?.payload || r.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % 9973) + 1 + v * 7919; }
+// oct: dónde tocarlo (v3.12: desde el primer pad con este patch; lo decide testPlan). rec: la frase (por defecto, la suya).
+const _apc = new Map();
+function autoPat(p, oct = null, rec = null) {
+  const r = lib.rootOf(p), fr = rec || phraseRec(r), o = genOpts(r, fr), root = o.root ?? (S.dev.root || 0);
+  if (oct === null) { const P = padOf(r, null, fr); oct = P.sent - P.key; }
+  const key = JSON.stringify([r.id, o, root, tempoNow(), oct, r.fp?.payload]);
+  let pat = _apc.get(key); if (pat) return pat;
+  pat = generatePattern({ style: o.style, root, scale: o.scale, steps: o.steps, tempo: tempoNow(), seed: autoSeedOf(r, o.var), octave: oct, density: o.density, gate: o.gate, swing: o.swing });
+  if (_apc.size > 80) _apc.clear(); _apc.set(key, pat); return pat;
 }
 // Rejilla mínima del patrón (SVG): una barra por nota, altura por tono, opacidad por velocidad
 function miniRoll(pt) {
@@ -155,12 +157,15 @@ function nnHint(p, compact = false) {
 // Ficha y patch acoplado: la frase de prueba del sonido (la misma que en Escucha).
 function inspPattern(p) { return html`<div class="isec">${testBox(p, 'insp')}</div>`; }
 // El patrón generado tal como suena ahora para este patch (desde su primer pad).
-function heardAutoPat(p) { const tp = testPlan(p, 'auto'); return tp.src === 'gen' ? tp.pat : autoPat(p); }
+function heardAutoPat(p) { const tp = testPlan(p, 'auto'); return tp.src === 'gen' ? tp.pat : autoPat(p, null, { src: 'gen', style: null }); }
+// Ajustes del generador de un patrón generado (para guardarlo o abrirlo en Patrones)
+const patOptsOf = (pt) => ({ ...DEFAULTS, style: pt.style, root: pt.root, scale: pt.scale, steps: pt.steps, tempo: pt.tempo, seed: pt.seed, octave: pt.octave, swing: pt.swing || 0, density: pt.density, gate: pt.gate });
 async function autoAttach(p) {
   const pt = heardAutoPat(p), name = `${p.name || 'Patch'} · ${STYLES[pt.style]?.label || pt.style}`.slice(0, 60);
-  const rec = { ...pt, name, id: 'pat' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opts: { ...DEFAULTS, style: pt.style, root: pt.root, scale: pt.scale, steps: pt.steps, tempo: pt.tempo, seed: autoSeedOf(p), octave: pt.octave }, savedAt: Date.now(), auto: true };
+  const rec = { ...pt, name, id: 'pat' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), opts: patOptsOf(pt), savedAt: Date.now(), auto: true };
   await lib.setSetting('patterns', [...(lib.settings.patterns || []), rec]);
   await lib.updateMeta([lib.rootOf(p).id], { patternId: rec.id }, `Patrón «${name}» adjuntado a ${p.name}`);
+  if (phraseForMap()[lib.rootOf(p).id]) await setPhraseFor(p, null); // ahora manda el adjunto
   return rec;
 }
 const tempoNow = () => (S.followClock && S.dev.session?.clockTempo()) || S.dev.tempo;
@@ -1525,7 +1530,7 @@ function viewAudition() {
       ${c.contradictions.length ? html`<p class="note" style="margin-top:8px">⚠ ${c.contradictions.map((x) => x.text).join(' · ')}</p>` : ''}
       ${p.acoustic && !p.acoustic.desc.silent ? html`<div class="mfeat" style="margin-top:8px">${p.acoustic.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>` : ''}</div>
     <div class="row2"><button class="btn big play ${S.playing ? 'on' : ''}" data-act="audPlay" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar <span class="kbd">ESPACIO</span></button><button class="btn big" data-act="audStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}<span class="kbd">ESC</span></button>${measOn() ? html`<button class="btn big" data-act="measureSel" ${live && S.dev.audioId ? '' : 'disabled'} title="${S.dev.audioId ? '' : 'Configura una entrada de audio en Equipo'}">${raw(IC.mic)}Medir <span class="kbd">M</span></button>` : ''}
-      <select class="sel" data-act="phrase" style="max-width:none" aria-label="Frase de prueba"><option value="auto" ${S.phrase === 'auto' ? 'selected' : ''}>Automática (${tp.src === 'att' ? 'patrón adjunto: ' : ''}${tp.label})</option>${Object.entries({ ...PHRASES, ...S.customPhrases }).map(([k, f]) => html`<option value="${k}" ${S.phrase === k ? 'selected' : ''}>${f.custom ? '● ' : ''}${f.label}</option>`)}${(lib.settings.patterns || []).length ? html`<optgroup label="Tus patrones">${lib.settings.patterns.filter((x) => x.kind !== 'drum').map((x) => html`<option value="pat:${x.id}" ${S.phrase === 'pat:' + x.id ? 'selected' : ''}>▦ ${x.name}</option>`)}</optgroup>` : ''}</select>
+      ${phraseSelHTML(p, "phtool")}
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-escuchar</label><label class="note" title="La frase vuelve a empezar hasta que pulses Esc o pases a otro patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> repetir</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> avanzar al decidir</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
     <div class="box"><h3>Macros en el equipo <small>mantiene una nota y barre 0→127→0 · Mayús+1…8 · <a href="#" data-act="mlOpen">o gíralas en el Circuit y guárdalas</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'sin efecto'}</small></button>`)}</div></div>
@@ -2201,12 +2206,23 @@ const A = {
     if (!r || !r[1].trim()) return;
     const h = await lib.addTags(ids, r[1].split(','), r[0] === 'del'); if (h) toast(h.text); rerender();
   },
-  autoNext: () => { const p = cur(); if (!p) return; const r = lib.rootOf(p); S.autoSeed[r.id] = (S.autoSeed[r.id] || 0) + 1; rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); },
+  // v3.15: otra variación de la frase generada de este patch (sea cual sea su estilo); se recuerda
+  autoNext: async (el) => { const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; const tp = testPlan(p); if (tp.src !== 'gen') return toast('Otra variación: solo con una frase generada'); const b = ownBase(tp.rec); await setPhraseFor(p, { ...b, var: (b.var || 0) + 1 }); rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); },
+  phAuto: async (el) => { const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; await setPhraseFor(p, null); rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); },
+  phCatSet: async (el) => {
+    const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; const tp = testPlan(p), g = tp.group; if (!g.cat) return;
+    let keep; // lo que suena ahora, sin la variación (cada patch tiene su propia semilla)
+    if (tp.src === 'gen') { const o = genOpts(p, tp.rec); keep = { src: 'gen', style: o.style, scale: o.scale, root: o.root, steps: o.steps, density: o.density, gate: o.gate, swing: o.swing }; }
+    else { const { scope, ...x } = tp.rec; keep = x; }
+    await setPhraseCat(g.cat, keep); await setPhraseFor(p, null);
+    toast(`Tus ${g.catLabel} sin frase propia ni patrón adjunto sonarán con: ${recLabel(lib.rootOf(p), keep)}`, 3200); rerender();
+  },
+  phCatDel: async (el) => { const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; const g = phraseGroupOf(p); if (!g.cat) return; await setPhraseCat(g.cat, null); toast(`Tus ${g.catLabel} vuelven a su frase automática`); rerender(); },
   phOct: (el) => shiftPhrase(cur(), +el.dataset.d),
   kbdEar: () => kbdEarModal(),
   autoAttach: async () => { const p = cur(); if (!p || patternOf(p)) return; const r = await autoAttach(p); toast(`Patrón adjuntado a «${p.name}». Lo tienes en Patrones para editarlo.`); rerender(); return r; },
   autoDetach: async () => { const p = cur(); if (!p?.meta.patternId) return; await lib.updateMeta([p.id], { patternId: null }, `Patrón quitado de ${p.name}`); rerender(); },
-  autoOpen: () => { const p = cur(); if (!p) return; const pt = heardAutoPat(p); S.patMode = 'synth'; S.pat = { ...pt }; S.patOpts = { ...DEFAULTS, style: pt.style, root: pt.root, scale: pt.scale, steps: pt.steps, tempo: pt.tempo, seed: autoSeedOf(p) }; S.patId = null; S.view = 'patterns'; rerender(); },
+  autoOpen: (el) => { const p = (el?.dataset?.id && lib.byId(el.dataset.id)) || cur(); if (!p) return; const pt = heardAutoPat(p); S.patMode = 'synth'; S.pat = { ...pt }; S.patOpts = patOptsOf(pt); S.patId = null; S.view = 'patterns'; rerender(); },
   bulkAutoAttach: async () => { const ids = [...S.multi].filter((id) => !patternOf(lib.byId(id))); if (!ids.length) return toast('Todos los seleccionados ya tienen patrón.'); if (!(await confirmBox('Adjuntar patrones generados', `Se adjunta a ${ids.length} patch(es) el patrón que la herramienta genera para cada uno (según su subcarpeta o categoría). Se puede quitar uno a uno.`, 'Adjuntar'))) return; for (const id of ids) await autoAttach(lib.byId(id)); toast(`${ids.length} patrones adjuntados`); rerender(); },
   addTag: async (el) => { const p = (el.dataset.id && lib.byId(el.dataset.id)) || cur(), t = el.dataset.t, tags = p.meta.tags || []; await lib.updateMeta([p.id], { tags: tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t] }, 'Etiquetas'); rerender(); },
   // v3.14 · sugerencias: descartar una para ese sonido, o añadir las más seguras de una vez
@@ -2356,7 +2372,19 @@ function bindGlobal() {
     if (act === 'mlAuto') { await lib.setSetting('mlAuto', el.checked); return; }
     if (act === 'opt') { S[el.dataset.k] = el.checked; if (el.dataset.k === 'loopPhrase' && !el.checked && S.looping) A.audStop(); saveSettings(); return; }
     if (act === 'qsrc') { buildQueue(el.value); S.qi = 0; saveSettings(); rerender(); return; }
-    if (act === 'phrase') { S.phrase = el.value; rerender(); return; }
+    // v3.15 · la frase de este patch (no la de la cola): otra frase, o una opción del generador
+    if (act === 'phPick') {
+      const p = lib.byId(el.dataset.id) || cur(); if (!p) return; const v = el.value, tp = testPlan(p);
+      if (v === 'auto') await setPhraseFor(p, null);
+      else if (v.startsWith('gen:')) { const o = genOpts(p, tp.rec); await setPhraseFor(p, { src: 'gen', style: v.slice(4), scale: o.scale, root: o.root, steps: o.steps, swing: o.swing }); }
+      else await setPhraseFor(p, recOfSel(v));
+      rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); return;
+    }
+    if (act === 'phSet') {
+      const p = lib.byId(el.dataset.id) || cur(); if (!p) return; const k = el.dataset.k, v = el.value, tp = testPlan(p);
+      await setPhraseFor(p, { ...ownBase(tp.rec), [k]: v === '' ? null : k === 'scale' ? v : +v });
+      rerender(); if (S.dev.session && S.autoListen !== false) audPlay(p); return;
+    }
     if (act === 'chgOrigin') { S.chgOrigin = el.value; rerender(); return; }
     if (act === 'drumKit') { const k = [...(S.dev.drumKit || [0, 0, 0, 0])]; k[+el.dataset.lane] = +el.value; S.dev.drumKit = k; saveSettings(); rerender(); return; }
     if (act === 'mtSet') { S.mtSel = { ...(S.mtSel || {}), [el.dataset.k]: el.value }; rerender(); return; }
@@ -2440,6 +2468,7 @@ function bindGlobal() {
       if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); A.sweep({ dataset: { k: +e.code.slice(5) - 1 } }); return; }
       if (/^[1-5]$/.test(e.key)) { A.rate({ dataset: { n: e.key } }); return; }
       if (k === 'f') { A.audFav(); return; }
+      if (k === 'n') { A.autoNext(); return; } // v3.15: otra variación de la frase de este patch
       if (k === 'm' && measOn()) { A.measureSel(); return; }
       if (CAT_KEYS[k] && !e.ctrlKey && !e.metaKey) { A.audCat({ dataset: { c: CAT_KEYS[k] } }); return; }
     }

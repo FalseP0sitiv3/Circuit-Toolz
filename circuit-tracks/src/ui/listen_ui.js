@@ -17,6 +17,15 @@
 //    oído (kbdMidi): si sí, se manda el Do central y la octava la pone el equipo; si no o sin comprobar, se manda ya movida.
 //  · Los patrones (adjunto o elegido) y las frases capturadas se tocan con sus notas, como el secuenciador.
 //  · Repetir: la frase vuelve a empezar hasta Esc o hasta pasar a otro patch (el envío justo a tiempo lo corta).
+// v3.15 · La frase es de cada sonido. Antes, lo elegido en Escucha valía para toda la cola, «Otro» solo existía en
+// automático y el estilo generado lo fijaba la categoría (un pad, siempre acordes). Ahora:
+//  · phraseRec: lo que se toca con un sonido. Por orden: lo que elegiste para él (settings.phraseFor, por sonido: el
+//    original y su versión comparten), su patrón adjunto, lo que pusiste para toda su categoría (settings.phraseCat)
+//    y, si nada, el estilo de su categoría. Lo elegido se recuerda y no toca a los demás.
+//  · Cualquier estilo del generador vale para cualquier patch (un pad con un motivo melódico), y también las frases
+//    fijas, las capturadas y tus patrones.
+//  · Opciones del generador ahí mismo (genOpts): escala, tónica, pasos, cuántas notas, cuánto duran y swing; «Otra
+//    variación» (N en Escucha, G en Biblioteca) siempre que la frase sea generada.
 
 // Grupo del patch (categoría / subcarpeta, la tuya o la propuesta): elige el estilo de la frase y con qué se compara.
 function phraseGroupOf(p) {
@@ -29,6 +38,33 @@ function phraseGroupOf(p) {
 // categoría (antes también por subcarpeta: esas se ignoran, para que todos los bajos se comparen con la misma nota).
 function phraseShiftOf(g) { return (lib.settings.padOct || {})[g.cat || '-'] || 0; }
 async function setPhraseShift(g, v) { const m = { ...(lib.settings.padOct || {}) }; m[g.cat || '-'] = Math.max(-4, Math.min(4, v)); await lib.setSetting('padOct', m); }
+// ---------- v3.15 · la frase de cada sonido ----------
+const phraseForMap = () => lib.settings.phraseFor || {};
+const phraseCatMap = () => lib.settings.phraseCat || {};
+// Lo que se toca con un sonido, sin contar lo elegido para él (lo «automático»): su patrón adjunto, lo de su categoría o su estilo.
+function phraseRecAuto(r) {
+  if (patternOf(r)) return { src: 'att', scope: 'att' };
+  const g = phraseGroupOf(r), c = g.cat && phraseCatMap()[g.cat];
+  return c ? { ...c, scope: 'cat' } : { src: 'gen', style: null, scope: 'auto' };
+}
+function phraseRec(p) { const r = lib.rootOf(p), own = phraseForMap()[r.id]; return own ? { ...own, scope: 'own' } : phraseRecAuto(r); }
+// Opciones del generador para un sonido: lo elegido sobre lo de su estilo (null = lo del estilo; style null = el de su categoría)
+function genOpts(p, rec = phraseRec(p)) {
+  const r = lib.rootOf(p), g = rec && rec.src === 'gen' ? rec : {};
+  return { style: g.style || autoStyleFor(r), scale: g.scale || 'minor', root: g.root ?? null, steps: g.steps || 16, density: g.density ?? null, gate: g.gate ?? null, swing: g.swing || 0, var: g.var || 0 };
+}
+// Base para cambiar algo de la frase de un sonido: lo suyo, lo de su categoría o el estilo de su categoría (style null)
+const ownBase = (rec) => { const { scope, ...x } = rec || {}; return x.src === 'gen' ? x : { src: 'gen', style: null }; };
+async function setPhraseFor(p, rec) { const r = lib.rootOf(p), m = { ...phraseForMap() }; if (rec) m[r.id] = rec; else delete m[r.id]; await lib.setSetting('phraseFor', m); }
+async function setPhraseCat(cat, rec) { const m = { ...phraseCatMap() }; if (rec) m[cat] = rec; else delete m[cat]; await lib.setSetting('phraseCat', m); }
+// Nombre de una frase: «Motivo melódico · Dórico», «Nota sola…», el de tu patrón…
+function recLabel(r, rec) {
+  if (!rec || rec.src === 'att') { const a = patternOf(r); return a ? a.name : '—'; }
+  if (rec.src === 'gen') { const o = genOpts(r, rec), sc = o.scale !== 'minor' ? ' · ' + SCALES[o.scale]?.label : ''; return (STYLES[o.style]?.label || o.style) + sc; }
+  if (rec.src === 'pat') return findPattern(rec.id)?.name || PHRASES.test.label;
+  return (PHRASES[rec.key] || S.customPhrases[rec.key] || PHRASES.test).label;
+}
+const recOfSel = (sel) => (sel.startsWith('pat:') ? { src: 'pat', id: sel.slice(4) } : sel.startsWith('gen:') ? { src: 'gen', style: sel.slice(4) } : { src: 'fixed', key: sel.replace(/^fixed:/, '') });
 // Dónde suena el patch con el primer pad: medido (si la medición es de esa carga) o por sus parámetros.
 // load: la carga que se va a tocar (una propuesta, el original de un A/B…); por defecto, la versión del sonido.
 function soundOff(p, load = null) {
@@ -57,21 +93,21 @@ const noteHTML = (n) => (n === null || n === undefined ? '—' : html`${noteName
 //  · tonic: la primera nota que se manda (sin la octava de teclado si el equipo la aplica a las notas MIDI).
 //  · heard: la que suena al mandar la tónica.
 // El primer pad con este patch: la nota que toca el Circuit (pad) y la que se manda por MIDI para sonar igual (sent).
-function padOf(p, load = null) {
-  const r = lib.rootOf(p), g = phraseGroupOf(r), shift = phraseShiftOf(g), so = soundOff(r, load), key = S.dev.root || 0;
+function padOf(p, load = null, rec = null) {
+  // la tónica: la del proyecto (Equipo), o la elegida para la frase de este sonido (el primer pad del Circuit es la tónica)
+  const r = lib.rootOf(p), g = phraseGroupOf(r), shift = phraseShiftOf(g), so = soundOff(r, load), fr = rec || phraseRec(r), key = (fr.src === 'gen' && fr.root != null ? fr.root : S.dev.root) || 0;
   const pad = PAD_NOTE + 12 * shift + 12 * so.kbd + key;
   return { pad, sent: pad - (kbdMode() === 'yes' ? 12 * so.kbd : 0), key, shift, so, g };
 }
-function testPlan(p, sel = S.view === 'audition' ? S.phrase : 'auto', load = null) {
-  const r = lib.rootOf(p), P = padOf(r, load), g = P.g, shift = P.shift, so = P.so, nm = phraseNormOf(g), key = P.key, pad = P.pad, padSent = P.sent;
+function testPlan(p, sel = 'auto', load = null) {
+  const r = lib.rootOf(p), rec = !sel || sel === 'auto' ? phraseRec(r) : { ...recOfSel(sel), scope: 'sel' };
+  const P = padOf(r, load, rec), g = P.g, shift = P.shift, so = P.so, nm = phraseNormOf(g), key = P.key, pad = P.pad, padSent = P.sent;
   let ph, root = 0, src, label, tonic = null, pat = null;
-  if (!sel || sel === 'auto') {
-    const att = patternOf(r);
-    if (att) { ph = patternToPhrase(att); pat = att; src = 'att'; label = att.name; }
-    else { pat = autoPat(r, padSent - key); ph = patternToPhrase(pat); src = 'gen'; label = STYLES[pat.style]?.label || pat.style; tonic = padSent; }
-  } else if (sel.startsWith('pat:')) { pat = findPattern(sel.slice(4)); ph = pat ? patternToPhrase(pat) : PHRASES.test; src = pat ? 'pat' : 'fixed'; label = pat?.name || PHRASES.test.label; }
+  if (rec.src === 'att') { const att = patternOf(r); ph = patternToPhrase(att); pat = att; src = 'att'; label = att.name; }
+  else if (rec.src === 'gen') { pat = autoPat(r, padSent - key, rec); ph = patternToPhrase(pat); src = 'gen'; label = recLabel(r, rec); tonic = padSent; }
+  else if (rec.src === 'pat') { pat = findPattern(rec.id); ph = pat ? patternToPhrase(pat) : PHRASES.test; src = pat ? 'pat' : 'fixed'; label = pat?.name || PHRASES.test.label; }
   else {
-    const f = PHRASES[sel] || S.customPhrases[sel] || PHRASES.test;
+    const f = PHRASES[rec.key] || S.customPhrases[rec.key] || PHRASES.test;
     if (f.custom) { ph = f; src = 'cap'; label = f.label; }
     else { ph = { ...f, base: padSent - key }; root = key; src = 'fixed'; label = f.label; tonic = padSent; } // desde el primer pad
   }
@@ -79,7 +115,7 @@ function testPlan(p, sel = S.view === 'audition' ? S.phrase : 'auto', load = nul
   if (tonic === null && pat && pat.octave !== undefined && pat.octave !== null) tonic = pat.octave + (pat.root || 0);
   if (tonic === null) tonic = rg.lo;
   const fromPad = src === 'gen' || src === 'fixed';
-  return { ph, root, src, label, tonic, pad, fromPad, play: fromPad ? pad : tonic, heard: tonic + so.engine, lo: rg.lo, hi: rg.hi, off: so.semis, so, nm, dev: octaveDev(so.semis, nm.norm), shift, group: g, sound: r, pat, steps: ph.steps || Math.max(16, ...ph.notes.map((x) => Math.ceil(x.t + x.d))) };
+  return { rec, key, ph, root, src, label, tonic, pad, fromPad, play: fromPad ? pad : tonic, heard: tonic + so.engine, lo: rg.lo, hi: rg.hi, off: so.semis, so, nm, dev: octaveDev(so.semis, nm.norm), shift, group: g, sound: r, pat, steps: ph.steps || Math.max(16, ...ph.notes.map((x) => Math.ceil(x.t + x.d))) };
 }
 // Envía el patch a la RAM (o la carga que se indique, p. ej. una propuesta o un resultado del Laboratorio) y toca su frase.
 //  loop: repetir hasta Esc o el siguiente patch.
@@ -108,30 +144,69 @@ async function shiftPhrase(p, d) {
 // Dónde suena este patch comparado con la mayoría de su grupo (solo informa).
 function phraseVs(tp) {
   const nm = tp.nm, g = tp.group; if (!g.cat || nm.source === 'pocos') return '';
-  const ref = PAD_NOTE + (S.dev.root || 0) + nm.norm, grp = g.label, n = Math.abs(tp.dev);
+  const ref = PAD_NOTE + (tp.key ?? S.dev.root ?? 0) + nm.norm, grp = g.label, n = Math.abs(tp.dev);
   const who = nm.source === 'objetivo' ? html`Tu objetivo para ${grp} (Octava y tono): <b class="mono">${noteHTML(ref)}</b>.` : html`La mayoría de tus ${grp} suenan en <b class="mono">${noteHTML(ref)}</b>.`;
   if (!tp.dev) return html`<p class="note phvs">${who} Este, igual.</p>`;
   return html`<p class="note phvs phdev">${who} Este suena <b>${n} oct ${tp.dev < 0 ? 'más grave' : 'más agudo'}</b>.</p>`;
 }
+// Selector de la frase de un sonido (Escucha y ficha): automática, cualquier estilo generado, frases fijas o capturadas
+// y tus patrones. Solo cambia la de este sonido.
+function phraseSelHTML(p, cls = '') {
+  const r = lib.rootOf(p), own = phraseForMap()[r.id], au = phraseRecAuto(r), g = phraseGroupOf(r);
+  const val = !own ? 'auto' : own.src === 'gen' ? 'gen:' + genOpts(r, own).style : own.src === 'pat' ? 'pat:' + own.id : 'fixed:' + own.key;
+  const autoL = au.src === 'att' ? `patrón adjunto: ${recLabel(r, au)}` : au.scope === 'cat' ? `tus ${g.catLabel}: ${recLabel(r, au)}` : recLabel(r, au);
+  const opt = (v, l) => html`<option value="${v}" ${val === v ? 'selected' : ''}>${l}</option>`;
+  const pats = (lib.settings.patterns || []).filter((x) => x.kind !== 'drum');
+  return html`<select class="sel ${cls}" data-act="phPick" data-id="${p.id}" aria-label="Frase de prueba de este patch" title="Solo para este patch: los demás siguen con la suya">${opt('auto', `Automática (${autoL})`)}
+    <optgroup label="Generada para este patch">${Object.entries(STYLES).map(([k, x]) => opt('gen:' + k, x.label))}</optgroup>
+    <optgroup label="Frases fijas">${Object.entries({ ...PHRASES, ...S.customPhrases }).map(([k, f]) => opt('fixed:' + k, (f.custom ? '● ' : '') + f.label))}</optgroup>
+    ${pats.length ? html`<optgroup label="Tus patrones">${pats.map((x) => opt('pat:' + x.id, '▦ ' + x.name))}</optgroup>` : ''}</select>`;
+}
+const pctL = (x) => Math.round((x || 0) * 100) + ' %';
+// Opciones de la frase generada (escala, tónica, pasos, notas, duración, swing), de quién es y qué hacer con ella.
+function phOptsHTML(p, tp, where) {
+  const r = lib.rootOf(p), g = tp.group, rec = tp.rec, sc = rec.scope, live = !!S.dev.session;
+  const own = sc === 'own', gen = tp.src === 'gen', o = gen ? genOpts(r, rec) : null, st = o && STYLES[o.style];
+  const sel = (k, opts, v, label) => html`<label class="lab sm">${label}<select class="field" data-act="phSet" data-k="${k}" data-id="${p.id}">${opts.map(([val, l]) => html`<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`)}</select></label>`;
+  const opts = gen ? html`<div class="phopts">
+    ${sel('scale', Object.entries(SCALES).map(([k, x]) => [k, x.label]), o.scale, 'Escala')}
+    ${sel('root', [['', `Del proyecto (${NOTE_NAMES_ES[S.dev.root || 0]})`], ...NOTE_NAMES_ES.map((x, i) => [i, x])], o.root ?? '', 'Tónica')}
+    ${sel('steps', [[16, '16 · 1 compás'], [32, '32 · 2 compases']], o.steps, 'Pasos')}
+    ${sel('density', [['', `Del estilo · ${pctL(st.density)}`], [0.25, 'Pocas · 25 %'], [0.5, 'Medias · 50 %'], [0.75, 'Muchas · 75 %'], [1, 'Todas · 100 %']], o.density ?? '', 'Notas')}
+    ${sel('gate', [['', `Del estilo · ${pctL(st.gate)}`], [0.3, 'Cortas'], [0.6, 'Medias'], [0.95, 'Largas']], o.gate ?? '', 'Duración')}
+    ${sel('swing', [[0, '0 %'], [0.1, '10 %'], [0.2, '20 %'], [0.3, '30 %']], o.swing, 'Swing')}</div>
+    ${o.scale !== 'minor' || o.root != null ? html`<p class="note">El Circuit lleva a la escala de su proyecto las notas que le llegan: para oír <b>${NOTE_NAMES_ES[o.root ?? (S.dev.root || 0)]} ${SCALES[o.scale].label.toLowerCase()}</b> tal cual, ponla en Scale View (pad ${SCALES[o.scale].pad}).</p>` : ''}` : '';
+  const whose = own ? html`<b>Solo para este patch</b> · se recuerda` : sc === 'cat' ? html`La de <b>todos tus ${g.catLabel}</b>` : sc === 'att' ? html`<b>Patrón adjunto</b> · suena siempre con este patch` : sc === 'sel' ? '' : html`Automática: el estilo de ${g.cat ? g.label : 'un patch sin categoría'}`;
+  const btn = (act, label, title = '', extra = '') => html`<button class="btn small ${extra}" data-act="${act}" data-id="${p.id}" title="${title}">${label}</button>`;
+  return html`${where === 'aud' ? '' : html`<div class="row2 phsel">${phraseSelHTML(p)}</div>`}
+    ${opts}
+    <div class="row2 phwho"><span class="note">${whose}</span>
+      ${gen ? btn('autoNext', '↻ Otra variación', where === 'aud' ? 'N' : 'G') : ''}
+      ${own ? btn('phAuto', 'Automática', 'Quitar lo elegido para este patch') : ''}
+      ${g.cat && own ? btn('phCatSet', `Para todos tus ${g.catLabel}`, `Los ${g.catLabel} sin frase propia ni patrón adjunto sonarán con esta`) : ''}
+      ${sc === 'cat' ? btn('phCatDel', `Quitar para todos tus ${g.catLabel}`) : ''}
+      ${sc === 'att' ? html`${lib.rootOf(p).meta.patternId ? btn('autoDetach', 'Quitar') : ''}${btn('patOpenFor', 'Editar')}` : ''}
+      ${gen ? html`${btn('autoAttach', 'Adjuntar al patch', where === 'aud' ? '' : 'A', 'accent')}${btn('autoOpen', 'Abrir en Patrones')}` : ''}
+      ${where === 'aud' ? '' : html`<button class="btn small" data-act="listenSel" ${live ? '' : 'disabled'} title="${live ? 'Espacio' : 'Conecta el equipo en Equipo'}">${raw(IC.play)}Escuchar</button>`}</div>
+    ${gen && where !== 'aud' ? html`<p class="note" style="margin-top:6px">Si te convence cómo suena, adjúntalo: se guarda en tus patrones, sonará siempre con este patch y «Ordenar en disco» pondrá su .mid al lado del .syx.</p>` : ''}`;
+}
 // Recuadro de la frase de prueba: rejilla, de dónde sale, qué tocas (el primer pad), cómo suena y la octava del patch.
 function testBox(p, where = 'aud') {
-  const tp = testPlan(p, where === 'aud' ? S.phrase : 'auto'), live = !!S.dev.session, auto = where !== 'aud' || S.phrase === 'auto';
+  const tp = testPlan(p);
   const roll = { steps: tp.steps, notes: tp.ph.notes.map((x) => ({ ...x, n: x.n + (tp.ph.base || 0) + tp.root })) };
-  const why = tp.src === 'att' ? (lib.rootOf(p).meta.patternId ? 'patrón adjunto' : 'patrón del original') : tp.src === 'gen' ? `generado para ${tp.group.cat ? tp.group.label : 'un patch sin categoría'}` : tp.src === 'pat' ? 'tu patrón' : tp.src === 'cap' ? 'frase capturada' : 'frase fija';
-  const att = tp.src === 'att', kb = tp.so.kbd;
+  const why = tp.src === 'att' ? (lib.rootOf(p).meta.patternId ? 'patrón adjunto' : 'patrón del original') : tp.src === 'gen' ? (tp.rec.scope === 'own' ? 'generada · elegida para este patch' : tp.rec.scope === 'cat' ? `generada · la de tus ${tp.group.catLabel}` : `generada para ${tp.group.cat ? tp.group.label : 'un patch sin categoría'}`) : tp.src === 'pat' ? 'tu patrón' : tp.src === 'cap' ? 'frase capturada' : 'frase fija';
+  const att = tp.src === 'att', kb = tp.so.kbd, o = tp.src === 'gen' ? genOpts(p, tp.rec) : null;
   const playTitle = tp.fromPad ? `El primer pad del Circuit con este patch (MIDI ${tp.pad})${kb ? `: el patch pone el teclado ${fmtSemis(kb)} oct` : ''}${tp.shift ? ` y ${fmtSemis(tp.shift)} oct con ▼ ▲` : ''}` : `MIDI ${tp.tonic}`;
   return html`<div class="tbox"><div class="mlabel"><span>Frase de prueba</span><span>${why}</span></div>
     <button class="mroll-w ${att ? 'att' : ''}" data-act="${att ? 'patOpenFor' : tp.src === 'gen' ? 'autoOpen' : 'noop'}" data-id="${p.id}" title="${tp.src === 'gen' || att ? 'Abrir en Patrones para editarlo' : ''}">${miniRoll(roll)}</button>
-    <p class="note tlabel"><b>${tp.label}</b>${tp.src === 'gen' ? html` · ${NOTE_NAMES_ES[tp.pat.root]} menor · ${tp.pat.steps} pasos` : ''}</p>
+    <p class="note tlabel"><b>${o ? STYLES[o.style]?.label || tp.label : tp.label}</b>${o ? html` · ${NOTE_NAMES_ES[tp.pat.root]} ${(SCALES[o.scale] || SCALES.minor).label.toLowerCase()} · ${tp.pat.steps} pasos${o.var ? ` · variación ${o.var + 1}` : ''}` : ''}</p>
     <div class="tnotes"><span class="tn" title="${playTitle}"><i>${tp.fromPad ? 'Tocas (primer pad)' : 'Empieza en'}</i><b class="mono">${noteHTML(tp.play)}</b>${tp.fromPad && (kb || tp.shift) ? html`<small>${[kb ? `teclado del patch ${fmtSemis(kb)} oct` : '', tp.shift ? `${fmtSemis(tp.shift)} oct ▼▲` : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>
       ${tp.src === 'cap' ? '' : html`<span class="octq" title="${tp.fromPad ? `Como ▼ ▲ en el Circuit: lo que tocas, una octava abajo o arriba, para todos tus ${tp.group.catLabel}. No cambia el patch. (teclas ${LT} y Mayús ${LT})` : `Mueve el patrón una octava (teclas ${LT} y Mayús ${LT})`}"><button class="btn small" data-act="phOct" data-d="-12" data-id="${p.id}" aria-label="Tocar una octava más abajo">▼</button><button class="btn small" data-act="phOct" data-d="12" data-id="${p.id}" aria-label="Tocar una octava más arriba">▲</button></span>`}
       <span class="tn ${tp.dev ? 'moved' : ''}" title="${tp.so.source === 'medido' ? 'Lo que suena, medido con tu equipo' : 'Lo que suena: la nota que tocas más los semitonos de los osciladores del patch'}"><i>Suena</i><b class="mono">${noteHTML(tp.heard)}</b>${tp.so.source === 'medido' ? html`<small>medido</small>` : ''}</span>
       <span class="tn pocta"><i>El patch</i>${octBtnsHTML(p)}</span></div>
     ${phraseVs(tp)}
     ${kb && kbdMode() === 'unknown' && tp.fromPad ? html`<p class="note">¿Suena distinto que el primer pad del Circuit? <a href="#" data-act="kbdEar">Comprobar de oído la octava de teclado</a></p>` : ''}
-    ${auto ? html`<div class="row2" style="margin-top:6px;flex-wrap:wrap;gap:5px"><button class="btn small" data-act="listenSel" ${live ? '' : 'disabled'} title="${live ? 'Espacio' : 'Conecta el equipo en Equipo'}">${raw(IC.play)}Escuchar</button>
-      ${att ? html`${lib.rootOf(p).meta.patternId ? html`<button class="btn small" data-act="autoDetach">Quitar</button>` : ''}<button class="btn small" data-act="patOpenFor" data-id="${p.id}">Editar</button>` : tp.src === 'gen' ? html`<button class="btn small" data-act="autoNext" title="Otra variación${where === 'aud' ? '' : ' (G)'}">Otro</button><button class="btn small accent" data-act="autoAttach" title="${where === 'aud' ? '' : 'A'}">Adjuntar al patch</button>` : ''}</div>
-    ${tp.src === 'gen' && where !== 'aud' ? html`<p class="note" style="margin-top:6px">Si te convence cómo suena, adjúntalo: se guarda en tus patrones, sonará siempre con este patch y «Ordenar en disco» pondrá su .mid al lado del .syx.</p>` : ''}` : ''}</div>`;
+    ${phOptsHTML(p, tp, where)}</div>`;
 }
 
 // Prueba de oído (v3.12): ¿la octava de teclado del patch mueve también las notas que llegan por MIDI? Se manda el

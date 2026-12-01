@@ -42,6 +42,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 3.15 · 1 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.15](media/tracks-whats-new-3.15.jpg)
+
+- **Each patch, its own phrase.** The phrase you pick in Audition is remembered for that patch only; the rest of the queue keeps its own. *For all your Pads* makes it the default for that kind of patch.
+- **Any style for any patch.** All the generator styles are there whatever the category (a pad with a melodic motif, a lead with sustained chords), plus the fixed phrases and your patterns, also from the patch card.
+- **Shape it while you listen.** Scale, root, steps, how many notes, how long they last and swing, right in Audition; **↻ Another variation** (N) works with any generated phrase.
+
 ### 3.14 · 30 Nov 2026
 
 ![Circuit Tools · What's new · Tracks, version 3.14](media/tracks-whats-new-3.14.jpg)

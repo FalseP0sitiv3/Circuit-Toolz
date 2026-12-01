@@ -14,13 +14,13 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.10 · Tracks 3.14 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.10 · Tracks 3.15 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
 | Circuit Rhythm | Circuit Tracks |
 |---|---|
-| **Every sample explained.** A category and suggested tags, each with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, from the Circuit's first pad, sent only to the unit's RAM. |
+| **Every sample explained.** A category and suggested tags, each with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, or any other you pick for it, from the Circuit's first pad, sent only to the unit's RAM. |
 | **One key per sample.** Listen, press a key, and the next one plays. | **The anatomy of a patch.** Its signal flow, and a plain-language recipe read from the bytes. |
 | **A break becomes a kit.** Hits cut from loops, repeated bars removed, slices kept as separate samples. | **Sound Lab.** Mutate a patch, cross two of them, or morph from A to B live on the unit. |
 | **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
@@ -103,6 +103,7 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 </p>
 
 - **Audition**: every patch is sent to the unit's RAM and played with a test phrase that suits it (bassline, acid, chords, arpeggio…), from the Circuit's first pad with that patch loaded, so patches can be judged on the same note. −8va / +8va (Alt ↓ / Alt ↑) move the patch and you hear it at once; ▼ ▲ move what you play for the whole category. You're told when most patches of the same kind sound an octave higher or lower. Esc or the next patch cuts the phrase at once. One key per category, or pick folder and subfolder right there.
+- **Each patch has its own test phrase**: any generator style for any patch (a pad with a melodic motif…), a fixed phrase or one of your patterns, remembered for that patch only. Scale, root, steps, note count, length and swing right there, and another variation with **N**.
 - **Suggested tags**, each with its reason: from the patch's settings (Squelchy, Plucky, Warm, Wobbly…), from its name (slide → Glide, 303 → Acidic) and from how you tag similar patches, your own invented tags included. Review them tag by tag across the library. Each kind of patch has its own quick tags (Mono, Glide, Rumble for basses; Slow attack, Lush for pads…). Copy a patch's folder and tags and paste them on the next ones (Shift V / V). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - **Export** a patch straight away as a .syx (its version or the original, with its pattern as .mid), or a selection as a .zip.
 - Explainable classification from the name, the folder and the synth settings (an acoustic measurement through your audio interface is optional). Folders, subfolders and quick tags.
@@ -201,7 +202,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada toca la memoria del equipo.
 - **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro, y packs de 128 para Components.
 
-**Versiones:** Rhythm 2.10 · Tracks 3.14 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 2.10 · Tracks 3.15 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

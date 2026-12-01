@@ -208,9 +208,9 @@ with sync_playwright() as p:
     ok('Un clic la pone', 'Glide' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
     pg.click('.tabs-main button[data-v="audition"]'); pg.wait_for_timeout(200); go(acid)
     qt = [x.get_attribute('data-t') for x in pg.locator('.qtags [data-act="audTag"]').all()]
-    ok('Escucha: las etiquetas rápidas (Alt+1…) empiezan por las de Bass', qt[:5] == ['Mono', 'Glide', 'Short', 'Long', 'Round'] and len(qt) == 9, qt)
+    ok('Escucha: las etiquetas rápidas (Alt+1…) empiezan por las de Bass (v3.16: Mono y Poly van aparte, Alt+M / Alt+P)', qt[:5] == ['Glide', 'Short', 'Long', 'Round', 'Gritty'] and len(qt) == 9, qt)
     pg.locator('body').click(position={'x': 5, 'y': 400}); pg.keyboard.press('Alt+Digit5'); pg.wait_for_timeout(200)
-    ok('Alt+5 pone «Round»', 'Round' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
+    ok('Alt+5 pone «Gritty»', 'Gritty' in E(f"window.__ctpl.lib.byId('{acid}').meta.tags"))
     E("window.__ctpl.lib.setSetting('catTags', { bass: ['Tape', 'Mono'] })"); pg.wait_for_timeout(100)
     ok('Se pueden cambiar por tipo de patch', E("window.__ctpl.lib.catTags('bass')") == ['Tape', 'Mono'] and E("window.__ctpl.lib.catTags('pad')")[0] == 'Slow attack')
     E("window.__ctpl.lib.setSetting('catTags', null)")

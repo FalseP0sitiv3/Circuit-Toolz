@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Tracks · Patch Library / Editor 3.15.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 1887f6d32aa7d1af -->
+<!-- Circuit Tracks · Patch Library / Editor 3.16.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint f53b1197d50ade2c -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1104,6 +1104,29 @@ button.stat.w strong{color:var(--warn)}
 .phsel{margin:8px 0 2px}
 .phsel .sel{max-width:none;width:100%}
 .sel.phtool{max-width:none;min-width:260px}
+
+.btn.rev.done{background:none;border-color:var(--ok);color:var(--ok)}
+.btn.rev.done:hover{background:rgba(95,211,154,.1)}
+.hero .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
+.revrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.revrow .note{font-size:11px}
+.revd{color:var(--ok);font:700 13px var(--fs);margin-right:6px}
+.vtags{display:inline-flex;align-items:center;gap:5px;margin-right:10px;padding-right:10px;border-right:1px solid var(--line2)}
+.vtags .mlabel{margin-right:2px}
+.vrow{margin:2px 0 8px}
+.vrow .vtags{border-right:0}
+.dacts .btn.rev{margin-right:8px}
+.hvoice{margin:4px 0 6px}
+.hvoice .vtags{border-right:0;padding-right:0;margin-right:0}
+.hvoice .vtags .mlabel{display:none}
+.hero .tq{border-color:#b9b4a8;color:var(--paperMute)}
+.hero .tq:hover{border-color:var(--paperInk);color:var(--paperInk)}
+.hero .tq.hint{border-style:dashed;border-color:var(--paperInk);color:var(--paperInk)}
+.hero .tq.on{background:var(--paperInk);border-color:var(--paperInk);color:var(--paper)}
+.label .btn.rev.primary{background:var(--paperInk);color:var(--paper);border-color:var(--paperInk)}
+.label .btn.rev.primary .kbd{border-color:var(--paperMute);color:var(--paper)}
+.label .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
+.label .revrow .note{color:var(--paperMute)}
 </style>
 </head>
 <body>
@@ -1112,8 +1135,8 @@ button.stat.w strong{color:var(--warn)}
 <script>(() => {
 'use strict';
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Tracks_Patch_Library_Editor.html","en":"Circuit_Tracks_Patch_Library_Editor_EN.html"}};
-const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.15.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"1887f6d32aa7d1af"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌​​​‌​​‌‌‌​​​​​‌‌‌​​​​​‌‌​‌‌‌​‌‌​​‌‌​​​‌‌​‌‌​​‌‌​​‌​​​​‌‌​​‌‌​​‌‌​​‌​​‌‌​​​​‌​‌‌​​​​‌​​‌‌​‌‌‌​‌‌​​‌​​​​‌‌​​​‌​‌‌​​​​‌​‌‌​​‌‌​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
+const __ORIGIN__ = {"tool":"Circuit Tracks · Patch Library / Editor","version":"3.16.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"f53b1197d50ade2c"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​‌‌​​​‌‌​‌​‌​​‌‌​​‌‌​‌‌​​​‌​​​‌‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌‌‌​‌‌​​‌​​​​‌‌​‌​‌​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​‌‌​​‌​‌​​‌‌​​‌​​‌‌​​​‌‌​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​‌​​​‌‌‌​​‌​​‌‌​​​​‌​‌‌​​​‌‌​‌‌​‌​‌‌​‌‌‌​​‌‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​​​​‌‌​​​​‌​‌‌‌​‌​​​‌‌​​​‌‌​‌‌​‌​​​​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌​​‌​​​​​​​‌​‌‌‌‌​​‌​​​​​​‌​​​‌​‌​‌‌​​‌​​​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌‌‌‌​‌‌‌​​‌​⁠";
 // ---- core/params.js ----
 // Mapa técnico del formato de patch de Circuit Tracks (340 bytes).
 // Cada entrada lleva su nivel de evidencia:
@@ -2129,29 +2152,31 @@ function paramDescriptors(an) {
 const TAG_PALETTE = [
   { name: 'Effects', tags: ['Delay', 'Reverb', 'Chorus', 'Phaser', 'Distortion', 'EQ'] },
   { name: 'Character', tags: ['Dark', 'Warm', 'Bright', 'Deep', 'Punchy', 'Soft', 'Metallic', 'Hypnotic', 'Aggressive', 'Wide'] },
+  // v3.16: estilo, para montar packs por ambiente
+  { name: 'Style', tags: ['Acidic', 'Dub', 'Detroit', 'Industrial', 'Rave', 'Minimal', 'Raw'] },
   { name: 'Use', tags: ['Intro', 'Groove', 'Break', 'Build', 'Drop', 'Live', 'Layer'] }
 ];
 // v3.12 · Etiquetas útiles según el tipo de patch: lo que no dicen la categoría ni la subcarpeta (cómo se toca,
 // cuánto dura, para qué sirve). Cada usuario puede cambiarlas (settings.catTags). Las que se sugieren solas, con su
-// porqué, salen de core/tagsuggest.js.
+// porqué, salen de core/tagsuggest.js. v3.16: Mono y Poly tienen su sitio fijo (no van aquí) y hay alguna más al final
+// (Sub, Reese, Synced, Dynamic, Vocal, Industrial), sin cambiar el orden de las primeras (Alt+1…5).
 const CAT_TAGS = {
-  // v3.14: más etiquetas por tipo, las que también se sugieren solas (core/tagsuggest.js)
-  bass: ['Mono', 'Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Squelchy', 'Plucky', 'Wobbly', 'Offbeat'],
-  lead: ['Mono', 'Glide', 'Detuned', 'Resonant', 'Squelchy', 'Bright', 'Plucky', 'Gritty', 'Wide', 'Hook', 'Screaming', 'Thin'],
-  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Warm', 'Ringing', 'Dirty', 'Chord-friendly'],
-  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Warm', 'Wide', 'Filter mod'],
-  pad: ['Slow attack', 'Long release', 'Lush', 'Warm', 'Cold', 'Dark', 'Movement', 'Evolving', 'Static', 'Background'],
-  pluck: ['Tight', 'Ringing', 'Glassy', 'Mellow', 'Bright', 'Resonant', 'Arp-friendly', 'Melodic'],
-  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Gritty', 'Chord-friendly', 'Filter mod'],
+  bass: ['Glide', 'Short', 'Long', 'Round', 'Gritty', 'Rumble', 'Resonant', 'Squelchy', 'Plucky', 'Wobbly', 'Offbeat', 'Sub', 'Reese', 'Rolling'],
+  lead: ['Glide', 'Detuned', 'Resonant', 'Squelchy', 'Bright', 'Plucky', 'Gritty', 'Wide', 'Hook', 'Screaming', 'Thin', 'Synced', 'Vocal'],
+  keys: ['Percussive', 'Sustained', 'Bright', 'Mellow', 'Warm', 'Ringing', 'Dirty', 'Chord-friendly', 'Dynamic'],
+  chords: ['Short', 'Long', 'Dub', 'Detroit', 'Lush', 'Warm', 'Wide', 'Filter mod', 'Synced'],
+  pad: ['Slow attack', 'Long release', 'Lush', 'Warm', 'Cold', 'Dark', 'Movement', 'Evolving', 'Static', 'Background', 'Synced', 'Vocal'],
+  pluck: ['Tight', 'Ringing', 'Glassy', 'Mellow', 'Bright', 'Resonant', 'Arp-friendly', 'Melodic', 'Dynamic'],
+  stab: ['Short', 'Long tail', 'Rave', 'Dub', 'Resonant', 'Gritty', 'Chord-friendly', 'Filter mod', 'Industrial'],
   brass: ['Short', 'Long', 'Bright', 'Soft', 'Detuned', 'Gritty'],
   strings: ['Slow attack', 'Long release', 'Lush', 'Movement', 'Bright', 'Dark'],
   bell: ['Ringing', 'Tight', 'Metallic', 'Glassy', 'Mellow', 'Melodic'],
-  perc: ['Short', 'Tight', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Gritty', 'Layer'],
-  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Metallic', 'Evolving', 'Glitch', 'Ear candy'],
-  drone: ['Movement', 'Evolving', 'Static', 'Noisy', 'Tonal', 'Rumble', 'Low', 'High', 'Background'],
+  perc: ['Short', 'Tight', 'Tonal', 'Noisy', 'Pitch drop', 'Metallic', 'Gritty', 'Layer', 'Industrial', 'Dynamic'],
+  fx: ['One-shot', 'Long', 'Pitch sweep', 'Noisy', 'Metallic', 'Evolving', 'Glitch', 'Ear candy', 'Synced', 'Industrial'],
+  drone: ['Movement', 'Evolving', 'Static', 'Noisy', 'Tonal', 'Rumble', 'Low', 'High', 'Background', 'Sub', 'Industrial'],
   transition: ['Build', 'Drop', 'Long', 'Noisy', 'Pitch sweep', 'Evolving'],
-  arp: ['Hypnotic', 'Melodic', 'Short', 'Plucky', 'Resonant', 'Squelchy', 'Glide', 'Bright'],
-  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive', 'Plucky', 'Squelchy', 'Mono'],
+  arp: ['Hypnotic', 'Melodic', 'Short', 'Plucky', 'Resonant', 'Squelchy', 'Glide', 'Bright', 'Synced'],
+  sequence: ['Hypnotic', 'Rolling', 'Groovy', 'Melodic', 'Percussive', 'Plucky', 'Squelchy', 'Synced'],
 };
 const FX_WORDS = { delay: 'Delay', dly: 'Delay', echo: 'Delay', echoes: 'Delay', dub: 'Delay', reverb: 'Reverb', verb: 'Reverb', rev: 'Reverb', hall: 'Reverb', room: 'Reverb', space: 'Reverb', spacey: 'Reverb', spacy: 'Reverb', plate: 'Reverb', chorus: 'Chorus', phaser: 'Phaser', phase: 'Phaser', flanger: 'Phaser', dist: 'Distortion', distortion: 'Distortion', distorted: 'Distortion', fuzz: 'Distortion', crush: 'Distortion', bitcrush: 'Distortion', eq: 'EQ' };
 // Efectos que se pueden leer en el nombre (delay, reverb…) o en el patch (chorus, phaser, distorsión, EQ).
@@ -2970,8 +2995,94 @@ function findCircuitPorts(access) {
   return { outputs: outs, inputs: ins, out: outs.find((o) => re.test(o.name)) || null, in: ins.find((i) => re.test(i.name)) || null };
 }
 
+// ---- core/timbre.js ----
+// core/timbre.js — v3.16 · Descriptores de timbre (0–1) a partir de los ajustes de un patch, y dónde cae cada
+// sonido frente a los de su mismo tipo en la biblioteca.
+// Cada descriptor junta varios parámetros en vez de mirar un solo umbral: el brillo depende del filtro, de su
+// envolvente, de las ondas, del ruido, de la ecualización y del registro; la duración, de decay, sustain y release…
+// Con ellos, una etiqueta como «Dark» se propone cuando el sonido es oscuro de verdad y, además, más oscuro que la
+// mayoría de los de su tipo: así no acaba en todos los bajos de una colección que ya es oscura.
+
+// Riqueza armónica de cada forma de onda del Circuit Tracks (0 = seno, 1 = muy rica)
+const RICH = [0.05, 0.15, 0.85, 0.8, 0.8, 0.8, 0.8, 0.75, 0.8, 0.8, 0.8, 0.8, 0.7, 0.65, 0.4, 0.7, 0.9, 0.5, 0.95, 0.95, 0.9, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.85, 0.85, 0.85];
+const NASTY = new Set([18, 19, 20]), VOCAL = new Set([21, 22, 23, 24, 25, 26]);
+const c01 = (x) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));
+// Peso de cada destino de la matriz en la sensación de movimiento
+const DEST_W = [1, 1, 1, 0.8, 0.8, 0.6, 0.6, 0.7, 0.7, 0.5, 0.6, 0.5, 1, 0.6, 0.4, 0.4, 0.3, 0.3];
+const LFO_SRC = (s) => (s === 6 || s === 7 ? 1 : s === 8 || s === 9 ? 2 : 0);
+
+const DIMS = ['bright', 'length', 'attack', 'grit', 'movement', 'width', 'reso', 'weight'];
+
+// an: resultado de core/patch.js · analyze. Devuelve los descriptores y algunos hechos (LFO al tempo, velocity…).
+function descriptors(an) {
+  const v = an.decoded.v, routes = an.routes || an.decoded.matrix.filter((m) => m.active);
+  const l1 = v['mix.osc1'] / 127, l2 = v['mix.osc2'] / 127, nz = v['mix.noise'] / 127, rg = v['mix.ring'] / 127;
+  const lv = l1 + l2 + nz * 0.8 + rg * 0.6 || 1;
+  const w1 = v['osc1.wave'], w2 = v['osc2.wave'];
+  const rich = c01((l1 * (RICH[w1] ?? 0.8) + l2 * (RICH[w2] ?? 0.8) + nz * 0.8 * 0.95 + rg * 0.6 * 0.9) / lv + Math.max(v['osc1.vsync'], v['osc2.vsync']) / 127 * 0.25);
+  // Filtro: cuánto deja pasar por arriba (con su envolvente, la ruta y la ecualización de agudos)
+  const ft = v['filter.type'], fq = v['filter.freq'] / 127, routing = v['filter.routing'];
+  const s2 = v['env2.s'] / 127, e2 = (v['filter.env2'] - 64) / 64;
+  let open = ft <= 1 ? fq : ft <= 3 ? 0.35 + 0.4 * fq : 0.65 + 0.35 * fq;
+  open = c01(open + (e2 > 0 ? e2 * (0.12 + 0.3 * s2) : e2 * 0.25 * s2));
+  if (routing === 2) open = 1;
+  else if (routing === 1 && l1 + l2 > 0) open = open + (1 - open) * (l1 / (l1 + l2));
+  const treb = (v['eq.trebl'] - 64) / 64 * 0.12, reg = Math.max(-0.2, Math.min(0.2, (an.transpose || 0) / 12 * 0.08));
+  const reso = routing === 2 ? 0 : v['filter.res'] / 127;
+  const bright = c01(open * (0.35 + 0.65 * rich) + reso * 0.08 + treb + reg);
+  // Duración: lo que aguanta la nota (sustain, o el decay si no hay sustain) y su cola
+  const S1 = v['env1.s'] / 127, D1 = v['env1.d'] / 127, R1 = v['env1.r'] / 127;
+  const hold = S1 >= 0.15 ? 0.45 + 0.55 * S1 : D1 * 0.65;
+  const length = c01(0.7 * hold + 0.3 * R1);
+  const attack = c01(Math.pow(v['env1.a'] / 127, 0.9));
+  // Saturación: distorsión y drive, más ruido, ring mod, ondas «nasty» y resonancia empujada
+  const grit = c01(Math.max(v['fx.dist'] / 127 * 1.1, v['filter.drive'] / 127) + nz * 0.35 + rg * 0.45 + ([w1, w2].some((w, i) => NASTY.has(w) && [l1, l2][i] > 0.08) ? 0.15 : 0) + (v['filter.res'] >= 110 && v['filter.drive'] >= 30 ? 0.1 : 0));
+  // Movimiento: rutas de LFO (por profundidad y destino), envolvente 3 y la del filtro en sonidos sostenidos, chorus
+  let mv = 0; const synced = new Set();
+  for (const m of routes) {
+    const lf = LFO_SRC(m.s1) || LFO_SRC(m.s2), amt = Math.abs(m.depth - 64) / 64, dw = DEST_W[m.dest] ?? 0.5;
+    if (lf) { mv += amt * dw * 1.2; if (v[`lfo${lf}.ratesync`] > 0) synced.add(lf); }
+    else if (m.s1 === 12 || m.s2 === 12) mv += amt * dw * 0.5;
+  }
+  if (S1 >= 0.5 && Math.abs(e2) >= 0.25 && v['env2.d'] >= 70) mv += Math.abs(e2) * 0.4;
+  mv += v['fx.chorus'] / 127 * 0.12;
+  const movement = c01(mv);
+  // Anchura: density, desafinación entre osciladores y chorus
+  const dens = Math.max(v['osc1.density'], v['osc2.density']) / 127, det = Math.max(v['osc1.detune'], v['osc2.detune']) / 127;
+  const cents = l1 > 0.08 && l2 > 0.08 && v['osc1.semi'] === v['osc2.semi'] ? Math.abs(v['osc1.cents'] - v['osc2.cents']) : 0;
+  const width = c01(dens * 0.6 + (dens > 0.15 ? det * 0.3 : 0) + cents / 24 * 0.5 + v['fx.chorus'] / 127 * 0.5);
+  // Peso en graves: registro, ondas suaves, filtro cerrado y ecualización de graves
+  const weight = c01(0.5 * c01(-(an.transpose || 0) / 24) + 0.3 * (1 - rich) + 0.2 * (1 - open) + (v['eq.bassl'] - 64) / 64 * 0.2);
+  // Hechos: responde a la velocidad, ondas vocales
+  const velocity = routes.some((m) => m.s1 === 4 || m.s2 === 4) || Math.abs(v['env1.vel'] - 64) >= 24 || (Math.abs(e2) >= 0.25 && Math.abs(v['env2.vel'] - 64) >= 24);
+  const vocal = [w1, w2].some((w, i) => VOCAL.has(w) && [l1, l2][i] > 0.15);
+  return { bright, length, attack, grit, movement, width, reso, weight, rich, open, synced: [...synced], velocity, vocal };
+}
+
+// ---------- frente a los de su tipo ----------
+// items: [{ cat, x: descriptores }]. Por tipo (con al menos minN sonidos), los valores ordenados de cada descriptor.
+function buildTimbreModel(items, { minN = 8 } = {}) {
+  const by = new Map();
+  for (const it of items) { if (!it.cat || !it.x) continue; if (!by.has(it.cat)) by.set(it.cat, []); by.get(it.cat).push(it.x); }
+  const out = new Map();
+  for (const [cat, xs] of by) {
+    if (xs.length < minN) continue;
+    const sorted = {}; for (const d of DIMS) sorted[d] = Float64Array.from(xs.map((x) => x[d])).sort();
+    out.set(cat, { n: xs.length, sorted });
+  }
+  return out;
+}
+// Qué parte de los de su tipo queda por debajo (0–1; los empates cuentan la mitad). null si no hay bastantes.
+function percentile(model, cat, dim, x) {
+  const e = model && cat && model.get(cat); if (!e) return null;
+  const a = e.sorted[dim]; let lo = 0, hi = a.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; }
+  let eq = lo; while (eq < a.length && a[eq] === x) eq++;
+  return (lo + (eq - lo) / 2) / a.length;
+}
+
 // ---- core/tagsuggest.js ----
-// core/tagsuggest.js — v3.14 · Etiquetas sugeridas.
+// core/tagsuggest.js — v3.14 · Etiquetas sugeridas (v3.16: descriptores frente a los de su tipo, contrarios y sinónimos).
 // Tres fuentes, cada una con su porqué y sin depender de las otras:
 //  1. Los ajustes del patch (y lo medido, si lo hay): reglas legibles sobre los rasgos de core/patch.js.
 //  2. El nombre: palabras que dicen lo mismo que una etiqueta («slide» → Glide, «303» → Acidic).
@@ -2979,22 +3090,30 @@ function findCircuitPorts(access) {
 //     ya las llevan (los más cercanos por sus ajustes) y a los que comparten una palabra del nombre con ellos.
 // Lo que rechazas no vuelve a proponerse para ese sonido.
 
+
 // ---------- 1 · reglas sobre los ajustes ----------
-// cats: tipos de patch en los que tiene sentido (sin cats, en todos). when(H, v, M): H = rasgo del patch,
-// v = parámetros decodificados, M = rasgo medido. why: el porqué, en una frase.
+// Dos clases de regla (v3.16):
+//  · hechos (TAG_RULES): lo que el patch tiene sí o sí (modo de voz, portamento, ring mod, LFO al tempo…).
+//    cats: tipos de patch en los que tiene sentido (sin cats, en todos). when(H, v, M, X): H = rasgo del patch,
+//    v = parámetros decodificados, M = rasgo medido, X = descriptores de core/timbre.js. why: el porqué.
+//  · descriptores (DESC_RULES): brillo, duración, ataque, saturación, movimiento, anchura, resonancia y peso en
+//    graves (core/timbre.js). Cuentan si el valor pasa un umbral absoluto y, cuando hay al menos 8 de su tipo, si
+//    además está en el extremo de los de su tipo (q = percentil): «más oscuro que 8 de cada 10 de tus Bass».
+// Un hecho que llevarían casi todos los de su tipo (más de 3 de cada 4) no distingue nada y no se propone, salvo
+// Mono y Poly, que se pueden poner siempre.
 const HARSH = (H) => H('distortion') || H('filter-drive');
 const SPREAD = (H) => H('detuned') || H('density');
 const LEADISH = ['bass', 'lead', 'arp', 'sequence', 'pluck', 'stab'];
 const SUSTAINY = ['pad', 'drone', 'strings', 'chords', 'keys', 'brass'];
+const VOICE_TAGS = ['Mono', 'Poly'];
 const TAG_RULES = [
   // cómo se toca
-  { t: 'Mono', cats: LEADISH, when: (H) => H('mono'), why: 'Mono voice mode' },
+  { t: 'Mono', keep: true, score: 0.95, when: (H) => H('mono'), why: (H, v) => (v['voice.poly'] === 1 ? 'Voice mode Mono auto-glide' : 'Voice mode Mono') },
+  { t: 'Poly', keep: true, score: 0.95, when: (H) => H('poly'), why: 'Voice mode Poly: plays chords' },
   { t: 'Glide', when: (H) => H('glide'), why: 'Portamento on' },
-  { t: 'Chord-friendly', cats: ['keys', 'chords', 'stab', 'pad', 'strings', 'brass', 'pluck'], when: (H) => H('poly'), why: 'Polyphonic: plays chords' },
-  // cuánto dura
-  { t: 'Short', cats: ['bass', 'chords', 'stab', 'brass', 'perc', 'arp', 'sequence'], m: ['m-percussive'], when: (H, v, M) => H('short-decay') || H('percussive') || M('m-percussive'), why: (H) => H('short-decay') ? 'Short decay without sustain' : 'Percussive envelope' },
+  { t: 'Dynamic', when: (H, v, M, X) => X.velocity, why: 'Responds to how hard you hit the pads (velocity)' },
+  // cuánto dura (lo relativo, en DESC_RULES)
   { t: 'Tight', cats: ['pluck', 'bell', 'perc'], when: (H) => H('short-decay'), why: 'Very short decay' },
-  { t: 'Long', cats: ['bass', 'chords', 'brass', 'fx', 'transition'], m: ['m-sustained'], when: (H, v, M) => H('sustained') || H('long-release') || M('m-sustained'), why: (H) => H('long-release') ? 'Long release' : 'Sustained' },
   { t: 'Sustained', cats: ['keys', 'lead', 'brass', 'strings'], m: ['m-sustained'], when: (H, v, M) => H('sustained') || M('m-sustained'), why: 'Holds the note' },
   { t: 'Percussive', cats: ['keys', 'sequence', 'pluck', 'bass'], m: ['m-percussive'], when: (H, v, M) => H('percussive') || M('m-percussive'), why: 'Percussive envelope' },
   { t: 'Ringing', cats: ['pluck', 'bell', 'perc', 'keys'], when: (H) => H('long-decay'), why: 'Long decay without sustain' },
@@ -3003,51 +3122,72 @@ const TAG_RULES = [
   { t: 'Slow attack', cats: ['pad', 'strings', 'drone', 'brass', 'chords', 'lead'], m: ['m-slow-attack'], when: (H, v, M) => H('slow-attack') || M('m-slow-attack'), why: 'Slow attack' },
   { t: 'One-shot', cats: ['fx', 'perc'], when: (H) => H('percussive'), why: 'One hit: percussive envelope' },
   // color
-  { t: 'Dark', m: ['m-dark'], when: (H, v, M) => (H('low-cutoff') && !H('high-res')) || M('m-dark'), why: (H, v, M) => M('m-dark') ? 'Measured: dark' : 'Closed LP filter' },
-  { t: 'Bright', m: ['m-bright'], when: (H, v, M) => (H('open-filter') && !H('pure-waves')) || M('m-bright'), why: (H, v, M) => M('m-bright') ? 'Measured: bright' : 'Open LP filter with rich waves' },
   { t: 'Mellow', cats: ['keys', 'pluck', 'bell', 'pad'], when: (H) => H('low-cutoff') && !HARSH(H), why: 'Closed filter, no saturation' },
   { t: 'Warm', cats: [...SUSTAINY, 'bass', 'lead', 'stab'], when: (H, v) => v['filter.type'] <= 1 && v['filter.freq'] > 40 && v['filter.freq'] < 105 && !HARSH(H) && (H('chorus') || SPREAD(H)), why: 'Half-open LP with chorus or detune' },
   { t: 'Round', cats: ['bass'], when: (H) => H('pure-waves') && !HARSH(H) && !H('high-res'), why: 'Simple waves without saturation' },
+  { t: 'Reese', cats: ['bass'], when: (H, v, M, X) => SPREAD(H) && X.rich >= 0.7 && X.length >= 0.45 && H('low-register'), why: 'Rich detuned waves, sustained and low' },
   { t: 'Hollow', when: (H) => H('filter-bp'), why: 'Band-pass filter' },
   { t: 'Thin', cats: ['lead', 'pluck', 'arp', 'keys'], when: (H) => H('filter-hp') || H('high-register'), why: (H) => H('filter-hp') ? 'High-pass filter' : 'Transposed up' },
-  { t: 'Resonant', cats: [...LEADISH, 'chords', 'keys'], when: (H) => H('high-res'), why: 'High resonance' },
   { t: 'Squelchy', cats: ['bass', 'lead', 'arp', 'sequence'], when: (H) => H('high-res') && H('filter-env'), why: 'High resonance with an envelope on the filter' },
   { t: 'Acidic', when: (H) => H('acid-like'), why: 'Resonance and a short filter envelope' },
-  { t: 'Gritty', cats: ['bass', 'lead', 'stab', 'perc', 'sequence'], when: HARSH, why: 'Distortion or filter drive' },
-  { t: 'Dirty', cats: ['keys', 'chords', 'pad', 'drone'], when: HARSH, why: 'Distortion or filter drive' },
   { t: 'Screaming', cats: ['lead'], when: (H) => H('high-res') && H('open-filter') && HARSH(H), why: 'Resonance, open filter and saturation' },
+  { t: 'Industrial', score: 0.5, cats: ['bass', 'lead', 'stab', 'perc', 'fx', 'drone', 'sequence', 'arp'], when: (H, v, M, X) => X.grit >= 0.5 && (H('noise') || H('ringmod') || H('vsync') || [v['osc1.wave'], v['osc2.wave']].some((w) => w >= 18 && w <= 20)), why: 'Heavily saturated, with noise, ring mod or digital waves' },
   { t: 'Metallic', when: (H) => H('ringmod') || H('vsync'), why: (H) => H('ringmod') ? 'Ring mod' : 'Virtual sync' },
   { t: 'Digital', when: (H) => H('wavetable'), why: 'Wavetable waves' },
+  { t: 'Vocal', when: (H, v, M, X) => X.vocal, why: '“Digital vocal” waves' },
   { t: 'Glassy', cats: ['pluck', 'bell', 'keys', 'pad'], when: (H) => (H('wavetable') || H('vsync') || H('high-register')) && !HARSH(H), why: 'Digital waves or high register, clean' },
   { t: 'Noisy', m: ['m-noisy'], when: (H, v, M) => H('noise') || M('m-noisy'), why: (H, v, M) => M('m-noisy') ? 'Measured: noisy' : 'Noise in the mix' },
   { t: 'Detuned', cats: ['lead', 'brass', 'stab', 'chords', 'pad', 'strings'], when: SPREAD, why: 'Detuned oscillators or density' },
-  { t: 'Wide', when: (H) => SPREAD(H) || H('chorus'), why: 'Detune, density or chorus' },
   { t: 'Lush', cats: ['pad', 'strings', 'chords', 'keys'], when: (H) => SPREAD(H) && (H('chorus') || H('long-release')) && !H('percussive'), why: 'Detuned with chorus or a long tail' },
   // registro
   { t: 'Rumble', cats: ['bass', 'drone'], when: (H) => H('deep-register') && (H('long-release') || HARSH(H) || H('lfo-mod')), why: 'Very low with a tail, saturation or LFO' },
   { t: 'Low', cats: ['drone', 'pad', 'fx', 'perc'], m: ['m-low'], when: (H, v, M) => H('deep-register') || H('low-register') || M('m-low'), why: 'Low register' },
   { t: 'High', cats: ['drone', 'pad', 'fx', 'perc', 'bell'], when: (H) => H('high-register'), why: 'Transposed up' },
   // movimiento
-  { t: 'Movement', cats: ['pad', 'drone', 'strings', 'chords'], m: ['m-moving'], when: (H, v, M) => H('lfo-mod') || M('m-moving'), why: (H, v, M) => M('m-moving') ? 'Measured: moves' : 'LFO modulation' },
+  { t: 'Synced', when: (H, v, M, X) => X.synced.length > 0, why: (H, v, M, X) => `LFO ${X.synced.join(' and ')} synced to tempo: moves in time` },
   { t: 'Evolving', cats: ['pad', 'drone', 'fx', 'strings'], when: (H) => H('mod-rich') || (H('lfo-mod') && H('slow-attack')), why: 'Dense matrix or LFO with a slow attack' },
-  { t: 'Static', cats: ['pad', 'drone'], when: (H) => !H('lfo-mod') && !H('mod-rich') && !H('filter-env'), why: 'No LFO or filter envelope' },
   { t: 'Hypnotic', cats: ['arp', 'sequence', 'lead', 'bass'], when: (H) => H('lfo-mod') && !H('percussive'), why: 'Sustained LFO modulation' },
   { t: 'Wobbly', cats: ['bass', 'lead', 'stab'], when: (H) => H('wobble-like'), why: 'Rhythmic LFO on the filter' },
   { t: 'Filter mod', cats: ['chords', 'stab', 'pad'], m: ['m-filter-sweep'], when: (H, v, M) => H('filter-env') || H('filter-lfo') || M('m-filter-sweep'), why: (H) => H('filter-lfo') ? 'LFO on the filter' : 'Envelope on the filter' },
   { t: 'Punchy', when: (H) => H('fast-attack') && H('filter-env') && !H('long-release'), why: 'Fast attack with a filter envelope' },
   { t: 'Plucky', cats: ['bass', 'lead', 'keys', 'arp', 'sequence'], when: (H) => H('percussive') && H('filter-env'), why: 'Short hit with a filter envelope' },
-  { t: 'Soft', when: (H) => H('slow-attack') && !H('high-res'), why: 'Slow attack' },
   { t: 'Pitch drop', cats: ['perc', 'bass', 'fx'], when: (H) => H('pitch-env') && H('percussive'), why: 'Pitch envelope on a hit' },
   { t: 'Pitch sweep', cats: ['fx', 'transition', 'drone'], when: (H) => H('pitch-env') && !H('percussive'), why: 'Pitch envelope' },
   { t: 'Tonal', cats: ['perc', 'drone', 'fx'], when: (H) => !H('noise') && (H('pure-waves') || H('pitch-env')), why: 'Simple waves without noise' },
 ];
-
+// d: descriptor; lo / hi: umbral absoluto; q: percentil dentro de su tipo; rel: cómo se dice la comparación.
+const NOT_LONG = ['pad', 'drone', 'strings', 'transition'];
+const DESC_RULES = [
+  { t: 'Dark', d: 'bright', lo: 0.36, q: 0.3, m: ['m-dark'], why: 'Closed filter and soft waves', rel: 'darker than', mwhy: 'Measured: dark' },
+  { t: 'Bright', d: 'bright', hi: 0.6, q: 0.7, m: ['m-bright'], why: 'Open filter and rich waves', rel: 'brighter than', mwhy: 'Measured: bright' },
+  { t: 'Short', d: 'length', lo: 0.3, q: 0.3, not: NOT_LONG, m: ['m-percussive'], why: 'Short envelope', rel: 'shorter than', mwhy: 'Measured: short' },
+  { t: 'Long', d: 'length', hi: 0.62, q: 0.7, cats: ['bass', 'chords', 'brass', 'fx', 'transition', 'stab', 'lead', 'arp', 'sequence', 'keys'], m: ['m-sustained'], why: 'Holds or has a long tail', rel: 'longer than', mwhy: 'Measured: sustained' },
+  { t: 'Soft', d: 'attack', hi: 0.3, q: 0.75, also: (X) => X.reso < 0.6, why: 'Slow attack', rel: 'fades in more slowly than' },
+  { t: 'Gritty', d: 'grit', hi: 0.35, q: 0.7, cats: ['bass', 'lead', 'stab', 'perc', 'sequence', 'arp', 'fx', 'brass'], why: 'Distortion, drive, noise or ring mod', rel: 'more saturated than' },
+  { t: 'Dirty', d: 'grit', hi: 0.35, q: 0.7, cats: ['keys', 'chords', 'pad', 'drone', 'strings', 'pluck', 'bell'], why: 'Distortion, drive, noise or ring mod', rel: 'more saturated than' },
+  { t: 'Wide', d: 'width', hi: 0.35, q: 0.7, why: 'Density, detune or chorus', rel: 'wider than' },
+  { t: 'Movement', d: 'movement', hi: 0.3, q: 0.7, cats: ['pad', 'drone', 'strings', 'chords'], m: ['m-moving'], why: 'LFO or envelope modulation', rel: 'moves more than', mwhy: 'Measured: moves' },
+  { t: 'Static', d: 'movement', lo: 0.05, q: 0.3, cats: ['pad', 'drone'], why: 'No LFO or envelopes moving it', rel: 'stiller than' },
+  { t: 'Resonant', d: 'reso', hi: 0.6, q: 0.75, cats: [...LEADISH, 'chords', 'keys'], why: 'High resonance', rel: 'more resonant than' },
+  { t: 'Sub', d: 'weight', hi: 0.55, q: 0.7, cats: ['bass', 'drone'], also: (X, H) => X.grit < 0.25 && X.bright < 0.42 && X.reso < 0.45 && !H('filter-env') && H('low-register'), why: 'Low, soft waves and no saturation', rel: 'with more low-end weight than' },
+];
+const fit = (r, cat) => (r.cats ? !!cat && r.cats.includes(cat) : r.not ? !cat || !r.not.includes(cat) : true);
+const tens = (x) => Math.max(6, Math.min(9, Math.round(x * 10))); // el propio sonido cuenta: nunca «10 de cada 10»
 // ---------- 2 · palabras del nombre ----------
 // Solo palabras enteras (core/classify.js · nameWords). Las de carácter (Dark, Warm…) ya las lee la clasificación.
 const TAG_WORDS = {
   Glide: ['glide', 'slide', 'slides', 'porta', 'portamento', 'legato'],
-  Mono: ['mono'],
-  'Chord-friendly': ['chord', 'chords', 'chd', 'poly'],
+  Mono: ['mono', 'monophonic'],
+  Poly: ['poly', 'polyphonic'],
+  'Chord-friendly': ['chord', 'chords', 'chd'],
+  Sub: ['sub', 'subby', 'subbass'],
+  Reese: ['reese'],
+  Industrial: ['industrial', 'ebm', 'factory', 'warehouse', 'steel'],
+  Raw: ['raw'],
+  Minimal: ['minimal', 'minimalist'],
+  Deep: ['deep'],
+  Vocal: ['vox', 'vocal', 'voice', 'choir', 'formant'],
+  Gated: ['gate', 'gated'],
   Acidic: ['acid', '303', 'squelch', 'tb'],
   Squelchy: ['squelchy'],
   Detuned: ['detune', 'detuned', 'supersaw', 'unison'],
@@ -3084,17 +3224,33 @@ const TAG_WORDS = {
 const WORD_TAG = new Map(); for (const [t, ws] of Object.entries(TAG_WORDS)) for (const w of ws) if (!WORD_TAG.has(w)) WORD_TAG.set(w, t);
 
 // Etiquetas de reglas y nombre para un patch. cat: su tipo (el guardado o el propuesto). measured: rasgos medidos.
-function ruleTags(an, { cat = null, measured = [], words = [] } = {}) {
+// X: descriptores (core/timbre.js). pct(d, x): percentil frente a los de su tipo (o null). catLabel: «Bass».
+// common(t): parte de los de su tipo que lo llevarían (los hechos que llevan casi todos no se proponen).
+function ruleTags(an, { cat = null, measured = [], words = [], X = null, pct = null, catLabel = '', common = null } = {}) {
   const out = [];
   if (an) {
     const H = (id) => hasFeature(an, id), mids = new Set((measured || []).map((f) => f.id)), M = (id) => mids.has(id), v = an.decoded.v;
+    const x = X || descriptors(an);
     for (const r of TAG_RULES) {
       if (r.cats && cat && !r.cats.includes(cat)) continue;
       if (r.cats && !cat) continue; // sin tipo, solo las generales
-      let ok = false; try { ok = !!r.when(H, v, M); } catch { ok = false; }
+      let ok = false; try { ok = !!r.when(H, v, M, x); } catch { ok = false; }
       if (!ok) continue;
-      const why = typeof r.why === 'function' ? r.why(H, v, M) : r.why, meas = !!r.m && r.m.some(M);
-      out.push({ t: r.t, src: meas ? 'meas' : 'par', why, score: meas ? 0.75 : 0.6 });
+      if (!r.keep && common && cat && common(r.t) > 0.75) continue;
+      const why = typeof r.why === 'function' ? r.why(H, v, M, x) : r.why, meas = !!r.m && r.m.some(M);
+      out.push({ t: r.t, src: meas ? 'meas' : 'par', why, score: r.score ?? (meas ? 0.75 : 0.6) });
+    }
+    for (const r of DESC_RULES) {
+      if (!fit(r, cat)) continue;
+      const meas = !!r.m && r.m.some(M), val = x[r.d];
+      if (meas) { out.push({ t: r.t, src: 'meas', why: r.mwhy || r.why, score: 0.75 }); continue; }
+      const absOk = r.lo != null ? val <= r.lo : val >= r.hi;
+      if (!absOk || (r.also && !r.also(x, H))) continue;
+      const pc = pct && cat ? pct(r.d, val) : null;
+      if (pc != null && (r.lo != null ? pc > r.q : pc < r.q)) continue;
+      const ext = pc == null ? 0 : r.lo != null ? 1 - pc : pc;
+      const why = pc == null ? r.why : `${r.why} · ${r.rel} ${tens(ext)} in 10 of your ${catLabel || 'patches of its type'}`;
+      out.push({ t: r.t, src: 'par', why, score: pc == null ? 0.6 : Math.min(0.88, 0.6 + 0.3 * ext) });
     }
   }
   for (const w of words) { const t = WORD_TAG.get(w); if (t) out.push({ t, src: 'name', why: `«${w}” in the name`, score: 0.8 }); }
@@ -3139,7 +3295,8 @@ function learnedTags(model, item, { k = 8 } = {}) {
   // b) palabras del nombre que comparte con lo que ya etiquetaste
   for (const wd of new Set(item.words || [])) {
     const e = model.words.get(wd); if (!e || e.n < 3 || e.n > model.tagged.length * 0.3) continue;
-    for (const [t, c] of e.tags) if (c >= 3 && c / e.n >= 0.75) out.push({ t, src: 'learn', why: `«${wd}” in the name: carried by ${c} of your ${e.n} patches with that word`, score: 0.5 + 0.35 * (c / e.n) });
+    const gen = wd.startsWith('#g') ? wd.slice(2) : null;
+    for (const [t, c] of e.tags) if (c >= 3 && c / e.n >= 0.75) out.push({ t, src: 'learn', why: gen ? `Novation genre code ${gen} : carried by ${c} of your ${e.n} patches with that code` : `«${wd}” in the name: carried by ${c} of your ${e.n} patches with that word`, score: 0.5 + 0.35 * (c / e.n) });
   }
   return out;
 }
@@ -3147,7 +3304,33 @@ function learnedTags(model, item, { k = 8 } = {}) {
 // ---------- juntar ----------
 // Una sugerencia por etiqueta: la puntuación más alta, un poco más si la apoyan varias fuentes, y todos los porqués.
 const SRC_LABEL = { name: 'name', par: 'settings', meas: 'measured', learn: 'learned' };
-function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
+// Contrarios: no se propone uno si tiene (o ya se propone, con más puntuación) el otro. Sinónimos: uno por grupo, el
+// de su tipo de patch si está entre sus etiquetas (prefer) y, si no, el de más puntuación.
+const OPPOSITE = [['Dark', 'Bright'], ['Mellow', 'Bright'], ['Dark', 'Glassy'], ['Short', 'Long'], ['Short', 'Sustained'], ['Short', 'Long tail'], ['Tight', 'Long'], ['Tight', 'Ringing'], ['Static', 'Movement'], ['Static', 'Evolving'], ['Static', 'Wobbly'], ['Static', 'Hypnotic'], ['Static', 'Synced'], ['Soft', 'Punchy'], ['Soft', 'Plucky'], ['Slow attack', 'Punchy'], ['Mono', 'Poly'], ['Low', 'High'], ['Sub', 'Thin'], ['Round', 'Gritty']];
+const SYNONYM = [['Short', 'Tight', 'One-shot'], ['Long', 'Long tail', 'Long release', 'Sustained'], ['Gritty', 'Dirty', 'Distorted'], ['Soft', 'Slow attack']];
+const lc = (t) => String(t).toLowerCase();
+// Si el nombre, lo medido o lo aprendido de ti dicen lo contrario que los ajustes, gana lo primero («Dark Pad» con el
+// filtro abierto no se propone «Bright»).
+const strong = (x) => (x.srcs || [x.src]).some((s) => s === 'name' || s === 'meas' || s === 'learn');
+function tidySuggestions(list, { have = [], prefer = [] } = {}) {
+  const hv = new Set(have.map(lc)), pf = prefer.map(lc), rank = (t) => { const i = pf.indexOf(lc(t)); return i < 0 ? 99 : i; };
+  let out = [];
+  for (const x of list) {
+    const k = lc(x.t), opp = OPPOSITE.filter(([a, b]) => lc(a) === k || lc(b) === k).map(([a, b]) => lc(lc(a) === k ? b : a));
+    if (opp.some((o) => hv.has(o))) continue;
+    const clash = out.filter((o) => opp.includes(lc(o.t)));
+    if (clash.length) { if (strong(x) && !clash.some(strong)) out = out.filter((o) => !clash.includes(o)); else continue; }
+    const g = SYNONYM.find((gr) => gr.some((t) => lc(t) === k));
+    if (g) {
+      if (g.some((t) => lc(t) !== k && hv.has(lc(t)))) continue;
+      const i = out.findIndex((o) => g.some((t) => lc(t) === lc(o.t)));
+      if (i >= 0) { if (rank(x.t) < rank(out[i].t)) out[i] = { ...x, score: Math.max(x.score, out[i].score), why: [x.why, out[i].why].filter(Boolean).join(' · ') }; continue; }
+    }
+    out.push(x);
+  }
+  return out;
+}
+function mergeSuggestions(lists, { have = [], no = [], max = 12, prefer = [] } = {}) {
   const skip = new Set([...have, ...no].map((t) => String(t).toLowerCase())), by = new Map();
   for (const x of lists.flat()) {
     if (!x || !x.t || skip.has(x.t.toLowerCase())) continue;
@@ -3157,7 +3340,8 @@ function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
     if (!cur.srcs.includes(x.src)) { cur.srcs.push(x.src); cur.score = Math.min(0.98, cur.score + 0.12); }
     if (x.why && !cur.whys.includes(x.why)) cur.whys.push(x.why);
   }
-  return [...by.values()].map((x) => ({ ...x, src: x.srcs[0], why: x.whys.join(' · ') })).sort((a, b) => b.score - a.score || a.t.localeCompare(b.t)).slice(0, max);
+  const all = [...by.values()].map((x) => ({ ...x, src: x.srcs[0], why: x.whys.join(' · ') })).sort((a, b) => b.score - a.score || a.t.localeCompare(b.t));
+  return tidySuggestions(all, { have, prefer }).slice(0, max);
 }
 
 // ---- core/library.js ----
@@ -3172,7 +3356,8 @@ function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
 
 
 
-const APP_VERSION = '3.15.0';
+
+const APP_VERSION = '3.16.0';
 const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -3683,7 +3868,24 @@ class Library {
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
   // ---------- v3.14 · Etiquetas sugeridas ----------
   // De los ajustes (y lo medido), del nombre y de lo que etiquetas tú; sin las que ya tiene ni las que rechazaste.
-  tagItem(p) { const m = p.meta; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: this.wordsOf(p), v: this.vecOf(p) }; }
+  // v3.16: el código de género de Novation (byte 17) cuenta como una palabra más para lo aprendido
+  tagItem(p) { const m = p.meta, g = p.payload[17]; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: g > 0 && g <= 9 ? [...this.wordsOf(p), '#g' + g] : this.wordsOf(p), v: this.vecOf(p) }; }
+  // v3.16 · Descriptores de timbre (core/timbre.js) y, por tipo de patch, cómo se reparten y qué hechos lleva casi todo
+  // el tipo. Se recalcula con cada cambio (como el modelo de lo aprendido).
+  timbreOf(p) { if (!this._tb) this._tb = new Map(); const k = p.fp.payload; let x = this._tb.get(k); if (!x) { x = descriptors(this.info(p).an); this._tb.set(k, x); } return x; }
+  tagCtx() {
+    const key = this.history.length + '|' + this.patches.length;
+    if (this._tc?.key === key) return this._tc.ctx;
+    const items = this.faces().filter((p) => p.meta.review !== 'discard').map((p) => ({ p, cat: p.meta.category || this.info(p).cls.category || null }));
+    const model = buildTimbreModel(items.map(({ p, cat }) => ({ cat, x: this.timbreOf(p) })));
+    const cnt = new Map(), tot = new Map();
+    for (const { p, cat } of items) {
+      if (!cat) continue; tot.set(cat, (tot.get(cat) || 0) + 1);
+      for (const t of new Set(ruleTags(this.info(p).an, { cat, X: this.timbreOf(p) }).map((x) => x.t))) cnt.set(cat + '|' + t, (cnt.get(cat + '|' + t) || 0) + 1);
+    }
+    const ctx = { model, common: (cat) => (t) => { const n = tot.get(cat) || 0; return n >= 8 ? (cnt.get(cat + '|' + t) || 0) / n : 0; } };
+    this._tc = { key, ctx }; return ctx;
+  }
   tagModel() {
     const key = this.history.length + '|' + this.patches.length;
     if (this._tm?.key === key) return this._tm.model;
@@ -3695,9 +3897,28 @@ class Library {
     const inf = this.info(p), m = p.meta, cat = m.category || inf.cls.category || null;
     const desc = inf.cls.descriptors.filter((d) => d.declared).map((d) => ({ t: d.label, src: 'name', why: `«${d.term}” in the name`, score: 0.8 }));
     const fx = this.fxOf(p).map((x) => ({ t: x.t, src: x.k === 'name' ? 'name' : 'par', why: x.why, score: x.k === 'name' ? 0.8 : 0.6 }));
-    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p) });
+    const ctx = this.tagCtx();
+    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p), X: this.timbreOf(p), pct: (d, x) => percentile(ctx.model, cat, d, x), catLabel: CAT_LABEL[cat] || '', common: cat ? ctx.common(cat) : null });
     const learned = learnedTags(this.tagModel(), this.tagItem(p));
-    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max });
+    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max, prefer: this.catTags(cat) });
+  }
+  // v3.16 · Mono o Poly: una u otra (poner una quita la otra); otra vez la misma, la quita.
+  async setVoiceTag(ids, t) {
+    if (!VOICE_TAGS.includes(t)) return null;
+    const first = this.byId(ids[0]); if (!first) return null;
+    const off = (first.meta.tags || []).includes(t);
+    return this.updateMeta(ids, { tags: (p) => { const rest = (p.meta.tags || []).filter((x) => !VOICE_TAGS.includes(x)); return off ? rest : [...rest, t]; } }, off ? `Tag removed: ${t}` : `Tag: ${t}`);
+  }
+  // v3.16 · Revisado de un toque: acepta la propuesta de carpeta si no hay una tuya y lo marca revisado («Escuchado»
+  // si ya ha sonado). on = false lo devuelve a pendiente.
+  isReviewed(p) { return ['reviewed', 'listened', 'keep'].includes(p?.meta.review); }
+  async markReviewed(ids, on = true) {
+    const list = ids.map((id) => this.byId(id)).filter(Boolean); if (!list.length) return null;
+    const label = list.length === 1 ? `«${list[0].name}»` : `${list.length} patches`;
+    if (!on) return this.updateMeta(list.map((p) => p.id), { review: 'pending' }, `Pending again: ${label}`);
+    const acc = list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => p.id);
+    if (acc.length) await this.acceptClassification(acc);
+    return this.updateMeta(list.map((p) => p.id), { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') }, `Reviewed: ${label}`);
   }
   // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
   async rejectTags(ids, tags) {
@@ -5612,8 +5833,8 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 // Atajos (la tecla ? los muestra)
 const KEYS_HELP = [
   ['Always', [['Ctrl K', 'palette: go to, do or find a patch'], ['Alt ↓ / Alt ↑', 'lower / raise the patch one octave (Audition and Library)'], [`${LT} / Shift ${LT}`, 'the test phrase one octave down / up (doesn\'t change the patch)'], ['V', 'paste the tags from the clipboard'], ['Shift V', 'copy the patch\'s tags'], ['.', 'open or close “Current patch”'], ['/', 'buscar'], ['Ctrl Z', 'undo the last action (deletions too)'], ['?', 'this help']]],
-  ['Audition', [['Space', 'escuchar'], ['Esc', 'parar'], ['← →', 'previous / next'], ['B L P K C U S A Q X D T R W G E', 'category'], ['Intro', 'accept the suggestion'], ['1–5', 'valorar'], ['F', 'favourite'], ['N', 'another variation of the phrase (this patch only)'], ['M', 'medir'], ['Alt 0', 'add the safest suggested tags'], ['Del', 'delete (to the bin) and move to the next'], ['Shift Del', 'mark as “Discard” without deleting'], ['Alt 1–9', 'add or remove a quick tag'], ['Shift 1–8', 'sweep a macro']]],
-  ['Library', [['↑ ↓', 'move through the list'], ['Space', 'escuchar'], ['Del', 'delete the patch or the selection (to the bin)'], ['Alt 1–9', 'quick tag'], ['G', 'generated pattern: another one'], ['A', 'attach the generated pattern']]],
+  ['Audition', [['Space', 'escuchar'], ['Esc', 'parar'], ['← →', 'previous / next'], ['B L P K C U S A Q X D T R W G E', 'category'], ['Intro', 'reviewed: accepts the proposed folder (or yours) and moves to the next'], ['Shift Enter', 'back to pending'], ['Alt M / Alt P', 'Mono / Poly tag'], ['1–5', 'valorar'], ['F', 'favourite'], ['N', 'another variation of the phrase (this patch only)'], ['M', 'medir'], ['Alt 0', 'add the safest suggested tags'], ['Del', 'delete (to the bin) and move to the next'], ['Shift Del', 'mark as “Discard” without deleting'], ['Alt 1–9', 'add or remove a quick tag'], ['Shift 1–8', 'sweep a macro']]],
+  ['Library', [['↑ ↓', 'move through the list'], ['Space', 'escuchar'], ['Intro', 'reviewed and on to the next (or the selection)'], ['Shift Enter', 'back to pending'], ['Alt M / Alt P', 'Mono / Poly tag'], ['Del', 'delete the patch or the selection (to the bin)'], ['Alt 1–9', 'quick tag'], ['G', 'generated pattern: another one'], ['A', 'attach the generated pattern']]],
   ['Organise · octave', [['Esc', 'back to the plan'], ['1 / 2', 'original / corrected'], ['Intro', 'aceptar'], ['Del', 'discard the correction'], ['K', 'it was fine'], ['← →', 'previous / next']]],
 ];
 function showKeys() {
@@ -5623,7 +5844,22 @@ function showKeys() {
 // Etiquetas rápidas con Alt+1…9 (v3.12): primero las de su tipo de patch (5) y después las de la paleta (sin los
 // efectos, que se detectan solos).
 const catOfP = (p) => { const r = p && lib.rootOf(p); return r ? r.meta.category || lib.info(r).cls.category || null : null; };
-const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Effects').flatMap((g) => g.tags)])].slice(0, 9);
+// v3.16: sin Mono ni Poly, que tienen su sitio fijo (Alt+M / Alt+P)
+const notVoice = (t) => !VOICE_TAGS.includes(t);
+const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).filter(notVoice).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Effects').flatMap((g) => g.tags).filter(notVoice)])].slice(0, 9);
+// v3.16 · Voz: Mono o Poly, siempre a mano. Con borde discontinuo, la que dice su modo de voz si aún no lleva ninguna.
+function voiceTagsHTML(p) {
+  const tags = p.meta.tags || [], mode = p.payload[32] === 2 ? 'Poly' : 'Mono', none = !VOICE_TAGS.some((t) => tags.includes(t));
+  return html`<span class="vtags" role="group" aria-label="Voice"><span class="mlabel">Voice</span>${VOICE_TAGS.map((t) => html`<button class="tq vt ${tags.includes(t) ? 'on' : ''} ${none && t === mode ? 'hint' : ''}" data-act="voiceTag" data-t="${t}" data-id="${p.id}" aria-pressed="${tags.includes(t)}" title="Alt+${t[0]}${t === mode ? ' · the patch is in ' + ['Mono', 'Mono auto-glide', 'Poly'][p.payload[32]] : ''}">${t}<sup>Alt ${t[0]}</sup></button>`)}</span>`;
+}
+// v3.16 · Revisado de un toque (Intro en Escucha y en la Biblioteca). Pendiente: «Revisado» y, si aún no hay carpeta
+// tuya, acepta la propuesta. Hecho: «✓ Revisado» (otra vez: vuelve a pendiente; también Mayús Intro).
+function revBtnHTML(p, { big = false, kbd = true } = {}) {
+  const done = lib.isReviewed(p), prop = !p.meta.category && lib.info(p).cls.category;
+  const label = done ? `✓ ${p.meta.review === 'listened' ? 'Listened' : p.meta.review === 'keep' ? 'Keep' : 'Reviewed'}` : prop ? 'Accept · reviewed' : 'Reviewed';
+  return html`<button class="btn ${big ? '' : 'small'} rev ${done ? 'done' : 'primary'}" data-act="revToggle" data-id="${p.id}" aria-pressed="${done}" title="${done ? 'Reviewed. Click (or Shift+Enter) to set it back to pending' : prop ? 'Accepts the proposed folder and marks it reviewed (Enter)' : 'Marks it reviewed (Enter)'}">${label}${kbd && !done ? html` <span class="kbd">ENTER</span>` : ''}</button>`;
+}
+const revMark = (p) => (lib.isReviewed(p) ? html`<span class="revd" title="${REVIEW[p.meta.review]}">✓</span>` : '');
 // v3.14 · La medición acústica es opcional: sin activarla en Equipo (o sin mediciones con señal ya hechas) no ocupa
 // sitio en la ficha, Escucha, el mapa ni los atajos.
 const measOn = () => lib.settings.measure ?? lib.patches.some((p) => p.acoustic && !p.acoustic.desc?.silent);
@@ -5888,7 +6124,7 @@ function renderRows() {
     out += html`<div class="row ${S.sel === p.id ? 'picked' : ''} ${member ? 'member' : ''} ${S.multi.has(p.id) ? 'multi' : ''}" style="top:${i * 46}px" data-act="pick" data-id="${p.id}" role="row">
       <button class="star ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${S.multi.has(p.id) ? '☑' : '★'}</button>
       <div class="nm"><b title="${p.name}">${p.name}${fam && count > 1 ? html`<span class="fam" data-act="openFam" data-id="${fam.id}" title="Family: duplicates and variants">${S.openFam.has(fam.id) ? '−' : '+'}${count - 1}</span>` : ''}${chgBadge(p)}</b><small>${member && rel ? rel.label : html`${whyTag(c, user)}<span class="where">${p.folderPath || p.fileName}</span>`}</small></div>
-      <div class="rt">${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px"><span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">measured</span>` : ''}${macroMap(p)}</span></div></div>`.s;
+      <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px"><span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">measured</span>` : ''}${macroMap(p)}</span></div></div>`.s;
   }
   inner.innerHTML = out;
 }
@@ -5903,7 +6139,7 @@ function renderDetail() {
       <button class="btn small mobile-back" data-act="closeDetail">${raw(IC.back)}List</button>
       <div class="lbl">PATCH ${lib.changeState(p) === 'adopted' ? '· EDITED' : p.copyOf ? '· COPY' : ''}</div><h2>${p.name || '(no name)'}</h2>
       <div class="chips">${cat ? html`<span class="badge ${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="badge ${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span class="badge">${COMPAT_LABEL[compatOf(p).status]}</span><span class="badge">${['Mono', 'Mono AG', 'Poly'][p.payload[32]] || '?'}</span></div></div>
-    <div><div class="dacts"><span class="stars" role="group" aria-label="Score">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span>
+    <div><div class="dacts">${revBtnHTML(p, { kbd: false })}<span class="stars" role="group" aria-label="Score">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span>
       <button class="iconbtn ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="iconbtn" data-act="listenSel" title="Listen on the device (Space)" aria-label="Listen">${raw(IC.play)}</button></div></div></div>
     <div class="tabs t7" role="tablist">${tabs.map(([k, l]) => html`<button role="tab" class="${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`)}</div>
     <div class="dbody">${{ identity: tabIdentity, synth: tabSynth, macros: tabMacros, compat: tabCompat, tags: tabClass, audit: tabAudit, compare: tabCompare }[S.tab](p, inf)}</div>`;
@@ -6056,7 +6292,7 @@ function renderInspector() {
     <div class="label"><div class="k">Patch${lib.changeState(p) === 'adopted' ? ' · edited' : p.copyOf ? ' · copy' : ''} · ${COMPAT_LABEL[cp.status]}</div><h2>${p.name || '(no name)'}</h2>
       <div class="tags">${cat ? html`<span class="${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span>${['Mono', 'Mono AG', 'Poly'][p.payload[32]]}</span>${(m.tags || []).slice(0, 4).map((t) => html`<span>${t}</span>`)}</div>
       <dl class="meta"><dt>First pad</dt><dd>${(() => { const so = soundOff(p); return html`sounds ${noteLbl(PAD_NOTE + (S.dev.root || 0) + so.semis)}${so.source === 'measured' ? ' · measured' : reg.confidence === 'doubtful' ? ' (uncertain)' : ''}`; })()}${reg.keyboardOctave ? ` · kbd. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origin</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
-      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export</button><button class="ib" data-act="addToBank" title="Add to pack">+ Pack</button></div><div class="spec"></div></div>
+      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favourite">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export</button><button class="ib" data-act="addToBank" title="Add to pack">+ Pack</button></div><div class="revrow">${revBtnHTML(p)}<span class="note">${lib.isReviewed(p) ? '' : 'Enter: reviewed and on to the next'}</span></div><div class="spec"></div></div>
     ${chgInspector(p)}
     ${inspFolder(p, inf)}
     ${inspTags(p, inf)}
@@ -6098,9 +6334,10 @@ function inspFolder(p, inf) {
 function inspTags(p, inf) {
   const m = p.meta, tags = m.tags || [], cat = catOfP(p);
   // v3.12: primero, las útiles para su tipo de patch («Para Bass»)
-  const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'For ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette], inPal = new Set(pal.flatMap((g) => g.tags));
+  const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'For ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette].map((g) => ({ ...g, tags: g.tags.filter(notVoice) })).filter((g) => g.tags.length), inPal = new Set(pal.flatMap((g) => g.tags));
   const sugAll = lib.tagSuggestions(p, { max: 40 }), sugMap = new Map(sugAll.map((x) => [x.t, { ...x, k: x.src }])), sug = sugAll.slice(0, 8), top = sugTop(p);
   return html`<div class="isec"><div class="mlabel"><span>Tags</span><span>${tags.length || ''}</span></div>
+    <div class="vrow">${voiceTagsHTML(p)}</div>
     <div class="tagbox">${tags.map((t) => html`<span class="tagp">${t}<button data-act="tagDel" data-t="${t}" aria-label="Remove ${t}">×</button></span>`)}<input class="tagin" data-act="tagIn" list="tagList" placeholder="${tags.length ? 'Add…' : 'Type a tag and press Enter'}" aria-label="Add tag"></div>
     <datalist id="tagList">${[...new Set([...lib.allTags().map(([t]) => t), ...inPal, ...DESCRIPTORS])].map((t) => html`<option value="${t}">`)}</datalist>
     ${sug.length ? html`<div class="tsugs"><span class="mlabel sm">Suggested</span>${sugChipsHTML(p, sug)}${top.length > 1 ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="Alt+0">Add ${top.length}</button>` : ''}</div>` : ''}
@@ -7055,7 +7292,7 @@ function viewAudition() {
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
   const srcs = [['pending', 'Pending review'], ['uncategorized', 'Uncategorised'], ...(measOn() ? [['unmeasured', 'Not measured']] : []), ['filter', 'Library filter'], ['selection', `Selection (${S.multi.size})`], ['all', 'The whole library'], ...lib.collections.map((c) => ['col:' + c.id, 'Collection · ' + c.name])];
   const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} queued · one per family</span></div>
-    <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
+    <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${revMark(q)}${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
   if (!p) return html`<h2>Audition</h2><div class="aud">${queueHtml}<div class="empty"><h3>Empty queue</h3><p>Choose another queue source.</p></div></div>`;
   const inf = lib.info(p), c = inf.cls, m = p.meta, tp = testPlan(p, 'auto');
   const v = inf.an.decoded.v, saved = !!m.category, cat = m.category || c.category, subs = cat ? lib.tax[cat] : [];
@@ -7066,10 +7303,10 @@ function viewAudition() {
   <div class="stage">
     <div class="hero"><div class="mlabel"><span>${S.qi + 1} / ${S.queue.length} · ${p.folderPath || p.fileName || ''}</span><button class="btn small" data-act="expOpen" data-id="${p.id}" title="This patch's .syx (and its .mid if it has a pattern)">⤓ Export…</button></div><h2>${p.name}${chgBadge(p)}</h2>
       <div class="meta"><div class="audfolder"><div class="mlabel"><span>Folder</span><span>${saved ? 'yours · ' + REVIEW[m.review].toLowerCase() : cat ? 'proposed · ' + CERTAINTY[c.certainty].label.toLowerCase() : 'no proposal'}</span></div>
-          <div class="row2" style="gap:6px"><select class="sel" data-act="audCatSel" aria-label="Category of the patch that is playing">${cat ? '' : html`<option value="">Choose category…</option>`}${CATEGORIES.map((x) => html`<option value="${x.id}" ${x.id === cat ? 'selected' : ''}>${x.label}${!saved && x.id === c.category ? ' (proposed)' : ''}</option>`)}</select>${!saved && c.category ? html`<button class="btn small primary" data-act="audAccept" title="Accept the proposal and move to the next one">Accept <span class="kbd">ENTER</span></button>` : ''}</div>
+          <div class="row2" style="gap:6px"><select class="sel" data-act="audCatSel" aria-label="Category of the patch that is playing">${cat ? '' : html`<option value="">Choose category…</option>`}${CATEGORIES.map((x) => html`<option value="${x.id}" ${x.id === cat ? 'selected' : ''}>${x.label}${!saved && x.id === c.category ? ' (proposed)' : ''}</option>`)}</select>${revBtnHTML(p)}</div>
           ${subs.length ? html`<div class="subchips" style="margin-top:6px">${subs.map((x) => html`<button class="subc ${saved && m.subtype === x.id ? 'on' : ''} ${propSub === x.id ? 'prop' : ''}" data-act="audSub" data-c="${cat}" data-s="${x.id}" aria-pressed="${saved && m.subtype === x.id}" title="${propSub === x.id ? 'Proposal' : ''}">${x.label}</button>`)}</div>` : ''}
           ${nnHint(p, true)}</div>
-        <div><div class="mlabel">Voice · amp env</div><div class="note">${['Mono', 'Mono AG', 'Poly'][v['voice.poly']]} · A ${fmtSeconds(approxSeconds(v['env1.a']))} · R ${fmtSeconds(approxSeconds(v['env1.r']))}</div><div class="note">${FILTER_TYPES[v['filter.type']]} · cutoff ${v['filter.freq']} · res ${v['filter.res']}</div></div>
+        <div><div class="mlabel">Voice · amp env</div><div class="hvoice">${voiceTagsHTML(p)}</div><div class="note">${['Mono', 'Mono AG', 'Poly'][v['voice.poly']]} · A ${fmtSeconds(approxSeconds(v['env1.a']))} · R ${fmtSeconds(approxSeconds(v['env1.r']))}</div><div class="note">${FILTER_TYPES[v['filter.type']]} · cutoff ${v['filter.freq']} · res ${v['filter.res']}</div></div>
         <div><div class="mlabel">Rating</div><div class="stars" style="font-size:18px">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</div><div class="note">${m.fav ? '♥ favourite' : ''}</div></div></div>
       ${c.contradictions.length ? html`<p class="note" style="margin-top:8px">⚠ ${c.contradictions.map((x) => x.text).join(' · ')}</p>` : ''}
       ${p.acoustic && !p.acoustic.desc.silent ? html`<div class="mfeat" style="margin-top:8px">${p.acoustic.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>` : ''}</div>
@@ -7078,9 +7315,9 @@ function viewAudition() {
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-listen</label><label class="note" title="The phrase starts again until you press Esc or move to another patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> loop</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> advance when deciding</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
     <div class="box"><h3>Macros on the device <small>holds a note and sweeps 0→127→0 · Shift+1…8 · <a href="#" data-act="mlOpen">or turn them on the Circuit and save them</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'no effect'}</small></button>`)}</div></div>
-    <div class="box"><h3>Decide <small>key = category and next · Enter = accept the proposal (or confirm yours) · 1–5 rating · F favourite · Del delete · ← → navigate · ? all shortcuts</small></h3>
+    <div class="box"><h3>Decide <small>key = category and next · Enter = reviewed (accepts the proposed folder or yours) and next · Shift Enter = pending · 1–5 rating · F favourite · Del delete · ← → navigate · ? all shortcuts</small></h3>
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
-      <div class="row2" style="margin-top:8px"><button class="btn primary" data-act="audAccept" ${c.category || m.category ? '' : 'disabled'}>${m.category ? 'Confirm' : 'Accept proposal'} <span class="kbd">ENTER</span></button><button class="btn" data-act="audReview" data-r="keep">Keep</button><button class="btn" data-act="audReview" data-r="discard" title="Stays in the library but is not exported">Discard <span class="kbd">SHIFT DEL</span></button><button class="btn danger" data-act="audDelete" title="Out of the library (to the bin; Ctrl+Z undoes)">Delete <span class="kbd">DEL</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favourite' : '♡ Favourite'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Next ▶</button><button class="btn" data-act="openSel">Open card</button></div>
+      <div class="row2" style="margin-top:8px">${revBtnHTML(p, { big: true })}<button class="btn" data-act="audReview" data-r="keep">Keep</button><button class="btn" data-act="audReview" data-r="discard" title="Stays in the library but is not exported">Discard <span class="kbd">SHIFT DEL</span></button><button class="btn danger" data-act="audDelete" title="Out of the library (to the bin; Ctrl+Z undoes)">Delete <span class="kbd">DEL</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favourite' : '♡ Favourite'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Next ▶</button><button class="btn" data-act="openSel">Open card</button></div>
       ${tagClipHTML()}
       <div class="qtags"><span class="mlabel">Quick tags${catOfP(p) && lib.catTags(catOfP(p)).length ? html` · for ${CAT_LABEL[catOfP(p)]}` : ''}</span>${(() => { const hints = catTagHints(p); return quickTags(p).map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''} ${!(m.tags || []).includes(t) && hints.has(t) ? 'hint' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}${hints.has(t) ? ' · ' + hints.get(t).why : ''}">${t}<sup>${i + 1}</sup></button>`); })()}</div>
       ${(() => { const qt = new Set(quickTags(p)), sg = lib.tagSuggestions(p, { max: 10 }).filter((x) => !qt.has(x.t)).slice(0, 5), top = sugTop(p); return sg.length || top.length ? html`<div class="qtags qsug"><span class="mlabel">Suggested</span>${sugChipsHTML(p, sg)}${top.length ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="${top.map((x) => x.t).join(', ')}">Add ${top.length} <span class="kbd">ALT 0</span></button>` : ''}</div>` : ''; })()}</div>
@@ -7115,6 +7352,18 @@ async function undoLast() {
   try { await lib.undo(h.id); } catch (e) { toast(e.message); return; }
   if (h.op === 'delete') { const back = [...new Set(h.ids.filter((id) => lib.byId(id)).map((id) => lib.rootOf(lib.byId(id)).id))].filter((id) => !S.queue.includes(id)); if (back.length && S.view === 'audition') { S.queue.splice(S.qi, 0, ...back); } const f = faceOf(lib.byId(h.ids[0])); if (f && S.view !== 'audition') S.sel = f.id; }
   S.rowsKey = ''; toast('Undone: ' + h.text); rerender();
+}
+// v3.16 · Biblioteca: Intro marca revisado el patch (o la selección) y baja al siguiente; con «auto-escuchar», lo toca.
+function scrollSel() { const vl = $('#vlist'); if (!vl) return; const i = (S.rows || []).findIndex((r) => !r.header && r.p?.id === S.sel); if (i < 0) return; const y = i * 46; if (y < vl.scrollTop || y > vl.scrollTop + vl.clientHeight - 40) { vl.scrollTop = y - vl.clientHeight / 2; renderRows(); } }
+async function revLib(on = true) {
+  const ids = S.multi.size ? [...S.multi] : S.sel ? [S.sel] : []; if (!ids.length) return;
+  const name = ids.length === 1 ? lib.byId(ids[0])?.name : `${ids.length} patches`;
+  if (!on || S.multi.size) { await lib.markReviewed(ids, on); toast(on ? `✓ Reviewed: ${name}` : `Pending again: ${name}`, 1600); rerender(); return; }
+  const rows = (S.rows || []).filter((r) => !r.header && r.p), i = rows.findIndex((r) => r.p.id === S.sel), nx = i >= 0 ? rows[i + 1]?.p.id : null;
+  await lib.markReviewed(ids);
+  if (nx && lib.byId(nx)) S.sel = nx;
+  rerender(); scrollSel(); toast(`✓ Reviewed: ${name}${nx ? '' : ' · it was the last one in the list'}`, 1600);
+  if (nx && S.autoPlay && S.dev.session) A.listenSel();
 }
 async function audDecide(fn) {
   const p = cur(); if (!p) return;
@@ -7557,6 +7806,19 @@ const A = {
   // Carpeta del patch que suena, sin pasar al siguiente (para corregir la propuesta con calma)
   audSub: async (el) => { const p = cur(); if (!p) return; const c = el.dataset.c, sb = el.dataset.s || null; const on = p.meta.category === c && p.meta.subtype === sb && sb; await lib.setSubfolder([p.id], c, on ? null : sb); rerender(); },
   audReview: (el) => audDecide((p) => lib.updateMeta([p.id], { review: el.dataset.r }, REVIEW[el.dataset.r])),
+  // v3.16 · el botón de revisado (Escucha, Biblioteca, ficha, «Patch actual»)
+  revToggle: async (el) => {
+    const id = el?.dataset?.id || cur()?.id, p = id && lib.byId(id); if (!p) return;
+    if (lib.isReviewed(p)) { await lib.markReviewed([p.id], false); toast(`Pending again: ${p.name}`, 1400); rerender(); return; }
+    const q = S.queue[S.qi] && lib.byId(S.queue[S.qi]);
+    if (S.view === 'audition' && q && lib.rootOf(q).id === lib.rootOf(p).id) return A.audAccept();
+    if (S.view === 'library' && p.id === S.sel && !S.multi.size) return revLib(true);
+    await lib.markReviewed([p.id]); toast(`✓ Reviewed: ${p.name}`, 1400); rerender();
+  },
+  voiceTag: async (el) => {
+    const t = el.dataset.t, id = el.dataset.id || cur()?.id; if (!id || !lib.byId(id)) return;
+    await lib.setVoiceTag([id], t); toast(((lib.byId(id).meta.tags || []).includes(t) ? 'Tag: ' : 'Removed: ') + t, 1200); rerender();
+  },
   audFav: async () => { const p = cur(); if (!p) return; await lib.updateMeta([p.id], { fav: !p.meta.fav }, 'Favourite'); rerender(); },
   measureSel: () => { const p = cur(); if (p) measure(p); }, // v3.11: la versión que suena (antes, en Escucha, el original)
   clearMeasure: async () => { await lib.clearAcoustic(S.sel); rerender(); },
@@ -7997,6 +8259,7 @@ function bindGlobal() {
     if (e.target.matches('input,textarea,select') || $('.modal')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
+    if (e.altKey && (e.code === 'KeyM' || e.code === 'KeyP') && !e.ctrlKey && !e.metaKey && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (id && lib.byId(id)) { e.preventDefault(); A.voiceTag({ dataset: { t: e.code === 'KeyM' ? 'Mono' : 'Poly', id } }); } return; }
     if (e.altKey && e.code === 'Digit0' && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (p) { e.preventDefault(); A.tagSugAll({ dataset: { id: p.id } }); } return; }
     if (e.altKey && /^Digit[1-9]$/.test(e.code) && ['audition', 'library'].includes(S.view)) { const t = quickTags()[+e.code.slice(5) - 1], id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (t && p) { e.preventDefault(); const on = (p.meta.tags || []).includes(t); lib.addTags([p.id], [t], on).then(() => { toast(`${on ? 'Removed' : 'Label'}: ${t}`, 1400); rerender(); }); } return; }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView && S.regView !== 'plan' && e.key === 'Escape') { e.preventDefault(); A.regView({ dataset: { v: 'plan' } }); return; }
@@ -8007,7 +8270,7 @@ function bindGlobal() {
       const k = e.key.toLowerCase();
       if (e.code === 'Space') { e.preventDefault(); audPlay(); return; }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); A.qstep({ dataset: { d: e.key === 'ArrowRight' ? 1 : -1 } }); return; }
-      if (e.key === 'Enter') { e.preventDefault(); A.audAccept(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); if (!e.shiftKey) A.audAccept(); else if (cur() && lib.isReviewed(cur())) A.revToggle({ dataset: { id: cur().id } }); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (e.shiftKey) A.audReview({ dataset: { r: 'discard' } }); else A.audDelete(); return; }
       if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); A.sweep({ dataset: { k: +e.code.slice(5) - 1 } }); return; }
       if (/^[1-5]$/.test(e.key)) { A.rate({ dataset: { n: e.key } }); return; }
@@ -8018,7 +8281,7 @@ function bindGlobal() {
     }
     if (S.view === 'library' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       const rows = S.rows.filter((r) => !r.header); let i = rows.findIndex((r) => r.p.id === S.sel); i = Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
-      if (rows[i]) { S.sel = rows[i].p.id; e.preventDefault(); rerender(); const vl = $('#vlist'); if (vl) { const y = S.rows.indexOf(rows[i]) * 46; if (y < vl.scrollTop || y > vl.scrollTop + vl.clientHeight - 40) { vl.scrollTop = y - vl.clientHeight / 2; renderRows(); } } }
+      if (rows[i]) { S.sel = rows[i].p.id; e.preventDefault(); rerender(); scrollSel(); }
     }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView === 'review') {
       const k = e.key.toLowerCase();
@@ -8026,6 +8289,7 @@ function bindGlobal() {
       if (e.key === 'Enter') { e.preventDefault(); A.revOk(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); A.revDrop(); return; }
       if (k === 'k') { A.revKeep(); return; } if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); A.revStep(e.key === 'ArrowRight' ? 1 : -1); return; }
     }
+    if (S.view === 'library' && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) { e.preventDefault(); revLib(!e.shiftKey); return; }
     if (S.view === 'library' && e.code === 'Space' && S.sel) { e.preventDefault(); A.listenSel(); }
     if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); trashIds(S.multi.size ? [...S.multi] : [S.sel]); return; }
     if (S.view === 'library' && S.sel && !e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.toLowerCase(); if (k === 'g') { e.preventDefault(); A.autoNext(); } else if (k === 'a') { e.preventDefault(); A.autoAttach(); } }

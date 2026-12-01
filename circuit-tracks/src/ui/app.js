@@ -2,7 +2,7 @@
 // Archivo de interfaz: se empaqueta con el núcleo en un único ámbito (build.mjs).
 import { PARAMS, GROUP_LABELS, OSC_WAVES, LFO_WAVES, FILTER_TYPES, MACRO_DESTS, MACRO_GROUP_LABELS, MOD_SOURCES, MOD_DESTS, EVIDENCE, formatValue, approxSeconds, fmtSeconds } from '../core/params.js';
 import { CATEGORIES, CAT_LABEL, DESCRIPTORS, CERTAINTY, calibration, CAT_TAGS } from '../core/classify.js';
-import { SRC_LABEL } from '../core/tagsuggest.js';
+import { SRC_LABEL, VOICE_TAGS } from '../core/tagsuggest.js';
 import { relation, diffParams, groupDiff, nearest, similarity } from '../core/compare.js';
 import { PROFILES, profileFit, reorderToProfile, fillEmptyFromProfile, rebuildFromProfile, swapKnobs, setSlot, macroGroupLabel } from '../core/macros.js';
 import { writeZip } from '../core/zip.js';
@@ -68,8 +68,8 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 // Atajos (la tecla ? los muestra)
 const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
-  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'aceptar la propuesta'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
-  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
+  ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'revisado: acepta la carpeta propuesta (o la tuya) y pasa al siguiente'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
+  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
 function showKeys() {
@@ -79,7 +79,22 @@ function showKeys() {
 // Etiquetas rápidas con Alt+1…9 (v3.12): primero las de su tipo de patch (5) y después las de la paleta (sin los
 // efectos, que se detectan solos).
 const catOfP = (p) => { const r = p && lib.rootOf(p); return r ? r.meta.category || lib.info(r).cls.category || null : null; };
-const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Efectos').flatMap((g) => g.tags)])].slice(0, 9);
+// v3.16: sin Mono ni Poly, que tienen su sitio fijo (Alt+M / Alt+P)
+const notVoice = (t) => !VOICE_TAGS.includes(t);
+const quickTags = (p = cur()) => [...new Set([...lib.catTags(catOfP(p)).filter(notVoice).slice(0, 5), ...lib.tagPalette.filter((g) => g.name !== 'Efectos').flatMap((g) => g.tags).filter(notVoice)])].slice(0, 9);
+// v3.16 · Voz: Mono o Poly, siempre a mano. Con borde discontinuo, la que dice su modo de voz si aún no lleva ninguna.
+function voiceTagsHTML(p) {
+  const tags = p.meta.tags || [], mode = p.payload[32] === 2 ? 'Poly' : 'Mono', none = !VOICE_TAGS.some((t) => tags.includes(t));
+  return html`<span class="vtags" role="group" aria-label="Voz"><span class="mlabel">Voz</span>${VOICE_TAGS.map((t) => html`<button class="tq vt ${tags.includes(t) ? 'on' : ''} ${none && t === mode ? 'hint' : ''}" data-act="voiceTag" data-t="${t}" data-id="${p.id}" aria-pressed="${tags.includes(t)}" title="Alt+${t[0]}${t === mode ? ' · el patch está en ' + ['Mono', 'Mono auto-glide', 'Poly'][p.payload[32]] : ''}">${t}<sup>Alt ${t[0]}</sup></button>`)}</span>`;
+}
+// v3.16 · Revisado de un toque (Intro en Escucha y en la Biblioteca). Pendiente: «Revisado» y, si aún no hay carpeta
+// tuya, acepta la propuesta. Hecho: «✓ Revisado» (otra vez: vuelve a pendiente; también Mayús Intro).
+function revBtnHTML(p, { big = false, kbd = true } = {}) {
+  const done = lib.isReviewed(p), prop = !p.meta.category && lib.info(p).cls.category;
+  const label = done ? `✓ ${p.meta.review === 'listened' ? 'Escuchado' : p.meta.review === 'keep' ? 'Conservar' : 'Revisado'}` : prop ? 'Aceptar · revisado' : 'Revisado';
+  return html`<button class="btn ${big ? '' : 'small'} rev ${done ? 'done' : 'primary'}" data-act="revToggle" data-id="${p.id}" aria-pressed="${done}" title="${done ? 'Revisado. Pulsa (o Mayús+Intro) para volver a pendiente' : prop ? 'Acepta la carpeta propuesta y lo marca revisado (Intro)' : 'Lo marca revisado (Intro)'}">${label}${kbd && !done ? html` <span class="kbd">INTRO</span>` : ''}</button>`;
+}
+const revMark = (p) => (lib.isReviewed(p) ? html`<span class="revd" title="${REVIEW[p.meta.review]}">✓</span>` : '');
 // v3.14 · La medición acústica es opcional: sin activarla en Equipo (o sin mediciones con señal ya hechas) no ocupa
 // sitio en la ficha, Escucha, el mapa ni los atajos.
 const measOn = () => lib.settings.measure ?? lib.patches.some((p) => p.acoustic && !p.acoustic.desc?.silent);
@@ -344,7 +359,7 @@ function renderRows() {
     out += html`<div class="row ${S.sel === p.id ? 'picked' : ''} ${member ? 'member' : ''} ${S.multi.has(p.id) ? 'multi' : ''}" style="top:${i * 46}px" data-act="pick" data-id="${p.id}" role="row">
       <button class="star ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${S.multi.has(p.id) ? '☑' : '★'}</button>
       <div class="nm"><b title="${p.name}">${p.name}${fam && count > 1 ? html`<span class="fam" data-act="openFam" data-id="${fam.id}" title="Familia: duplicados y variantes">${S.openFam.has(fam.id) ? '−' : '+'}${count - 1}</span>` : ''}${chgBadge(p)}</b><small>${member && rel ? rel.label : html`${whyTag(c, user)}<span class="where">${p.folderPath || p.fileName}</span>`}</small></div>
-      <div class="rt">${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px"><span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
+      <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px"><span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
   }
   inner.innerHTML = out;
 }
@@ -359,7 +374,7 @@ function renderDetail() {
       <button class="btn small mobile-back" data-act="closeDetail">${raw(IC.back)}Lista</button>
       <div class="lbl">PATCH ${lib.changeState(p) === 'adopted' ? '· EDITADO' : p.copyOf ? '· COPIA' : ''}</div><h2>${p.name || '(sin nombre)'}</h2>
       <div class="chips">${cat ? html`<span class="badge ${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="badge ${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span class="badge">${COMPAT_LABEL[compatOf(p).status]}</span><span class="badge">${['Mono', 'Mono AG', 'Poly'][p.payload[32]] || '?'}</span></div></div>
-    <div><div class="dacts"><span class="stars" role="group" aria-label="Puntuación">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span>
+    <div><div class="dacts">${revBtnHTML(p, { kbd: false })}<span class="stars" role="group" aria-label="Puntuación">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span>
       <button class="iconbtn ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${raw(IC.heart)}</button><button class="iconbtn" data-act="listenSel" title="Escuchar en el equipo (Espacio)" aria-label="Escuchar">${raw(IC.play)}</button></div></div></div>
     <div class="tabs t7" role="tablist">${tabs.map(([k, l]) => html`<button role="tab" class="${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`)}</div>
     <div class="dbody">${{ identity: tabIdentity, synth: tabSynth, macros: tabMacros, compat: tabCompat, tags: tabClass, audit: tabAudit, compare: tabCompare }[S.tab](p, inf)}</div>`;
@@ -512,7 +527,7 @@ function renderInspector() {
     <div class="label"><div class="k">Patch${lib.changeState(p) === 'adopted' ? ' · editado' : p.copyOf ? ' · copia' : ''} · ${COMPAT_LABEL[cp.status]}</div><h2>${p.name || '(sin nombre)'}</h2>
       <div class="tags">${cat ? html`<span class="${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span>${['Mono', 'Mono AG', 'Poly'][p.payload[32]]}</span>${(m.tags || []).slice(0, 4).map((t) => html`<span>${t}</span>`)}</div>
       <dl class="meta"><dt>Primer pad</dt><dd>${(() => { const so = soundOff(p); return html`suena ${noteLbl(PAD_NOTE + (S.dev.root || 0) + so.semis)}${so.source === 'medido' ? ' · medido' : reg.confidence === 'dudosa' ? ' (dudoso)' : ''}`; })()}${reg.keyboardOctave ? ` · tecl. ${fmtSemis(reg.keyboardOctave)}` : ''}</dd><dt>Origen</dt><dd>${p.folderPath || p.fileName || '—'}</dd><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd></dl>
-      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="El .syx de este patch (y su .mid si tiene patrón)">⤓ Exportar</button><button class="ib" data-act="addToBank" title="Añadir al pack">+ Pack</button></div><div class="spec"></div></div>
+      <div class="acts"><span class="stars">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span><span class="sp"></span><button class="ib ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${raw(IC.heart)}</button><button class="ib" data-act="expOpen" data-id="${p.id}" title="El .syx de este patch (y su .mid si tiene patrón)">⤓ Exportar</button><button class="ib" data-act="addToBank" title="Añadir al pack">+ Pack</button></div><div class="revrow">${revBtnHTML(p)}<span class="note">${lib.isReviewed(p) ? '' : 'Intro: revisado y al siguiente'}</span></div><div class="spec"></div></div>
     ${chgInspector(p)}
     ${inspFolder(p, inf)}
     ${inspTags(p, inf)}
@@ -554,9 +569,10 @@ function inspFolder(p, inf) {
 function inspTags(p, inf) {
   const m = p.meta, tags = m.tags || [], cat = catOfP(p);
   // v3.12: primero, las útiles para su tipo de patch («Para Bass»)
-  const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'Para ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette], inPal = new Set(pal.flatMap((g) => g.tags));
+  const pal = [...(cat && lib.catTags(cat).length ? [{ name: 'Para ' + CAT_LABEL[cat], tags: lib.catTags(cat) }] : []), ...lib.tagPalette].map((g) => ({ ...g, tags: g.tags.filter(notVoice) })).filter((g) => g.tags.length), inPal = new Set(pal.flatMap((g) => g.tags));
   const sugAll = lib.tagSuggestions(p, { max: 40 }), sugMap = new Map(sugAll.map((x) => [x.t, { ...x, k: x.src }])), sug = sugAll.slice(0, 8), top = sugTop(p);
   return html`<div class="isec"><div class="mlabel"><span>Etiquetas</span><span>${tags.length || ''}</span></div>
+    <div class="vrow">${voiceTagsHTML(p)}</div>
     <div class="tagbox">${tags.map((t) => html`<span class="tagp">${t}<button data-act="tagDel" data-t="${t}" aria-label="Quitar ${t}">×</button></span>`)}<input class="tagin" data-act="tagIn" list="tagList" placeholder="${tags.length ? 'Añadir…' : 'Escribe una etiqueta y pulsa Intro'}" aria-label="Añadir etiqueta"></div>
     <datalist id="tagList">${[...new Set([...lib.allTags().map(([t]) => t), ...inPal, ...DESCRIPTORS])].map((t) => html`<option value="${t}">`)}</datalist>
     ${sug.length ? html`<div class="tsugs"><span class="mlabel sm">Sugeridas</span>${sugChipsHTML(p, sug)}${top.length > 1 ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="Alt+0">Añadir ${top.length}</button>` : ''}</div>` : ''}
@@ -1511,7 +1527,7 @@ function viewAudition() {
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
   const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
   const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
-    <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
+    <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${revMark(q)}${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
   if (!p) return html`<h2>Escucha</h2><div class="aud">${queueHtml}<div class="empty"><h3>Cola vacía</h3><p>Elige otra fuente de cola.</p></div></div>`;
   const inf = lib.info(p), c = inf.cls, m = p.meta, tp = testPlan(p, 'auto');
   const v = inf.an.decoded.v, saved = !!m.category, cat = m.category || c.category, subs = cat ? lib.tax[cat] : [];
@@ -1522,10 +1538,10 @@ function viewAudition() {
   <div class="stage">
     <div class="hero"><div class="mlabel"><span>${S.qi + 1} / ${S.queue.length} · ${p.folderPath || p.fileName || ''}</span><button class="btn small" data-act="expOpen" data-id="${p.id}" title="El .syx de este patch (y su .mid si tiene patrón)">⤓ Exportar…</button></div><h2>${p.name}${chgBadge(p)}</h2>
       <div class="meta"><div class="audfolder"><div class="mlabel"><span>Carpeta</span><span>${saved ? 'tuya · ' + REVIEW[m.review].toLowerCase() : cat ? 'propuesta · ' + CERTAINTY[c.certainty].label.toLowerCase() : 'sin propuesta'}</span></div>
-          <div class="row2" style="gap:6px"><select class="sel" data-act="audCatSel" aria-label="Categoría del patch que suena">${cat ? '' : html`<option value="">Elegir categoría…</option>`}${CATEGORIES.map((x) => html`<option value="${x.id}" ${x.id === cat ? 'selected' : ''}>${x.label}${!saved && x.id === c.category ? ' (propuesta)' : ''}</option>`)}</select>${!saved && c.category ? html`<button class="btn small primary" data-act="audAccept" title="Aceptar la propuesta y pasar al siguiente">Aceptar <span class="kbd">INTRO</span></button>` : ''}</div>
+          <div class="row2" style="gap:6px"><select class="sel" data-act="audCatSel" aria-label="Categoría del patch que suena">${cat ? '' : html`<option value="">Elegir categoría…</option>`}${CATEGORIES.map((x) => html`<option value="${x.id}" ${x.id === cat ? 'selected' : ''}>${x.label}${!saved && x.id === c.category ? ' (propuesta)' : ''}</option>`)}</select>${revBtnHTML(p)}</div>
           ${subs.length ? html`<div class="subchips" style="margin-top:6px">${subs.map((x) => html`<button class="subc ${saved && m.subtype === x.id ? 'on' : ''} ${propSub === x.id ? 'prop' : ''}" data-act="audSub" data-c="${cat}" data-s="${x.id}" aria-pressed="${saved && m.subtype === x.id}" title="${propSub === x.id ? 'Propuesta' : ''}">${x.label}</button>`)}</div>` : ''}
           ${nnHint(p, true)}</div>
-        <div><div class="mlabel">Voz · amp env</div><div class="note">${['Mono', 'Mono AG', 'Poly'][v['voice.poly']]} · A ${fmtSeconds(approxSeconds(v['env1.a']))} · R ${fmtSeconds(approxSeconds(v['env1.r']))}</div><div class="note">${FILTER_TYPES[v['filter.type']]} · cutoff ${v['filter.freq']} · res ${v['filter.res']}</div></div>
+        <div><div class="mlabel">Voz · amp env</div><div class="hvoice">${voiceTagsHTML(p)}</div><div class="note">${['Mono', 'Mono AG', 'Poly'][v['voice.poly']]} · A ${fmtSeconds(approxSeconds(v['env1.a']))} · R ${fmtSeconds(approxSeconds(v['env1.r']))}</div><div class="note">${FILTER_TYPES[v['filter.type']]} · cutoff ${v['filter.freq']} · res ${v['filter.res']}</div></div>
         <div><div class="mlabel">Valoración</div><div class="stars" style="font-size:18px">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</div><div class="note">${m.fav ? '♥ favorito' : ''}</div></div></div>
       ${c.contradictions.length ? html`<p class="note" style="margin-top:8px">⚠ ${c.contradictions.map((x) => x.text).join(' · ')}</p>` : ''}
       ${p.acoustic && !p.acoustic.desc.silent ? html`<div class="mfeat" style="margin-top:8px">${p.acoustic.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>` : ''}</div>
@@ -1534,9 +1550,9 @@ function viewAudition() {
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-escuchar</label><label class="note" title="La frase vuelve a empezar hasta que pulses Esc o pases a otro patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> repetir</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> avanzar al decidir</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
     <div class="box"><h3>Macros en el equipo <small>mantiene una nota y barre 0→127→0 · Mayús+1…8 · <a href="#" data-act="mlOpen">o gíralas en el Circuit y guárdalas</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'sin efecto'}</small></button>`)}</div></div>
-    <div class="box"><h3>Decidir <small>tecla = categoría y siguiente · Intro = aceptar la propuesta (o confirmar la tuya) · 1–5 valoración · F favorito · Supr eliminar · ← → navegar · ? todos los atajos</small></h3>
+    <div class="box"><h3>Decidir <small>tecla = categoría y siguiente · Intro = revisado (acepta la carpeta propuesta o la tuya) y siguiente · Mayús Intro = pendiente · 1–5 valoración · F favorito · Supr eliminar · ← → navegar · ? todos los atajos</small></h3>
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
-      <div class="row2" style="margin-top:8px"><button class="btn primary" data-act="audAccept" ${c.category || m.category ? '' : 'disabled'}>${m.category ? 'Confirmar' : 'Aceptar propuesta'} <span class="kbd">INTRO</span></button><button class="btn" data-act="audReview" data-r="keep">Conservar</button><button class="btn" data-act="audReview" data-r="discard" title="Se queda en la biblioteca, pero no se exporta">Descartar <span class="kbd">MAYÚS SUPR</span></button><button class="btn danger" data-act="audDelete" title="Fuera de la biblioteca (a la papelera; Ctrl+Z deshace)">Eliminar <span class="kbd">SUPR</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favorito' : '♡ Favorito'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Siguiente ▶</button><button class="btn" data-act="openSel">Abrir ficha</button></div>
+      <div class="row2" style="margin-top:8px">${revBtnHTML(p, { big: true })}<button class="btn" data-act="audReview" data-r="keep">Conservar</button><button class="btn" data-act="audReview" data-r="discard" title="Se queda en la biblioteca, pero no se exporta">Descartar <span class="kbd">MAYÚS SUPR</span></button><button class="btn danger" data-act="audDelete" title="Fuera de la biblioteca (a la papelera; Ctrl+Z deshace)">Eliminar <span class="kbd">SUPR</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favorito' : '♡ Favorito'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Siguiente ▶</button><button class="btn" data-act="openSel">Abrir ficha</button></div>
       ${tagClipHTML()}
       <div class="qtags"><span class="mlabel">Etiquetas rápidas${catOfP(p) && lib.catTags(catOfP(p)).length ? html` · para ${CAT_LABEL[catOfP(p)]}` : ''}</span>${(() => { const hints = catTagHints(p); return quickTags(p).map((t, i) => html`<button class="tq ${(m.tags || []).includes(t) ? 'on' : ''} ${!(m.tags || []).includes(t) && hints.has(t) ? 'hint' : ''}" data-act="audTag" data-t="${t}" title="Alt+${i + 1}${hints.has(t) ? ' · ' + hints.get(t).why : ''}">${t}<sup>${i + 1}</sup></button>`); })()}</div>
       ${(() => { const qt = new Set(quickTags(p)), sg = lib.tagSuggestions(p, { max: 10 }).filter((x) => !qt.has(x.t)).slice(0, 5), top = sugTop(p); return sg.length || top.length ? html`<div class="qtags qsug"><span class="mlabel">Sugeridas</span>${sugChipsHTML(p, sg)}${top.length ? html`<button class="btn small" data-act="tagSugAll" data-id="${p.id}" title="${top.map((x) => x.t).join(', ')}">Añadir ${top.length} <span class="kbd">ALT 0</span></button>` : ''}</div>` : ''; })()}</div>
@@ -1571,6 +1587,18 @@ async function undoLast() {
   try { await lib.undo(h.id); } catch (e) { toast(e.message); return; }
   if (h.op === 'delete') { const back = [...new Set(h.ids.filter((id) => lib.byId(id)).map((id) => lib.rootOf(lib.byId(id)).id))].filter((id) => !S.queue.includes(id)); if (back.length && S.view === 'audition') { S.queue.splice(S.qi, 0, ...back); } const f = faceOf(lib.byId(h.ids[0])); if (f && S.view !== 'audition') S.sel = f.id; }
   S.rowsKey = ''; toast('Deshecho: ' + h.text); rerender();
+}
+// v3.16 · Biblioteca: Intro marca revisado el patch (o la selección) y baja al siguiente; con «auto-escuchar», lo toca.
+function scrollSel() { const vl = $('#vlist'); if (!vl) return; const i = (S.rows || []).findIndex((r) => !r.header && r.p?.id === S.sel); if (i < 0) return; const y = i * 46; if (y < vl.scrollTop || y > vl.scrollTop + vl.clientHeight - 40) { vl.scrollTop = y - vl.clientHeight / 2; renderRows(); } }
+async function revLib(on = true) {
+  const ids = S.multi.size ? [...S.multi] : S.sel ? [S.sel] : []; if (!ids.length) return;
+  const name = ids.length === 1 ? lib.byId(ids[0])?.name : `${ids.length} patches`;
+  if (!on || S.multi.size) { await lib.markReviewed(ids, on); toast(on ? `✓ Revisados: ${name}` : `Pendiente otra vez: ${name}`, 1600); rerender(); return; }
+  const rows = (S.rows || []).filter((r) => !r.header && r.p), i = rows.findIndex((r) => r.p.id === S.sel), nx = i >= 0 ? rows[i + 1]?.p.id : null;
+  await lib.markReviewed(ids);
+  if (nx && lib.byId(nx)) S.sel = nx;
+  rerender(); scrollSel(); toast(`✓ Revisado: ${name}${nx ? '' : ' · era el último de la lista'}`, 1600);
+  if (nx && S.autoPlay && S.dev.session) A.listenSel();
 }
 async function audDecide(fn) {
   const p = cur(); if (!p) return;
@@ -2013,6 +2041,19 @@ const A = {
   // Carpeta del patch que suena, sin pasar al siguiente (para corregir la propuesta con calma)
   audSub: async (el) => { const p = cur(); if (!p) return; const c = el.dataset.c, sb = el.dataset.s || null; const on = p.meta.category === c && p.meta.subtype === sb && sb; await lib.setSubfolder([p.id], c, on ? null : sb); rerender(); },
   audReview: (el) => audDecide((p) => lib.updateMeta([p.id], { review: el.dataset.r }, REVIEW[el.dataset.r])),
+  // v3.16 · el botón de revisado (Escucha, Biblioteca, ficha, «Patch actual»)
+  revToggle: async (el) => {
+    const id = el?.dataset?.id || cur()?.id, p = id && lib.byId(id); if (!p) return;
+    if (lib.isReviewed(p)) { await lib.markReviewed([p.id], false); toast(`Pendiente otra vez: ${p.name}`, 1400); rerender(); return; }
+    const q = S.queue[S.qi] && lib.byId(S.queue[S.qi]);
+    if (S.view === 'audition' && q && lib.rootOf(q).id === lib.rootOf(p).id) return A.audAccept();
+    if (S.view === 'library' && p.id === S.sel && !S.multi.size) return revLib(true);
+    await lib.markReviewed([p.id]); toast(`✓ Revisado: ${p.name}`, 1400); rerender();
+  },
+  voiceTag: async (el) => {
+    const t = el.dataset.t, id = el.dataset.id || cur()?.id; if (!id || !lib.byId(id)) return;
+    await lib.setVoiceTag([id], t); toast(((lib.byId(id).meta.tags || []).includes(t) ? 'Etiqueta: ' : 'Quitada: ') + t, 1200); rerender();
+  },
   audFav: async () => { const p = cur(); if (!p) return; await lib.updateMeta([p.id], { fav: !p.meta.fav }, 'Favorito'); rerender(); },
   measureSel: () => { const p = cur(); if (p) measure(p); }, // v3.11: la versión que suena (antes, en Escucha, el original)
   clearMeasure: async () => { await lib.clearAcoustic(S.sel); rerender(); },
@@ -2453,6 +2494,7 @@ function bindGlobal() {
     if (e.target.matches('input,textarea,select') || $('.modal')) return;
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
+    if (e.altKey && (e.code === 'KeyM' || e.code === 'KeyP') && !e.ctrlKey && !e.metaKey && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (id && lib.byId(id)) { e.preventDefault(); A.voiceTag({ dataset: { t: e.code === 'KeyM' ? 'Mono' : 'Poly', id } }); } return; }
     if (e.altKey && e.code === 'Digit0' && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (p) { e.preventDefault(); A.tagSugAll({ dataset: { id: p.id } }); } return; }
     if (e.altKey && /^Digit[1-9]$/.test(e.code) && ['audition', 'library'].includes(S.view)) { const t = quickTags()[+e.code.slice(5) - 1], id = S.view === 'audition' ? S.queue[S.qi] : S.sel, p = id && lib.byId(id); if (t && p) { e.preventDefault(); const on = (p.meta.tags || []).includes(t); lib.addTags([p.id], [t], on).then(() => { toast(`${on ? 'Quitada' : 'Etiqueta'}: ${t}`, 1400); rerender(); }); } return; }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView && S.regView !== 'plan' && e.key === 'Escape') { e.preventDefault(); A.regView({ dataset: { v: 'plan' } }); return; }
@@ -2463,7 +2505,7 @@ function bindGlobal() {
       const k = e.key.toLowerCase();
       if (e.code === 'Space') { e.preventDefault(); audPlay(); return; }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); A.qstep({ dataset: { d: e.key === 'ArrowRight' ? 1 : -1 } }); return; }
-      if (e.key === 'Enter') { e.preventDefault(); A.audAccept(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); if (!e.shiftKey) A.audAccept(); else if (cur() && lib.isReviewed(cur())) A.revToggle({ dataset: { id: cur().id } }); return; }
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (e.shiftKey) A.audReview({ dataset: { r: 'discard' } }); else A.audDelete(); return; }
       if (e.shiftKey && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); A.sweep({ dataset: { k: +e.code.slice(5) - 1 } }); return; }
       if (/^[1-5]$/.test(e.key)) { A.rate({ dataset: { n: e.key } }); return; }
@@ -2474,7 +2516,7 @@ function bindGlobal() {
     }
     if (S.view === 'library' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       const rows = S.rows.filter((r) => !r.header); let i = rows.findIndex((r) => r.p.id === S.sel); i = Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
-      if (rows[i]) { S.sel = rows[i].p.id; e.preventDefault(); rerender(); const vl = $('#vlist'); if (vl) { const y = S.rows.indexOf(rows[i]) * 46; if (y < vl.scrollTop || y > vl.scrollTop + vl.clientHeight - 40) { vl.scrollTop = y - vl.clientHeight / 2; renderRows(); } } }
+      if (rows[i]) { S.sel = rows[i].p.id; e.preventDefault(); rerender(); scrollSel(); }
     }
     if (S.view === 'organize' && S.orgTab === 'register' && S.regView === 'review') {
       const k = e.key.toLowerCase();
@@ -2482,6 +2524,7 @@ function bindGlobal() {
       if (e.key === 'Enter') { e.preventDefault(); A.revOk(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); A.revDrop(); return; }
       if (k === 'k') { A.revKeep(); return; } if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); A.revStep(e.key === 'ArrowRight' ? 1 : -1); return; }
     }
+    if (S.view === 'library' && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) { e.preventDefault(); revLib(!e.shiftKey); return; }
     if (S.view === 'library' && e.code === 'Space' && S.sel) { e.preventDefault(); A.listenSel(); }
     if (S.view === 'library' && (e.key === 'Delete' || e.key === 'Backspace') && (S.multi.size || S.sel)) { e.preventDefault(); trashIds(S.multi.size ? [...S.multi] : [S.sel]); return; }
     if (S.view === 'library' && S.sel && !e.ctrlKey && !e.metaKey && !e.altKey) { const k = e.key.toLowerCase(); if (k === 'g') { e.preventDefault(); A.autoNext(); } else if (k === 'a') { e.preventDefault(); A.autoAttach(); } }

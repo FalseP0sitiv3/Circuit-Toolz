@@ -3,14 +3,15 @@
 import { splitMessages, parseMessage, detectBank, buildReplaceCurrent, readName, encodeName, sniffHead, FOREIGN } from './sysex.js';
 import { fingerprints, sha256, groupDuplicates, quickHash } from './compare.js';
 import { readZip, writeZip } from './zip.js';
-import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE, CAT_TAGS } from './classify.js';
-import { ruleTags, buildTagModel, learnedTags, mergeSuggestions } from './tagsuggest.js';
+import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE, CAT_TAGS, CAT_LABEL } from './classify.js';
+import { ruleTags, buildTagModel, learnedTags, mergeSuggestions, VOICE_TAGS } from './tagsuggest.js';
+import { descriptors, buildTimbreModel, percentile } from './timbre.js';
 import { analyze, hasFeature, integrityCheck } from './patch.js';
 import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.15.0';
+export const APP_VERSION = '3.16.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -521,7 +522,24 @@ export class Library {
   fxOf(p) { return fxTags([p.name, p.fileName], this.info(p).an); }
   // ---------- v3.14 · Etiquetas sugeridas ----------
   // De los ajustes (y lo medido), del nombre y de lo que etiquetas tú; sin las que ya tiene ni las que rechazaste.
-  tagItem(p) { const m = p.meta; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: this.wordsOf(p), v: this.vecOf(p) }; }
+  // v3.16: el código de género de Novation (byte 17) cuenta como una palabra más para lo aprendido
+  tagItem(p) { const m = p.meta, g = p.payload[17]; return { id: p.id, root: p.rootId || p.id, cat: m.category || this.info(p).cls.category || null, tags: m.tags || [], words: g > 0 && g <= 9 ? [...this.wordsOf(p), '#g' + g] : this.wordsOf(p), v: this.vecOf(p) }; }
+  // v3.16 · Descriptores de timbre (core/timbre.js) y, por tipo de patch, cómo se reparten y qué hechos lleva casi todo
+  // el tipo. Se recalcula con cada cambio (como el modelo de lo aprendido).
+  timbreOf(p) { if (!this._tb) this._tb = new Map(); const k = p.fp.payload; let x = this._tb.get(k); if (!x) { x = descriptors(this.info(p).an); this._tb.set(k, x); } return x; }
+  tagCtx() {
+    const key = this.history.length + '|' + this.patches.length;
+    if (this._tc?.key === key) return this._tc.ctx;
+    const items = this.faces().filter((p) => p.meta.review !== 'discard').map((p) => ({ p, cat: p.meta.category || this.info(p).cls.category || null }));
+    const model = buildTimbreModel(items.map(({ p, cat }) => ({ cat, x: this.timbreOf(p) })));
+    const cnt = new Map(), tot = new Map();
+    for (const { p, cat } of items) {
+      if (!cat) continue; tot.set(cat, (tot.get(cat) || 0) + 1);
+      for (const t of new Set(ruleTags(this.info(p).an, { cat, X: this.timbreOf(p) }).map((x) => x.t))) cnt.set(cat + '|' + t, (cnt.get(cat + '|' + t) || 0) + 1);
+    }
+    const ctx = { model, common: (cat) => (t) => { const n = tot.get(cat) || 0; return n >= 8 ? (cnt.get(cat + '|' + t) || 0) / n : 0; } };
+    this._tc = { key, ctx }; return ctx;
+  }
   tagModel() {
     const key = this.history.length + '|' + this.patches.length;
     if (this._tm?.key === key) return this._tm.model;
@@ -533,9 +551,28 @@ export class Library {
     const inf = this.info(p), m = p.meta, cat = m.category || inf.cls.category || null;
     const desc = inf.cls.descriptors.filter((d) => d.declared).map((d) => ({ t: d.label, src: 'name', why: `«${d.term}» en el nombre`, score: 0.8 }));
     const fx = this.fxOf(p).map((x) => ({ t: x.t, src: x.k === 'name' ? 'name' : 'par', why: x.why, score: x.k === 'name' ? 0.8 : 0.6 }));
-    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p) });
+    const ctx = this.tagCtx();
+    const rules = ruleTags(inf.an, { cat, measured: p.acoustic?.features || [], words: this.wordsOf(p), X: this.timbreOf(p), pct: (d, x) => percentile(ctx.model, cat, d, x), catLabel: CAT_LABEL[cat] || '', common: cat ? ctx.common(cat) : null });
     const learned = learnedTags(this.tagModel(), this.tagItem(p));
-    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max });
+    return mergeSuggestions([desc, fx, rules, learned], { have: m.tags || [], no: m.tagNo || [], max, prefer: this.catTags(cat) });
+  }
+  // v3.16 · Mono o Poly: una u otra (poner una quita la otra); otra vez la misma, la quita.
+  async setVoiceTag(ids, t) {
+    if (!VOICE_TAGS.includes(t)) return null;
+    const first = this.byId(ids[0]); if (!first) return null;
+    const off = (first.meta.tags || []).includes(t);
+    return this.updateMeta(ids, { tags: (p) => { const rest = (p.meta.tags || []).filter((x) => !VOICE_TAGS.includes(x)); return off ? rest : [...rest, t]; } }, off ? `Etiqueta quitada: ${t}` : `Etiqueta: ${t}`);
+  }
+  // v3.16 · Revisado de un toque: acepta la propuesta de carpeta si no hay una tuya y lo marca revisado («Escuchado»
+  // si ya ha sonado). on = false lo devuelve a pendiente.
+  isReviewed(p) { return ['reviewed', 'listened', 'keep'].includes(p?.meta.review); }
+  async markReviewed(ids, on = true) {
+    const list = ids.map((id) => this.byId(id)).filter(Boolean); if (!list.length) return null;
+    const label = list.length === 1 ? `«${list[0].name}»` : `${list.length} patches`;
+    if (!on) return this.updateMeta(list.map((p) => p.id), { review: 'pending' }, `Pendiente otra vez: ${label}`);
+    const acc = list.filter((p) => !p.meta.category && this.info(p).cls.category).map((p) => p.id);
+    if (acc.length) await this.acceptClassification(acc);
+    return this.updateMeta(list.map((p) => p.id), { review: (p) => (p.meta.auditions || this.rootOf(p).meta.auditions ? 'listened' : 'reviewed') }, `Revisado: ${label}`);
   }
   // Rechazar una sugerencia: no vuelve a salir para ese sonido (se puede deshacer en Historial)
   async rejectTags(ids, tags) {

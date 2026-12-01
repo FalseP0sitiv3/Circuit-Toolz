@@ -42,6 +42,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 3.16 · 1 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.16](media/tracks-whats-new-3.16.jpg)
+
+- **Reviewed in one key.** Enter marks the patch reviewed (taking the proposed folder if it has none yet) and moves on, in Audition and in the Library; Shift Enter sets it back to pending. The button is always in view and the lists show ✓.
+- **Mono and Poly, always at hand.** Their own spot in Audition and in the patch card, Alt M / Alt P; one replaces the other.
+- **Tags compared with your collection.** Dark, Bright, Short, Long, Wide, Sub… are suggested when a patch stands out among those of its kind (“darker than 9 in 10 of your Basses”), never two opposites at once, one per group of synonyms. New tags: Poly, Sub, Reese, Synced, Dynamic, Vocal, Industrial, and a Style group in the palette.
+
 ### 3.15 · 1 Dec 2026
 
 ![Circuit Tools · What's new · Tracks, version 3.15](media/tracks-whats-new-3.15.jpg)

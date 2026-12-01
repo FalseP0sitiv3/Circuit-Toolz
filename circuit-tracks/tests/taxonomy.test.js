@@ -5,7 +5,7 @@ import { classify, taxonomy, subLabelOf, paramSubtypes, paramDescriptors, SUBTYP
 import { analyze } from '../src/core/patch.js';
 import { diskPlan } from '../src/core/organize.js';
 import { Library, MemoryStore } from '../src/core/library.js';
-import { initPayload, syx } from './fixtures.js';
+import { initPayload, syx, presets } from './fixtures.js';
 
 const sub = (name, set, folder = '') => classify({ payload: initPayload(name, set), fileName: name + '.syx', folderPath: folder });
 // Ajustes de referencia (offsets oficiales). Seno, grave, filtro cerrado: un sub de manual.
@@ -138,7 +138,8 @@ test('v3.14 · Etiquetas sugeridas: ajustes, nombre, lo que etiquetas tú y lo q
   assert.ok(!r.includes('Chord-friendly') && !r.includes('Lush'), 'nada de pad en un bajo');
   const pad = analyze(initPayload('P', { 32: 2, 70: 80, 73: 100, 72: 110, 102: 60 }));
   const rp = ruleTags(pad, { cat: 'pad' }).map((x) => x.t);
-  for (const t of ['Slow attack', 'Long release', 'Chord-friendly', 'Soft']) assert.ok(rp.includes(t), t + ' en ' + rp.join(','));
+  for (const t of ['Slow attack', 'Long release', 'Poly', 'Soft']) assert.ok(rp.includes(t), t + ' en ' + rp.join(','));
+  assert.ok(!rp.includes('Chord-friendly'), 'Chord-friendly ya no sale de los ajustes (lo dice Poly)');
   assert.ok(!rp.includes('Mono') && !rp.includes('Squelchy'));
   assert.deepEqual(ruleTags(pad, {}).filter((x) => ['Slow attack', 'Long release'].includes(x.t)), [], 'sin tipo, solo las generales');
   // lo medido cuenta como fuente propia
@@ -169,4 +170,70 @@ test('v3.14 · Etiquetas sugeridas: ajustes, nombre, lo que etiquetas tú y lo q
   assert.ok(glide && glide.srcs.includes('name') && glide.srcs.includes('par'), 'Glide por el nombre y por los ajustes');
   await lib.rejectTags([p.id], ['Glide']); assert.ok(!lib.tagSuggestions(p).some((x) => x.t === 'Glide'), 'rechazada no vuelve');
   await lib.addTags([p.id], ['Mono']); assert.ok(!lib.tagSuggestions(p).some((x) => x.t === 'Mono'), 'la que ya tiene no se sugiere');
+});
+
+test('v3.16 · Etiquetas: descriptores frente a los de su tipo, hechos que lleva todo el tipo, contrarios y sinónimos', async () => {
+  const { ruleTags, mergeSuggestions, tidySuggestions } = await import('../src/core/tagsuggest.js');
+  const { descriptors, buildTimbreModel, percentile } = await import('../src/core/timbre.js');
+  const { analyze } = await import('../src/core/patch.js');
+  // descriptores: un seno cerrado es oscuro y una sierra abierta, brillante; un pad largo, un golpe corto
+  const D = (set) => descriptors(analyze(initPayload('X', set)));
+  assert.ok(D({ 36: 0, 64: 20 }).bright < 0.2 && D({ 36: 2, 64: 127 }).bright > 0.8);
+  assert.ok(D({ 70: 80, 72: 110, 73: 100 }).length > 0.8 && D({ 70: 0, 71: 30, 72: 0, 73: 5 }).length < 0.2);
+  assert.ok(D({ 100: 90 }).grit > 0.7 && D({}).grit < 0.05);
+  assert.ok(D({ 40: 90, 41: 60 }).width > 0.4, 'density');
+  // matriz: LFO 1 al filtro con rate sync → movimiento y «al tempo»
+  const lfo = initPayload('L', { 90: 4 }); lfo.set([6, 0, 110, 12], 124);
+  const xl = descriptors(analyze(lfo)); assert.ok(xl.movement > 0.5 && xl.synced.includes(1), JSON.stringify(xl));
+  // percentiles por tipo
+  const model = buildTimbreModel([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((b) => ({ cat: 'bass', x: { bright: b, length: b, attack: 0, grit: 0, movement: 0, width: 0, reso: 0, weight: 0 } })));
+  assert.equal(percentile(model, 'bass', 'bright', 0.1), 1 / 16); assert.equal(percentile(model, 'pad', 'bright', 0.1), null, 'sin bastantes de ese tipo');
+  // relativo: «Dark» solo para los más oscuros de su tipo, con el porqué
+  const an = analyze(initPayload('B', { 32: 0, 64: 30 })), X = descriptors(an);
+  const dark = (pc) => ruleTags(an, { cat: 'bass', X, pct: () => pc, catLabel: 'Bass' }).find((x) => x.t === 'Dark');
+  assert.ok(dark(null), 'sin modelo, por el umbral absoluto');
+  assert.ok(dark(0.1) && /más oscuro que 9 de cada 10 de tus Bass/.test(dark(0.1).why) && dark(0.1).score > dark(null).score, dark(0.1)?.why);
+  assert.ok(!dark(0.6), 'oscuro, pero no más que la mayoría de tus Bass');
+  // Mono y Poly siempre; los hechos que llevaría casi todo su tipo, no
+  const g = ruleTags(analyze(initPayload('G', { 32: 0, 33: 50 })), { cat: 'bass', common: (t) => (t === 'Glide' || t === 'Mono' ? 0.9 : 0) }).map((x) => x.t);
+  assert.ok(g.includes('Mono') && !g.includes('Glide'), g.join(','));
+  assert.equal(ruleTags(analyze(initPayload('M', { 32: 1 })), { cat: 'lead' }).find((x) => x.t === 'Mono').why, 'Modo de voz Mono auto-glide');
+  // contrarios y sinónimos
+  const mk = (t, score = 0.6) => ({ t, src: 'par', why: t, score });
+  assert.deepEqual(tidySuggestions([mk('Dark', 0.8), mk('Bright', 0.7), mk('Wide')]).map((x) => x.t), ['Dark', 'Wide']);
+  assert.deepEqual(tidySuggestions([mk('Poly', 0.95)], { have: ['Mono'] }), [], 'ya lleva Mono');
+  assert.deepEqual(tidySuggestions([mk('Bright', 0.86), { t: 'Dark', src: 'name', why: '«dark»', score: 0.8 }]).map((x) => x.t), ['Dark'], 'el nombre gana a los ajustes');
+  assert.deepEqual(tidySuggestions([mk('Short', 0.7), mk('Tight', 0.6)], { prefer: ['Tight', 'Ringing'] }).map((x) => x.t), ['Tight'], 'el de su tipo');
+  assert.deepEqual(tidySuggestions([mk('Short', 0.7), mk('One-shot')], { have: ['Tight'] }), [], 'sinónimo de una que ya tiene');
+  assert.deepEqual(mergeSuggestions([[mk('Soft', 0.6), mk('Slow attack', 0.6)]], { prefer: ['Slow attack'] }).map((x) => x.t), ['Slow attack']);
+  // palabras nuevas del nombre
+  assert.deepEqual(ruleTags(null, { words: ['reese', 'ebm', 'vox', 'poly'] }).map((x) => x.t), ['Reese', 'Industrial', 'Vocal', 'Poly']);
+
+  // en la biblioteca: 12 bajos, del más oscuro al más abierto
+  const lib = await new Library(new MemoryStore()).load();
+  const cuts = [10, 14, 16, 20, 24, 28, 30, 32, 34, 36, 38, 40];
+  await lib.importInputs(cuts.map((f, i) => ({ name: `Low ${i}.syx`, path: 'Lib', bytes: syx(initPayload(`Low ${i}`, { 32: 0, 33: 40, 64: f, 17: i < 4 ? 8 : 0 })) })));
+  const ps = [...lib.patches].sort((a, b) => a.payload[64] - b.payload[64]);
+  await lib.setCategory(ps.map((p) => p.id), 'bass');
+  const sug = (p) => lib.tagSuggestions(p, { max: 40 });
+  const d0 = sug(ps[0]).find((x) => x.t === 'Dark'), d9 = sug(ps[11]).find((x) => x.t === 'Dark');
+  assert.ok(d0 && /de tus Bass/.test(d0.why), 'el más oscuro de tus bajos: ' + JSON.stringify(d0));
+  assert.ok(!d9, 'el más abierto de tus bajos no es «Dark» aunque el filtro esté bajo');
+  assert.ok(!sug(ps[0]).some((x) => x.t === 'Glide'), 'todos tienen portamento: Glide no distingue');
+  assert.ok(sug(ps[0]).some((x) => x.t === 'Mono' && x.score >= 0.9), 'Mono, siempre');
+  // Mono o Poly: una quita la otra; la misma otra vez, la quita
+  await lib.setVoiceTag([ps[0].id], 'Mono'); assert.deepEqual(lib.byId(ps[0].id).meta.tags, ['Mono']);
+  await lib.setVoiceTag([ps[0].id], 'Poly'); assert.deepEqual(lib.byId(ps[0].id).meta.tags, ['Poly']);
+  await lib.setVoiceTag([ps[0].id], 'Poly'); assert.deepEqual(lib.byId(ps[0].id).meta.tags, []);
+  // lo aprendido usa el código de género de Novation como una palabra más
+  await lib.addTags(ps.slice(0, 3).map((p) => p.id), ['Kortex']); await lib.addTags(ps.slice(4).map((p) => p.id), ['Zeta']);
+  const kx = sug(ps[3]).find((x) => x.t === 'Kortex');
+  assert.ok(kx && /género 8 de Novation/.test(kx.why), JSON.stringify(sug(ps[3]).map((x) => x.t + ': ' + x.why)));
+  // revisado de un toque: acepta la propuesta, marca revisado (escuchado si sonó) y vuelve a pendiente
+  const lib2 = await new Library(new MemoryStore()).load();
+  await lib2.importInputs([{ name: 'Rolling Bass 2.syx', path: 'Bass', bytes: syx(presets.monoBass()) }, { name: 'Other.syx', path: 'Lib', bytes: syx(presets.pluck()) }]);
+  const [a, b] = lib2.patches; assert.ok(!a.meta.category && lib2.info(a).cls.category);
+  await lib2.markReviewed([a.id]); assert.equal(a.meta.review, 'reviewed'); assert.ok(a.meta.category, 'propuesta aceptada'); assert.ok(lib2.isReviewed(a));
+  await lib2.logAudition(b.id); await lib2.markReviewed([b.id]); assert.equal(lib2.byId(b.id).meta.review, 'listened');
+  await lib2.markReviewed([a.id], false); assert.equal(a.meta.review, 'pending'); assert.ok(!lib2.isReviewed(a));
 });

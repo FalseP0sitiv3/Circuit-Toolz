@@ -35,10 +35,10 @@ with sync_playwright() as p:
     ok('Intro confirma tu carpeta (no la cambia por la propuesta)', E(f"window.__ctpl.lib.byId('{qid}').meta.subtype") == 'sub' and E(f"window.__ctpl.lib.byId('{qid}').meta.review") == 'listened')
     # --- «Otro» en la columna acoplada: suena el patrón nuevo y la columna no vuelve arriba ---
     E("document.querySelector('.dock').scrollTop = 300"); y0 = E("document.querySelector('.dock').scrollTop")
-    E('window.__midiSent.length = 0'); n_before = E("JSON.stringify(window.__ctpl.S.autoCache?.pat?.notes || [])")
+    E('window.__midiSent.length = 0'); n_before = E(f"JSON.stringify(window.__ctpl.testPlan('{qid}').pat?.notes || [])")
     E("document.querySelector('.dock [data-act=\"autoNext\"]').click()"); pg.wait_for_timeout(500)
-    gen = sorted({x['n'] for x in E("window.__ctpl.S.autoCache.pat.notes")})
-    ok('«Otro» genera otra variación y la toca (lo que se ve es lo que suena)', E("JSON.stringify(window.__ctpl.S.autoCache.pat.notes)") != n_before and ons() == gen, (ons(), gen))
+    gen = sorted({x['n'] for x in E(f"window.__ctpl.testPlan('{qid}').pat.notes")})
+    ok('«Otro» genera otra variación y la toca (lo que se ve es lo que suena)', E(f"JSON.stringify(window.__ctpl.testPlan('{qid}').pat.notes)") != n_before and ons() == gen, (ons(), gen))
     ok('…y la columna se queda donde estaba', y0 > 0 and E("document.querySelector('.dock').scrollTop") == y0, (y0, E("document.querySelector('.dock').scrollTop")))
     # --- frase de prueba: notas visibles y octava ---
     txt = pg.inner_text('.stage .tnotes')

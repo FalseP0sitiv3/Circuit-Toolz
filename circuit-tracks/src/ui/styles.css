@@ -1131,3 +1131,26 @@ button.stat.w strong{color:var(--warn)}
 .phsel{margin:8px 0 2px}
 .phsel .sel{max-width:none;width:100%}
 .sel.phtool{max-width:none;min-width:260px}
+/* v3.16 · Revisado de un toque y voz (Mono / Poly) siempre a mano */
+.btn.rev.done{background:none;border-color:var(--ok);color:var(--ok)}
+.btn.rev.done:hover{background:rgba(95,211,154,.1)}
+.hero .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
+.revrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.revrow .note{font-size:11px}
+.revd{color:var(--ok);font:700 13px var(--fs);margin-right:6px}
+.vtags{display:inline-flex;align-items:center;gap:5px;margin-right:10px;padding-right:10px;border-right:1px solid var(--line2)}
+.vtags .mlabel{margin-right:2px}
+.vrow{margin:2px 0 8px}
+.vrow .vtags{border-right:0}
+.dacts .btn.rev{margin-right:8px}
+.hvoice{margin:4px 0 6px}
+.hvoice .vtags{border-right:0;padding-right:0;margin-right:0}
+.hvoice .vtags .mlabel{display:none}
+.hero .tq{border-color:#b9b4a8;color:var(--paperMute)}
+.hero .tq:hover{border-color:var(--paperInk);color:var(--paperInk)}
+.hero .tq.hint{border-style:dashed;border-color:var(--paperInk);color:var(--paperInk)}
+.hero .tq.on{background:var(--paperInk);border-color:var(--paperInk);color:var(--paper)}
+.label .btn.rev.primary{background:var(--paperInk);color:var(--paper);border-color:var(--paperInk)}
+.label .btn.rev.primary .kbd{border-color:var(--paperMute);color:var(--paper)}
+.label .btn.rev.done{background:none;border-color:#2d8a5c;color:#1f6b45}
+.label .revrow .note{color:var(--paperMute)}

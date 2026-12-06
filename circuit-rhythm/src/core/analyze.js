@@ -55,6 +55,14 @@ function spectral(x, sr, maxSec = 4) {
     const p = acc[k] + 1e-20; lg += Math.log(p); ar += p; cnt++;
   }
   const flat = cnt ? Math.exp(lg / cnt) / (ar / cnt) : 0;
+  // v6 · planitud solo en agudos (2–16 kHz): baja = parciales sueltos (metálico); alta = ruido
+  let lgH = 0, arH = 0, cntH = 0;
+  for (let k = 1; k < nb; k++) {
+    const hz = (k * sr) / N;
+    if (hz < 2000 || hz > Math.min(16000, sr * 0.45)) continue;
+    const p = acc[k] + 1e-20; lgH += Math.log(p); arH += p; cntH++;
+  }
+  const flatHi = cntH ? Math.exp(lgH / cntH) / (arH / cntH) : 0;
   // tendencia del brillo: tercio inicial frente a tercio final
   let trend = 0;
   if (cents.length >= 6) {
@@ -63,7 +71,84 @@ function spectral(x, sr, maxSec = 4) {
     const c0 = avg(cents.slice(0, third)), c1 = avg(cents.slice(-third));
     trend = Math.log2((c1 + 1) / (c0 + 1)); // octavas
   }
-  return { bands, centroid: tot ? num / tot : 0, rolloff: roll, flatness: flat, brightTrend: trend, frames: cents.length };
+  return { bands, centroid: tot ? num / tot : 0, rolloff: roll, flatness: flat, flatHi, brightTrend: trend, frames: cents.length };
+}
+
+// ---------- v6 · rasgos para las etiquetas ----------
+const r2 = (v) => Math.round(v * 100) / 100;
+// Paso bajo de un polo, dos veces (≈ 12 dB/oct)
+function lowpass2(x, sr, hz) {
+  const a = 1 - Math.exp((-2 * Math.PI * hz) / sr), y = new Float32Array(x.length);
+  let p1 = 0, p2 = 0;
+  for (let i = 0; i < x.length; i++) { p1 += a * (x[i] - p1); p2 += a * (p1 - p2); y[i] = p2; }
+  return y;
+}
+// Ataques por nivel (para una banda, p. ej. los graves): seguidor de picos con 40 ms de caída (así las notas graves,
+// con un periodo más largo que el marco, no cuentan como golpes), en marcos de 5 ms; un ataque es una subida de 9 dB
+// en 15 ms que llega al menos a −18 dB del máximo. Más fiable que el flujo espectral cuando la banda es estrecha.
+export function levelOnsets(x, sr) {
+  const w = Math.max(1, Math.round(sr * 0.005)), rel = Math.exp(-1 / (0.04 * sr)), n = Math.ceil(x.length / w), env = new Float32Array(n);
+  let e = 0;
+  for (let j = 0; j < n; j++) { let m = 0; const b = Math.min(x.length, (j + 1) * w); for (let i = j * w; i < b; i++) { const v = Math.abs(x[i]); e = v > e ? v : e * rel; if (e > m) m = e; } env[j] = m; }
+  let mx = 0; for (let i = 0; i < n; i++) if (env[i] > mx) mx = env[i];
+  const out = [], gap = 12; let last = -gap;
+  if (n && Math.max(env[0], env[1] || 0, env[2] || 0) >= mx * 0.125) { out.push(0); last = 0; } // empieza con un golpe
+  for (let i = 3; i < n; i++) {
+    if (env[i] < mx * 0.125 || i - last < gap) continue;
+    const before = Math.min(env[i - 3], env[i - 2]);
+    if (env[i] > before * 2.8 && env[i] >= env[i - 1]) { out.push(Math.round((((i - 0.5) * w) / sr) * 1000) / 1000); last = i; }
+  }
+  return out;
+}
+// Modulación del nivel en sonidos largos: env10 en marcos de 10 ms, desde que suena. Quita la tendencia lenta (1 s) y
+// busca la periodicidad (autocorrelación) entre 0,9 y 17 Hz: trémolo, bombeo de sidechain, gate rítmico.
+export function levelModulation(env10, i10, m10) {
+  const thr = m10 * 0.01;
+  let end = env10.length - 1; while (end > i10 && env10[end] < thr) end--;
+  // energía suavizada en 30 ms: el batido entre voces desafinadas no cuenta como modulación
+  let st = 0; while (st < i10 && env10[st] < m10 * 0.25) st++; // desde que suena a −12 dB (los pads llegan tarde al pico)
+  const e2 = []; for (let i = st + 3; i <= end; i++) e2.push(env10[i] * env10[i]);
+  const n = e2.length; if (n < 100) return null;
+  const le = e2.map((_, i) => { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); let s = 0; for (let j = a; j <= b; j++) s += e2[j]; return 10 * Math.log10(Math.max(s / (b - a + 1), 1e-18) / (m10 * m10)); });
+  const H = 50, cs = new Float64Array(n + 1); for (let i = 0; i < n; i++) cs[i + 1] = cs[i] + le[i];
+  const hp = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - H), b = Math.min(n, i + H + 1); hp[i] = le[i] - (cs[b] - cs[a]) / (b - a); }
+  let r0 = 0; for (let i = 0; i < n; i++) r0 += hp[i] * hp[i];
+  if (r0 <= 1e-9) return { rate: 0, strength: 0, depth: 0, floor: 0 };
+  const maxLag = Math.min(110, Math.floor(n / 3)), r = new Float64Array(maxLag + 2);
+  for (let lag = 5; lag <= maxLag + 1; lag++) { let s = 0; for (let i = 0; i + lag < n; i++) s += hp[i] * hp[i + lag]; r[lag] = (s / r0) * (n / (n - lag)); }
+  let best = 0, bl = 0;
+  for (let lag = 6; lag <= maxLag; lag++) if (r[lag] > r[lag - 1] && r[lag] >= r[lag + 1] && r[lag] > best) { best = r[lag]; bl = lag; }
+  // el periodo más corto que explica casi lo mismo (si no, un bombeo a negras sale a blancas)
+  for (let lag = 6; lag < bl; lag++) if (r[lag] > r[lag - 1] && r[lag] >= r[lag + 1] && r[lag] >= 0.8 * best) { best = r[lag]; bl = lag; break; }
+  const sh = Array.from(hp).sort((a, b) => a - b), sl = le.slice().sort((a, b) => a - b);
+  return { rate: bl ? r2(100 / bl) : 0, strength: r2(Math.max(0, best)), depth: Math.round((sh[Math.floor(n * 0.9)] - sh[Math.floor(n * 0.1)]) * 10) / 10, floor: Math.round(sl[Math.floor(n * 0.1)] * 10) / 10 };
+}
+// ¿Cada compás (o medio compás en loops de 2) se parece al compás típico? Envolvente de graves y de agudos en marcos
+// de 20 ms; correlación de cada parte con la mediana de todas. Un fill al final da la última parte baja.
+export function segmentSimilarity(mono, sr, beats) {
+  const bars = beats / 4, segs = bars >= 3 ? bars : bars * 2;
+  if (!Number.isInteger(segs) || segs < 3) return null;
+  const segLen = mono.length / segs, fr = Math.round(0.02 * sr), F = Math.floor(segLen / fr);
+  if (F < 8) return null;
+  const lo = lowpass2(mono, sr, 200), vs = [];
+  for (let k = 0; k < segs; k++) {
+    const v = new Float64Array(2 * F), o = Math.round(k * segLen);
+    for (let f = 0; f < F; f++) {
+      let el = 0, eh = 0; const a = o + f * fr, b = Math.min(mono.length, a + fr);
+      for (let i = a; i < b; i++) { el += lo[i] * lo[i]; const d = mono[i] - (i ? mono[i - 1] : 0); eh += d * d; }
+      v[f] = Math.log1p(100 * Math.sqrt(el / fr)); v[F + f] = Math.log1p(300 * Math.sqrt(eh / fr));
+    }
+    vs.push(v);
+  }
+  const med = new Float64Array(2 * F);
+  for (let j = 0; j < 2 * F; j++) { const c = vs.map((v) => v[j]).sort((a, b) => a - b); med[j] = c[c.length >> 1]; }
+  const corr = (a, b) => {
+    let ma = 0, mb = 0; for (let i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; } ma /= a.length; mb /= a.length;
+    let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < a.length; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+    return saa > 1e-12 && sbb > 1e-12 ? sab / Math.sqrt(saa * sbb) : 0;
+  };
+  return vs.map((v) => r2(corr(v, med)));
 }
 
 // YIN simplificado: f0 y confianza (1 = periódico perfecto)
@@ -195,7 +280,7 @@ export function analyze(decoded) {
   const totalDur = mono.length / sr;
   const t = autoTrimPoints(mono, sr, -60);
   const out = {
-    v: 5,
+    v: 6,
     sr, ch: decoded.channels.length, bits: decoded.bits,
     dur: totalDur,
     silent: t.silent,
@@ -238,10 +323,27 @@ export function analyze(decoded) {
   // profundidad de la envolvente (percusivo/loop frente a sostenido)
   const ev = Array.from(env10).filter((v) => v > m10 * 1e-3).sort((a, b) => a - b);
   out.envDepthDb = ev.length > 4 ? db(ev[Math.floor(ev.length * 0.9)] / (ev[Math.floor(ev.length * 0.3)] || 1e-9)) : 0;
+  // v6 · gate: se mantiene por encima de −12 dB y cae a −40 dB de golpe (gated reverb, pads cortados)
+  {
+    let L = -1; for (let i = env.length - 1; i > imx; i--) if (env[i] >= 0.25 * emx) { L = i; break; }
+    if (L > imx) {
+      let j = L; while (j < env.length && env[j] >= 0.01 * emx) j++;
+      let after = 0; for (let i = j; i < env.length; i++) if (env[i] > after) after = env[i];
+      out.holdMs = L - imx; out.gateMs = after < 0.03 * emx ? j - L : null; // si vuelve a sonar, no es un corte
+    }
+  }
+  // v6 · modulación del nivel (trémolo, bombeo) en sonidos de 1 s o más
+  if (out.activeDur >= 1) { const lm = levelModulation(env10, i10, m10); if (lm) { out.amRate = lm.rate; out.amStrength = lm.strength; out.amDepthDb = lm.depth; out.amFloorDb = lm.floor; } }
+  // v6 · cola grave: parte de la energía por debajo de ~150 Hz que llega 250 ms después del pico (rumble)
+  if (out.activeDur >= 0.3) {
+    const lo = lowpass2(x, sr, 150), cut = Math.round(sr * (imx / 1000 + 0.25));
+    let e0 = 0, e1 = 0; for (let i = 0; i < lo.length; i++) { if (i < cut) e0 += lo[i] * lo[i]; else e1 += lo[i] * lo[i]; }
+    out.lowTail = e0 + e1 > 0 ? r2(e1 / (e0 + e1)) : 0;
+  }
   // espectro
   const sp = spectral(x, sr);
   out.bands = sp.bands; out.centroid = sp.centroid; out.rolloff = sp.rolloff;
-  out.flatness = sp.flatness; out.brightTrend = sp.brightTrend;
+  out.flatness = sp.flatness; out.brightTrend = sp.brightTrend; out.flatHi = Math.round(sp.flatHi * 1000) / 1000;
   // tono: tras el ataque, en la parte estable
   const st0 = Math.min(x.length - 1, Math.round(sr * (imx / 1000 + (out.activeDur > 1 ? 0.08 : 0.02))));
   const y = yin(x, sr, st0, out.activeDur > 0.15 ? 2048 : 1024);
@@ -250,6 +352,14 @@ export function analyze(decoded) {
   if (y.f0 > 0 && y.f0 < 80 && (sp.bands.sub + sp.bands.low) < 0.05) { out.chordLike = true; y.conf = Math.min(y.conf, 0.5); }
   out.f0conf = y.conf;
   if (y.conf > 0.6 && y.f0 > 0) { out.midi = hzToMidi(y.f0); out.note = noteName(out.midi); out.cents = Math.round((out.midi - Math.round(out.midi)) * 100); }
+  // v6 · el tono al principio y más adelante: caída de tono (zaps, toms, glide) o subida
+  if (out.activeDur >= 0.15) {
+    const W = 1024, i0 = Math.round(sr * (imx / 1000 + 0.004)), i1 = Math.min(Math.max(i0 + Math.round(0.06 * sr), Math.round(x.length * 0.45)), x.length - W - 1024);
+    if (i1 - i0 >= 0.04 * sr) {
+      const e = yin(x, sr, i0, W, 35, 1500), l = yin(x, sr, i1, W, 35, 1500);
+      if (e.conf > 0.6 && l.conf > 0.6 && e.f0 > 0 && l.f0 > 0) out.pitchTrend = Math.round(12 * Math.log2(l.f0 / e.f0) * 10) / 10;
+    }
+  }
   // ataques y tempo
   const on = onsets(x, sr);
   out.onsets = on.times.length;
@@ -260,6 +370,14 @@ export function analyze(decoded) {
     // la duración del archivo completo (los loops suelen venir cortados a compás)
     const fit = bpmFromDuration(totalDur, tf.bpm);
     if (fit) { out.loopBpm = fit.bpm; out.loopBeats = fit.beats; out.loopFit = fit.fit; }
+    // v6 · los ataques de los graves (dónde cae el bombo o el bajo: a negras, a contratiempo)
+    if (fit) {
+      out.lowOnsetTimes = levelOnsets(lowpass2(x, sr, 160), sr).slice(0, 64);
+      const lp = lowpass2(x, sr, 1500), hi = new Float32Array(x.length); for (let i = 0; i < x.length; i++) hi[i] = x[i] - lp[i];
+      out.highOnsetTimes = levelOnsets(hi, sr).slice(0, 64);
+    }
+    // v6 · cada compás frente al compás típico (fills y variaciones)
+    if (fit && fit.beats >= 8) { const ss = segmentSimilarity(mono, sr, fit.beats); if (ss) out.segSim = ss; }
     // regularidad de los ataques
     const gaps = []; for (let i = 1; i < on.times.length; i++) gaps.push(on.times[i] - on.times[i - 1]);
     const g = gaps.slice().sort((a, b) => a - b), med = g[g.length >> 1] || 1;

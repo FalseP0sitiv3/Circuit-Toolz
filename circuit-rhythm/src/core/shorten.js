@@ -49,7 +49,8 @@ const bounds = (N, n) => Array.from({ length: n + 1 }, (_, i) => Math.round((i *
 const eqPow = (u) => Math.sin((Math.PI / 2) * u);
 
 // Aplica {n, sel} sobre y (mono). Devuelve un Float32Array nuevo.
-export function applyKeep(y, keep, rate) {
+// loop: false (v2.13, slices de un pad tocadas como golpe) → sin el fundido cruzado del punto de bucle.
+export function applyKeep(y, keep, rate, { loop = true } = {}) {
   if (keepIsIdentity(keep)) return y;
   const N = y.length, b = bounds(N, keep.n), sel = keep.sel;
   const len = sel.reduce((a, i) => a + (b[i + 1] - b[i]), 0);
@@ -75,7 +76,7 @@ export function applyKeep(y, keep, rate) {
   // Lo que en el original va justo antes de la primera slice (o el final del loop si es la 1) se mezcla
   // en los últimos ms: al repetirse no hay salto.
   const first = sel[0], last = sel[sel.length - 1];
-  if (!(last + 1 === keep.n && first === 0) && !(last + 1 === first)) {
+  if (loop && !(last + 1 === keep.n && first === 0) && !(last + 1 === first)) {
     const n = Math.min(Math.round((LOOP_XFADE_MS * rate) / 1000), len);
     const src = first > 0 ? b[first] : N; // muestras justo antes de la primera slice
     for (let k = 0; k < n; k++) {

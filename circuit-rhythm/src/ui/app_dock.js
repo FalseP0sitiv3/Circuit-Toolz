@@ -45,6 +45,7 @@ const Pal = { q: '', i: 0, items: [] };
 function paletteItems(q) {
   const T = TABS();
   const cmd = [
+    ...(S.multi.size ? selPaletteItems() : []), // v2.12: lo que se hace con la selección, lo primero
     ...T.map(([v, n, l]) => ({ k: 'go', label: `${n} ${l}`, hint: t('ir'), run: () => go(v) })),
     { label: t('Biblioteca: Reanalizar (categoría por parecido, subcarpetas, efectos)'), run: () => { S.libMode = 'rean'; go('library'); } },
     { label: t('Biblioteca: Carpetas y etiquetas'), run: () => { S.libMode = 'tax'; go('library'); } },
@@ -56,6 +57,7 @@ function paletteItems(q) {
     { label: t('Enlazar carpeta de samples'), run: () => ACT.link() },
     { label: t('Descargar copia de seguridad'), run: () => ACT.backup() },
     { label: t('Canción: otra canción'), run: () => { go('songs'); ACT['sg-new'](); } },
+    ...(S.multi.size ? [] : selPaletteItems()),
     ...allTags().slice(0, 30).map(([x, n]) => ({ label: t('Filtrar por etiqueta «{t}»', { t: tagName(x) }), hint: String(n), run: () => { S.libMode = 'list'; S.f = { ...S.f, tag: x }; go('library'); } })),
     ...CATS.map((c) => ({ label: t('Ver {c} en la biblioteca', { c: catLabel(c.id) }), run: () => { S.libMode = 'list'; S.f = { ...S.f, cat: c.id, sub: '' }; go('library'); } })),
   ];

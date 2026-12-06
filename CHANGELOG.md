@@ -4,6 +4,30 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.13 · 6 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.13](media/rhythm-whats-new-2.13.jpg)
+
+- **Choose what each pad plays.** Pick a pad in *04 Packs*: the whole sample or **✂ Slices**. Split it into 2, 4, 8 or 16 equal parts and choose which ones play, in any order, with the number chips, a click on the waveform or by typing (“3”, “4 3”). The pad shows ✂3/8 and its length.
+- **Slices for one pad only.** The sample in the library doesn't change, and the same sample can sit on several pads with different slices. Each pad plays as a **hit** (short fades) or **to repeat** (a click-free loop point for Beat Match). Pack time, the 30-second check, Beat Match, every export (Components, SD card, ZIP, WAV + CSV), patterns and songs use what each pad plays; Ctrl Z undoes it.
+- **Spread slices across pads.** *Spread over N pads* puts each slice on its own pad, one after another, numbered in the name.
+
+### 2.12 · 6 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.12](media/rhythm-whats-new-2.12.jpg)
+
+- **Select many samples at once.** *Select all N* or Ctrl A takes the filtered list; Ctrl click adds one, Shift click a range. Then accept the proposals (Enter), rate (1–5), favourite (F), change folder, type or tags, send them to a pack, export or delete them. Ctrl Z undoes each bulk change.
+- **Suggested tags in bulk.** Grouped by tag, with how many samples and why; the safest are ticked and each tag goes only where it was suggested. **Regenerate tags** measures again if needed and removes the automatic tags that no longer fit; yours are never touched.
+- **Tags that describe the sound.** Gated, reverse, sustained, pitch drop, rumble, pumping (sidechain), tremolo, warm, airy, nasal, scooped, metallic, dirty or clean; for loops, how many bars, four on the floor, offbeat, triplets, syncopated, with a fill or varied. Never two opposites at once, and a tag almost every sample of a type would get isn't suggested.
+
+### 2.11 · 4 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.11](media/rhythm-whats-new-2.11.jpg)
+
+- **Your own pack layout.** *04 Packs → ✎ Customise*: decide how many slots each thing gets, 8 kicks and 24 percussion loops, say. Blocks fill the 8 pages in order; whatever you don't assign stays free.
+- **Slots by category or subfolder.** A block can be one category, several, or a subfolder (*Drum loop › Perc*). Each one shows where it lands, how many candidates your library has and how much time it would take against the 228 seconds.
+- **Save and reuse layouts.** Save a layout by name for other packs. When you apply one, the samples already in the pack move to a slot of their kind; none are removed. *Fill the pack* follows it.
+
 ### 2.10 · 30 Nov 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.10](media/rhythm-whats-new-2.10.jpg)
@@ -41,6 +65,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.18 · 4 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.18](media/tracks-whats-new-3.18.jpg)
+
+- **Pick patches by rating.** *★ Rating…* next to *★ Favourites*: ★★★★★, ★★★★ or more, exactly ★★★, unrated… combined with your other filters and saved in smart collections. Stars show in the list; Audition, the map and *Build pack* can use them too (favourites always in, if you like).
+- **Rate and download a selection.** The selection footer gains *⤓ Download* (the .syx files in a .zip, with their .mid), stars and ♥ for all of them. In the Library, 1–5 rate the open patch or the selection, 0 clears, F toggles favourite; one undoable change.
+- **Send a selection to a pack.** *To a pack…*: a new pack with these patches, the page-by-page builder with the selection, or add them to any of your packs. *More…* adds *Compare the two*, *Sort on disk just these* and a .csv.
 
 ### 3.17 · 1 Dec 2026
 

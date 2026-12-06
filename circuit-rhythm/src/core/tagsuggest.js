@@ -1,34 +1,43 @@
-// core/tagsuggest.js — v2.10 · Etiquetas sugeridas.
+// core/tagsuggest.js — v2.10 · Etiquetas sugeridas (v2.12: más rasgos del sonido, contrarias y sinónimos, y lo que
+// llevaría todo el tipo no se propone).
 // Cuatro fuentes, cada una con su porqué:
 //  1. El nombre (efectos y carácter: verb, dly, lofi, swing…).
 //  2. Lo medido, en absoluto: archivo de baja resolución, estéreo ancho, nota clara, mucho sub, swing, densidad…
+//     v2.12: gate, reverse, sostenido, caída o subida de tono, rumble, trémolo y bombeo, dónde caen los golpes
+//     (a negras, a contratiempo, tresillos, sincopado), fills y variaciones, y cuántos compases dura un loop.
 //  3. Lo medido, frente a tu colección: «más brillante que el 85 % de tus Hats». Se calcula por tipo de sample, así
 //     «Brillante» quiere decir lo mismo en un hat que en un bombo: lo es entre los suyos.
+//     v2.12: cálido, aireado, nasal, hueco, metálico, sucio, limpio, rumble y caída de tono.
 //  4. Lo que etiquetas tú: tus etiquetas, también las que te inventes, pasan a los samples que suenan parecido a los
 //     que ya las llevan (de su mismo tipo) y a los que comparten una palabra del nombre con ellos.
+// Al juntarlas (v2.12): nunca dos contrarias (Oscuro y Brillante) ni dos sinónimas (Seco y Corto); si el nombre o lo
+// aprendido dicen lo contrario que lo medido, gana lo primero; y lo que lo medido pondría a casi todos los de un tipo
+// (3 de cada 4) no se propone, porque no distingue nada.
 // Los porqués llevan {marcas} para traducirlos en la interfaz con t(why, wp).
-import { detectTags, wordsOf, nameTokens } from './taxonomy.js';
+import { detectTags, wordsOf, nameTokens, DETECT_TAGS } from './taxonomy.js';
 
 // Etiquetas útiles por tipo de sample: lo que no dicen la categoría ni la subcarpeta. Se pueden cambiar en
-// Carpetas y etiquetas (S.set.catTags).
+// Carpetas y etiquetas (S.set.catTags). v2.12: las nuevas van al final (las cinco primeras son Alt+1…5).
 export const CAT_TAGS = {
-  kick: ['Con pegada', 'Sub', 'Click', 'Corto', 'Largo', 'Afinado', 'Sucio', 'Suave'],
-  snare: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Ruidoso', 'Corto', 'Largo'],
-  clap: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Corto', 'Largo', 'Ancho'],
-  hat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Lo-fi', 'Ancho', 'Suave'],
-  ohat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Ancho'],
-  cymbal: ['Brillante', 'Oscuro', 'Largo', 'Metálico', 'Ancho', 'Lo-fi'],
-  tom: ['Afinado', 'Grave', 'Agudo', 'Corto', 'Largo', 'Con pegada'],
-  perc: ['Afinado', 'Madera', 'Metálico', 'Corto', 'Largo', 'Seco', 'Ruidoso'],
-  bass: ['Sub', 'Afinado', 'Corto', 'Largo', 'Sucio', 'Con pegada', 'Oscuro', 'Brillante'],
-  synth: ['Afinado', 'Acorde', 'Corto', 'Largo', 'Brillante', 'Oscuro', 'Ancho', 'Evoluciona'],
-  atmos: ['Oscuro', 'Brillante', 'Ancho', 'Evoluciona', 'Estático', 'Ruidoso', 'Grave'],
-  fx: ['Sube', 'Baja', 'Corto', 'Largo', 'Ruidoso', 'Metálico', 'Ancho'],
-  vox: ['Seco', 'Corto', 'Largo', 'Grave', 'Agudo', 'Afinado'],
-  dloop: ['Con swing', 'Recto', 'Denso', 'Minimal', 'Ancho', 'Lo-fi', 'Sucio'],
-  mloop: ['Con swing', 'Recto', 'Afinado', 'Denso', 'Minimal', 'Ancho', 'Evoluciona'],
+  kick: ['Con pegada', 'Sub', 'Click', 'Corto', 'Largo', 'Afinado', 'Sucio', 'Suave', 'Limpio', 'Rumble', 'Caída de tono'],
+  snare: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Ruidoso', 'Corto', 'Largo', 'Gated', 'Hueco', 'Aireado'],
+  clap: ['Seco', 'Gordo', 'Fino', 'Brillante', 'Oscuro', 'Corto', 'Largo', 'Ancho', 'Gated', 'Hueco', 'Aireado'],
+  hat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Lo-fi', 'Ancho', 'Suave', 'Ruidoso', 'Aireado'],
+  ohat: ['Corto', 'Largo', 'Brillante', 'Oscuro', 'Metálico', 'Ancho', 'Ruidoso', 'Aireado'],
+  cymbal: ['Brillante', 'Oscuro', 'Largo', 'Metálico', 'Ancho', 'Lo-fi', 'Ruidoso', 'Aireado'],
+  tom: ['Afinado', 'Grave', 'Agudo', 'Corto', 'Largo', 'Con pegada', 'Caída de tono', 'Seco'],
+  perc: ['Afinado', 'Madera', 'Metálico', 'Corto', 'Largo', 'Seco', 'Ruidoso', 'Caída de tono', 'Subida de tono', 'Aireado', 'Nasal', 'Sucio'],
+  bass: ['Sub', 'Afinado', 'Corto', 'Largo', 'Sucio', 'Con pegada', 'Oscuro', 'Brillante', 'Limpio', 'Cálido', 'Nasal', 'Sostenido', 'Caída de tono', 'Sidechain'],
+  synth: ['Afinado', 'Acorde', 'Corto', 'Largo', 'Brillante', 'Oscuro', 'Ancho', 'Evoluciona', 'Cálido', 'Nasal', 'Sostenido', 'Sucio', 'Limpio', 'Trémolo', 'Sidechain', 'Caída de tono'],
+  atmos: ['Oscuro', 'Brillante', 'Ancho', 'Evoluciona', 'Estático', 'Ruidoso', 'Grave', 'Cálido', 'Aireado', 'Sostenido', 'Trémolo', 'Sidechain'],
+  fx: ['Sube', 'Baja', 'Corto', 'Largo', 'Ruidoso', 'Metálico', 'Ancho', 'Caída de tono', 'Subida de tono', 'Aireado'],
+  vox: ['Seco', 'Corto', 'Largo', 'Grave', 'Agudo', 'Afinado', 'Aireado', 'Nasal', 'Cálido', 'Sostenido'],
+  dloop: ['Con swing', 'Recto', 'Denso', 'Minimal', 'Ancho', 'Lo-fi', 'Sucio', 'A negras', 'A contratiempo', 'Sincopado', 'Tresillos', 'Con fill', 'Con variaciones', 'Hueco'],
+  mloop: ['Con swing', 'Recto', 'Afinado', 'Denso', 'Minimal', 'Ancho', 'Evoluciona', 'A contratiempo', 'Sincopado', 'Tresillos', 'Con fill', 'Con variaciones', 'Sidechain', 'Cálido', 'Nasal', 'Sucio', 'Limpio'],
 };
 export const catTagsOf = (set, cat) => (cat ? (set && Array.isArray(set[cat]) ? set[cat] : CAT_TAGS[cat] || []) : []);
+// Cuántos compases dura un loop (v2.12)
+export const BAR_TAGS = { 4: '1 compás', 8: '2 compases', 16: '4 compases', 32: '8 compases', 64: '16 compases' };
 
 // ---------- 1 · nombre (lo que no cubre detectTags) ----------
 export const TAG_WORDS = {
@@ -51,6 +60,17 @@ export const TAG_WORDS = {
   Baja: ['down', 'downlifter', 'fall'],
   Acorde: ['chord', 'chords', 'chd', 'stab'],
   'Orgánico': ['organic', 'acoustic', 'live', 'foley', 'real'],
+  // v2.12
+  Rumble: ['rumble', 'rmbl', 'rumbly'],
+  Gated: ['gated', 'gate'],
+  'Trémolo': ['tremolo', 'trem'],
+  'Cálido': ['warm', 'warmth'],
+  Limpio: ['clean'],
+  Aireado: ['airy', 'breathy'],
+  Sostenido: ['sustain', 'sustained', 'held', 'hold'],
+  'A contratiempo': ['offbeat', 'offbeats'],
+  Tresillos: ['triplet', 'triplets'],
+  Sincopado: ['syncopated', 'synco'],
   '808': ['808', 'tr808'],
   '909': ['909', 'tr909'],
   '707': ['707', 'tr707'],
@@ -61,42 +81,117 @@ const TS_WORD_TAG = new Map(); for (const [t, ws] of Object.entries(TAG_WORDS)) 
 // ---------- 2 · lo medido, en absoluto ----------
 const TS_LOOPS = new Set(['dloop', 'mloop']);
 const tsNote = (m) => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][((Math.round(m) % 12) + 12) % 12] + (Math.floor(Math.round(m) / 12) - 2);
+const r1 = (v) => Math.round(v * 10) / 10;
+// v2.12 · los golpes de un loop, desde el principio del archivo: ataques por nivel de los graves y de los agudos
+// (medición v6) o, en una medición anterior, el flujo espectral (con su medio marco de retraso).
+export function hitsOf(a) {
+  if (!a) return null;
+  const lead = (a.leadMs || 0) / 1000, lo = a.lowOnsetTimes, hi = a.highOnsetTimes;
+  if (lo || hi) {
+    const cut = Math.min(lo && lo.length >= 64 ? lo[lo.length - 1] : Infinity, hi && hi.length >= 64 ? hi[hi.length - 1] : Infinity);
+    const all = [...(lo || []), ...(hi || [])].filter((t) => t <= cut).sort((x, y) => x - y), out = [];
+    for (const t of all) if (!out.length || t - out[out.length - 1] > 0.025) out.push(t);
+    return { times: out.map((t) => t + lead), level: true };
+  }
+  return a.onsetTimes ? { times: a.onsetTimes.map((t) => t + lead + (a.sr ? 512 / a.sr : 0.0116)), level: false } : null;
+}
 // Swing: dentro de cada corchea, dónde caen las semicorcheas de contratiempo (0,5 = recto; 0,6–0,7 = con swing)
 export function swingOf(a) {
-  const bpm = a && a.loopBpm, ts = a && a.onsetTimes;
+  const bpm = a && a.loopBpm, ts = hitsOf(a)?.times;
   if (!bpm || !ts || ts.length < 8) return null;
   const e8 = 60 / bpm / 2, t0 = ts[0], us = [];
   for (const t of ts) { const u = (((t - t0) / e8) % 1 + 1) % 1; if (u > 0.3 && u < 0.85) us.push(u); }
-  if (us.length < 4) return null;
+  if (us.length < Math.max(4, ts.length * 0.25)) return null; // v2.12: no lo deciden cuatro ataques sueltos
   us.sort((x, y) => x - y);
   return { u: us[us.length >> 1], n: us.length };
 }
+// v2.12 · dónde caen los golpes dentro del tiempo (desde el principio del archivo): en el tiempo, en la «y»
+// (corchea de contratiempo), en las semicorcheas de en medio o en los tresillos. off: segundos que se suman a cada
+// ataque (el silencio inicial y, en los ataques por flujo espectral, medio marco de retraso).
+export function gridOf(times, bpm, off = 0) {
+  if (!bpm || !times || times.length < 4) return null;
+  const beat = 60 / bpm, hit = new Set();
+  let on = 0, and = 0, s16 = 0, t1 = 0, t2 = 0;
+  for (const t0 of times) {
+    const p = (t0 + off) / beat, f = p - Math.floor(p);
+    if (f <= 0.07 || f >= 0.93) { on++; hit.add(Math.round(p)); }
+    else if (Math.abs(f - 0.5) <= 0.07) and++;
+    else if (Math.abs(f - 0.25) <= 0.05 || Math.abs(f - 0.75) <= 0.05) s16++;
+    else if (Math.abs(f - 1 / 3) <= 0.04) t1++;
+    else if (Math.abs(f - 2 / 3) <= 0.04) t2++;
+  }
+  const n = times.length, span = Math.max(1, Math.floor((times[n - 1] + off) / beat + 0.07) + 1);
+  return { n, on: on / n, and: and / n, s16: s16 / n, trip: (t1 + t2) / n, t1, t2, cover: Math.min(1, hit.size / span), perBeat: n / span };
+}
+const pctOf = (v) => Math.round(Math.max(0, v) * 100);
+const median = (xs) => { const c = xs.slice().sort((a, b) => a - b); return c.length ? c[c.length >> 1] : 0; };
 function tsSoundRules(a, cat, add) {
-  const oneShot = !TS_LOOPS.has(cat);
-  if (a.sr && a.sr <= 32000) add('Lo-fi', 'archivo a {k} kHz', { k: Math.round(a.sr / 100) / 10 });
-  else if (a.bits && a.bits <= 12) add('Lo-fi', 'archivo de {b} bits', { b: a.bits });
-  else if (['hat', 'ohat', 'cymbal'].includes(cat) && a.rolloff && a.rolloff < 5000) add('Lo-fi', 'sin agudos por encima de {k} kHz', { k: Math.round(a.rolloff / 100) / 10 });
-  if (a.stereo && a.corr != null && a.corr < 0.5) add('Ancho', 'estéreo ancho (correlación {c})', { c: Math.round(a.corr * 100) / 100 });
+  const oneShot = !TS_LOOPS.has(cat), is = (...cs) => cs.includes(cat);
+  if (a.sr && a.sr <= 32000) add('Lo-fi', 'archivo a {k} kHz', { k: Math.round(a.sr / 100) / 10 }, 0.85);
+  else if (a.bits && a.bits <= 12) add('Lo-fi', 'archivo de {b} bits', { b: a.bits }, 0.85);
+  else if (is('hat', 'ohat', 'cymbal') && a.rolloff && a.rolloff < 5000) add('Lo-fi', 'sin agudos por encima de {k} kHz', { k: Math.round(a.rolloff / 100) / 10 });
+  if (a.stereo && a.corr != null && a.corr < 0.5) add('Ancho', 'estéreo ancho (correlación {c})', { c: Math.round(a.corr * 100) / 100 }, 0.8);
   const lows = (a.bands.sub || 0);
-  if (['kick', 'bass'].includes(cat) && lows >= 0.3) add('Sub', '{p} % de la energía por debajo de 60 Hz', { p: Math.round(lows * 100) });
-  if (['kick', 'tom', 'perc', 'bass', 'synth', 'vox', 'mloop'].includes(cat) && a.f0conf >= 0.85 && !a.chordLike && a.midi != null) add('Afinado', 'nota clara: {n}', { n: tsNote(a.midi) });
-  if (['synth', 'mloop'].includes(cat) && a.chordLike) add('Acorde', 'suena a acorde, sin una nota clara', {});
-  if (cat === 'tom' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 110) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }); else if (a.f0 > 220) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }); }
-  if (cat === 'vox' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 160) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }); else if (a.f0 > 260) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }); }
-  if (['fx', 'atmos', 'synth'].includes(cat) && a.brightTrend >= 0.6) add('Sube', 'el brillo sube {o} octavas', { o: Math.round(a.brightTrend * 10) / 10 });
-  if (['fx', 'atmos', 'synth'].includes(cat) && a.brightTrend <= -0.6) add('Baja', 'el brillo baja {o} octavas', { o: Math.round(-a.brightTrend * 10) / 10 });
-  if (['atmos', 'synth', 'mloop'].includes(cat) && (a.activeDur || 0) >= 1.5) {
+  if (is('kick', 'bass') && lows >= 0.3) add('Sub', '{p} % de la energía por debajo de 60 Hz', { p: Math.round(lows * 100) }, 0.7);
+  if (is('kick', 'tom', 'perc', 'bass', 'synth', 'vox', 'mloop') && a.f0conf >= 0.85 && !a.chordLike && a.midi != null) add('Afinado', 'nota clara: {n}', { n: tsNote(a.midi) }, 0.8);
+  if (is('synth', 'mloop') && a.chordLike) add('Acorde', 'suena a acorde, sin una nota clara', {}, 0.7);
+  if (cat === 'tom' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 110) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }, 0.7); else if (a.f0 > 220) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }, 0.7); }
+  if (cat === 'vox' && a.f0conf >= 0.7 && a.f0) { if (a.f0 < 160) add('Grave', 'tono de {f} Hz', { f: Math.round(a.f0) }, 0.7); else if (a.f0 > 260) add('Agudo', 'tono de {f} Hz', { f: Math.round(a.f0) }, 0.7); }
+  if (is('fx', 'atmos', 'synth') && a.brightTrend >= 0.6) add('Sube', 'el brillo sube {o} octavas', { o: r1(a.brightTrend) }, 0.75);
+  if (is('fx', 'atmos', 'synth') && a.brightTrend <= -0.6) add('Baja', 'el brillo baja {o} octavas', { o: r1(-a.brightTrend) }, 0.75);
+  if (is('atmos', 'synth', 'mloop') && (a.activeDur || 0) >= 1.5) {
     if (Math.abs(a.brightTrend || 0) >= 0.35 || (a.envDepthDb || 0) >= 12) add('Evoluciona', 'cambia de brillo o de nivel a lo largo del sonido', {});
     else if (cat === 'atmos' && (a.envDepthDb || 0) <= 4 && Math.abs(a.brightTrend || 0) < 0.15) add('Estático', 'nivel y brillo constantes', {});
   }
   if (cat === 'atmos' && (a.bands.sub + a.bands.low + a.bands.lowmid) > 0.65) add('Grave', 'la mayor parte de la energía por debajo de 500 Hz', {});
+  // v2.12 · la envolvente
+  if (oneShot && a.holdMs >= 120 && a.gateMs != null && a.gateMs <= 25) add('Gated', 'se mantiene {h} ms y se corta de golpe', { h: Math.round(a.holdMs) }, 0.7);
+  if (oneShot && a.activeDur >= 0.15 && a.peakMs != null && a.peakMs >= a.activeDur * 600 && (a.attackMs || 0) >= 150) add('Reverse', 'crece hasta el final (el pico llega al {p} %)', { p: Math.round(a.peakMs / (a.activeDur * 10)) }, 0.75);
+  if (is('bass', 'synth', 'atmos', 'vox') && a.activeDur >= 0.6 && a.sustainDb != null && a.sustainDb >= -6) add('Sostenido', 'a mitad del sonido sigue a {d} dB del máximo', { d: r1(a.sustainDb) }, 0.7);
+  // v2.12 · el tono: zaps, toms y bajos con caída, risers
+  if (a.pitchTrend != null) {
+    if (is('tom', 'perc', 'fx', 'bass', 'synth') && a.pitchTrend <= -3) add('Caída de tono', 'el tono cae {s} semitonos', { s: Math.round(-a.pitchTrend) }, 0.7);
+    else if (is('fx', 'perc') && a.pitchTrend >= 3) add('Subida de tono', 'el tono sube {s} semitonos', { s: Math.round(a.pitchTrend) }, 0.7);
+  }
+  // v2.12 · cola grave con ruido o reverb (no la de un 808 limpio)
+  if (cat === 'kick' && a.lowTail >= 0.3 && a.activeDur >= 0.45 && !(a.f0conf >= 0.85 && (a.flatness || 0) < 0.03)) add('Rumble', '{p} % de los graves llega después de 250 ms', { p: pctOf(a.lowTail) });
+  // v2.12 · el nivel sube y baja: bombeo de sidechain o trémolo (sin huecos de silencio entre notas)
+  if (a.amRate && a.amFloorDb != null) {
+    const beat = a.loopBpm && [1, 2, 0.5].some((m) => Math.abs((a.amRate * 60) / (a.loopBpm * m) - 1) <= 0.06);
+    if (a.amRate >= 0.8 && a.amRate < 4 && a.amStrength >= 0.3 && a.amDepthDb >= 6 && ((is('synth', 'atmos', 'bass') && a.amFloorDb >= -26) || (cat === 'mloop' && beat && a.amFloorDb >= -20)))
+      add('Sidechain', beat ? 'el nivel baja y vuelve {r} veces por segundo, al ritmo del loop (bombeo)' : 'el nivel baja y vuelve {r} veces por segundo (bombeo)', { r: r1(a.amRate) }, beat ? 0.75 : 0.65);
+    else if (is('synth', 'atmos') && a.amRate >= 3 && a.amRate <= 16 && a.amStrength >= 0.5 && a.amDepthDb >= 3 && a.amFloorDb >= -26) add('Trémolo', 'el nivel oscila {r} veces por segundo', { r: r1(a.amRate) }, 0.7);
+  }
   if (!oneShot && a.loopBpm && a.activeDur) {
-    const per = (a.onsets || 0) / (a.activeDur * a.loopBpm / 60);
-    if (per >= 3) add('Denso', '{n} golpes por tiempo', { n: Math.round(per * 10) / 10 });
-    else if (per > 0 && per <= 1.2) add('Minimal', '{n} golpes por tiempo', { n: Math.round(per * 10) / 10 });
-    const sw = swingOf(a);
-    if (sw && sw.u >= 0.56) add('Con swing', 'las semicorcheas de contratiempo llegan tarde ({p} %)', { p: Math.round(sw.u * 100) });
+    const H = hitsOf(a), all = H && gridOf(H.times, a.loopBpm);
+    // golpes por tiempo: con los ataques por nivel, los que hay en lo que abarcan; antes, todos los del flujo
+    const per = H && H.level ? (all ? all.perBeat : 0) : (a.onsets || 0) / (a.activeDur * a.loopBpm / 60);
+    if (per >= 3) add('Denso', '{n} golpes por tiempo', { n: r1(per) }, 0.7);
+    else if (per > 0 && per <= 1.2) add('Minimal', '{n} golpes por tiempo', { n: r1(per) }, 0.7);
+    // tresillos de verdad (en el primer y el segundo tercio del tiempo): no es swing
+    const trip = all && all.n >= 6 && all.trip >= 0.35 && all.t1 >= 2 && all.t2 >= 2;
+    const sw = trip ? null : swingOf(a);
+    if (sw && sw.u >= 0.56) add('Con swing', 'las semicorcheas de contratiempo llegan tarde ({p} %)', { p: Math.round(sw.u * 100) }, 0.75);
     else if (sw && Math.abs(sw.u - 0.5) <= 0.03 && (a.onsetRegularity || 0) >= 0.8) add('Recto', 'semicorcheas en su sitio', {});
+    // v2.12 · cuántos compases (si la duración encaja con el tempo medido)
+    const bars = BAR_TAGS[a.loopBeats];
+    if (bars) add(bars, '{b} tiempos a {bpm} BPM', { b: a.loopBeats, bpm: r1(a.loopBpm) }, a.loopFit != null && a.loopFit <= 0.03 ? 0.8 : 0.55);
+    // v2.12 · dónde caen los golpes: el bombo o el bajo (ataques de los graves) y todos
+    const lo = gridOf(a.lowOnsetTimes, a.loopBpm, (a.leadMs || 0) / 1000);
+    if (cat === 'dloop' && lo && lo.n >= 4 && lo.on >= 0.85 && lo.cover >= 0.85 && lo.perBeat <= 1.3) add('A negras', 'los graves caen en {p} % de los tiempos', { p: pctOf(lo.cover) }, 0.8);
+    const offLo = lo && lo.n >= 4 && lo.and >= 0.6 && lo.on <= 0.25, offAll = all && all.n >= 4 && all.and >= 0.6 && all.on <= 0.25;
+    if (cat === 'mloop' && offLo) add('A contratiempo', 'los graves caen entre tiempo y tiempo ({p} %)', { p: pctOf(lo.and) }, 0.75);
+    else if (offAll && !(lo && lo.on >= 0.6)) add('A contratiempo', 'los golpes caen entre tiempo y tiempo ({p} %)', { p: pctOf(all.and) }, 0.75);
+    const swung = sw && sw.u >= 0.56;
+    if (trip) add('Tresillos', '{p} % de los golpes en tresillos', { p: pctOf(all.trip) }, 0.7);
+    else if (all && all.n >= 8 && !swung && all.s16 >= 0.3 && all.perBeat < 3.2) add('Sincopado', '{p} % de los golpes en las semicorcheas de en medio', { p: pctOf(all.s16) });
+    // v2.12 · ¿se repite igual? (cada compás, o medio compás en loops de 2, frente al típico)
+    const ss = a.segSim;
+    if (Array.isArray(ss) && ss.length >= 3) {
+      const last = ss[ss.length - 1], rest = ss.slice(0, -1), mr = median(rest);
+      if (Math.min(...rest) >= 0.75 && mr >= 0.85 && last <= 0.7 && last <= mr - 0.15) add('Con fill', 'la última parte cambia: se parece un {p} % a las demás', { p: pctOf(last) }, 0.7);
+      else if (median(ss) < 0.7) add('Con variaciones', 'cada parte cambia: se parecen un {p} % al compás típico', { p: pctOf(median(ss)) }, 0.6);
+    }
   }
 }
 
@@ -112,6 +207,13 @@ const TS_METRICS = {
   noise: (a) => (a.flatness != null ? a.flatness : null),
   width: (a) => (a.stereo && a.corr != null ? 1 - a.corr : null),
   attack: (a) => (a.attackMs != null ? a.attackMs : null),
+  // v2.12
+  warm: (a) => (a.bands ? (a.bands.lowmid || 0) + 0.5 * (a.bands.low || 0) - (a.bands.high || 0) - (a.bands.air || 0) : null),
+  air: (a) => (a.bands ? a.bands.air || 0 : null),
+  mid: (a) => (a.bands ? a.bands.mid || 0 : null),
+  metal: (a) => (a.flatHi != null ? a.flatHi : null),
+  drop: (a) => (a.pitchTrend != null ? -a.pitchTrend : null),
+  tail: (a) => (a.lowTail != null ? a.lowTail : null),
 };
 // rows: [{ cat, a }] → { [cat]: { n, [metric]: sorted values } }
 export function collectionNorms(rows, { min = 12 } = {}) {
@@ -130,27 +232,48 @@ const tsRank = (sorted, x) => { let lo = 0, hi = sorted.length; while (lo < hi) 
 function tsRelRules(a, cat, N, add) {
   const n = N && N[cat]; if (!n) return;
   const R = (k) => { const f = TS_METRICS[k], x = f(a); return x != null && n[k] ? tsRank(n[k], x) : null; };
-  const oneShot = !TS_LOOPS.has(cat), pct = (r) => Math.round((r > 0.5 ? r : 1 - r) * 100);
+  const oneShot = !TS_LOOPS.has(cat), is = (...cs) => cs.includes(cat), ext = (r) => (r > 0.5 ? r : 1 - r);
+  const pct = (r) => Math.round(ext(r) * 100);
+  // cuanto más en el extremo, más segura (del 80 % al 100 %: 0,6–0,78)
+  const A = (tag, why, r) => add(tag, why, { p: pct(r), c: cat }, Math.round((0.6 + Math.min(0.18, Math.max(0, ext(r) - 0.8) * 0.9)) * 100) / 100);
   const br = R('bright');
-  if (br != null && br >= 0.85) add('Brillante', 'más brillante que el {p} % de tus {c}', { p: pct(br), c: cat });
-  if (br != null && br <= 0.15) add('Oscuro', 'más oscuro que el {p} % de tus {c}', { p: pct(br), c: cat });
+  if (br != null && br >= 0.85) A('Brillante', 'más brillante que el {p} % de tus {c}', br);
+  if (br != null && br <= 0.15) A('Oscuro', 'más oscuro que el {p} % de tus {c}', br);
   const ln = R('len');
-  if (oneShot && ln != null && ln >= 0.85) add('Largo', 'más largo que el {p} % de tus {c}', { p: pct(ln), c: cat });
-  if (oneShot && ln != null && ln <= 0.15) add('Corto', 'más corto que el {p} % de tus {c}', { p: pct(ln), c: cat });
-  if (['snare', 'clap', 'perc', 'vox'].includes(cat) && ln != null && ln <= 0.2) add('Seco', 'menos cola que el {p} % de tus {c}', { p: pct(ln), c: cat });
+  if (oneShot && ln != null && ln >= 0.85) A('Largo', 'más largo que el {p} % de tus {c}', ln);
+  if (oneShot && ln != null && ln <= 0.15) A('Corto', 'más corto que el {p} % de tus {c}', ln);
+  if (is('snare', 'clap', 'perc', 'vox', 'tom') && ln != null && ln <= 0.2) A('Seco', 'menos cola que el {p} % de tus {c}', ln);
   const pu = R('punch');
-  if (['kick', 'snare', 'clap', 'tom', 'bass'].includes(cat) && pu != null && pu >= 0.8 && (a.attackMs || 0) <= 10) add('Con pegada', 'más pegada que el {p} % de tus {c}', { p: pct(pu), c: cat });
+  if (is('kick', 'snare', 'clap', 'tom', 'bass') && pu != null && pu >= 0.8 && (a.attackMs || 0) <= 10) A('Con pegada', 'más pegada que el {p} % de tus {c}', pu);
   const at = R('attack');
-  if (['kick', 'hat', 'snare', 'clap'].includes(cat) && at != null && at >= 0.85) add('Suave', 'ataque más lento que el {p} % de tus {c}', { p: pct(at), c: cat });
+  if (is('kick', 'hat', 'snare', 'clap') && at != null && at >= 0.85) A('Suave', 'ataque más lento que el {p} % de tus {c}', at);
   const bo = R('body');
-  if (['snare', 'clap'].includes(cat) && bo != null && bo >= 0.8) add('Gordo', 'más cuerpo que el {p} % de tus {c}', { p: pct(bo), c: cat });
-  if (['snare', 'clap'].includes(cat) && bo != null && bo <= 0.2) add('Fino', 'menos cuerpo que el {p} % de tus {c}', { p: pct(bo), c: cat });
+  if (is('snare', 'clap') && bo != null && bo >= 0.8) A('Gordo', 'más cuerpo que el {p} % de tus {c}', bo);
+  if (is('snare', 'clap') && bo != null && bo <= 0.2) A('Fino', 'menos cuerpo que el {p} % de tus {c}', bo);
   const tp = R('top');
-  if (cat === 'kick' && tp != null && tp >= 0.85) add('Click', 'más ataque agudo que el {p} % de tus {c}', { p: pct(tp), c: cat });
+  if (cat === 'kick' && tp != null && tp >= 0.85) A('Click', 'más ataque agudo que el {p} % de tus {c}', tp);
   const no = R('noise');
-  if (['snare', 'perc', 'atmos', 'fx', 'hat'].includes(cat) && no != null && no >= 0.85) add('Ruidoso', 'más ruido que el {p} % de tus {c}', { p: pct(no), c: cat });
+  if (is('snare', 'perc', 'atmos', 'fx', 'hat', 'ohat', 'cymbal') && no != null && no >= 0.85) A('Ruidoso', 'más ruido que el {p} % de tus {c}', no);
   const wi = R('width');
-  if (wi != null && wi >= 0.85 && a.corr < 0.85) add('Ancho', 'más abierto que el {p} % de tus {c} en estéreo', { p: pct(wi), c: cat });
+  if (wi != null && wi >= 0.85 && a.corr < 0.85) A('Ancho', 'más abierto que el {p} % de tus {c} en estéreo', wi);
+  // v2.12 · color del sonido
+  const wa = R('warm');
+  if (is('synth', 'atmos', 'vox', 'mloop', 'bass') && wa != null && wa >= 0.85 && (a.bands.lowmid || 0) >= 0.2) A('Cálido', 'más medios-graves y menos agudos que el {p} % de tus {c}', wa);
+  const ai = R('air');
+  if (is('hat', 'ohat', 'cymbal', 'clap', 'snare', 'atmos', 'vox', 'fx', 'perc') && ai != null && ai >= 0.85 && (a.bands.air || 0) >= 0.05) A('Aireado', 'más aire (por encima de 6 kHz) que el {p} % de tus {c}', ai);
+  const mi = R('mid');
+  if (is('synth', 'bass', 'vox', 'mloop', 'perc') && mi != null && mi >= 0.85 && (a.bands.mid || 0) >= 0.25) A('Nasal', 'más medios (0,5–2 kHz) que el {p} % de tus {c}', mi);
+  if (is('snare', 'clap', 'dloop') && mi != null && mi <= 0.15) A('Hueco', 'menos medios que el {p} % de tus {c}', mi);
+  const me = R('metal');
+  if (is('hat', 'ohat', 'cymbal', 'perc', 'fx') && me != null && me <= 0.15 && ((a.bands.high || 0) + (a.bands.air || 0)) >= 0.3) A('Metálico', 'agudos con tonos sueltos en vez de ruido: más que el {p} % de tus {c}', me);
+  // v2.12 · saturado o limpio
+  if (is('kick', 'bass', 'synth', 'mloop', 'dloop', 'perc') && no != null && no >= 0.85 && pu != null && pu <= 0.5) A('Sucio', 'más ruido y menos dinámica que el {p} % de tus {c} (saturado)', no);
+  if (is('kick', 'bass', 'synth', 'mloop') && no != null && no <= 0.15) A('Limpio', 'menos ruido y armónicos que el {p} % de tus {c}', no);
+  // v2.12 · bombos: caída de tono y cola grave frente a los tuyos (casi todos caen; aquí, los que más)
+  const dr = R('drop');
+  if (cat === 'kick' && dr != null && dr >= 0.85 && a.pitchTrend <= -6) A('Caída de tono', 'más caída de tono que el {p} % de tus {c}', dr);
+  const lt = R('tail');
+  if (cat === 'kick' && lt != null && lt >= 0.85 && a.lowTail >= 0.2) A('Rumble', 'más cola grave que el {p} % de tus {c}', lt);
 }
 
 // Reglas (nombre + medido + frente a tu colección) para un sample. cat: su tipo. N: collectionNorms.
@@ -163,14 +286,16 @@ export function ruleTags(s, cat, N = null) {
   const a = s.analysis;
   if (a && a.bands && !a.error && !a.silent) {
     // las reglas de una etiqueta de tipo solo valen en ese tipo; las generales (Lo-fi, Ancho…) en todos
-    const add = (tag, why, wp) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'sound', why, wp, 0.65); };
+    const add = (tag, why, wp, sc = 0.65) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'sound', why, wp, sc); };
     tsSoundRules(a, cat, add);
-    const addR = (tag, why, wp) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'coll', why, wp, 0.7); };
+    const addR = (tag, why, wp, sc = 0.7) => { if (TS_ANY.has(tag) || allowed.has(tag)) push(tag, 'coll', why, wp, sc); };
     tsRelRules(a, cat, N, addR);
   }
   return out;
 }
-const TS_ANY = new Set(['Lo-fi', 'Ancho', 'Brillante', 'Oscuro']);
+const TS_ANY = new Set(['Lo-fi', 'Ancho', 'Brillante', 'Oscuro', 'Reverse', 'Gated', ...Object.values(BAR_TAGS)]);
+// v2.12 · todas las etiquetas que la herramienta puede poner sola (para saber cuáles de antes pudo poner ella)
+export const SUGGESTABLE = new Set([...Object.values(CAT_TAGS).flat(), ...Object.keys(TAG_WORDS), ...DETECT_TAGS, ...TS_ANY, 'Sidechain']);
 
 // ---------- 4 · aprendido de lo que etiquetas tú ----------
 // items: [{ id, cat, tags: [], words: [], v: number[] (ya normalizado) }]
@@ -213,23 +338,70 @@ export function learnedTags(model, item, { k = 8 } = {}) {
   return out;
 }
 
+// ---------- v2.12 · lo que tendrían casi todos los de un tipo ----------
+// rows: [{ cat, list: ruleTags(…) }] → { [cat]: Set } con las etiquetas que lo medido (en absoluto) pondría a más de
+// 3 de cada 4 samples de ese tipo (con al menos 8): no distinguen nada, así que no se proponen por lo medido.
+export function commonTags(rows, { min = 8, share = 0.75 } = {}) {
+  const by = {};
+  for (const { cat, list } of rows) {
+    if (!cat) continue;
+    const o = (by[cat] ||= { n: 0, c: new Map() }); o.n++;
+    for (const t of new Set((list || []).filter((x) => x.src === 'sound').map((x) => x.tag))) o.c.set(t, (o.c.get(t) || 0) + 1);
+  }
+  const out = {};
+  for (const [cat, o] of Object.entries(by)) if (o.n >= min) out[cat] = new Set([...o.c].filter(([, c]) => c / o.n > share).map(([t]) => t));
+  return out;
+}
+
+// ---------- v2.12 · contrarias y sinónimas ----------
+// Contrarias: no se propone una si tiene (o ya se propone) la otra; si el nombre o lo aprendido dicen lo contrario que
+// lo medido, gana lo primero. Sinónimas: una por grupo (la de más puntuación).
+export const OPPOSITE = [['Oscuro', 'Brillante'], ['Oscuro', 'Aireado'], ['Corto', 'Largo'], ['Corto', 'Sostenido'], ['Seco', 'Largo'], ['Seco', 'Reverb'], ['Suave', 'Con pegada'], ['Gordo', 'Fino'], ['Sub', 'Fino'], ['Cálido', 'Fino'],
+  ['Estático', 'Evoluciona'], ['Estático', 'Sube'], ['Estático', 'Baja'], ['Estático', 'Trémolo'], ['Estático', 'Sidechain'], ['Sube', 'Baja'], ['Grave', 'Agudo'], ['Denso', 'Minimal'], ['Con swing', 'Recto'], ['Tresillos', 'Recto'],
+  ['Limpio', 'Sucio'], ['Limpio', 'Distorsión'], ['Limpio', 'Lo-fi'], ['Caída de tono', 'Subida de tono'], ['Metálico', 'Ruidoso'], ['Hueco', 'Nasal'], ['Con fill', 'Con variaciones'], ['A negras', 'A contratiempo'], ['Reverse', 'Con pegada'],
+  ...Object.values(BAR_TAGS).flatMap((a, i, l) => l.slice(i + 1).map((b) => [a, b]))];
+export const SYNONYM = [['Seco', 'Corto'], ['Distorsión', 'Sucio'], ['Largo', 'Sostenido'], ['Oscuro', 'Cálido'], ['Brillante', 'Aireado']];
+const lc = (t) => String(t).toLowerCase();
+const SRC_RANK = { name: 3, learn: 2 };
+const srcRank = (x) => Math.max(...(x.srcs || [x.src]).map((s) => SRC_RANK[s] || 1));
+const oppOf = (k) => OPPOSITE.filter(([a, b]) => lc(a) === k || lc(b) === k).map(([a, b]) => lc(lc(a) === k ? b : a));
+// list: ordenada de más a menos puntuación
+export function tidySuggestions(list, { have = [] } = {}) {
+  const hv = new Set(have.map(lc));
+  let out = [];
+  for (const x of list) {
+    const k = lc(x.tag), opp = oppOf(k);
+    if (opp.some((o) => hv.has(o))) continue;
+    const clash = out.filter((o) => opp.includes(lc(o.tag)));
+    if (clash.length) { if (clash.every((o) => srcRank(x) > srcRank(o))) out = out.filter((o) => !clash.includes(o)); else continue; }
+    const g = SYNONYM.find((gr) => gr.some((t) => lc(t) === k));
+    if (g && (g.some((t) => lc(t) !== k && hv.has(lc(t))) || out.some((o) => lc(o.tag) !== k && g.some((t) => lc(t) === lc(o.tag))))) continue;
+    out.push(x);
+  }
+  return out;
+}
+
 // ---------- juntar ----------
-export function mergeSuggestions(lists, { have = [], no = [], max = 12 } = {}) {
+// common: Set de etiquetas que lo medido pondría a casi todos los de su tipo (commonTags[cat])
+export function mergeSuggestions(lists, { have = [], no = [], max = 12, common = null } = {}) {
   const skip = new Set([...have, ...no].map((t) => String(t).toLowerCase())), by = new Map();
   for (const x of lists.flat()) {
     if (!x || !x.tag || skip.has(x.tag.toLowerCase())) continue;
     const key = x.tag.toLowerCase(), cur = by.get(key);
-    if (!cur) { by.set(key, { tag: x.tag, score: x.score ?? 0.5, srcs: [x.src], src: x.src, why: x.why, wp: x.wp || null, more: [] }); continue; }
+    if (!cur) { by.set(key, { tag: x.tag, score: x.score ?? 0.5, srcs: [x.src], src: x.src, why: x.why, wp: x.wp || null, more: [...(x.more || [])] }); if (x.srcs) for (const s of x.srcs) if (!by.get(key).srcs.includes(s)) by.get(key).srcs.push(s); continue; }
     if ((x.score ?? 0.5) > cur.score) { cur.more.push({ src: cur.src, why: cur.why, wp: cur.wp }); Object.assign(cur, { score: x.score, src: x.src, why: x.why, wp: x.wp || null }); }
     else cur.more.push({ src: x.src, why: x.why, wp: x.wp || null });
     if (!cur.srcs.includes(x.src)) { cur.srcs.push(x.src); cur.score = Math.min(0.98, cur.score + 0.12); }
   }
-  return [...by.values()].sort((a, b) => b.score - a.score || a.tag.localeCompare(b.tag)).slice(0, max);
+  let all = [...by.values()];
+  if (common && common.size) all = all.filter((x) => !(x.srcs.every((s) => s === 'sound') && common.has(x.tag)));
+  all.sort((a, b) => b.score - a.score || a.tag.localeCompare(b.tag));
+  return tidySuggestions(all, { have }).slice(0, max);
 }
 
-// Todo junto para un sample: ctx = { cat, N (collectionNorms), model, item (para learnedTags), have, no }
+// Todo junto para un sample: ctx = { cat, N (collectionNorms), model, item (para learnedTags), have, no, common }
 export function suggestTags(s, ctx) {
   const rules = ruleTags(s, ctx.cat, ctx.N);
   const learned = ctx.model && ctx.item ? learnedTags(ctx.model, ctx.item) : [];
-  return mergeSuggestions([rules, learned], { have: ctx.have || [], no: ctx.no || [], max: ctx.max || 12 });
+  return mergeSuggestions([rules, learned], { have: ctx.have || [], no: ctx.no || [], max: ctx.max || 12, common: ctx.common || null });
 }

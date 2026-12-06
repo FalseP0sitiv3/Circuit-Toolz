@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     ok(J('() => window.__crsl.trashCount()') == 0 and not any(gone), f'vaciar: fuera de la papelera y del disco ({gone})')
     # ? atajos
     page.keyboard.press('?'); time.sleep(0.2)
-    ok(page.locator('#modal .keyshelp h4').count() == 4, '? muestra los atajos')
+    ok(page.locator('#modal .keyshelp h4').count() == 5, '? muestra los atajos')
     page.screenshot(path='/tmp/crsl_shots/17_atajos.png'); page.keyboard.press('Escape')
     ok(not errors, 'sin errores en la consola' + ('' if not errors else ': ' + ' | '.join(errors[:3])))
     br.close()

@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     ok(page.locator('#detail .osug [data-act="o-tag-add"][data-v="909"]').count() == 0, 'y deja de sugerirse')
     sel('Kick Rumble 03.wav'); time.sleep(0.3); os.makedirs('/tmp/crsl_shots', exist_ok=True); page.screenshot(path=f'/tmp/crsl_shots/tags_card_{"en" if EN else "es"}.png')
     ok(page.locator('#detail .palg .lbl', has_text=('For Kick' if EN else 'Para Kick')).count() == 1, 'la paleta empieza por «Para Kick»')
-    ok(page.locator('#detail .palg', has_text=('For Kick' if EN else 'Para Kick')).locator('[data-act="o-tag-tog"]').count() == 8, 'con las 8 de los bombos')
+    ok(page.locator('#detail .palg', has_text=('For Kick' if EN else 'Para Kick')).locator('[data-act="o-tag-tog"]').count() == 11, 'con las 11 de los bombos (v2.12: 8 + Limpio, Rumble y Caída de tono)')
     qt = J('() => window.__crsl.quickTags()')
     ok(qt[:5] == ['Con pegada', 'Sub', 'Click', 'Corto', 'Largo'], f'las rápidas empiezan por las de su tipo ({qt[:5]})')
     if page.locator('#detail .osug [data-act="o-tag-no"]').count():

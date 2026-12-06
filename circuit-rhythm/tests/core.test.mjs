@@ -7,7 +7,8 @@ import { classify, nameInfo, tokenize, learnFrom } from '../src/core/classify.js
 import { zipWrite, zipEntries, zipRead, crc32 } from '../src/core/zip.js';
 import { fitToBeats, beatMatch, componentsFiles, sdPlan, sdFileName, projectUsage, autoBuild, emptyPack, budget, sampleSeconds, PROJECT_SIZE, safeName, LAYOUTS } from '../src/core/pack.js';
 
-import { generate, vary, recordEvents, toMidi, noteFor, euclid, STYLES, DEFAULT_KIT } from '../src/core/patterns.js';
+import { generate, vary, recordEvents, toMidi, noteFor, euclid, STYLES, DEFAULT_KIT, kitByCats } from '../src/core/patterns.js';
+import { LAYOUT_BLOCKS, blocksToRoles, roleFor, roleMatches, roleFit, packRoles, blocksOf, relayout, blockEstimate, PICKS, pickOf } from '../src/core/pack.js';
 import { pca, nearYourFavourites, zVectors, nearestIds, measuredChar, inRect, MEASURED_CHARS, kmeansGroups, groupCount } from '../src/core/map.js';
 import { organizePlan, manifestCSV } from '../src/core/organize.js';
 import { songFamily, arrange, timeline, scenePlan, songEvents, writeProject, readProject, roadmap, mixEvents, STRATEGY_IDS, RANGES, timerPattern } from '../src/core/song.js';
@@ -927,6 +928,218 @@ await test('v2.10 · etiquetas sugeridas: nombre, lo medido, frente a tu colecci
   ok(lofi && lofi.srcs.includes('name') && lofi.srcs.includes('sound') && lofi.score > 0.8, 'Lo-fi por el nombre y por el archivo');
   ok(!all.some((x) => x.tag === 'Zorg'), 'la descartada no sale');
   ok(Object.keys(CAT_TAGS).length === 15, 'etiquetas para los 15 tipos');
+});
+
+await test('v2.11 · distribución a tu medida: bloques, subcarpetas, recolocar y estimación', () => {
+  // las de siempre, hechas con bloques, son exactamente las de antes
+  const old = [];
+  const pg = (id, n = 16) => { for (let i = 0; i < n; i++) old.push(id); };
+  pg('kick'); pg('clap'); pg('hat', 8); pg('ohat', 8); pg('ptom'); pg('bass'); pg('synth'); pg('tex'); pg('dloop', 8); pg('mloop', 8);
+  ok(LAYOUTS.instrument.map((r) => r.id).join() === old.join(), 'una página por instrumento, igual');
+  const kit = ['kick', 'kick', 'snare', 'snare', 'hat', 'hat', 'ohat', 'ohat', 'perc', 'perc', 'perc', 'perc', 'mel', 'mel', 'mel', 'mel'];
+  const nov = [...Array(6).fill(kit).flat(), ...Array(16).fill('mel'), ...Array(12).fill('mloop'), ...Array(4).fill('dloop')];
+  ok(LAYOUTS.novation.map((r) => r.id).join() === nov.join(), 'como el pack de fábrica, igual');
+  ok(LAYOUTS.free.every((r) => r.id === 'any'), 'libre');
+  // un papel con las categorías de uno de siempre es ese papel; con subcarpeta, uno propio
+  ok(roleFor(['kick']).id === 'kick' && roleFor(['clap', 'snare']).id === 'clap' && roleFor(['snare', 'clap']).id === 'snare');
+  const pl = roleFor(['dloop'], 'perc'); ok(pl.id === 'c:dloop/perc' && pl.sub === 'perc');
+  ok(roleFor(['ohat']).id === 'c:ohat' && roleFor(null).id === 'any');
+  ok(roleMatches(pl, 'dloop', 'perc') && !roleMatches(pl, 'dloop', 'hat') && !roleMatches(pl, 'perc', 'perc') && roleMatches(roleFor(null), 'kick'));
+  ok(roleFit(pl, 'dloop', 'perc') === 3 && roleFit(roleFor(['dloop']), 'dloop', 'perc') === 2 && roleFit(roleFor(null), 'kick') === 1 && roleFit(roleFor(['kick']), 'hat') === 0);
+  ok(PICKS.every((p) => pickOf(p.cats) === p), 'cada opción del menú se reconoce');
+  ok(pickOf(['clap', 'snare']).id === 'snareclap', 'el orden no importa para el menú');
+  // 8 kicks, 24 loops de percusión, 16 loops de batería y lo demás libre
+  const blocks = [{ cats: ['kick'], n: 8 }, { cats: ['dloop'], sub: 'perc', n: 24 }, { cats: ['dloop'], n: 16 }];
+  const roles = blocksToRoles(blocks);
+  ok(roles.length === 128 && roles[7].id === 'kick' && roles[8].id === 'c:dloop/perc' && roles[31].sub === 'perc' && roles[32].id === 'dloop' && roles[48].id === 'any');
+  ok(blocksToRoles([{ cats: ['kick'], n: 200 }, { cats: ['hat'], n: 8 }]).every((r) => r.id === 'kick'), 'nunca más de 128');
+  const pack = { layout: 'custom', blocks };
+  ok(packRoles(pack)[8].sub === 'perc' && packRoles({ layout: 'novation' }) === LAYOUTS.novation);
+  ok(blocksOf({ layout: 'instrument' }).length === 10 && blocksOf(pack)[1].sub === 'perc', 'bloques para editar');
+  // el constructor: los de percusión a sus slots, los demás loops a los generales
+  const mk = (id, cat, dur, sub = null, rating = 0) => ({ id, sha: id, sub, cls: { cat, cert: 'confirmed' }, rating, analysis: { dur, activeDur: dur, leadMs: 0, bands: { sub: 0, low: Math.random(), lowmid: 0, mid: 0, high: Math.random(), air: 0 }, centroid: 100 + Math.random() * 9000, flatness: Math.random() }, recipe: {} });
+  const P = [];
+  for (let i = 0; i < 12; i++) P.push(mk('k' + i, 'kick', 0.3, null, i % 5));
+  for (let i = 0; i < 30; i++) P.push(mk('p' + i, 'dloop', 1.8, 'perc', 5)); // muy bien valorados: no deben ir a los generales antes de tiempo
+  for (let i = 0; i < 10; i++) P.push(mk('h' + i, 'dloop', 1.8, 'hat'));
+  const { slots } = autoBuild(P, { layout: roles, budget: 228, fill: false });
+  const byId = Object.fromEntries(P.map((s) => [s.id, s]));
+  ok(slots.slice(0, 8).every((id) => byId[id].cls.cat === 'kick'), 'kicks: ' + slots.slice(0, 8));
+  ok(slots.slice(8, 32).every((id) => id && byId[id].sub === 'perc'), 'loops de percusión en sus 24 slots');
+  const gen = slots.slice(32, 48).filter(Boolean).map((id) => byId[id].sub);
+  ok(gen.includes('hat') && gen.filter((x) => x === 'perc').length === 6, 'los generales: los de hats y los 6 de percusión que sobran · ' + gen);
+  ok(slots.slice(48).every((x) => !x), 'sin rellenar los libres (fill: false)');
+  // recolocar: de 16 kicks a 8 kicks + 8 claps; nada se pierde y cada uno va a lo suyo
+  const inst = LAYOUTS.instrument, cur = Array(128).fill(null);
+  for (let i = 0; i < 12; i++) cur[i] = 'k' + i;
+  cur[16] = 'c0'; cur[40] = 'h0';
+  const info = (id) => ({ cat: id[0] === 'k' ? 'kick' : id[0] === 'c' ? 'clap' : 'dloop', sub: id[0] === 'h' ? 'hat' : null });
+  const nr = blocksToRoles([{ cats: ['kick'], n: 8 }, { cats: ['clap'], n: 8 }, { cats: ['dloop'], sub: 'hat', n: 8 }]);
+  const r = relayout(cur, nr, info);
+  const placed = r.slots.filter(Boolean);
+  ok(placed.length === 14 && new Set(placed).size === 14, 'no se pierde ninguno');
+  ok(r.slots.slice(0, 8).every((id, i) => id === 'k' + i), 'los 8 primeros kicks se quedan');
+  ok(r.slots[8] === 'c0' && r.slots[16] === 'h0', 'clap y loop de hats a lo suyo: ' + r.slots.slice(8, 18));
+  ok(r.slots.slice(24, 28).every((id) => id && id[0] === 'k') && r.off === 0, 'los kicks que sobran, a los libres');
+  const full = blocksToRoles([{ cats: ['kick'], n: 8 }, { cats: ['clap'], n: 120 }]);
+  const rf = relayout(cur, full, info);
+  ok(rf.slots.filter(Boolean).length === 14 && rf.off === 5, 'sin slots de lo suyo ni libres, a un hueco (≠): ' + rf.off);
+  ok(r.from[8] === 16 && r.from[0] === 0, 'de dónde viene cada uno (para los nombres)');
+  ok(relayout(cur, inst, info).moved === 1, 'con la misma distribución solo se mueve el que no estaba en lo suyo');
+  // estimación: candidatos, slots que se llenan y segundos
+  const e = blockEstimate(blocks, P, { loopMaxSec: 8 });
+  ok(e.rows[0].cands === 12 && e.rows[0].fill === 8 && Math.abs(e.rows[0].sec - 2.4) < 1e-6, 'kicks');
+  ok(e.rows[1].fill === 24 && e.rows[2].fill === 16 && e.rows[2].cands === 40, 'loops');
+  ok(e.free.n === 80 && e.free.fill === 4, 'los libres con lo que sobra');
+  ok(!e.over && Math.abs(e.total - (2.4 + 40 * 1.8 + 4 * 0.3)) < 1e-6, 'total ' + e.total);
+  ok(blockEstimate([{ cats: ['dloop'], n: 40 }], P, { loopMaxSec: 1 }).rows[0].fill === 0, 'loops más largos que «Loops de hasta» no cuentan');
+  ok(blockEstimate([{ cats: ['dloop'], n: 40 }], P.map((s) => (s.cls.cat === 'dloop' ? { ...s, analysis: { ...s.analysis, dur: 7, activeDur: 7 } } : s))).over, 'avisa si no cabe');
+  // patrones: con otra distribución, el kit busca el primer slot de lo suyo
+  const ks = Array(128).fill(null); ks[3] = 'a'; ks[9] = 'b'; ks[20] = 'c';
+  const kc = { 3: 'hat', 9: 'kick', 20: 'snare' };
+  const kitc = kitByCats(ks, (k) => kc[k]);
+  ok(kitc[0] === 9 && kitc[1] === 20 && kitc[2] === 3 && kitc[3] === null, 'kit por categorías ' + kitc);
+});
+
+await test('v2.12 · medición v6: gate, modulación del nivel, caída de tono, cola grave, agudos metálicos, golpes y fills', async () => {
+  const { levelOnsets } = await import('../src/core/analyze.js');
+  const { ruleTags } = await import('../src/core/tagsuggest.js');
+  const SR = S.SR, A6 = (x) => analyze({ sampleRate: SR, channels: [x], bits: 16 });
+  const rng = (seed) => { let v = seed; return () => { v = (Math.imul(v, 1103515245) + 12345) >>> 0; return (v / 4294967296) * 2 - 1; }; };
+  ok(A6(S.kick()).v === 6, 'versión 6');
+  // gate: ruido que se mantiene 300 ms y se corta; una caja normal se apaga poco a poco
+  const r = rng(7), g = new Float32Array(Math.round(0.5 * SR)); for (let i = 0; i < g.length; i++) { const t = i / SR; g[i] = t < 0.3 ? r() * 0.6 * Math.exp(-t * 3) : 0; }
+  const ag = A6(g), as = A6(S.snare());
+  ok(ag.holdMs >= 250 && ag.gateMs <= 5, 'gate: ' + ag.holdMs + ' / ' + ag.gateMs);
+  ok(!(as.holdMs >= 120 && as.gateMs <= 25), 'la caja no: ' + as.holdMs + ' / ' + as.gateMs);
+  // modulación: bombeo a negras a 128 BPM y trémolo de 6 Hz sobre un pad (con su batido entre voces)
+  const pump = S.pad(SR, 4).map((v, i) => { const ph = ((i / SR) * 128 / 60) % 1; return v * (0.25 + 0.75 * Math.min(1, ph / 0.6)); });
+  const trem = S.pad(SR, 4).map((v, i) => v * (0.6 + 0.4 * Math.sin((2 * Math.PI * 6 * i) / SR)));
+  const ap = A6(pump), at = A6(trem), a0 = A6(S.pad());
+  ok(Math.abs(ap.amRate - 2.13) < 0.1 && ap.amStrength >= 0.3 && ap.amDepthDb >= 6, 'bombeo a negras: ' + JSON.stringify([ap.amRate, ap.amStrength, ap.amDepthDb]));
+  ok(Math.abs(at.amRate - 6) < 0.4 && at.amStrength >= 0.5, 'trémolo de 6 Hz: ' + at.amRate);
+  ok(!(a0.amStrength >= 0.5), 'el pad sin modular, no: ' + a0.amStrength);
+  // caída de tono: un zap de 800 a 100 Hz
+  const z = new Float32Array(Math.round(0.4 * SR)); let ph = 0; for (let i = 0; i < z.length; i++) { const t = i / SR; ph += (2 * Math.PI * (100 + 700 * Math.exp(-t * 8))) / SR; z[i] = 0.7 * Math.sin(ph) * Math.exp(-t * 4) * Math.min(1, (0.4 - t) / 0.05); }
+  ok(A6(z).pitchTrend <= -12, 'el zap cae: ' + A6(z).pitchTrend);
+  // cola grave: un bombo con rumble (ruido grave que sigue) frente al bombo seco
+  const rr = rng(3); let lp1 = 0; const rum = S.kick(SR, 1.2).map((v, i) => { const t = i / SR; lp1 += 0.01 * (rr() - lp1); return v + (t > 0.05 ? 20 * lp1 * Math.exp(-t) : 0); });
+  const rumT = ruleTags({ name: 'k.wav', path: 'k.wav', analysis: A6(rum) }, 'kick').map((x) => x.tag);
+  ok(A6(rum).lowTail >= 0.3 && A6(S.kick(SR, 1.2)).lowTail < 0.1 && rumT.includes('Rumble') && !ruleTags({ name: 'k.wav', path: 'k.wav', analysis: A6(S.kick(SR, 1.2)) }, 'kick').some((x) => x.tag === 'Rumble'), 'rumble: ' + A6(rum).lowTail + ' frente a ' + A6(S.kick()).lowTail);
+  // agudos metálicos (parciales sueltos) frente a ruido
+  const met = new Float32Array(Math.round(0.3 * SR)); for (let i = 0; i < met.length; i++) { const t = i / SR; for (const f of [3150, 4720, 6830, 8970]) met[i] += 0.2 * Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 12); }
+  ok(A6(met).flatHi < A6(S.hat()).flatHi / 4, 'metálico: ' + A6(met).flatHi + ' frente a ' + A6(S.hat()).flatHi);
+  // golpes por nivel: los bombos en los tiempos y los hats en la «y»
+  const lo = A6(S.drumLoop(128, 2)), beat = 60 / 128;
+  ok(lo.lowOnsetTimes.length === 8 && lo.lowOnsetTimes.every((t, i) => Math.abs(t / beat - i) < 0.04), 'bombos: ' + lo.lowOnsetTimes);
+  ok(lo.highOnsetTimes.length === 16 && lo.highOnsetTimes.every((t, i) => Math.abs(t / beat - i / 2) < 0.04), 'bombos y hats arriba: ' + lo.highOnsetTimes.length);
+  // una nota grave larga (periodo más largo que el marco) no son golpes
+  ok(levelOnsets(S.sine(45, 2), SR).length === 1, 'una nota grave es un golpe: ' + levelOnsets(S.sine(45, 2), SR));
+  ok(lo.segSim.length === 4 && lo.segSim.every((x) => x >= 0.95), 'loop que se repite: ' + lo.segSim);
+});
+
+await test('v2.12 · etiquetas que describen el sonido, contrarias, sinónimas y lo que llevaría todo el tipo', async () => {
+  const { ruleTags, suggestTags, mergeSuggestions, tidySuggestions, commonTags, collectionNorms, gridOf, swingOf, SUGGESTABLE, CAT_TAGS } = await import('../src/core/tagsuggest.js');
+  const SR = S.SR, A6 = (x) => analyze({ sampleRate: SR, channels: [x], bits: 16 });
+  const R = (x, cat, name = 's.wav') => ruleTags({ name, path: name, analysis: A6(x) }, cat).map((r) => r.tag);
+  const put = (x, src, t, gain = 1) => { const o = Math.round(t * SR); for (let i = 0; i < src.length && o + i < x.length; i++) x[o + i] += src[i] * gain; };
+  const beat = 60 / 128, buf = (beats) => new Float32Array(Math.round(beats * beat * SR));
+  // loop de bombo a negras y hats en la «y»: a negras, 2 compases y sin swing (antes, ataques sueltos daban «Con swing»)
+  const full = R(S.drumLoop(128, 2), 'dloop');
+  ok(full.includes('A negras') && full.includes('2 compases') && !full.includes('Con swing') && !full.includes('A contratiempo'), 'loop a negras: ' + full);
+  // solo hats en la «y»: a contratiempo
+  const oh = buf(8), h = S.hat(SR, 0.08); for (let b = 0; b < 8; b++) put(oh, h, (b + 0.5) * beat);
+  ok(R(oh, 'dloop').includes('A contratiempo'), 'hats a contratiempo: ' + R(oh, 'dloop'));
+  // bajo en la «y»: a contratiempo por los graves
+  const ob = buf(8), bn = S.saw(55, beat * 0.4); for (let b = 0; b < 8; b++) put(ob, bn, (b + 0.5) * beat);
+  const obt = R(ob, 'mloop'); ok(obt.includes('A contratiempo') && !obt.includes('Con swing') && !obt.includes('Denso'), 'bajo a contratiempo: ' + obt);
+  // tresillos: no es swing
+  const tr = new Float32Array(Math.round(16 * 0.5 * SR)), th = S.hat(SR, 0.05); for (let b = 0; b < 8; b++) for (const q of [0, 1 / 3, 2 / 3]) put(tr, th, (b + q) * 0.5);
+  const trt = R(tr, 'dloop'); ok(trt.includes('Tresillos') && !trt.includes('Con swing'), 'tresillos: ' + trt);
+  // un fill en el último compás de 4
+  const fl = buf(16), k = S.kick(SR, 0.4), sn = S.snare(SR, 0.25), hh = S.hat(SR, 0.06);
+  for (let b = 0; b < 16; b++) { if (b < 12 || b % 4 < 2) { put(fl, k, b * beat); put(fl, hh, (b + 0.5) * beat, 0.6); } else for (let q = 0; q < 4; q++) put(fl, sn, (b + q / 4) * beat, 0.5); }
+  const flt = R(fl, 'dloop'); ok(flt.includes('Con fill') && flt.includes('4 compases') && !R(S.drumLoop(128, 4), 'dloop').includes('Con fill'), 'con fill: ' + flt);
+  // envolvente y tono
+  const r = ((v) => () => { v = (Math.imul(v, 1103515245) + 12345) >>> 0; return (v / 4294967296) * 2 - 1; })(7), g = new Float32Array(Math.round(0.5 * SR)); for (let i = 0; i < g.length; i++) { const t = i / SR; g[i] = t < 0.3 ? r() * 0.6 * Math.exp(-t * 3) : 0; }
+  ok(R(g, 'snare').includes('Gated') && !R(S.snare(), 'snare').includes('Gated'), 'gated');
+  const pump = S.pad(SR, 4).map((v, i) => { const ph = ((i / SR) * 128 / 60) % 1; return v * (0.25 + 0.75 * Math.min(1, ph / 0.6)); });
+  ok(R(pump, 'atmos').includes('Sidechain') && !R(S.pad(), 'atmos').includes('Sidechain'), 'bombeo: Sidechain');
+  ok(R(S.pad(SR, 4).map((v, i) => v * (0.6 + 0.4 * Math.sin((2 * Math.PI * 6 * i) / SR))), 'synth').includes('Trémolo'), 'trémolo');
+  ok(R(S.pad(), 'atmos').includes('Sostenido') || R(S.pad(), 'synth').includes('Sostenido'), 'sostenido');
+  const z = new Float32Array(Math.round(0.4 * SR)); let ph = 0; for (let i = 0; i < z.length; i++) { const t = i / SR; ph += (2 * Math.PI * (100 + 700 * Math.exp(-t * 8))) / SR; z[i] = 0.7 * Math.sin(ph) * Math.exp(-t * 4) * Math.min(1, (0.4 - t) / 0.05); }
+  const zt = ruleTags({ name: 'z.wav', path: 'z.wav', analysis: A6(z) }, 'perc').find((x) => x.tag === 'Caída de tono');
+  ok(zt && zt.why === 'el tono cae {s} semitonos' && zt.wp.s >= 12, 'caída de tono con su porqué: ' + JSON.stringify(zt));
+  // la rejilla: tiempos, «y», semicorcheas y tresillos
+  const gq = gridOf([0, 0.25, 0.5, 0.75], 120); ok(gq.on === 0.5 && gq.and === 0.5 && gq.cover === 1, 'rejilla ' + JSON.stringify(gq));
+  ok(swingOf({ loopBpm: 120, onsetTimes: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 0.33] }) === null, 'cuatro ataques sueltos no son swing');
+  // frente a tu colección: cálido, aireado, metálico, sucio y limpio en los extremos de su tipo
+  const band = (o) => ({ sub: 0.02, low: 0.08, lowmid: 0.2, mid: 0.3, high: 0.25, air: 0.15, ...o });
+  const A = (o = {}) => ({ centroid: 3000, attackMs: 2, t40: 300, activeDur: 0.5, sustainDb: -30, flatness: 0.1, crestDb: 12, flatHi: 0.4, ...o, bands: band(o.bands) });
+  const rows = (cat, f) => Array.from({ length: 20 }, (_, i) => ({ cat, a: f(i) }));
+  const syn = rows('synth', (i) => A({ bands: { lowmid: 0.1 + i * 0.015, high: 0.3 - i * 0.01 }, flatness: 0.02 + i * 0.01, crestDb: 20 - i * 0.5 }));
+  const hats = rows('hat', (i) => A({ bands: { air: 0.05 + i * 0.01, high: 0.5 }, flatHi: 0.05 + i * 0.03 }));
+  const N = collectionNorms([...syn, ...hats]);
+  const rel = (a, cat) => ruleTags({ name: 'x.wav', path: 'x.wav', analysis: a }, cat, N).filter((x) => x.src === 'coll').map((x) => x.tag);
+  ok(rel(syn[19].a, 'synth').includes('Cálido') && !rel(syn[10].a, 'synth').includes('Cálido'), 'cálido: ' + rel(syn[19].a, 'synth'));
+  ok(rel(syn[19].a, 'synth').includes('Sucio') && rel(syn[0].a, 'synth').includes('Limpio'), 'sucio y limpio: ' + rel(syn[0].a, 'synth'));
+  ok(rel(hats[19].a, 'hat').includes('Aireado') && rel(hats[0].a, 'hat').includes('Metálico') && !rel(hats[19].a, 'hat').includes('Metálico'), 'aireado y metálico: ' + rel(hats[0].a, 'hat'));
+  const sc = ruleTags({ name: 'x.wav', path: 'x.wav', analysis: hats[19].a }, 'hat', N).find((x) => x.tag === 'Aireado');
+  ok(sc.score > 0.7 && ruleTags({ name: 'x.wav', path: 'x.wav', analysis: hats[17].a }, 'hat', N).find((x) => x.tag === 'Aireado').score < sc.score, 'cuanto más extremo, más segura');
+  // contrarias: nunca Oscuro y Brillante; el nombre gana a lo medido; si ya tiene una, no se propone la otra
+  const L = (xs) => xs.map(([tag, src, score]) => ({ tag, src, srcs: [src], score }));
+  const t1 = tidySuggestions(L([['Brillante', 'coll', 0.75], ['Oscuro', 'name', 0.7]])).map((x) => x.tag);
+  ok(t1.length === 1 && t1[0] === 'Oscuro', 'el nombre gana: ' + t1);
+  ok(tidySuggestions(L([['Brillante', 'coll', 0.75], ['Oscuro', 'sound', 0.7]])).map((x) => x.tag).join() === 'Brillante', 'si no, la más segura');
+  ok(!tidySuggestions(L([['Brillante', 'coll', 0.75]]), { have: ['Oscuro'] }).length, 'ya es Oscuro: no se propone Brillante');
+  ok(tidySuggestions(L([['Seco', 'coll', 0.74], ['Corto', 'coll', 0.7]])).map((x) => x.tag).join() === 'Seco', 'sinónimas: una');
+  ok(tidySuggestions(L([['Corto', 'coll', 0.7]]), { have: ['Seco'] }).length === 0, 'ni la sinónima de una que ya tiene');
+  ok(tidySuggestions(L([['2 compases', 'sound', 0.8], ['4 compases', 'sound', 0.6]])).length === 1, 'un solo número de compases');
+  // lo que lo medido pondría a casi todos los de un tipo no se propone; del nombre, sí
+  const kicks = Array.from({ length: 10 }, (_, i) => ({ cat: 'kick', list: [{ tag: 'Sub', src: 'sound' }, ...(i < 3 ? [{ tag: 'Click', src: 'sound' }] : [])] }));
+  const cm = commonTags(kicks); ok(cm.kick.has('Sub') && !cm.kick.has('Click'), 'común: ' + [...cm.kick]);
+  ok(!commonTags(kicks.slice(0, 5)).kick, 'con pocos no se mira');
+  const m1 = mergeSuggestions([L([['Sub', 'sound', 0.7], ['Click', 'sound', 0.65]])], { common: cm.kick }).map((x) => x.tag);
+  ok(!m1.includes('Sub') && m1.includes('Click'), 'Sub no se propone si lo tienen todos: ' + m1);
+  ok(mergeSuggestions([L([['Sub', 'name', 0.8]])], { common: cm.kick }).length === 1, 'del nombre, sí');
+  ok(suggestTags({ name: 'Kick Sub.wav', path: 'Kick Sub.wav' }, { cat: 'kick', common: cm.kick }).some((x) => x.tag === 'Sub'), 'suggestTags con lo común');
+  // vocabulario: lo que la herramienta puede poner sola
+  ok(['Oscuro', 'Rumble', '2 compases', 'Reverb', 'Con swing', '909'].every((x) => SUGGESTABLE.has(x)) && !SUGGESTABLE.has('Zorg') && !SUGGESTABLE.has('Intros'), 'vocabulario');
+  ok(CAT_TAGS.kick.slice(0, 5).join() === 'Con pegada,Sub,Click,Corto,Largo', 'las cinco primeras de cada tipo no cambian');
+});
+
+await test('v2.13 · las slices de cada pad: solo en ese pad, en el tiempo del pack y en lo que suena', async () => {
+  const { cutOf, setCut, slotRecipe, slotSample, defaultEnd, moveCuts, validCut } = await import('../src/core/pack.js');
+  const SR = S.SR, x = S.drumLoop(120, 2), dur = x.length / SR; // 2 compases a 120 = 4 s
+  const s = { id: 'L', name: 'L.wav', analysis: { dur, activeDur: dur, leadMs: 0 }, recipe: { autoTrim: false } };
+  const p = emptyPack('P'); p.slots[5] = 'L'; p.slots[6] = 'L'; p.slots[7] = 'K';
+  // sin slices: el sample entero en los dos pads
+  ok(!cutOf(p, 5) && Math.abs(budget(p, { L: s, K: { ...s, id: 'K' } }).per[5] - dur) < 1e-9, 'sin slices, entero');
+  setCut(p, 5, { id: 'L', n: 8, sel: [2], end: 'fade' }); setCut(p, 6, { id: 'L', n: 4, sel: [0, 1] });
+  ok(cutOf(p, 5).sel.join() === '2' && cutOf(p, 6).end === 'loop' && p.cuts.length === 128, 'cada pad con las suyas');
+  // otro sample en ese pad: las slices no se le aplican
+  setCut(p, 7, { id: 'L', n: 2, sel: [0] }); ok(!cutOf(p, 7), 'las slices son de su sample');
+  // todas en orden = entero; inválidas, fuera
+  setCut(p, 8, { id: 'L', n: 4, sel: [0, 1, 2, 3] }); ok(!p.cuts[8] && !validCut({ id: 'L', n: 4, sel: [5] }), 'todas en orden: entero');
+  const b = budget(p, { L: s, K: { ...s, id: 'K' } });
+  ok(Math.abs(b.per[5] - dur / 8) < 1e-9 && Math.abs(b.per[6] - dur / 2) < 1e-9 && Math.abs(b.total - (dur / 8 + dur / 2 + dur)) < 1e-9, 'el tiempo del pack cuenta las slices: ' + b.per.slice(5, 8).map((v) => v.toFixed(2)));
+  // la receta del pad: las slices del pad en lugar de lo acortado en la biblioteca
+  const own = { ...s, recipe: { autoTrim: false, keep: { n: 2, sel: [0] } } };
+  ok(slotRecipe(own.recipe, cutOf(p, 5)).keep.sel.join() === '2' && slotRecipe(own.recipe, null) === own.recipe && slotSample(own, null) === own, 'receta del pad');
+  // lo que suena: la slice 3 de 8, golpe (fundidos) o para repetir (fundido cruzado al volver)
+  const dec = { sampleRate: SR, channels: [x] }, rec = { autoTrim: false, normalize: 'none' };
+  const hit = render(dec, slotRecipe(rec, { n: 8, sel: [2], end: 'fade' })), lp = render(dec, slotRecipe(rec, { n: 8, sel: [2], end: 'loop' }));
+  ok(Math.abs(hit.data.length - Math.round((dur / 8) * 48000)) <= 2 && hit.data.length === lp.data.length, 'dura 1/8: ' + hit.data.length);
+  const whole = render(dec, rec).data, a0 = Math.round((2 * whole.length) / 8);
+  ok(Math.abs(hit.data[0]) < 1e-6 && Math.abs(hit.data[hit.data.length - 1]) < 1e-3, 'golpe: entra y sale con fundido');
+  ok(Math.abs(lp.data[200] - whole[a0 + 200]) < 1e-4 && Math.abs(hit.data[200] - whole[a0 + 200]) < 1e-4, 'fuera de los fundidos, la misma muestra que el loop entero');
+  ok(hit.report.kept.end === 'fade' && lp.report.kept.end === 'loop', 'el informe dice cómo acaba');
+  // golpe o para repetir, si no lo eliges
+  ok(defaultEnd(true, 8, [2]) === 'fade' && defaultEnd(true, 4, [0]) === 'loop' && defaultEnd(false, 2, [0]) === 'fade', 'final por defecto');
+  // las slices viajan con su pad
+  const q = emptyPack('Q'); q.slots[0] = 'L'; q.slots[1] = 'L'; setCut(q, 0, { id: 'L', n: 8, sel: [1] }); setCut(q, 1, { id: 'L', n: 8, sel: [4] });
+  const from = Array(128).fill(null); from[10] = 1; from[11] = 0; q.slots = Array(128).fill(null); q.slots[10] = 'L'; q.slots[11] = 'L'; moveCuts(q, from);
+  ok(cutOf(q, 10).sel[0] === 4 && cutOf(q, 11).sel[0] === 1 && !q.cuts[0], 'moveCuts');
 });
 
 console.log(results.join('\n'));

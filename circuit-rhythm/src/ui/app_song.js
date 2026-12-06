@@ -143,7 +143,7 @@ async function slotBuffers(ctx, slots) {
     if (sl == null || out.has(sl)) continue;
     const id = S.pack?.slots[sl]; const sm = id && S.byId[id];
     if (!sm) continue;
-    try { const r = await renderedOf(sm); const b = ctx.createBuffer(1, r.data.length, 48000); b.copyToChannel(r.data, 0); out.set(sl, b); } catch {}
+    try { const r = await slotRenderedOf(S.pack, sl); const b = ctx.createBuffer(1, r.data.length, 48000); b.copyToChannel(r.data, 0); out.set(sl, b); } catch {}
   }
   return out;
 }
@@ -214,7 +214,7 @@ async function renderSongAudio(withStems) {
     const data = new Map();
     for (const sl of allSlotsOf(evAll, kit)) {
       const id = S.pack?.slots[sl]; const sm = id && S.byId[id];
-      if (sm) try { data.set(sl, (await renderedOf(sm)).data); } catch {}
+      if (sm) try { data.set(sl, (await slotRenderedOf(S.pack, sl)).data); } catch {}
     }
     if (!data.size) { toast(t('El kit no tiene samples: elige uno por pista en 05 Patrones o crea un pack.'), 'warn'); return null; }
     const one = async (onlyTrack) => { await yieldUI(); return mixEvents(evAll, (sl) => data.get(sl), { kit, midi, root: s.fam.root, stepSec, swing: S.pat?.swing || 50, len, onlyTrack }); };

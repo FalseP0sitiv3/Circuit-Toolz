@@ -208,6 +208,7 @@ const FX_WORDS = {
   Oscuro: ['dark', 'deep', 'oscuro'], Brillante: ['bright', 'shiny'], Seco: ['dry'], Sucio: ['dirty', 'grit', 'gritty', 'raw'],
   'Analógico': ['analog', 'analogue', 'modular', 'moog', 'tr808', 'tr909'], 'Metálico': ['metal', 'metallic'], Industrial: ['industrial', 'factory', 'machine'],
 };
+export const DETECT_TAGS = Object.keys(FX_WORDS); // v2.12: las que puede poner la detección
 const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'ohat', 'tom', 'perc']);
 const TAIL_LONG = { kick: 800, snare: 600, clap: 550, hat: 350, ohat: 1400, tom: 900, perc: 600 };
 // [{ tag, src: 'name'|'sound', why }]

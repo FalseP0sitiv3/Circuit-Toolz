@@ -23,6 +23,8 @@ function mapCrit(p, crit) {
   if (k === 'tag') return (p.meta.tags || []).includes(v);
   if (k === 'fx') return (p.meta.tags || []).includes(v) || lib.fxOf(p).some((x) => x.t === v);
   if (k === 'fav') return !!p.meta.fav || (p.meta.rating || 0) >= 4;
+  if (k === 'favonly') return !!p.meta.fav; // v3.18
+  if (k === 'stars') return starsOk(p.meta.rating, v);
   return true;
 }
 let _mhl = { key: '', set: null };
@@ -49,7 +51,7 @@ function mapHLSelect() {
   return html`<select id="mapHL" class="sel" aria-label="Resaltar en el mapa"><option value="">Nada</option>
     ${chars.length ? html`<optgroup label="Carácter (ajustes y nombre)">${chars.map(([c, n]) => o('char:' + c, `${c} (${n})`))}</optgroup>` : ''}
     <optgroup label="Categoría">${cats.map(([c, n]) => o('cat:' + c, `${c === 'none' ? 'Sin categoría' : CAT_LABEL[c] || c} (${n})`))}</optgroup>
-    <optgroup label="Valoración">${o('fav:1', 'Favoritos y 4–5 estrellas')}</optgroup>
+    <optgroup label="Valoración">${o('fav:1', 'Favoritos y 4–5 estrellas')}${o('favonly:1', '★ Favoritos')}${STAR_OPTS().map(([v, l]) => o('stars:' + v, l))}</optgroup>
     ${tags.length ? html`<optgroup label="Tus etiquetas">${tags.map(([x, n]) => o('tag:' + x, `${x} (${n})`))}</optgroup>` : ''}
     ${fx.length ? html`<optgroup label="Efectos detectados">${fx.map(([x, n]) => o('fx:' + x, `${x} (${n})`))}</optgroup>` : ''}
   </select>`;

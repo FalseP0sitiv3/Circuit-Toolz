@@ -85,9 +85,10 @@ async function placeAll(list = S.samples, { quiet = false } = {}) {
 // Se llama desde decide() antes de cambiar la categoría. Con la opción activada (por defecto), las etiquetas
 // detectadas pasan a ser tuyas y la subcarpeta se lleva a la nueva categoría si allí hay una con el mismo nombre.
 function keepOnDecide(s, oldCat, newCat) {
+  // v2.12: solo las más seguras (como Alt+0) y marcadas como automáticas; antes pasaban todas las sugeridas
   if (S.set.keepDet !== false) {
-    const det = propsOf(s).tags.map((x) => x.tag);
-    if (det.length) s.user.tags = [...new Set([...tagsOf(s), ...det])];
+    const det = sugTop(s).map((x) => x.tag);
+    if (det.length) addTagsTo(s, det, { auto: true });
   }
   const sub = s.user.sub;
   if (sub && oldCat !== newCat && !taxonomy(S.set.tax, newCat).some((x) => x.id === sub)) {

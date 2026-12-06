@@ -85,8 +85,9 @@ function purgeAsk(ids) {
 
 // ---------- atajos ----------
 const KEYS_HELP = () => [
-  [t('Siempre'), [['Ctrl K', t('paleta: ir a, hacer o buscar un sample')], ['.', t('abrir o cerrar «Sample actual»')], ['/', t('buscar')], ['Ctrl Z', t('deshacer la última eliminación (en Packs, el último cambio del pack)')], ['?', t('esta ayuda')]]],
+  [t('Siempre'), [['Ctrl K', t('paleta: ir a, hacer o buscar un sample')], ['.', t('abrir o cerrar «Sample actual»')], ['/', t('buscar')], ['Ctrl Z', t('deshacer el último cambio: eliminar, etiquetas, valoración o categoría en bloque (en Packs, el último cambio del pack)')], ['?', t('esta ayuda')]]],
   [t('Escucha y biblioteca'), [[t('Espacio'), t('escuchar')], ['Alt 0', t('añadir las etiquetas sugeridas más seguras')], ['Alt V', t('pegar las etiquetas del portapapeles')], ['Alt ' + t('Mayús') + ' V', t('copiar las etiquetas del sample')], ['← → ↑ ↓', t('anterior / siguiente')], ['K S C H O Y T E', t('baterías (en un loop: Drum loop › ese instrumento)')], ['B L P X V', t('bajo, synth, atmos, FX y voz')], ['D M', t('loops de batería o melódicos de varios instrumentos')], ['W', t('loop / one-shot: la carpeta cambia con el tipo')], [t('Intro'), t('aceptar la propuesta')], ['G', t('subcarpeta propuesta')], ['1–5 · 0', t('valorar / quitar valoración')], ['F', t('favorito')], [t('Supr'), t('eliminar (a la papelera) y pasar al siguiente')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado» sin eliminar')], ['Alt 1–9', t('poner o quitar una etiqueta rápida')], ['R', t('original / como en la Rhythm')], ['Tab', 'A/B'], [t('Mayús') + ' 1–8', t('barrer una macro')]]],
+  [t('Varios a la vez (biblioteca)'), [[t('Ctrl+clic'), t('añadir o quitar uno')], [t('Mayús+clic'), t('un tramo')], ['Ctrl A', t('todos los de la lista')], ['Esc', t('quitar la selección')], [t('Intro'), t('aceptar las propuestas')], ['1–5 · 0', t('valorar a todos / quitar')], ['F', t('favoritos')], ['Alt 0', t('etiquetas sugeridas en bloque')], [t('Supr'), t('a la papelera (si son más de 50, pregunta)')], [t('Mayús') + ' ' + t('Supr'), t('marcar «Descartado»')]]],
   [t('Packs'), [['← → ↑ ↓', t('moverse por los slots')], [t('Espacio'), t('escuchar')], [t('Supr'), t('vaciar el slot')], ['Ctrl Z', t('deshacer')]]],
   [t('Canciones'), [[t('Espacio'), t('escuchar / parar')], ['N', t('otra canción')], ['P', t('otros patrones')], ['E', t('otra estructura')], ['1–5', t('estrategia')]]],
 ];
@@ -118,7 +119,7 @@ document.addEventListener('keydown', (ev) => {
   if (document.getElementById('modal').classList.contains('on') || document.getElementById('cpal')?.classList.contains('on')) return;
   if (ev.key === '?') { ev.preventDefault(); ev.stopPropagation(); showKeys(); return; }
   const lib = S.view === 'library' && (S.libMode || 'list') === 'list', lis = S.view === 'listen';
-  if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && S.view !== 'packs') { ev.preventDefault(); ev.stopPropagation(); undoTrash(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && S.view !== 'packs') { ev.preventDefault(); ev.stopPropagation(); undoLast(); return; }
   if (!lib && !lis) return;
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && !ev.ctrlKey && !ev.metaKey) {
     ev.preventDefault(); ev.stopPropagation();

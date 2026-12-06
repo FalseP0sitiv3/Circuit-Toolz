@@ -1163,3 +1163,20 @@ button.stat.w strong{color:var(--warn)}
 .lfoot .lacts2 .sel{height:27px;font-size:12px;flex:1 1 130px;max-width:none}
 .bslist{max-height:420px;overflow:auto}
 .bslist .tq{cursor:default}
+/* v3.18 · valoración: filtro, estrellas en la lista y en el pie de una selección */
+.lfilters .chipsel{height:25px;border-radius:13px;font:600 13px var(--fc);letter-spacing:.04em;text-transform:uppercase;padding:0 8px;max-width:150px;color:var(--dim)}
+.lfilters .chipsel.on{background:var(--o);border-color:var(--o);color:#160c06}
+.lfilters .chipsel option,.lfilters .chipsel optgroup{text-transform:none;font:13px var(--fs);color:var(--tx);background:var(--panel)}
+.row .rstars{font-size:10px;letter-spacing:1px;color:var(--o);line-height:1}
+.lfoot .lrate{gap:4px;align-items:center}
+.bstars{display:inline-flex}
+.bstars button{border:0;background:none;padding:0 2px;font-size:17px;line-height:1;color:var(--line2);cursor:pointer}
+.bstars button.on{color:var(--o)}
+.bstars:hover button{color:var(--o)}
+.bstars button:hover~button{color:var(--line2)}
+.favb{height:25px;width:28px;display:inline-grid;place-items:center;border:1px solid var(--line2);border-radius:4px;background:none;color:var(--mute);cursor:pointer;margin-left:6px}
+.favb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.favb.on{color:var(--m);border-color:var(--m)}
+.favb.on svg{fill:currentColor}
+.favb:hover{color:var(--tx)}
+.lfoot .lacts2 .sel{flex:1 1 100px}

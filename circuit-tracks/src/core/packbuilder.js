@@ -1,4 +1,5 @@
 // Constructor automático de Packs de 128 patches.
+import { starsOk } from './library.js';
 // Circuit Tracks muestra los patches en Patch View como 4 páginas de 32 (rejilla 8×4):
 // cada página se dedica a un grupo de categorías para encontrar los sonidos tocando.
 export const DEFAULT_LAYOUT = [
@@ -9,14 +10,16 @@ export const DEFAULT_LAYOUT = [
 ];
 const RANK = { manual: 5, corroborated: 4, textual: 3, technical: 2, ambiguous: 0, none: 0 };
 
-// candidates: patches; lib: Library. opts: { layout, allowProposals, minCertainty, excludeDiscarded, onePerFamily, fillGaps }
+// candidates: patches; lib: Library. opts: { layout, allowProposals, minCertainty, excludeDiscarded, onePerFamily, fillGaps, stars, favAlways }
+// v3.18: `stars` ('5', '4+'…, como el filtro de la Biblioteca) deja fuera lo que no llega; con `favAlways`, los favoritos entran igual.
 export function buildPack(candidates, lib, opts = {}) {
-  const o = { layout: DEFAULT_LAYOUT, allowProposals: true, minCertainty: 'textual', excludeDiscarded: true, onePerFamily: true, fillGaps: false, ...opts };
-  const excluded = { discarded: 0, family: 0, uncategorized: 0, lowCertainty: 0, overflow: 0 };
+  const o = { layout: DEFAULT_LAYOUT, allowProposals: true, minCertainty: 'textual', excludeDiscarded: true, onePerFamily: true, fillGaps: false, stars: '', favAlways: true, ...opts };
+  const excluded = { discarded: 0, family: 0, uncategorized: 0, lowCertainty: 0, overflow: 0, rating: 0 };
   const score = (p) => (p.meta.fav ? 100 : 0) + (p.meta.rating || 0) * 10 + (['listened', 'keep'].includes(p.meta.review) ? 6 : 0) + (p.acoustic ? 2 : 0) + (p.kind === 'variant' ? 1 : 0);
   // 1) Filtrado y un representante por familia (el mejor valorado).
   let list = candidates.filter((p) => {
     if (o.excludeDiscarded && p.meta.review === 'discard') { excluded.discarded++; return false; }
+    if (o.stars && !starsOk(p.meta.rating, o.stars) && !(o.favAlways && p.meta.fav)) { excluded.rating++; return false; }
     const st = lib.changeState ? lib.changeState(p) : 'original';
     if (st === 'superseded' || st === 'draft') { excluded.changes = (excluded.changes || 0) + 1; return false; } // va la variante aceptada, no el original ni los borradores
     return true;

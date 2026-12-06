@@ -1,6 +1,6 @@
 // ui/app_ext.js — versión 1.1: mapa, patrones y kit, controles de pista, cifras, revisión, calibración,
 // A/B, barridos de macro, Ordenar en disco, lectura de la tarjeta SD y ajuste de loops al compás.
-import { generate, vary, recordEvents, toMidi, noteFor, STYLES, SCALES, DEFAULT_KIT, LANE_ROLES } from '../core/patterns.js';
+import { generate, vary, recordEvents, toMidi, noteFor, STYLES, SCALES, DEFAULT_KIT, LANE_ROLES, kitByCats } from '../core/patterns.js';
 import { pca, nearYourFavourites } from '../core/map.js';
 import { organizePlan, manifestCSV } from '../core/organize.js';
 import { cutOriginal, slicesOriginal, slicesRhythm, originalFormat, encodeOriginal, encodeRhythm } from '../core/slices.js';
@@ -167,7 +167,9 @@ function mapHit(ev) {
 // ---------- patrones y kit ----------
 function packKit() {
   if (!S.pack) return DEFAULT_KIT.map(() => null);
-  if (!S.pack.kit) S.pack.kit = DEFAULT_KIT.map((sl) => (S.pack.slots[sl] ? sl : (() => { // si el slot por defecto está vacío, el primero ocupado de esa página
+  // v2.11: con otra distribución que «una página por instrumento», el primer slot que tiene lo de cada pista
+  const byCat = !S.pack.kit && S.pack.layout !== 'instrument' ? kitByCats(S.pack.slots, (k) => (S.byId[S.pack.slots[k]] ? clsOf(S.byId[S.pack.slots[k]]).cat : null)) : null;
+  if (!S.pack.kit) S.pack.kit = DEFAULT_KIT.map((sl, lane) => (byCat && byCat[lane] != null ? byCat[lane] : S.pack.slots[sl] ? sl : (() => { // si el slot por defecto está vacío, el primero ocupado de esa página
     const pg = Math.floor(sl / 16) * 16; for (let i = pg; i < pg + 16; i++) if (S.pack.slots[i]) return i; return null; })()));
   return S.pack.kit;
 }
@@ -242,7 +244,8 @@ async function patBuffers() {
   for (let t2 = 0; t2 < 8; t2++) {
     const id = kit[t2] != null && S.pack ? S.pack.slots[kit[t2]] : null;
     if (!id || !S.byId[id]) { out.push(null); continue; }
-    try { const r = await renderedOf(S.byId[id]); const b = ctx.createBuffer(1, r.data.length, 48000); b.copyToChannel(r.data, 0); out.push(b); } catch { out.push(null); }
+    // v2.13: con las slices del pad
+    try { const r = await slotRenderedOf(S.pack, kit[t2]); const b = ctx.createBuffer(1, r.data.length, 48000); b.copyToChannel(r.data, 0); out.push(b); } catch { out.push(null); }
   }
   return out;
 }

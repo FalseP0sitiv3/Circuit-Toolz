@@ -7,7 +7,7 @@ import { relation, diffParams, groupDiff, nearest, similarity } from '../core/co
 import { PROFILES, profileFit, reorderToProfile, fillEmptyFromProfile, rebuildFromProfile, swapKnobs, setSlot, macroGroupLabel } from '../core/macros.js';
 import { writeZip } from '../core/zip.js';
 import { positionsOf, withPositions, diffKnobs, addTake, describeMove, filled } from '../core/livemacros.js';
-import { Library, IDBStore, MemoryStore, REVIEW, APP_VERSION } from '../core/library.js';
+import { Library, IDBStore, MemoryStore, REVIEW, APP_VERSION, starsOk } from '../core/library.js';
 import { CircuitSession, PHRASES, phraseFor, findCircuitPorts } from '../core/midi.js';
 import { analyzeRecording, MT } from '../core/acoustic.js';
 import { compatibility, COMPAT_LABEL, auditChecks, mood, MOOD_SOURCE, libraryAnalysis } from '../core/analysis.js';
@@ -53,7 +53,7 @@ const MAP_COLORS = { bass: '#c9a27a', lead: '#9fb7d9', pad: '#a7c9a0', keys: '#c
 
 // ---------- estado ----------
 let lib; let storeKind = 'indexeddb';
-const blankQ = () => ({ compat: '', macroIssues: false, text: '', category: '', review: '', source: '', fav: false, certainty: '', kind: '', collection: '', contradictions: false, integrity: false, inactiveMacros: false, includeProposals: true, features: [], measured: undefined, uncategorized: false, words: [], tags: [] });
+const blankQ = () => ({ compat: '', macroIssues: false, text: '', category: '', review: '', source: '', fav: false, stars: '', certainty: '', kind: '', collection: '', contradictions: false, integrity: false, inactiveMacros: false, includeProposals: true, features: [], measured: undefined, uncategorized: false, words: [], tags: [] });
 const S = {
   view: 'library', sel: null, multi: new Set(), q: blankQ(), sort: { by: 'name', dir: 1 }, tab: 'synth', envTab: 0, lfoTab: 0, knob: 0, profile: 'techno',
   cmpB: '', bank: null, page: 0, slotSel: -1, bankPick: '', rows: [], rowsKey: '', editParams: false, version: 0, families: true, openFam: new Set(),
@@ -69,7 +69,7 @@ const LT = '<'; // la tecla «<» (se escribe aparte para que la traducción no 
 const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
   ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'revisado: acepta la carpeta propuesta (o la tuya) y pasa al siguiente'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
-  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Ctrl A', 'seleccionar todos los de la lista'], ['Ctrl clic', 'seleccionar varios'], ['Mayús clic', 'seleccionar un tramo'], ['Esc', 'quitar la selección'], ['Alt 0', 'con una selección: sus etiquetas sugeridas, para marcar y aplicar'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
+  ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Ctrl A', 'seleccionar todos los de la lista'], ['Ctrl clic', 'seleccionar varios'], ['Mayús clic', 'seleccionar un tramo'], ['Esc', 'quitar la selección'], ['Alt 0', 'con una selección: sus etiquetas sugeridas, para marcar y aplicar'], ['1–5', 'valorar (con una selección, a todos)'], ['0', 'quitar la valoración'], ['F', 'favorito (con una selección, a todos)'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
 function showKeys() {
@@ -300,11 +300,11 @@ function kpis() {
 }
 function renderListPane() {
   const q = S.q, rows = computeRows(), n = rows.filter((r) => !r.header).length, selCount = S.multi.size;
-  const filtersOn = q.words?.length || q.tags?.length || q.collection || q.features?.length || q.uncategorized || q.ids || q.compat || q.macroIssues || q.category || q.review || q.fav || q.contradictions;
+  const filtersOn = q.words?.length || q.tags?.length || q.collection || q.features?.length || q.uncategorized || q.ids || q.compat || q.macroIssues || q.category || q.review || q.fav || q.stars || q.contradictions;
   return html`<section class="pane list"><div class="pane-h" style="flex-direction:column;align-items:stretch;gap:8px">
       <div class="row2"><select class="sel" data-q="category" aria-label="Tipo"><option value="">Todos los tipos</option>${CATEGORIES.filter((c) => c.id !== 'other').map((c) => html`<option value="${c.id}" ${q.category === c.id ? 'selected' : ''}>${c.label}</option>`)}</select>${q.category ? html`<select class="sel" data-q="subtype" aria-label="Subcarpeta"><option value="">Todas las subcarpetas</option>${lib.tax[q.category].map((x) => html`<option value="${x.id}" ${q.subtype === x.id ? 'selected' : ''}>${x.label}</option>`)}<option value="__none" ${q.subtype === '__none' ? 'selected' : ''}>Sin subcarpeta</option></select>` : ''}
         <select class="sel" data-act="groupBy" aria-label="Agrupar"><option value="family" ${S.groupBy === 'family' ? 'selected' : ''}>Agrupar: familias</option><option value="category" ${S.groupBy === 'category' ? 'selected' : ''}>Agrupar: categoría / subcarpeta</option><option value="architecture" ${S.groupBy === 'architecture' ? 'selected' : ''}>Agrupar: arquitectura</option><option value="folder" ${S.groupBy === 'folder' ? 'selected' : ''}>Agrupar: carpeta</option><option value="none" ${S.groupBy === 'none' ? 'selected' : ''}>Sin agrupar</option></select></div>
-      <div class="lfilters"><button class="chip ${q.fav ? 'on' : ''}" data-act="toggleFav">★ Favoritos</button><button class="chip ${q.review === 'pending' ? 'on' : ''}" data-act="qset" data-k="review" data-v="pending">Pendientes</button><button class="chip ${q.uncategorized ? 'on' : ''}" data-act="toggleQ" data-k="uncategorized">Sin categoría</button><button class="chip ${q.contradictions ? 'on' : ''}" data-act="toggleQ" data-k="contradictions">Contradicciones</button><button class="chip ${q.compat === 'duplicate' ? 'on' : ''}" data-act="qset" data-k="compat" data-v="duplicate">Duplicados</button><button class="chip ${S.selMode ? 'on' : ''}" data-act="toggleSelMode" title="Tocar para seleccionar varios">☑ Seleccionar</button>
+      <div class="lfilters"><button class="chip ${q.fav ? 'on' : ''}" data-act="toggleFav">★ Favoritos</button>${starsFilterHTML(q)}<button class="chip ${q.review === 'pending' ? 'on' : ''}" data-act="qset" data-k="review" data-v="pending">Pendientes</button><button class="chip ${q.uncategorized ? 'on' : ''}" data-act="toggleQ" data-k="uncategorized">Sin categoría</button><button class="chip ${q.contradictions ? 'on' : ''}" data-act="toggleQ" data-k="contradictions">Contradicciones</button><button class="chip ${q.compat === 'duplicate' ? 'on' : ''}" data-act="qset" data-k="compat" data-v="duplicate">Duplicados</button><button class="chip ${S.selMode ? 'on' : ''}" data-act="toggleSelMode" title="Tocar para seleccionar varios">☑ Seleccionar</button>
         <select class="sel" data-act="collectionSel" aria-label="Colección" style="height:25px;border-radius:13px;font-size:12px"><option value="">Colecciones…</option>${lib.collections.map((c) => html`<option value="${c.id}" ${q.collection === c.id ? 'selected' : ''}>${c.kind === 'smart' ? '◇ ' : '▪ '}${c.name}</option>`)}<option value="__save">+ Guardar filtro actual</option></select>
         <button class="chip ${S.showWords || q.words?.length || q.tags?.length ? 'on' : ''}" data-act="toggleWords" title="Filtrar por palabras del nombre y por etiquetas">Palabras y etiquetas${q.words?.length || q.tags?.length ? ' · ' + ((q.words?.length || 0) + (q.tags?.length || 0)) : ''}</button>
         ${filtersOn ? html`<button class="chip" data-act="clearFilters">Quitar filtros ✕</button>` : ''}</div>
@@ -321,9 +321,12 @@ function renderListPane() {
 function libFootHTML(n, selCount) {
   const all = filteredPatches().length;
   if (!selCount) return html`<div class="lfoot"><span>${n} de ${lib.faces().length}</span><span class="row2" style="gap:8px">${all ? html`<button class="btn small" data-act="selAllF" title="Ctrl+A · todos los de la lista, con el filtro que tengas">☑ Seleccionar los ${all}</button>` : ''}<span>${S.selMode ? 'Toca para seleccionar' : 'Ctrl+clic: varios · Mayús+clic: un tramo'}</span></span></div>`;
+  // v3.18: «⤓ Descargar» a la vista, valorar y favoritos en bloque y «Al pack…»
+  const ps = listOf([...S.multi]);
   return html`<div class="lfoot multi"><div class="row2 lsel"><span><b>${selCount}</b> seleccionados</span>${selCount < all ? html`<button class="lk" data-act="selAllF" title="Ctrl+A">Todos (${all})</button>` : ''}<button class="lk" data-act="clearSel" title="Esc">Ninguno</button></div>
     <div class="row2 lacts"><button class="btn small primary" data-act="bulkRevOk" title="Intro · acepta la carpeta propuesta si no hay una tuya">✓ Revisados</button><button class="btn small" data-act="bulkSug" title="Alt+0 · las sugeridas de cada uno, para marcar y aplicar">Sugeridas…</button><button class="btn small" data-act="bulkTags">Etiquetas…</button><button class="btn small danger" data-act="bulkDelete" title="Supr · a la papelera (Ctrl+Z deshace)">Eliminar</button></div>
-    <div class="row2 lacts2"><select class="sel" data-act="bulkCat" aria-label="Carpeta"><option value="">Carpeta…</option>${folderOptions()}</select><select class="sel" data-act="bulkMore" aria-label="Más acciones"><option value="">Más…</option><option value="listen">Escuchar la selección</option><option value="accept">Aceptar las propuestas de carpeta</option><option value="patterns">Adjuntar a cada uno su patrón generado</option><option value="export">⤓ Exportar (.zip)</option><optgroup label="Estado">${Object.entries(REVIEW).map(([k, v]) => html`<option value="rev:${k}">${v}</option>`)}</optgroup><optgroup label="Octava">${[-24, -12, 12, 24].map((n) => html`<option value="oct:${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</optgroup><optgroup label="Colección">${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="col:${c.id}">${c.name}</option>`)}<option value="col:__new">+ Nueva colección</option></optgroup></select></div></div>`;
+    <div class="row2 lrate"><button class="btn small" data-act="expSel" title="Sus .syx en un .zip (con su .mid si tienen patrón)">⤓ Descargar</button><span class="sp"></span>${bulkRateHTML(ps)}</div>
+    <div class="row2 lacts2"><select class="sel" data-act="bulkCat" aria-label="Carpeta"><option value="">Carpeta…</option>${folderOptions()}</select>${packMenuHTML(selCount)}<select class="sel" data-act="bulkMore" aria-label="Más acciones"><option value="">Más…</option><option value="listen">Escuchar la selección</option><option value="accept">Aceptar las propuestas de carpeta</option><option value="patterns">Adjuntar a cada uno su patrón generado</option>${selMoreExtraHTML(selCount)}<optgroup label="Estado">${Object.entries(REVIEW).map(([k, v]) => html`<option value="rev:${k}">${v}</option>`)}</optgroup><optgroup label="Octava">${[-24, -12, 12, 24].map((n) => html`<option value="oct:${n}">${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct</option>`)}</optgroup><optgroup label="Colección">${lib.collections.filter((c) => c.kind === 'manual').map((c) => html`<option value="col:${c.id}">${c.name}</option>`)}<option value="col:__new">+ Nueva colección</option></optgroup></select></div></div>`;
 }
 // v3.17 · Sugeridas en bloque: las etiquetas propuestas para cada patch de la selección, agrupadas por etiqueta. Salen
 // marcadas las más seguras (Mono / Poly, las del nombre, las que destacan frente a su tipo…); cada una se pone solo en
@@ -361,6 +364,7 @@ async function bulkToCollection(cid) {
 async function bulkOctDo(n) { const k = await transposeIds([...S.multi], n); toast(`${k} patch(es) transpuestos ${n > 0 ? '+' : '−'}${Math.abs(n) / 12} oct (en la versión de cada uno; Ctrl Z deshace)`); rerender(); }
 // «Más…» del pie de la selección: lo que se usa menos, en un solo desplegable
 async function bulkMore(v) {
+  if (selMore(v)) return; // v3.18: comparar los dos, ordenar en disco solo estos, .csv
   if (v === 'listen') return A.queueSel(); if (v === 'accept') return A.bulkAccept(); if (v === 'patterns') return A.bulkAutoAttach(); if (v === 'export') return A.expSel();
   if (v.startsWith('rev:')) { const k = v.slice(4); await lib.updateMeta([...S.multi], { review: k }, `Estado ${REVIEW[k]} en ${S.multi.size}`); rerender(); return; }
   if (v.startsWith('oct:')) return bulkOctDo(+v.slice(4));
@@ -411,7 +415,7 @@ function renderRows() {
     out += html`<div class="row ${S.sel === p.id ? 'picked' : ''} ${member ? 'member' : ''} ${S.multi.has(p.id) ? 'multi' : ''}" style="top:${i * 46}px" data-act="pick" data-id="${p.id}" role="row">
       <button class="star ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${S.multi.has(p.id) ? '☑' : '★'}</button>
       <div class="nm"><b title="${p.name}">${p.name}${fam && count > 1 ? html`<span class="fam" data-act="openFam" data-id="${fam.id}" title="Familia: duplicados y variantes">${S.openFam.has(fam.id) ? '−' : '+'}${count - 1}</span>` : ''}${chgBadge(p)}</b><small>${member && rel ? rel.label : html`${whyTag(c, user)}<span class="where">${p.folderPath || p.fileName}</span>`}</small></div>
-      <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px"><span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
+      <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px">${rowStarsHTML(m)}<span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
   }
   inner.innerHTML = out;
 }
@@ -538,6 +542,10 @@ function paletteItems(q) {
     const n = S.multi.size;
     add('Selección', `Revisados: los ${n} seleccionados`, () => A.bulkRevOk(), 'Intro');
     add('Selección', `Etiquetas sugeridas de los ${n} seleccionados…`, () => bulkSugModal([...S.multi]), 'Alt 0');
+    add('Selección', `Descargar los ${n} seleccionados (.zip)`, () => A.expSel());
+    for (let k = 5; k >= 1; k--) add('Selección', `Valorar con ${starTxt(k)}: ${n} seleccionados`, () => bulkRate(k), String(k));
+    add('Selección', `Favoritos: los ${n} seleccionados`, () => bulkFav(), 'F');
+    add('Selección', `Pack nuevo con los ${n} seleccionados`, () => bulkPack('new'));
     add('Selección', `Eliminar los ${n} seleccionados`, () => A.bulkDelete(), 'Supr');
     add('Selección', 'Quitar la selección', () => A.clearSel(), 'Esc');
   }
@@ -1575,6 +1583,8 @@ function buildQueue(src = S.qsrc) {
   else if (src === 'filter') list = lib.faces().filter((p) => lib.matches(p, { ...S.q, features: S.q.features?.length ? S.q.features : undefined }));
   else if (src === 'selection') list = [...S.multi].map((id) => faceOf(lib.byId(id))).filter(Boolean);
   else if (src === 'unmeasured') list = lib.faces().filter((p) => !p.acoustic);
+  else if (src === 'fav') list = lib.faces().filter((p) => p.meta.fav); // v3.18
+  else if (src.startsWith('stars:')) list = lib.faces().filter((p) => starsOk(p.meta.rating, src.slice(6)));
   else if (src.startsWith('col:')) { const c = lib.collections.find((x) => x.id === src.slice(4)); list = c ? lib.faces().filter((p) => c.kind === 'manual' ? c.ids.includes(p.id) : lib.matches(p, c.query)) : []; }
   else list = lib.faces();
   // Una sola escucha por familia: el resto se revisa desde Comparar. En la cola va cada sonido (su original).
@@ -1586,7 +1596,7 @@ function buildQueue(src = S.qsrc) {
 function viewAudition() {
   if (!lib.patches.length) return html`<div class="empty"><h3>Nada que escuchar</h3><p>Importa patches en Library o léelos desde Equipo.</p></div>`;
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
-  const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
+  const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['fav', '★ Favoritos'], ['stars:5', '★★★★★'], ['stars:4+', '★★★★ o más'], ['stars:3+', '★★★ o más'], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
   const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
     <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${revMark(q)}${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
   if (!p) return html`<h2>Escucha</h2><div class="aud">${queueHtml}<div class="empty"><h3>Cola vacía</h3><p>Elige otra fuente de cola.</p></div></div>`;
@@ -2372,14 +2382,16 @@ const A = {
       <table class="t">${DEFAULT_LAYOUT.map((l, i) => html`<tr><td>Página ${i + 1} · ${i * 32 + 1}–${i * 32 + 32}</td><td>${l.label}</td></tr>`)}</table>
       <div class="grid2" style="margin-top:8px"><label class="lab">Origen<select class="field" id="bpS"><option value="${scope}">${scope === 'selection' ? 'Selección (' + S.multi.size + ')' : 'Filtro actual (' + computeRows().length + ' filas)'}</option><option value="all">Toda la biblioteca</option></select></label>
       <label class="lab">Usar también propuestas<select class="field" id="bpC"><option value="none">No: solo categorías guardadas</option><option value="corroborated">Sí, si son corroboradas</option><option value="textual" selected>Sí, desde una fuente</option></select></label></div>
+      <div class="grid2" style="margin-top:8px"><label class="lab">Valoración<select class="field" id="bpR"><option value="">Cualquiera</option>${STAR_OPTS().map(([v, l]) => html`<option value="${v}">${l}</option>`)}</select></label>
+      <label class="note" style="align-self:end"><input type="checkbox" class="chk" id="bpV" checked> Los favoritos entran siempre</label></div>
       <label class="note"><input type="checkbox" class="chk" id="bpF"> Rellenar huecos con lo que sobre de otras categorías</label><label class="lab" style="margin-top:6px">Nombre<input class="field" id="bpN" value="Pack auto ${new Date().toISOString().slice(0, 10)}"></label>`,
-      [{ label: 'Cancelar', value: null }, { label: 'Construir', primary: true, value: (m) => ({ s: $('#bpS', m).value, c: $('#bpC', m).value, f: $('#bpF', m).checked, n: $('#bpN', m).value }) }]);
+      [{ label: 'Cancelar', value: null }, { label: 'Construir', primary: true, value: (m) => ({ s: $('#bpS', m).value, c: $('#bpC', m).value, f: $('#bpF', m).checked, n: $('#bpN', m).value, r: $('#bpR', m).value, v: $('#bpV', m).checked }) }]);
     if (!r) return;
     const cand = r.s === 'all' ? lib.faces() : r.s === 'selection' ? listOf([...S.multi]) : filteredPatches();
-    const res = buildPack(cand, lib, { allowProposals: r.c !== 'none', minCertainty: r.c === 'none' ? 'manual' : r.c, fillGaps: r.f });
+    const res = buildPack(cand, lib, { allowProposals: r.c !== 'none', minCertainty: r.c === 'none' ? 'manual' : r.c, fillGaps: r.f, stars: r.r, favAlways: r.v });
     const b = await lib.createBank(r.n || 'Pack auto'); b.slots = res.slots; b.blocks = res.blocks; await lib.saveBank(b); S.bank = b.id; S.page = 0; S.view = 'banks'; rerender();
     await modal('Pack construido', html`<p>${res.placed} de 128 posiciones ocupadas.</p><table class="t">${res.pages.map((pg, i) => html`<tr><td>Página ${i + 1} · ${pg.label}</td><td>${pg.placed}/32</td><td>${pg.available > 32 ? pg.available - 32 + ' no caben' : ''}</td><td>${pg.fromProposals ? pg.fromProposals + ' por propuesta' : ''}</td></tr>`)}</table>
-      <p class="note">Excluidos: ${res.excluded.family} por familia · ${res.excluded.discarded} descartados · ${res.excluded.uncategorized} sin categoría · ${res.excluded.lowCertainty} con certeza baja.</p>`);
+      <p class="note">Excluidos: ${res.excluded.family} por familia · ${res.excluded.discarded} descartados · ${res.excluded.uncategorized} sin categoría · ${res.excluded.lowCertainty} con certeza baja${res.excluded.rating ? html` · ${res.excluded.rating} por valoración` : ''}.</p>`);
   },
   // --- equipo ---
   devCh: async (el) => {},
@@ -2507,6 +2519,7 @@ function bindGlobal() {
     if (act === 'archLevel') { S.archLevel = el.value; S.openGroups.clear(); saveSettings(); rerender(); return; }
     if (act === 'bulkOct' && el.value) { await bulkOctDo(+el.value); return; }
     if (act === 'bulkMore' && el.value) { const v = el.value; el.value = ''; await bulkMore(v); return; }
+    if (act === 'bulkPack' && el.value) { const v = el.value; el.value = ''; await bulkPack(v); return; }
     if (act === 'regPlanSel') { await regPlanSet(el.dataset.g, { [el.dataset.f]: el.value === '' ? null : el.value }); rerender(); return; }
     if (act === 'regSet') { S[el.dataset.k] = el.dataset.k === 'regTune' ? !!el.value : el.value; rerender(); return; }
     if (act === 'planSet') { S.plan[el.dataset.k] = el.value; rerender(); return; }
@@ -2590,6 +2603,11 @@ function bindGlobal() {
       if (k === '1') { A.revPlay({ dataset: { w: 'o' } }); return; } if (k === '2' || e.code === 'Space') { e.preventDefault(); A.revPlay({ dataset: { w: 'v' } }); return; }
       if (e.key === 'Enter') { e.preventDefault(); A.revOk(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); A.revDrop(); return; }
       if (k === 'k') { A.revKeep(); return; } if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); A.revStep(e.key === 'ArrowRight' ? 1 : -1); return; }
+    }
+    // v3.18: valorar y favoritos desde la Biblioteca (con una selección, a todos)
+    if (S.view === 'library' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) {
+      if (/^[0-5]$/.test(e.key)) { e.preventDefault(); bulkRate(+e.key); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); bulkFav(); return; }
     }
     if (S.view === 'library' && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && (S.sel || S.multi.size)) { e.preventDefault(); revLib(!e.shiftKey); return; }
     if (S.view === 'library' && e.code === 'Space' && S.sel) { e.preventDefault(); A.listenSel(); }

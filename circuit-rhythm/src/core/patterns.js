@@ -4,6 +4,16 @@
 export const LANE_ROLES = ['kick', 'clap', 'hat', 'ohat', 'perc', 'bass', 'synth', 'fx'];
 // slot por defecto de cada pista en la distribución «una página por instrumento» (página = pista)
 export const DEFAULT_KIT = [0, 16, 32, 40, 48, 64, 80, 96];
+// v2.11: con otra distribución, el slot de cada pista es el primero que tiene lo suyo (catOf(slot) → categoría)
+export const LANE_CATS = { kick: ['kick'], clap: ['clap', 'snare'], hat: ['hat'], ohat: ['ohat', 'cymbal'], perc: ['perc', 'tom', 'cymbal'], bass: ['bass'], synth: ['synth'], fx: ['fx', 'atmos', 'vox'] };
+export function kitByCats(slots, catOf) {
+  const used = new Set();
+  return LANE_ROLES.map((lane) => {
+    const i = slots.findIndex((id, k) => id && !used.has(k) && LANE_CATS[lane].includes(catOf(k)));
+    if (i < 0) return null;
+    used.add(i); return i;
+  });
+}
 export const STYLES = ['techno', 'rumble', 'minimal', 'house', 'breakbeat', 'electro', 'industrial', 'halftime', 'euclid'];
 export const SCALES = {
   minor: [0, 2, 3, 5, 7, 8, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10],

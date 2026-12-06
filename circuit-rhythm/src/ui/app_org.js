@@ -2,7 +2,7 @@
 // «por parecido». Vive dentro de 01 Biblioteca (Muestras · Reanalizar · Carpetas y etiquetas) y en la ficha del sample.
 import { taxonomy, addSubfolder, renameSubfolder, moveSubfolder, removeSubfolder, resetTax, subLabelOf, proposeSub, contentSubFor, defaultSubLabel, detectTags, wordIndex, wordsOf, neighbourGuess, vecDist, TAG_PALETTE, PALETTE_GROUPS } from '../core/taxonomy.js';
 import { featureVec } from '../core/map.js';
-import { CAT_TAGS, catTagsOf, collectionNorms, buildTagModel, ruleTags, suggestTags, mergeSuggestions } from '../core/tagsuggest.js';
+import { CAT_TAGS, catTagsOf, collectionNorms, buildTagModel, ruleTags, suggestTags, mergeSuggestions, commonTags, SUGGESTABLE } from '../core/tagsuggest.js';
 import { CAT_FOLDER } from '../core/organize.js';
 import { CATS } from '../core/classify.js';
 import { catFolderName } from '../core/organize.js';
@@ -13,6 +13,14 @@ const taxOf = (cat) => taxonomy(S.set.tax, cat);
 const subName = (cat, id) => { const l = subLabelOf(S.set.tax, cat, id); return l == null ? null : t(l); };
 const tagName = (tag) => t(tag);
 const tagsOf = (s) => (s.user && Array.isArray(s.user.tags) ? s.user.tags : []);
+// v2.12 · de quién es cada etiqueta. tagAuto: las que se pusieron desde las sugeridas (en bloque, Alt+0, «Añadir a los
+// N», al decidir); «Regenerar etiquetas» las quita si dejan de sugerirse. tagLegacy: las de antes de la 2.12 que pudo
+// poner la herramienta (al decidir se añadían todas las sugeridas): Regenerar las ofrece, sin marcar. Las que pones tú
+// no se tocan nunca. Las de antes se calculan al vuelo hasta el primer cambio (tagV), así abrir la 2.12 no escribe nada.
+const autoOf = (s) => (s.user && Array.isArray(s.user.tagAuto) ? s.user.tagAuto : []);
+const legacyOf = (s) => (s.user?.tagV ? s.user.tagLegacy || [] : tagsOf(s).filter((x) => SUGGESTABLE.has(x)));
+function tagMeta(s) { const u = s.user ||= {}; if (u.tagV) return; const leg = legacyOf(s); u.tagV = 1; if (leg.length) u.tagLegacy = leg; else delete u.tagLegacy; }
+function setList(s, k, l) { const t = new Set(tagsOf(s)), v = [...new Set(l)].filter((x) => t.has(x)); if (v.length) s.user[k] = v; else delete s.user[k]; }
 function palette() { const p = S.set.tagPal; return Object.fromEntries(PALETTE_GROUPS.map((g) => [g, p && Array.isArray(p[g]) ? p[g] : TAG_PALETTE[g]])); }
 function allTags() {
   const n = new Map();
@@ -31,8 +39,8 @@ function propsOf(s) {
     // v1.7: si cambiaste la categoría, también se ofrece lo detectado con la que proponía la herramienta
     // v2.10: etiquetas sugeridas (nombre, lo medido, frente a tu colección y lo que etiquetas tú)
     const ctx = tagCtx(), have = tagsOf(s), no = s.user?.tagNo || [];
-    let det = suggestTags(s, { cat, N: ctx.N, model: ctx.model, item: ctx.item(s, cat), have, no, max: 14 });
-    if (auto && auto !== cat) det = mergeSuggestions([det, ruleTags(s, auto, ctx.N)], { have, no, max: 14 });
+    let det = sugFor(s, cat, { have, no, max: 14 });
+    if (auto && auto !== cat) det = mergeSuggestions([det, ruleTags(s, auto, ctx.N)], { have, no, max: 14, common: ctx.common[auto] });
     let sub = proposeSub(s, cat, S.set.tax);
     // v2.9: la propuesta colocada («Closed hat» en un loop) ya dice qué suena: esa es la subcarpeta, salvo que el
     // nombre diga algo más concreto (Shakers)
@@ -42,15 +50,20 @@ function propsOf(s) {
   }
   return p;
 }
+// v2.12 · las sugeridas de un sample con otras etiquetas de partida (have) o sin las descartadas (Regenerar)
+function sugFor(s, cat, { have = tagsOf(s), no = s.user?.tagNo || [], max = 14 } = {}) {
+  const ctx = tagCtx();
+  return suggestTags(s, { cat, N: ctx.N, model: ctx.model, item: ctx.item(s, cat), have, no, max, common: ctx.common[cat] });
+}
 const whyOf = (x) => (x.src === 'name' ? t('por el nombre {w}', { w: esc(x.why) }) : x.src === 'what' ? t('es lo que suena: {c}', { c: catLabel(x.why) }) : t('por el sonido: {w}', { w: t(x.why) }));
 // v2.10 · porqué de una etiqueta sugerida, traducido con sus datos
 const tsWhy1 = (x) => (x.src === 'name' ? t('por el nombre {w}', { w: esc(x.why) }) : x.src === 'learn' ? t('aprendido: {w}', { w: esc(t(x.why, x.wp || {})) }) : x.src === 'coll' ? t('frente a tu colección: {w}', { w: esc(t(x.why, { ...(x.wp || {}), c: x.wp?.c ? CAT_FOLDER[x.wp.c] || x.wp.c : '' })) }) : t('por el sonido: {w}', { w: esc(t(x.why, x.wp || {})) }));
 const tagWhy = (x) => [x, ...(x.more || [])].map(tsWhy1).join(' · ');
 // Normas por tipo (para «más brillante que el 85 % de tus…») y modelo de lo que etiquetas tú: se rehacen al cambiar algo
-let _tsK = '', _tsV = null;
+let _tsK = '', _tsV = null, _cmK = '', _cmV = {};
 function tagCtx() {
   const k = S.ver + '|' + S.samples.length;
-  if (k === _tsK) return _tsV;
+  if (k === _tsK || (S._frozen && _tsV)) return _tsV;
   const rows = S.samples.filter((s) => !s.user?.discard).map((s) => ({ s, cat: catFor(s) || clsOf(s).cat, a: s.analysis }));
   const N = collectionNorms(rows);
   const vs = rows.map((r) => ({ r, v: featureVec(r.a) })).filter((x) => x.v);
@@ -58,8 +71,15 @@ function tagCtx() {
   for (const x of vs) x.v.forEach((y, i) => { mu[i] += y / vs.length; });
   for (const x of vs) x.v.forEach((y, i) => { sd[i] += (y - mu[i]) ** 2 / vs.length; });
   const vec = new Map(vs.map((x) => [x.r.s.id, x.v.map((y, i) => (y - mu[i]) / (Math.sqrt(sd[i]) || 1))]));
-  const model = buildTagModel(rows.map((r) => ({ id: r.s.id, cat: r.cat, tags: tagsOf(r.s), words: [...wordsOf(r.s)], v: vec.get(r.s.id) || null })));
-  _tsK = k; _tsV = { N, model, item: (s, cat) => ({ id: s.id, cat, tags: tagsOf(s), words: [...wordsOf(s)], v: vec.get(s.id) || null }) };
+  // v2.12: se aprende de las etiquetas tuyas, no de las que se pusieron solas (si no, se propagarían a sí mismas)
+  const mine = (s) => { const au = new Set([...autoOf(s), ...legacyOf(s)]); return tagsOf(s).filter((x) => !au.has(x)); };
+  const model = buildTagModel(rows.map((r) => ({ id: r.s.id, cat: r.cat, tags: mine(r.s), words: [...wordsOf(r.s)], v: vec.get(r.s.id) || null })));
+  // v2.12: lo que lo medido pondría a casi todos los de un tipo no se propone (no distingue nada)
+  // (solo depende de la categoría y de lo medido: se rehace al decidir o al medir, no al valorar o etiquetar)
+  const ck = S.learnVer + '|' + S.samples.length;
+  if (_cmK !== ck) { _cmK = ck; _cmV = commonTags(rows.map((r) => ({ cat: r.cat, list: r.a && r.cat ? ruleTags(r.s, r.cat, null) : [] }))); }
+  const common = _cmV;
+  _tsK = k; _tsV = { N, model, common, item: (s, cat) => ({ id: s.id, cat, tags: mine(s), words: [...wordsOf(s)], v: vec.get(s.id) || null }) };
   return _tsV;
 }
 // Las que se añaden de una vez («Añadir las sugeridas», Alt+0): las más seguras
@@ -107,21 +127,37 @@ async function applyClue(s, clueCat, tok) {
   invalidateAll(); await saveSample(s); refresh();
   toast(`«${esc(s.name)}» → ${esc(u.label)}`, 'ok', 2500);
 }
-async function addTags(list, tags) {
-  const ch = [];
-  for (const s of list) { const cur = tagsOf(s); const nx = [...new Set([...cur, ...tags])]; if (nx.length !== cur.length) { s.user.tags = nx; ch.push(s); } }
+// auto: vienen de las sugeridas (no son tuyas). Sin auto, las que ya estaban como automáticas pasan a ser tuyas.
+function addTagsTo(s, tags, { auto = false } = {}) {
+  const cur = tagsOf(s), fresh = [...new Set(tags)].filter((x) => !cur.includes(x));
+  const claim = !auto && tags.some((x) => autoOf(s).includes(x) || legacyOf(s).includes(x));
+  if (!fresh.length && !claim) return false;
+  tagMeta(s);
+  s.user.tags = [...cur, ...fresh];
+  if (auto) setList(s, 'tagAuto', [...autoOf(s), ...fresh]);
+  else { setList(s, 'tagAuto', autoOf(s).filter((x) => !tags.includes(x))); setList(s, 'tagLegacy', legacyOf(s).filter((x) => !tags.includes(x))); }
+  return true;
+}
+function removeTagFrom(s, tag) {
+  if (!tagsOf(s).includes(tag)) return false;
+  tagMeta(s);
+  s.user.tags = tagsOf(s).filter((x) => x !== tag); if (!s.user.tags.length) delete s.user.tags;
+  setList(s, 'tagAuto', autoOf(s)); setList(s, 'tagLegacy', legacyOf(s));
+  return true;
+}
+async function addTags(list, tags, opt = {}) {
+  const ch = list.filter((s) => addTagsTo(s, tags, opt));
   if (ch.length) { invalidateAll(); await saveSamples(ch); }
   return ch.length;
 }
 async function removeTag(list, tag) {
-  const ch = list.filter((s) => tagsOf(s).includes(tag));
-  for (const s of ch) { s.user.tags = tagsOf(s).filter((x) => x !== tag); if (!s.user.tags.length) delete s.user.tags; }
+  const ch = list.filter((s) => removeTagFrom(s, tag));
   if (ch.length) { invalidateAll(); await saveSamples(ch); }
   return ch.length;
 }
 async function saveTax(tax) { S.set.tax = tax; await saveSettings(); invalidateAll(); }
 let _tagKey = '';
-function refresh() { if (S.view === 'library' && (S.libMode || 'list') === 'list' && allTags().map((x) => x[0]).join('|') === _tagKey) { renderHeader(); paintList(); renderDetail(); } else renderView(); if (typeof paintDock === 'function') paintDock(); }
+function refresh() { if (S.view === 'library' && (S.libMode || 'list') === 'list' && allTags().map((x) => x[0]).join('|') === _tagKey) { renderHeader(); paintList(); renderDetail(); paintFoot(); } else renderView(); if (typeof paintDock === 'function') paintDock(); }
 
 // ---------- v2.6: dónde acabará el sample ----------
 // La misma regla que «Ordenar en disco»: Categoría / (Loops | One-shots) / Subcarpeta / nombre. Cada tramo dice
@@ -160,7 +196,8 @@ function orgDetailHTML(s, { compact = false } = {}) {
   const propLine = cat && !u.sub && p.sub ? `<div class="oprop">${t('Propuesta')}: <b>${esc(subName(cat, p.sub.id))}</b> <span class="muted">${whyOf(p.sub)}</span> <button class="btn small" data-act="o-sub-accept" data-id="${s.id}">${t('Aceptar')} <span class="kbd">G</span></button></div>` : '';
   const top = sugTop(s);
   const det = p.tags.length ? `<div class="oprop osug">${t('Sugeridas')}: ${p.tags.slice(0, 8).map((x) => `<span class="tsug"><button class="chip2 prop ${x.srcs.length > 1 ? 'multi' : ''} src-${x.src}" data-act="o-tag-add" data-v="${esc(x.tag)}" data-id="${s.id}" title="${esc(tagWhy(x).replace(/<[^>]+>/g, ''))}">＋ ${esc(tagName(x.tag))}</button><button class="tno" data-act="o-tag-no" data-v="${esc(x.tag)}" data-id="${s.id}" title="${t('No volver a sugerirla para este sample')}" aria-label="${t('No sugerir')} ${esc(tagName(x.tag))}">✕</button></span>`).join('')}${top.length > 1 ? `<button class="btn small ghost" data-act="o-tag-det" data-id="${s.id}" title="Alt+0 · ${esc(top.map((x) => tagName(x.tag)).join(', '))}">${t('Añadir {n}', { n: top.length })}</button>` : ''}</div>` : '';
-  const mine = tags.length ? tags.map((x) => `<span class="chip2 on">${esc(tagName(x))}<button data-act="o-tag-del" data-v="${esc(x)}" data-id="${s.id}" aria-label="${t('Quitar')}">✕</button></span>`).join('') : `<span class="muted">${t('Sin etiquetas.')}</span>`;
+  const au = new Set(autoOf(s));
+  const mine = tags.length ? tags.map((x) => `<span class="chip2 on ${au.has(x) ? 'auto' : ''}" ${au.has(x) ? `title="${t('Puesta desde las sugeridas: «Regenerar etiquetas» la quita si deja de sugerirse')}"` : ''}>${esc(tagName(x))}<button data-act="o-tag-del" data-v="${esc(x)}" data-id="${s.id}" aria-label="${t('Quitar')}">✕</button></span>`).join('') : `<span class="muted">${t('Sin etiquetas.')}</span>`;
   const qt = quickTags(s), ct = catTags(cat), sugSet = new Set(p.tags.map((x) => x.tag));
   const groups = [...(ct.length ? [['cat', t('Para {c}', { c: catLabel(cat) }), ct]] : []), ...PALETTE_GROUPS.map((g) => [g, GL[g], pal[g]])];
   const palHTML = groups.map(([g, gl, list]) => `<div class="palg"><span class="lbl">${gl}</span>${list.map((x) => { const qn = qt.indexOf(x); return `<button class="chip2 ${tags.includes(x) ? 'on' : ''} ${!tags.includes(x) && sugSet.has(x) ? 'hint' : ''}" data-act="o-tag-tog" data-v="${esc(x)}" data-id="${s.id}" ${qn >= 0 ? `title="Alt+${qn + 1}"` : ''}>${esc(tagName(x))}${qn >= 0 ? `<sup>${qn + 1}</sup>` : ''}</button>`; }).join('')}</div>`).join('');
@@ -270,6 +307,7 @@ function reanHTML() {
   </section>
   <section class="panel"><h2>${t('Etiquetas sugeridas')}</h2>
     <p class="note" style="margin-top:0">${t('Del nombre (reverb, dly, lofi, swing…), de lo medido (cola, estéreo, nota, sub, swing…), de cómo suena frente a los de su tipo en tu colección («más brillante que el 85 % de tus Closed-Hats») y de cómo etiquetas tú los samples parecidos, también con tus etiquetas inventadas. Abre una para ver por qué sale en cada sample.')}</p>
+    <div class="row" style="margin-bottom:10px"><span class="muted">${t('Para toda la biblioteca:')}</span><button class="btn small primary" data-act="sel-sug-all" title="${t('Todas las sugeridas agrupadas por etiqueta, para marcar y aplicar de una vez')}">${t('Aplicar en bloque…')}</button><button class="btn small" data-act="sel-regen-all" title="${t('Volver a medir y a calcular las etiquetas, y quitar las automáticas que ya no se sugieren')}">↻ ${t('Regenerar etiquetas…')}</button><span class="dim">${t('Con una selección, desde el pie de la lista (Muestras).')}</span></div>
     ${tp.length ? `<div class="chips">${tp.map(([tag, o]) => `<button class="chip2 ${S._tsOpen === tag ? 'on' : ''}" data-act="o-dt-open" data-v="${esc(tag)}">${esc(tagName(tag))} <span class="n">${o.ids.length}</span> <span class="dim">${Object.entries(o.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => SRC_WORD()[k] + ' ' + n).join(' · ')}</span></button>`).join('')}</div>
       ${(() => { const o = tp.find(([x]) => x === S._tsOpen); if (!o) return `<p class="note">${t('Pulsa una etiqueta para revisarla; desde ahí la añades a todos o descartas la de un sample.')}</p>`; const [tag, g] = o; return `<div class="row" style="margin-top:10px"><b>${esc(tagName(tag))}</b><span class="muted">${t('{n} samples', { n: g.ids.length })}</span><span class="grow"></span><button class="btn primary" data-act="o-dt-add" data-v="${esc(tag)}">${t('Añadir a los {n}', { n: g.ids.length })}</button><button class="btn" data-act="o-dt-listen" data-v="${esc(tag)}">${t('Revisarlas escuchando')}</button></div>
         <table class="t otab">${g.items.slice(0, 200).map(({ s: x, x: y }) => `<tr><td><button class="btn small ghost" data-act="o-play" data-id="${x.id}" aria-label="${t('Escuchar')}">▶</button></td><td class="nmc"><button class="lnk" data-act="o-open" data-id="${x.id}">${esc(x.name)}</button></td><td class="dim">${tagWhy(y)}</td><td class="acts"><button class="btn small ghost" data-act="o-tag-no" data-v="${esc(tag)}" data-id="${x.id}" title="${t('No volver a sugerirla para este sample')}">✕</button></td></tr>`).join('')}</table>${g.items.length > 200 ? `<p class="muted">${t('… y {n} más', { n: g.items.length - 200 })}</p>` : ''}`; })()}` : `<p class="muted">${t('Nada nuevo detectado.')}</p>`}
@@ -321,7 +359,7 @@ function bulkHTML() {
       : `<p class="muted">${cats.length ? t('Hay varias categorías ({l}): filtra por una para elegir subcarpeta.', { l: cats.map(catLabel).join(', ') }) : t('Ninguno tiene categoría todavía.')}</p>`}
     ${props ? `<button class="btn small" data-act="o-bulk-prop">${t('Aceptar las {n} subcarpetas propuestas', { n: props })}</button>` : ''}
     <h3>${t('Añadir etiqueta')}</h3>
-    ${PALETTE_GROUPS.map((g) => `<div class="palg"><span class="lbl">${GL[g]}</span>${pal[g].map((x) => `<button class="chip2" data-act="o-bulk-tag" data-v="${esc(x)}">${esc(tagName(x))}</button>`).join('')}</div>`).join('')}
+    ${[...(cats.length === 1 ? [['cat', t('Para {c}', { c: catLabel(cats[0]) }), catTags(cats[0])]] : []), ...PALETTE_GROUPS.map((g) => [g, GL[g], pal[g]])].map(([g, gl, l]) => `<div class="palg"><span class="lbl">${gl}</span>${l.map((x) => `<button class="chip2" data-act="o-bulk-tag" data-v="${esc(x)}">${esc(tagName(x))}</button>`).join('')}</div>`).join('')}
     <input type="text" class="obulknew" placeholder="${t('Otra etiqueta y Intro')}" maxlength="24">
     ${present.length ? `<h3>${t('Quitar etiqueta')}</h3><div class="chips">${present.map((x) => `<button class="chip2 on" data-act="o-bulk-untag" data-v="${esc(x)}">${esc(tagName(x))} ✕</button>`).join('')}</div>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Cerrar')}</button></div>`;
@@ -349,7 +387,7 @@ Object.assign(ACT, {
   'o-tag-add': (el) => tagAdd(sOf(el), el.dataset.v),
   'o-tag-tog': async (el) => { const s = sOf(el); if (tagsOf(s).includes(el.dataset.v)) await removeTag([s], el.dataset.v); else await addTags([s], [el.dataset.v]); refresh(); },
   'o-tag-del': async (el) => { await removeTag([sOf(el)], el.dataset.v); refresh(); },
-  'o-tag-det': async (el) => { const s = sOf(el); const tg = sugTop(s).map((x) => x.tag); if (!tg.length) return toast(t('Nada seguro que añadir'), 'warn', 1600); await addTags([s], tg); toast(t('Etiquetas: {t}', { t: tg.map(tagName).join(', ') }), 'ok', 1600); refresh(); },
+  'o-tag-det': async (el) => { const s = sOf(el); const tg = sugTop(s).map((x) => x.tag); if (!tg.length) return toast(t('Nada seguro que añadir'), 'warn', 1600); snap([s], t('Etiquetas sugeridas en «{n}»', { n: s.name })); await addTags([s], tg, { auto: true }); toast(t('Etiquetas: {t}', { t: tg.map(tagName).join(', ') }), 'ok', 1600); refresh(); },
   // v2.10: descartar una sugerencia para ese sample (no vuelve a salir)
   'o-tag-no': async (el) => { const s = sOf(el); if (!s) return; s.user ||= {}; s.user.tagNo = [...new Set([...(s.user.tagNo || []), el.dataset.v])]; invalidateAll(); await saveSample(s); toast(t('«{t}» no se volverá a sugerir para este sample', { t: esc(tagName(el.dataset.v)) }), 'ok', 1600); refresh(); },
   'o-word': (el) => { const w = el.dataset.v, on = S.f.words || []; S.f.words = on.includes(w) ? on.filter((x) => x !== w) : [...on, w]; renderView(); },
@@ -369,7 +407,7 @@ Object.assign(ACT, {
   'o-sub-peek': (el) => { S.libMode = 'list'; S.f = { ...S.f, q: '', cat: el.dataset.c, cert: 'all', flag: 'all', tag: '', sub: 'none', words: [] }; renderView(); },
   'o-dt-open': (el) => { S._tsOpen = S._tsOpen === el.dataset.v ? null : el.dataset.v; renderView(); },
   'o-dt-listen': (el) => { const o = tagPlan().find(([x]) => x === el.dataset.v); if (!o) return; S.multi = new Set(o[1].ids); S.listen.src = 'sel'; go('listen'); },
-  'o-dt-add': async (el) => { const o = tagPlan().find(([x]) => x === el.dataset.v); if (!o) return; const n = await addTags(o[1].ids.map((x) => S.byId[x]), [el.dataset.v]); toast(t('«{t}» en {n} samples.', { t: esc(tagName(el.dataset.v)), n })); renderView(); },
+  'o-dt-add': async (el) => { const o = tagPlan().find(([x]) => x === el.dataset.v); if (!o) return; const l = o[1].ids.map((x) => S.byId[x]); snap(l, t('«{t}» en {n} samples', { t: tagName(el.dataset.v), n: l.length })); const n = await addTags(l, [el.dataset.v], { auto: true }); toast(t('«{t}» en {n} samples.', { t: esc(tagName(el.dataset.v)), n }) + undoBtn(), 'ok', 6000); renderView(); },
   'o-tax-up': async (el) => { await saveTax(moveSubfolder(S.set.tax, el.dataset.c, el.dataset.v, -1)); renderView(); },
   'o-tax-down': async (el) => { await saveTax(moveSubfolder(S.set.tax, el.dataset.c, el.dataset.v, 1)); renderView(); },
   'o-tax-del': async (el) => {
@@ -383,12 +421,12 @@ Object.assign(ACT, {
   'o-ct-del': async (el) => { const c = el.dataset.c; S.set.catTags = { ...(S.set.catTags || {}), [c]: catTags(c).filter((x) => x !== el.dataset.v) }; invalidateAll(); await saveSettings(); renderView(); },
   'o-ct-reset': async (el) => { const ct = { ...(S.set.catTags || {}) }; delete ct[el.dataset.c]; S.set.catTags = ct; invalidateAll(); await saveSettings(); renderView(); },
   'o-tag-filter': (el) => { S.libMode = 'list'; S.f = { ...S.f, tag: el.dataset.v }; renderView(); },
-  'o-tag-purge': async (el) => { const n = await removeTag(S.samples, el.dataset.v); if (S.f.tag === el.dataset.v) S.f.tag = ''; toast(t('«{t}» quitada de {n} samples.', { t: esc(tagName(el.dataset.v)), n })); renderView(); },
+  'o-tag-purge': async (el) => { snap(S.samples.filter((x) => tagsOf(x).includes(el.dataset.v)), t('«{t}» quitada de todos', { t: tagName(el.dataset.v) })); const n = await removeTag(S.samples, el.dataset.v); if (S.f.tag === el.dataset.v) S.f.tag = ''; toast(t('«{t}» quitada de {n} samples.', { t: esc(tagName(el.dataset.v)), n })); renderView(); },
   'multi-org': () => modal(bulkHTML()),
-  'o-bulk-sub': async (el) => { const l = selList(); await setSub(l, el.dataset.v || null); rebulk(t('{n} samples en su subcarpeta.', { n: l.length })); },
-  'o-bulk-prop': async () => { const l = selList().filter((s) => !s.user?.sub && propsOf(s).sub); for (const s of l) s.user.sub = propsOf(s).sub.id; invalidateAll(); await saveSamples(l); rebulk(t('{n} samples en su subcarpeta.', { n: l.length })); },
-  'o-bulk-tag': async (el) => { const n = await addTags(selList(), [el.dataset.v]); rebulk(t('«{t}» en {n} samples.', { t: esc(tagName(el.dataset.v)), n })); },
-  'o-bulk-untag': async (el) => { const n = await removeTag(selList(), el.dataset.v); rebulk(t('«{t}» quitada de {n} samples.', { t: esc(tagName(el.dataset.v)), n })); },
+  'o-bulk-sub': async (el) => { const l = selList(); snap(l, t('Subcarpeta en {n} samples', { n: l.length })); await setSub(l, el.dataset.v || null); rebulk(t('{n} samples en su subcarpeta.', { n: l.length })); },
+  'o-bulk-prop': async () => { const l = selList().filter((s) => !s.user?.sub && propsOf(s).sub); snap(l, t('Subcarpetas propuestas en {n} samples', { n: l.length })); for (const s of l) s.user.sub = propsOf(s).sub.id; invalidateAll(); await saveSamples(l); rebulk(t('{n} samples en su subcarpeta.', { n: l.length })); },
+  'o-bulk-tag': async (el) => { snap(selList(), t('«{t}» en {n} samples', { t: tagName(el.dataset.v), n: S.multi.size })); const n = await addTags(selList(), [el.dataset.v]); rebulk(t('«{t}» en {n} samples.', { t: esc(tagName(el.dataset.v)), n })); },
+  'o-bulk-untag': async (el) => { snap(selList(), t('«{t}» quitada de {n} samples', { t: tagName(el.dataset.v), n: S.multi.size })); const n = await removeTag(selList(), el.dataset.v); rebulk(t('«{t}» quitada de {n} samples.', { t: esc(tagName(el.dataset.v)), n })); },
 });
 
 // campos de texto: Intro crea; cambiar el nombre de una subcarpeta al salir del campo
@@ -396,7 +434,7 @@ document.addEventListener('keydown', async (ev) => {
   const el = ev.target; if (ev.key !== 'Enter' || !el.classList) return;
   const v = String(el.value || '').trim();
   if (el.classList.contains('otag')) { ev.preventDefault(); ev.stopPropagation(); if (v) await tagAdd(S.byId[el.dataset.id], v); }
-  else if (el.classList.contains('obulknew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const n = await addTags(selList(), [v]); rebulk(t('«{t}» en {n} samples.', { t: esc(v), n })); } }
+  else if (el.classList.contains('obulknew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { snap(selList(), t('«{t}» en {n} samples', { t: v, n: S.multi.size })); const n = await addTags(selList(), [v]); rebulk(t('«{t}» en {n} samples.', { t: esc(v), n })); } }
   else if (el.classList.contains('otaxnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const r = addSubfolder(S.set.tax, el.dataset.c, v); await saveTax(r.tax); renderView(); } }
   else if (el.classList.contains('octnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const c = el.dataset.c, cur = catTags(c); if (!cur.includes(v)) S.set.catTags = { ...(S.set.catTags || {}), [c]: [...cur, v.slice(0, 24)] }; invalidateAll(); await saveSettings(); renderView(); } }
   else if (el.classList.contains('opalnew')) { ev.preventDefault(); ev.stopPropagation(); if (v) { const p = palette(); if (!p[el.dataset.g].includes(v)) p[el.dataset.g] = [...p[el.dataset.g], v.slice(0, 24)]; S.set.tagPal = p; await saveSettings(); renderView(); } }

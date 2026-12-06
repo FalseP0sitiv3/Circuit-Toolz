@@ -476,3 +476,72 @@ select.prole{padding:2px 6px;font-size:13px}
 .tsug .chip2.multi{border-style:solid}
 .tno{min-width:22px;padding:2px 6px;border:1px dashed var(--line2);border-left:0;border-radius:0 5px 5px 0;background:transparent;color:inherit;opacity:.65;cursor:pointer;font-size:11px}
 .tno:hover{opacity:1}
+/* v2.11 · distribución del pack a tu medida */
+.pad.emptyslot::before{opacity:.35}
+#modal .box.wide{max-width:980px}
+.lyx{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.lyblocks{display:flex;flex-direction:column;gap:6px}
+.lyblocks>.btn{align-self:flex-start;margin-top:4px}
+.lyb{--c:var(--c-none);position:relative;display:flex;flex-direction:column;gap:5px;padding:7px 8px 6px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:7px}
+.lyb .sw{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:7px 0 0 7px;background:var(--c)}
+.ly1,.ly2{display:flex;align-items:center;gap:6px;min-width:0}
+.ly1 select{min-width:0;max-width:220px;padding:3px 6px;font-size:14px}
+.ly1 select[data-lyb="sub"]{max-width:170px}
+.lyb .ib{width:26px;height:26px;padding:0;border:1px solid var(--line2);border-radius:6px;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1}
+.lyb .ib:hover:not(:disabled){color:var(--ink);border-color:var(--dim)}
+.lyb .ib:disabled{opacity:.3;cursor:default}
+.lyb .ib.del:hover{color:var(--bad);border-color:#ff505066}
+.lyn{display:inline-flex;align-items:center;gap:3px}
+.lyn input{width:48px;height:26px;text-align:center;padding:0 2px}
+.lymv{display:inline-flex;gap:3px;margin-left:6px}
+.ly2 .chip2{padding:0 7px;font-size:12.5px}
+.lymeta{font-size:12.5px;color:var(--muted);min-width:0}
+.lyprev{position:sticky;top:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.lyph{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.lyp{display:flex;align-items:center;gap:6px;margin:3px 0}
+.lyp>span{width:12px;text-align:right}
+.lycells{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.lycells i{display:block;height:9px;border-radius:2px;background:var(--c)}
+.lycells i.free{background:none;border:1px dashed var(--line2)}
+.lysum{margin-top:8px;font-size:13.5px}
+@media (max-width:820px){.lyx{grid-template-columns:1fr}.lyprev{position:static}}
+
+/* v2.12 · varios samples a la vez: pie de la lista con la selección, sugeridas en bloque y regenerar */
+.listfoot.multi { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 12px 10px; }
+.listfoot .lrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.listfoot .lrow b { color: var(--ink); font-weight: 600; }
+.listfoot select.selact { padding: 3px 6px; font-size: 13.5px; width: auto; max-width: 128px; }
+.lk { background: none; border: 0; padding: 0 2px; color: var(--muted); cursor: pointer; font-size: 13px; text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.lk:hover, .lk.on { color: var(--ink); text-decoration-color: var(--dim); }
+.bstars { display: inline-flex; }
+.bstars button { background: none; border: 0; padding: 0 1px; font-size: 17px; line-height: 1; color: var(--line2); cursor: pointer; }
+.bstars button.on { color: var(--o); }
+.bstars:hover button { color: var(--o); } .bstars button:hover ~ button { color: var(--line2); }
+.btn.small[data-act="sel-fav"].on { color: var(--m); border-color: var(--m); }
+.chip2.auto { border-style: dotted; }
+.chip2.del { color: var(--bad); border-color: #5c2e2e; }
+.bslist { border-top: 1px solid var(--line); margin-bottom: 6px; }
+.bsrow { display: grid; grid-template-columns: minmax(150px, max-content) 70px minmax(110px, 170px) 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.bsrow.old .chip2 { color: var(--muted); }
+.bsl { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.bsn { color: var(--muted); }
+.bssrc, .bswhy { font-size: 12.5px; }
+.bswhy { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsitems:empty { display: none; }
+.bsitems { padding: 4px 0 8px; border-bottom: 1px solid var(--line); max-height: 300px; overflow: auto; }
+.bsit { display: grid; grid-template-columns: auto auto minmax(140px, 260px) 1fr; gap: 8px; align-items: center; padding: 1px 0 1px 26px; font-size: 13px; }
+.bsit .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsit .btn.small { padding: 0 6px; }
+.rgopt { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; cursor: pointer; }
+.rgopt input { margin-top: 3px; }
+.rgopt > span { display: flex; flex-direction: column; gap: 2px; }
+.rgopt .muted { font-size: 13.5px; }
+
+/* v2.13 · lo que suena en cada pad */
+.pad .pcut { font-family: var(--f-mono); font-size: 10.5px; color: #f0b232; margin-right: 4px; }
+.pcut { color: #f0b232; font-family: var(--f-mono); }
+.padcut { border-top: 1px solid var(--line); margin-top: 10px; }
+.padcut .padwave { width: 100%; margin: 4px 0 6px; }
+.padcut .pcrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.padcut .shchips { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.padcut .seg button[disabled] { opacity: .45; cursor: default; }

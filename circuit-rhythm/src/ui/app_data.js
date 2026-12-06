@@ -9,7 +9,7 @@ import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, s
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.13.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -115,10 +115,12 @@ async function decodedOf(s) {
   return d;
 }
 function recipeOf(s) { clsOf(s); return { ...DEFAULT_RECIPE, targetDb: S.set.targetDb, thresholdDb: S.set.thresholdDb, autoTrim: autoTrimOf(s), ...(s.recipe || {}) }; }
-async function renderedOf(s) {
-  const key = s.id + '|' + JSON.stringify(recipeOf(s));
+async function renderedOf(s) { return renderWith(s, recipeOf(s)); }
+// v2.13: con otra receta (la de un pad con sus slices)
+async function renderWith(s, rec) {
+  const key = s.id + '|' + JSON.stringify(rec);
   if (S.renCache.has(key)) return S.renCache.get(key);
-  const r = render(await decodedOf(s), recipeOf(s));
+  const r = render(await decodedOf(s), rec);
   lru(S.renCache, key, r, 40);
   return r;
 }
@@ -395,7 +397,7 @@ async function renderPackWavs(p) {
       if (busy.cancel) throw new Error(t('cancelado'));
       const [id, i] = ids[k];
       busy.step(k, S.byId[id].name);
-      out[i] = await wavOf(S.byId[id]);
+      out[i] = await slotWavOf(p, i); // v2.13: con las slices del pad
       if (k % 3 === 0) await yieldUI();
     }
   } finally { busy.done(); }
@@ -458,14 +460,14 @@ async function exportSdFolder(p, packNumber, dir) {
 async function exportWavZip(p) {
   const wavs = await renderPackWavs(p);
   const files = [];
-  const rows = [['slot', 'sd_file', 'name', 'category', 'seconds', 'source', 'sha256'].join(',')];
+  const rows = [['slot', 'sd_file', 'name', 'category', 'seconds', 'source', 'sha256', 'slices'].join(',')];
   const csv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   p.slots.forEach((id, i) => {
     if (!id || !wavs[i]) return;
     const s = S.byId[id];
     const fn = `${String(i + 1).padStart(3, '0')} ${safeName(p.names[i])}.wav`;
     files.push({ name: safeName(p.name) + '/' + fn, data: wavs[i] });
-    rows.push([i + 1, csv(`${i < 10 ? '0' + i : i}${S.set.sep}${safeName(p.names[i])}.wav`), csv(p.names[i]), clsOf(s).cat || '', nf(sampleSeconds(s), 3).replace(',', '.'), csv(s.path), s.sha].join(','));
+    rows.push([i + 1, csv(`${i < 10 ? '0' + i : i}${S.set.sep}${safeName(p.names[i])}.wav`), csv(p.names[i]), clsOf(s).cat || '', nf(slotSecondsOf(p, i), 3).replace(',', '.'), csv(s.path), s.sha, cutOf(p, i) ? csv(cutLabel(cutOf(p, i))) : ''].join(','));
   });
   files.push({ name: safeName(p.name) + '/pack.csv', data: rows.join('\n') });
   download(await zipWrite(files, { compress: false }), safeName(p.name) + '_wav.zip', 'application/zip');

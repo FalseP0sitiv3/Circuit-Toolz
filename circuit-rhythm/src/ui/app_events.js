@@ -1,6 +1,6 @@
 // ui/app_events.js — acciones, teclado, arrastrar, reproducción e inicio
 import { catByKey, learnFrom } from '../core/classify.js';
-import { autoBuild, emptyPack, shortName, roleOf, SLOTS } from '../core/pack.js';
+import { autoBuild, emptyPack, shortName, packRoles, roleFit, SLOTS, cutOf, setCut } from '../core/pack.js';
 
 const TABS = () => [['library', '01', t('Biblioteca')], ['listen', '02', t('Escucha')], ['map', '03', t('Mapa')], ['packs', '04', t('Packs')], ['patterns', '05', t('Patrones')], ['songs', '06', t('Canciones')], ['device', '07', t('Equipo')], ['data', '08', t('Datos')]];
 
@@ -65,11 +65,15 @@ function afterChange(s, advance = false) {
 async function setUser(s, patch) { Object.assign(s.user, patch); S.ver++; await saveSample(s); afterChange(s); }
 
 // ---------- packs ----------
-function pushHist() { S.history.push(JSON.stringify({ id: S.pack.id, slots: S.pack.slots, names: S.pack.names })); if (S.history.length > 40) S.history.shift(); }
+// v2.11: también la distribución (y el kit de Patrones), así deshacer un cambio de distribución lo deja todo como estaba
+// v2.13: también las slices de cada pad
+function pushHist() { const p = S.pack; S.history.push(JSON.stringify({ id: p.id, slots: p.slots, names: p.names, cuts: p.cuts || null, layout: p.layout, blocks: p.blocks || null, tpl: p.tpl || null, kit: p.kit || null })); if (S.history.length > 40) S.history.shift(); }
 async function undoPack() {
   const h = S.history.pop(); if (!h) return;
   const o = JSON.parse(h); const p = S.packs.find((q) => q.id === o.id); if (!p) return;
-  p.slots = o.slots; p.names = o.names; S.pack = p; await savePack(p); renderAll();
+  p.slots = o.slots; p.names = o.names; if (o.cuts) p.cuts = o.cuts; else delete p.cuts;
+  if (o.layout) { p.layout = o.layout; if (o.blocks) p.blocks = o.blocks; else delete p.blocks; if (o.tpl) p.tpl = o.tpl; else delete p.tpl; p.kit = o.kit || null; }
+  S.pack = p; await savePack(p); renderAll();
 }
 async function place(i, id) {
   const p = S.pack, s = S.byId[id]; if (!p || !s || i == null) return;
@@ -82,8 +86,10 @@ async function place(i, id) {
     if (r.at !== i) toast(t('No caben desde ese pad: van juntas en el primer hueco con sitio.'), 'warn', 4000);
     await savePack(p); renderAll(); return;
   }
-  const old = p.slots.indexOf(id);
-  if (old >= 0 && old !== i) { p.slots[old] = p.slots[i]; p.names[old] = p.slots[i] ? p.names[i] : ''; }
+  // v2.13: si ya está en el pack con slices en algún pad, se pone otra vez (entero) en lugar de moverlo
+  const old = p.slots.some((x, k) => x === id && cutOf(p, k)) ? -1 : p.slots.indexOf(id);
+  if (old >= 0 && old !== i) { const oc = cutOf(p, old); p.slots[old] = p.slots[i]; p.names[old] = p.slots[i] ? p.names[i] : ''; setCut(p, old, cutOf(p, i)); setCut(p, i, oc); }
+  else setCut(p, i, null);
   p.slots[i] = id; p.names[i] = slotName(s);
   S.packSel = i;
   await savePack(p); renderAll();
@@ -91,14 +97,16 @@ async function place(i, id) {
 async function swapSlots(a, b) {
   const p = S.pack; if (a === b) return;
   pushHist();
+  const ca = cutOf(p, a), cb = cutOf(p, b); // las slices van con su pad (v2.13)
   [p.slots[a], p.slots[b]] = [p.slots[b], p.slots[a]]; [p.names[a], p.names[b]] = [p.names[b], p.names[a]];
+  setCut(p, a, cb); setCut(p, b, ca);
   S.packSel = b; await savePack(p); renderAll();
 }
-async function clearSlot(i) { const p = S.pack; if (!p || i == null || !p.slots[i]) return; pushHist(); p.slots[i] = null; p.names[i] = ''; await savePack(p); renderAll(); }
+async function clearSlot(i) { const p = S.pack; if (!p || i == null || !p.slots[i]) return; pushHist(); p.slots[i] = null; p.names[i] = ''; setCut(p, i, null); await savePack(p); renderAll(); }
+// v2.11: el primer slot libre que mejor le encaja: su subcarpeta, su categoría, uno libre y, si no, cualquier hueco
 function freeSlotFor(s) {
-  const p = S.pack; const cat = clsOf(s).cat;
-  for (let i = 0; i < SLOTS; i++) { const r = roleOf(p.layout, i); if (!p.slots[i] && r.cats && r.cats.includes(cat)) return i; }
-  for (let i = 0; i < SLOTS; i++) if (!p.slots[i] && !roleOf(p.layout, i).cats) return i;
+  const p = S.pack, roles = packRoles(p), cat = clsOf(s).cat, sub = packSubOf(s);
+  for (const f of [3, 2, 1]) for (let i = 0; i < SLOTS; i++) if (!p.slots[i] && roleFit(roles[i], cat, sub) === f) return i;
   for (let i = 0; i < SLOTS; i++) if (!p.slots[i]) return i;
   return -1;
 }
@@ -128,7 +136,9 @@ async function addToPack(ids) {
   renderAll();
 }
 async function newPack() {
-  const p = emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), S.set.layout);
+  const l = newPackLayout();
+  const p = emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), l.layout, l.blocks);
+  if (l.tpl) p.tpl = l.tpl;
   p.bpm = S.set.bpm;
   S.packs.push(p); S.pack = p; S.packSel = null; S.history = [];
   await savePack(p); await S.lib.kvSet('packId', p.id);
@@ -140,12 +150,13 @@ async function runAutoBuild() {
   S.set.loopMax = +document.getElementById('ab-loop').value || 8;
   const keep = document.getElementById('ab-keep').checked;
   saveSettings();
-  const pool = S.samples.filter((s) => !s.analysis?.error && !s.missing && !partsOf(s).length).map((s) => ({ ...s, cls: clsOf(s), rating: s.user?.rating, fav: s.user?.fav, discard: s.user?.discard }));
-  const { slots, report } = autoBuild(pool, { layout: p.layout, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null });
+  const pool = packPool(), roles = packRoles(p);
+  const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null });
   pushHist();
   slots.forEach((id, i) => { if (id !== p.slots[i]) { p.slots[i] = id; p.names[i] = id ? slotName(S.byId[id]) : ''; } });
   await savePack(p);
-  const empty = Object.entries(report.emptyNoCandidates).map(([r, n]) => `${ROLE_LABEL()[r]} ×${n}`).join(', ');
+  const byRole = Object.fromEntries(roles.map((r) => [r.id, r]));
+  const empty = Object.entries(report.emptyNoCandidates).map(([r, n]) => `${esc(roleLabel(byRole[r]))} ×${n}`).join(', ');
   toast(t('{n} slots rellenados · {s} s usados.', { n: report.placed, s: nf(report.total) }) + (empty ? '<br>' + t('Sin candidatos con esa certeza: {l}. Escucha más samples o baja la certeza mínima.', { l: empty }) : '') + (report.emptyBudget ? '<br>' + t('{n} slots vacíos por el límite de tiempo.', { n: report.emptyBudget }) : '') + (report.emptySimilar ? '<br>' + t('{n} slots vacíos: los candidatos que quedan son casi idénticos a otros ya elegidos.', { n: report.emptySimilar }) : '') + (report.skippedLong ? '<br>' + t('{n} loops descartados por largos (más de {s} s).', { n: report.skippedLong, s: S.set.loopMax }) : ''), empty || report.emptyBudget || report.emptySimilar ? 'warn' : 'ok', 10000);
   renderAll();
 }
@@ -193,8 +204,9 @@ const ACT = {
   fcat: (el) => { S.f.cat = el.dataset.v; S.f.sub = ''; renderView(); },
   sel: (el, ev) => {
     const id = el.dataset.id;
-    if (ev.shiftKey && S.anchor) { const l = filtered(); const a = l.findIndex((s) => s.id === S.anchor), b = l.findIndex((s) => s.id === id); for (let i = Math.min(a, b); i <= Math.max(a, b); i++) S.multi.add(l[i].id); renderView(); return; }
-    if (ev.metaKey || ev.ctrlKey) { S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); S.anchor = id; renderView(); return; }
+    // v2.12: Mayús+clic, el tramo desde el último pulsado (o el abierto); Ctrl+clic, uno más (al empezar, con el abierto)
+    if (ev.shiftKey && S.view === 'library') { const l = filtered(); const anc = S.anchor && l.some((s) => s.id === S.anchor) ? S.anchor : S.sel; const a = l.findIndex((s) => s.id === anc), b = l.findIndex((s) => s.id === id); if (a >= 0 && b >= 0) { for (let i = Math.min(a, b); i <= Math.max(a, b); i++) S.multi.add(l[i].id); renderView(); return; } }
+    if ((ev.metaKey || ev.ctrlKey) && S.view === 'library') { if (!S.multi.size && S.sel && S.sel !== id && S.byId[S.sel]) S.multi.add(S.sel); S.multi.has(id) ? S.multi.delete(id) : S.multi.add(id); S.anchor = id; renderView(); return; }
     if (S.view !== 'library' && S.view !== 'listen') { pickInPlace(id); return; }
     if (S.view !== 'library') S.view = 'library';
     Player.stop(); S.sel = id; S.anchor = id; S.slices = 0; S.tune = 0;
@@ -223,9 +235,9 @@ const ACT = {
     modal(`<h2>${t('¿Borrar el pack «{n}»?', { n: esc(S.pack.name) })}</h2><p class="note">${t('Solo se borra la distribución; los samples siguen en la biblioteca.')}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn danger" data-act="pack-del-ok">${t('Borrar')}</button></div>`);
   },
   'pack-del-ok': async () => { closeModal(); await S.lib.del('packs', S.pack.id); S.packs = S.packs.filter((p) => p !== S.pack); S.pack = S.packs[0] || null; S.packSel = null; renderAll(); },
-  slot: (el) => { const i = +el.dataset.i; if (S.pack.slots[i]) S.sel = S.pack.slots[i]; if (S.packSel === i && S.pack.slots[i]) { play(S.byId[S.pack.slots[i]]); return; } S.packSel = i; renderView(); },
+  slot: (el) => { const i = +el.dataset.i; if (S.pack.slots[i]) S.sel = S.pack.slots[i]; if (S.packSel === i && S.pack.slots[i]) { playSlot(i); return; } S.packSel = i; S.pcEdit = null; renderView(); },
   cand: (el) => { const s = S.byId[el.dataset.id]; S.set.play = S.set.play || 'rhythm'; play(s); S.sel = s.id; paintDock(); },
-  'slot-play': () => play(S.byId[S.pack.slots[S.packSel]]),
+  'slot-play': () => playSlot(S.packSel),
   'slot-dev': () => { try { S.midi.audition(S.set.track, S.packSel); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
   'slot-open': () => { S.sel = S.pack.slots[S.packSel]; S.f = { ...S.f, q: '', cat: 'all', cert: 'all', flag: 'all' }; go('library'); },
   'slot-clear': () => clearSlot(S.packSel),
@@ -324,7 +336,7 @@ async function onChange(ev) {
   else if (el.id === 'lorder') { S.listen.order = el.value; buildQueue(); renderView(); }
   else if (el.id === 'lauto') { S.listen.auto = el.checked; }
   else if (el.id === 'packsel') { S.pack = S.packs.find((p) => p.id === el.value); S.packSel = null; S.history = []; await S.lib.kvSet('packId', S.pack.id); renderView(); }
-  else if (el.id === 'packlayout') { S.pack.layout = el.value; S.set.layout = el.value; saveSettings(); await savePack(S.pack); renderView(); }
+  else if (el.id === 'packlayout') await setPackLayout(el.value);
   else if (el.id === 'packbpm') { S.pack.bpm = Math.max(40, Math.min(240, +el.value || 128)); await savePack(S.pack); renderView(); }
   else if (el.id === 'packcat') { S.packCat = el.value; renderView(); }
   else if (el.id === 'midi-out') { S.midi.setOutput(el.value); renderAll(); }
@@ -417,8 +429,8 @@ function onKey(ev) {
     if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'z') { ev.preventDefault(); undoPack(); return; }
     if (S.packSel == null) return;
     if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); clearSlot(S.packSel); }
-    else if (k === ' ') { ev.preventDefault(); const id = S.pack.slots[S.packSel]; if (id) play(S.byId[id]); }
-    else if (k.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[k]; S.packSel = Math.max(0, Math.min(SLOTS - 1, S.packSel + d)); renderView(); }
+    else if (k === ' ') { ev.preventDefault(); if (S.pack.slots[S.packSel]) playSlot(S.packSel); }
+    else if (k.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[k]; S.packSel = Math.max(0, Math.min(SLOTS - 1, S.packSel + d)); S.pcEdit = null; renderView(); }
     return;
   }
   if (S.view !== 'library' && S.view !== 'listen') return;
@@ -466,6 +478,6 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan() };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();

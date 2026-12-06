@@ -1,7 +1,7 @@
 // ui/app_views.js — vistas
 import { CATS, compatible } from '../core/classify.js';
 import { whatsOf, LOOP_HOME } from '../core/place.js';
-import { isLoopSample, kindOf, LAYOUTS, roleOf, budget, sampleSeconds, rawSeconds, beatMatch, MAX_TOTAL_S, MAX_SAMPLE_S, SLOTS, PAGE, featureDistance, LAYOUT_IDS } from '../core/pack.js';
+import { isLoopSample, kindOf, packRoles, roleMatches, budget, sampleSeconds, rawSeconds, beatMatch, MAX_TOTAL_S, MAX_SAMPLE_S, SLOTS, PAGE, featureDistance, cutOf } from '../core/pack.js';
 import { CC } from '../core/midi.js';
 
 const $ = (q, el = document) => el.querySelector(q);
@@ -155,8 +155,7 @@ function renderLibrary(v) {
         ${of.wbar}
       </div>
       <div class="list" id="list"><div class="spacer" style="height:${list.length * ROW_H}px"></div></div>
-      <div class="listfoot"><span>${t('{n} de {m}', { n: list.length.toLocaleString(LOCALE), m: S.samples.length.toLocaleString(LOCALE) })}</span>
-        ${S.multi.size ? `<b>${t('{n} seleccionados', { n: S.multi.size })}</b><button class="btn small" data-act="multi-pack">${t('Al pack')}</button><button class="btn small" data-act="multi-listen">${t('Escuchar')}</button><button class="btn small" data-act="multi-org">${t('Carpeta y etiquetas')}</button><button class="btn small" data-act="multi-clear">✕</button>` : `<span class="dim">${t('Mayús/Ctrl+clic para elegir varios')}</span>`}<button class="btn small ghost" data-act="lib-export" title="${t('Exportar en lote la selección o la lista filtrada: tal cual, como el original con tus cortes o para la Rhythm (08 Datos)')}">⤓ ${t('Exportar…')}</button><button class="btn small ghost" data-act="lib-csv" title="${t('La lista filtrada en una hoja de cálculo: ruta, categoría, subcarpeta, tipo, etiquetas, valoración, lo medido y en qué packs está')}">CSV</button></div>
+      <div id="libfoot">${libFootHTML(list)}</div>
     </section>
     <section id="detail"></section></div>`;
   paintList();
@@ -398,7 +397,8 @@ function trimView(s) {
   en = Math.min(en, st + MAX_SAMPLE_S);
   return { dur, st, en };
 }
-function drawWave(cv, s, playPos = null) {
+// opt (v2.13, la onda de un pad): keep = las slices que se pintan en lugar de lo acortado (null: ninguna); grid = rejilla de n
+function drawWave(cv, s, playPos = null, opt = null) {
   if (!cv) return;
   const W = cv.width = Math.max(300, Math.round(cv.clientWidth * devicePixelRatio)), H = cv.height = Math.round(cv.clientHeight * devicePixelRatio || 200);
   const g = cv.getContext('2d');
@@ -422,7 +422,7 @@ function drawWave(cv, s, playPos = null) {
   g.fillStyle = '#00000088'; g.fillRect(0, 0, x0, H); g.fillRect(x1, 0, W - x1, H);
   g.fillStyle = '#ebe8e3'; g.fillRect(x0 - 1, 0, 2, H); g.fillRect(x1 - 1, 0, 2, H);
   g.fillRect(x0 - 5, 0, 10, 6); g.fillRect(x1 - 5, H - 6, 10, 6);
-  const kp = keepOf(s);
+  const kp = opt && opt.keep !== undefined ? opt.keep : keepOf(s), grid = opt && opt.grid != null ? opt.grid : S.slices;
   if (kp) {
     // acortado: slices que se quedan (con su orden) y las que se quitan, sombreadas
     const R = sliceRegion(s), w = (R.len / kp.n / dur) * W, xs = (R.st / dur) * W;
@@ -433,11 +433,12 @@ function drawWave(cv, s, playPos = null) {
       g.fillStyle = pos.length ? '#f0b232' : '#8e8b86'; g.font = `${11 * devicePixelRatio}px monospace`;
       g.fillText(pos.length ? pos.join('·') : '×', x + 4 * devicePixelRatio, H - 22 * devicePixelRatio);
     }
-  } else if (S.slices) {
+  } else if (grid) {
     // slices iguales sobre lo que se exporta (ajustado al compás si lo está), como en la Rhythm
     const R = sliceRegion(s), xs = (R.st / dur) * W, xe = Math.min(W, ((R.st + R.len) / dur) * W);
     g.strokeStyle = '#f0b232aa'; g.lineWidth = 1;
-    for (let i = 1; i < S.slices; i++) { const x = xs + ((xe - xs) * i) / S.slices; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    for (let i = 1; i < grid; i++) { const x = xs + ((xe - xs) * i) / grid; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    if (opt && opt.grid) { g.fillStyle = '#8e8b86'; g.font = `${11 * devicePixelRatio}px monospace`; for (let i = 0; i < grid; i++) g.fillText(String(i + 1), xs + ((xe - xs) * i) / grid + 4 * devicePixelRatio, H - 22 * devicePixelRatio); }
   }
   if (playPos != null) { g.fillStyle = '#3ecf8e'; g.fillRect((playPos / dur) * W, 0, 2, H); }
   g.fillStyle = '#8e8b86'; g.font = `${11 * devicePixelRatio}px monospace`;
@@ -520,13 +521,14 @@ function renderPacks(v) {
   const p = S.pack;
   const b = budget(p, S.byId);
   const roles = ROLE_LABEL();
-  const layout = LAYOUTS[p.layout] || LAYOUTS.free;
-  const pageNames = { instrument: ['Kicks', 'Snares · Claps', 'Hats', 'Perc · Toms · Cymbals', 'Bass', 'Synth', 'Atmos · FX · Vox', 'Loops'], novation: ['Kit 1', 'Kit 2', 'Kit 3', 'Kit 4', 'Kit 5', 'Kit 6', t('Melódicos'), t('Loops + breaks')] }[p.layout] || [];
+  // v2.11: la distribución puede ser una de siempre o a tu medida (bloques)
+  const layout = packRoles(p);
+  const pageNames = pageNamesOf(p);
   const pageCols = ['#ff7a1a', '#ff5a4a', '#ff4f8b', '#e8336d', '#c23aa8', '#9a46d6', '#7a4dff', '#5b5bd6'];
   const sel = S.packSel;
   const selId = sel != null ? p.slots[sel] : null;
   const selS = selId ? S.byId[selId] : null;
-  const role = sel != null ? roleOf(p.layout, sel) : null;
+  const role = sel != null ? layout[sel] : null;
   const cands = packCandidates(role);
   const chk = packChecks(p);
   const usage = p.usage || {};
@@ -536,7 +538,7 @@ function renderPacks(v) {
       <input type="text" id="packname" value="${esc(p.name)}" maxlength="32" style="width:200px" title="${t('Nombre del pack')}">
       <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
       <span class="grow"></span>
-      <label class="inl">${t('Distribución')} <select id="packlayout">${LAYOUT_IDS.map((k) => `<option value="${k}" ${p.layout === k ? 'selected' : ''}>${{ instrument: t('Una página por instrumento'), novation: t('Como el pack de fábrica'), free: t('Libre') }[k]}</option>`).join('')}</select></label>
+      <label class="inl">${t('Distribución')} ${layoutSelectHTML(p)}</label><button class="btn small" data-act="pack-layout-edit" title="${t('Cuántos slots lleva cada cosa: 8 kicks, 24 loops de percusión…')}">✎ ${t('Personalizar')}</button>
       <label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>
     </div>
     <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(MAX_TOTAL_S, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > MAX_TOTAL_S ? `<span class="lim" style="left:${(MAX_TOTAL_S / b.total) * 100}%"></span>` : ''}</div>
@@ -550,11 +552,12 @@ function renderPacks(v) {
   <aside class="side">
     <div class="panel">${sel == null ? `<h2>${t('Slot')}</h2><p class="muted">${t('Pulsa un slot para elegir qué va en él. Arrastra samples desde la lista o entre slots; Supr lo vacía.')}</p>` : `
       <h2>${t('Slot {n}', { n: sel + 1 })} <span class="muted mono" style="font-weight:400">· SD ${sel < 10 ? '0' + sel : sel} · ${t('página {p}, pad {k}', { p: Math.floor(sel / 16) + 1, k: (sel % 16) + 1 })}</span></h2>
-      <p class="muted" style="margin:0 0 8px">${t('Papel')}: ${roles[role.id]}${usage[sel] ? ` · <span class="ok">${t('lo usan {n} proyectos', { n: usage[sel].length })}</span>` : ''}</p>
+      <p class="muted" style="margin:0 0 8px">${t('Papel')}: ${esc(roleLabel(role))}${usage[sel] ? ` · <span class="ok">${t('lo usan {n} proyectos', { n: usage[sel].length })}</span>` : ''}</p>
       ${selS ? `<div class="row"><b class="grow" style="color:${catVar(clsOf(selS).cat)}">${esc(selS.name)}</b></div>
         <label class="inl" style="margin:6px 0">${t('Nombre en el equipo')} <input type="text" id="slotname" value="${esc(p.names[sel])}" maxlength="32" style="width:170px"></label>
-        <p class="muted" style="margin:4px 0">${fmtDur(sampleSeconds(selS))}${['dloop', 'mloop'].includes(clsOf(selS).cat) ? ' · ' + beatText(selS, p) : ''}</p>
-        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>` : `<p class="muted">${t('Vacío.')}</p>`}`}
+        <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop' ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > MAX_SAMPLE_S ? ` · <span class="warn">${t('más de 30 s: se corta')}</span>` : ''}</p>
+        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
+        ${padCutHTML(p, sel, selS)}` : `<p class="muted">${t('Vacío.')}</p>`}`}
     </div>
     <div class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Candidatos')}</h2>
       <select id="packcat"><option value="role" ${S.packCat === 'role' ? 'selected' : ''}>${t('Según el papel del slot')}</option><option value="all" ${S.packCat === 'all' ? 'selected' : ''}>${t('Todas las categorías')}</option>${CATS.map((k) => `<option value="${k.id}" ${S.packCat === k.id ? 'selected' : ''}>${catLabel(k.id)}</option>`).join('')}</select></div>
@@ -580,9 +583,10 @@ function renderPacks(v) {
       ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}
     </div>
   </aside></div>`;
+  paintPadWave(); // v2.13: la onda del pad elegido
 }
-function beatText(s, p) {
-  const bm = beatMatch(sampleSeconds(s), p.bpm || S.set.bpm);
+function beatText(s, p, sec = null) {
+  const bm = beatMatch(sec != null ? sec : sampleSeconds(s), p.bpm || S.set.bpm);
   if (!bm || !bm.steps) return `<span class="warn">${t('Beat Match fuera de rango')}</span>`;
   return `Beat Match ${bm.steps} ${t('pasos')} · ${Math.abs(bm.semis) < 0.05 ? `<span class="ok">0 st</span>` : `<span class="${Math.abs(bm.semis) > 1 ? 'warn' : ''}">${bm.semis > 0 ? '+' : ''}${nf(bm.semis, 2)} st</span>`}`;
 }
@@ -590,25 +594,27 @@ function padHTML(p, i, role, roles, usage) {
   const id = p.slots[i];
   const s = id ? S.byId[id] : null;
   const sel = S.packSel === i ? 'sel' : '';
-  if (!id) return `<div class="pad emptyslot ${sel}" data-act="slot" data-i="${i}"><span class="no">${i + 1}</span><span class="pn">${role.id === 'any' ? '' : esc(roles[role.id])}</span></div>`;
+  if (!id) return `<div class="pad emptyslot ${sel}" data-act="slot" data-i="${i}" style="--c:${role.cats ? catVar(role.cats[0]) : 'var(--c-none)'}"><span class="no">${i + 1}</span><span class="pn" title="${role.id === 'any' ? '' : esc(roleLabel(role))}">${role.id === 'any' ? '' : esc(roleLabel(role))}</span></div>`;
   if (!s) return `<div class="pad filled ${sel}" data-act="slot" data-i="${i}" draggable="true" style="--c:var(--bad)"><span class="no">${i + 1}</span><span class="pn bad">${t('falta')}</span><span class="pn">${esc(p.names[i])}</span></div>`;
-  const c = clsOf(s);
-  const sec = sampleSeconds(s);
-  const off = role.cats && c.cat && !role.cats.includes(c.cat);
-  const warn = rawSeconds(s) > MAX_SAMPLE_S ? '<span class="warn">30s</span>' : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
-  return `<div class="pad filled ${sel} ${usage[i] ? 'used' : ''}" data-act="slot" data-i="${i}" draggable="true" style="--c:${catVar(c.cat)}" title="${esc(s.name)}"><span class="no">${i + 1}</span><span class="ps">${nf(sec, sec < 10 ? 2 : 1)}</span><span class="pn">${esc(p.names[i] || s.name)}</span><span class="pw">${padLinkHTML(s)}${warn}</span></div>`;
+  const c = clsOf(s), cut = cutOf(p, i);
+  const sec = slotSecondsOf(p, i);
+  const off = role.cats && c.cat && !roleMatches(role, c.cat, packSubOf(s));
+  const warn = slotRawOf(p, i) > MAX_SAMPLE_S ? '<span class="warn">30s</span>' : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
+  const cutTag = cut ? `<span class="pcut" title="${t('Este pad: slices {s} de {n}', { s: selText(cut.sel), n: cut.n })}">✂${esc(cutLabel(cut))}</span>` : '';
+  return `<div class="pad filled ${sel} ${usage[i] ? 'used' : ''}" data-act="slot" data-i="${i}" draggable="true" style="--c:${catVar(c.cat)}" title="${esc(s.name)}${cut ? ' · ✂ ' + esc(cutLabel(cut)) : ''}"><span class="no">${i + 1}</span><span class="ps">${nf(sec, sec < 10 ? 2 : 1)}</span><span class="pn">${esc(p.names[i] || s.name)}</span><span class="pw">${cutTag}${padLinkHTML(s)}${warn}</span></div>`;
 }
 function packCandidates(role) {
   const q = S.packQ.trim().toLowerCase();
   const used = new Set(S.pack.slots.filter(Boolean));
   const cats = S.packCat === 'role' ? (role && role.cats) : S.packCat === 'all' ? null : [S.packCat];
-  return S.samples.filter((s) => !s.user?.discard && !used.has(s.id) && !s.analysis?.error && (!cats || cats.includes(clsOf(s).cat)) && (!q || s.path.toLowerCase().includes(q)))
+  const sub = S.packCat === 'role' && role ? role.sub : null; // v2.11: «Drum loop › Perc» solo propone loops de percusión
+  return S.samples.filter((s) => !s.user?.discard && !used.has(s.id) && !s.analysis?.error && (!cats || cats.includes(clsOf(s).cat)) && (!sub || packSubOf(s) === sub) && (!q || s.path.toLowerCase().includes(q)))
     .sort((a, b) => (b.user?.fav ? 1 : 0) - (a.user?.fav ? 1 : 0) || (b.user?.rating || 0) - (a.user?.rating || 0) || a.path.localeCompare(b.path));
 }
 function showChecks(c, title) {
   modal(`<h2>${title}</h2><ul class="warnlist">${c.issues.map((i) => `<li class="${i.k}">${i.m}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Entendido')}</button></div>`);
 }
-function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="box">${html}</div>`; m.classList.add('on'); }
+function modal(html, cls = '') { const m = $('#modal'); m.innerHTML = `<div class="box ${cls}">${html}</div>`; m.classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); $('#modal').innerHTML = ''; }
 
 // ---------- equipo ----------

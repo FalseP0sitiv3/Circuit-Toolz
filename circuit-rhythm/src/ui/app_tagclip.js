@@ -86,6 +86,7 @@ function tagClipHTML(s) {
 async function clipPaste(s) {
   const list = clipTargetsOf(s); if (clipEmpty() || !list.length) return;
   const f = clipF(), tags = clipOn('tags') ? clipList() : [], parts = [];
+  snap(list, list.length === 1 ? t('Pegar en «{n}»', { n: list[0].name }) : t('Pegar en {n} samples', { n: list.length }), { learned: true }); // v2.12: Ctrl+Z
   let noSub = 0, ensured = false;
   for (const x of list) {
     // el tipo primero: así lo que suena se coloca con el tipo que va a tener
@@ -99,7 +100,7 @@ async function clipPaste(s) {
       if (!sb && to === f.cat) { ensured = ensureSub(f.cat, f.sub) || ensured; sb = f.sub; }
       if (sb) x.user.sub = sb; else noSub++;
     }
-    if (tags.length) x.user.tags = [...new Set([...tagsOf(x), ...tags])];
+    if (tags.length) addTagsTo(x, tags);
   }
   if (ensured) await saveSettings();
   invalidateAll(); await saveSamples(list); refresh();

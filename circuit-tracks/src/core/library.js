@@ -11,7 +11,7 @@ import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 
-export const APP_VERSION = '3.17.0';
+export const APP_VERSION = '3.18.0';
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
 const MAX_SYX = 2 * 1024 * 1024;
 
@@ -64,6 +64,15 @@ export function groupReport(rep) {
 // Metadatos propios de cada versión (el resto es del sonido y se comparte entre el original y sus variantes).
 const VERSION_KEYS = new Set(['adopted', 'quickOct']);
 function newMeta() { return { category: null, subtype: null, usage: [], descriptors: [], tags: [], tagNo: [], fav: false, rating: 0, notes: '', review: 'pending', classStatus: 'proposed', classAt: null }; }
+
+// v3.18 · Valoración: '5', '4+' (4 o más), '1+' (con valoración), '3' (solo 3) o '0' (sin valorar)
+export function starsOk(rating, v) {
+  const r = rating || 0, s = String(v || '');
+  if (!s) return true;
+  if (s === '0') return r === 0;
+  if (s.endsWith('+')) return r >= +s.slice(0, -1);
+  return r === +s;
+}
 
 export class Library {
   constructor(store) { this.store = store; this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; this.settings = {}; this._cache = new Map(); this.listeners = new Set(); }
@@ -793,6 +802,7 @@ export class Library {
     if (q.uncategorized && m.category) return false;
     if (q.fav && !m.fav) return false;
     if (q.minRating && (m.rating || 0) < q.minRating) return false;
+    if (q.stars && !starsOk(m.rating, q.stars)) return false;
     if (q.review && m.review !== q.review) return false;
     if (q.kind && p.kind !== q.kind) return false;
     if (q.certainty && i.cls.certainty !== q.certainty) return false;

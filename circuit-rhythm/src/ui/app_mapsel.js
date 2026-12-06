@@ -74,7 +74,7 @@ function mapSelHTML() {
       ${!sel && !ids.length ? `<span class="muted">${t('Pulsa un punto primero.')}</span>` : ''}</div></div>
     <h3 style="margin:12px 0 6px">${t('Selección')} · <span class="mono">${ids.length}</span></h3>
     ${ids.length ? `<div class="sim">${list}</div>${ids.length > 10 ? `<p class="muted" style="margin:4px 0">${t('…y {n} más', { n: ids.length - 10 })}</p>` : ''}
-      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn small primary" data-act="multi-listen">▶ ${t('Escuchar')}</button><button class="btn small" data-act="map-to-lib">${t('Ver en la biblioteca')}</button>${S.pack ? `<button class="btn small" data-act="multi-pack">${t('Al pack')}</button>` : ''}<button class="btn small" data-act="multi-org">${t('Carpeta y etiquetas')}</button><button class="btn small ghost" data-act="map-clear">✕ ${t('Quitar selección')}</button></div>`
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn small primary" data-act="multi-listen">▶ ${t('Escuchar')}</button><button class="btn small" data-act="map-to-lib">${t('Ver en la biblioteca')}</button>${S.pack ? `<button class="btn small" data-act="multi-pack">${t('Al pack')}</button>` : ''}<button class="btn small" data-act="multi-org">${t('Carpeta y etiquetas')}</button><button class="btn small" data-act="sel-sug" title="${t('Alt+0 · las sugeridas de cada uno, agrupadas por etiqueta, para marcar y aplicar')}">${t('Sugeridas…')}</button><button class="btn small ghost" data-act="map-clear">✕ ${t('Quitar selección')}</button></div>`
       : `<p class="muted">${t('Nada seleccionado.')}</p>`}
   </div>`;
 }

@@ -340,12 +340,16 @@ export function render(decoded, recipeIn = {}, dstRate = 48000) {
   }
   // acortar: slices elegidas (sobre la duración ya ajustada al compás, como la rejilla de slices)
   if (r.keep && !keepIsIdentity(r.keep)) {
-    const before = y.length / dstRate;
-    y = applyKeep(y, r.keep, dstRate);
+    const before = y.length / dstRate, hit = r.keepEnd === 'fade';
+    y = applyKeep(y, r.keep, dstRate, { loop: !hit });
     const k = r.keep, first = k.sel[0], last = k.sel[k.sel.length - 1];
-    // el punto de bucle ya lleva su fundido cruzado: sin fundido de salida que haría un hueco al repetir
-    if (!(last + 1 === k.n && first === 0) && last + 1 !== first) cutTail = false;
-    rep.kept = { n: k.n, sel: k.sel.slice(), savedSec: before - y.length / dstRate };
+    if (hit) {
+      // v2.13 · slices de un pad tocadas como golpe: fundido de 2 ms al entrar (si empieza a mitad del audio) y de
+      // salida al final, como un sample suelto
+      if (first > 0) fade(y, Math.round(0.002 * dstRate), false);
+      if (last + 1 < k.n) cutTail = true;
+    } else if (!(last + 1 === k.n && first === 0) && last + 1 !== first) cutTail = false; // el punto de bucle ya lleva su fundido cruzado: sin fundido de salida que haría un hueco al repetir
+    rep.kept = { n: k.n, sel: k.sel.slice(), savedSec: before - y.length / dstRate, end: hit ? 'fade' : 'loop' };
   }
   if (r.reverse) y.reverse();
   // límite de duración

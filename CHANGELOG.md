@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.15 · 11 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.15](media/rhythm-whats-new-2.15.jpg)
+
+- **One song for both Circuits.** *06 Songs → Rhythm + Tracks (duo)*: the Rhythm plays the drums; the Circuit Tracks plays bass, lead or stabs, an optional external synth on MIDI 1 and extra percussion on Drum 1–4 that fills the Rhythm's gaps and comes in as the energy rises. Same scenes and bars on both, with the same arrangement strategies and styles as the songs.
+- **Hear it on both units at once.** With both on USB, *Play on both* plays the song on the two Circuits together. Loop a section, give one lane another pattern, lock or mute lanes while it plays: changes come in on the next pass.
+- **Start both projects together.** *Save* writes the Rhythm's part as a project in the pack; *Start both projects* sends both units Start and the same clock, so they change scene together. The Circuit Tracks tool open in the same browser shows the same song, and a code takes it to another browser. Also a .mid of both parts.
+
 ### 2.14 · 11 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.14](media/rhythm-whats-new-2.14.jpg)
@@ -73,6 +81,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.20 · 11 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.20](media/tracks-whats-new-3.20.jpg)
+
+- **One song with the Circuit Rhythm.** *Songs → Tracks + Rhythm (duo)*: the Rhythm plays the drums; the Tracks plays bass (Synth 1), lead or stabs (Synth 2), an optional external synth on MIDI 1 and extra percussion on Drum 1–4. The bass stays off the kick and the percussion fills the Rhythm's gaps, coming in as the energy rises. Same scenes and bars on both.
+- **Hear both Circuits at once.** With both on USB, *Play on both* plays the song on the two units together, with your chosen patches loaded. Loop a section, give one lane another pattern, lock or mute lanes while it plays.
+- **Your part as a project in the pack.** *Save* writes the Tracks' part as a project in the pack, with the pack's patches and drum samples, so it travels in the `.circuittrackspack`. *Start both projects* sends both units Start and the same clock. Also a guided recording and a .mid of both parts; the Circuit Rhythm tool open in the same browser shows the same song.
 
 ### 3.19 · 11 Dec 2026
 

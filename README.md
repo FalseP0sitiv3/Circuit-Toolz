@@ -14,7 +14,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.14 · Tracks 3.19 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.15 · Tracks 3.20 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
@@ -26,6 +26,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
 | **Packs your way.** Decide how many slots each kind of sound gets and what plays on each pad: the whole sample or just the slices you pick. 228 seconds always in view, straight to Components or the microSD card. | **Patterns and songs.** Recorded into the sequencer, with the tool as master clock. |
 | **Drums for the Circuit Tracks too.** A kit of 64 samples for its four Drum tracks, one page per track, as numbered WAVs. | **One file for Components.** Your 128 patches in order, with the samples and projects you choose, in a single pack. |
+| **One song for both Circuits.** The Rhythm plays the drums and the Tracks the bass, lead and extra percussion. Hear them together, then start both projects with one clock. | **One song with the Circuit Rhythm.** A bass that stays off the kick and percussion that fills the gaps, played on both units at once and saved as a project in your pack. |
 
 ---
 
@@ -98,6 +99,10 @@ Nothing here changes your files: it's a recipe applied on export.
 
 - **A kit for the Circuit Tracks**: 64 samples for its four Drum tracks (one page per track: kicks, snares and claps, hats, percussion), within the Tracks' 196.6 seconds and up to 98.3 seconds per sample. Built like any pack, exported as numbered WAVs (`01 Kick.wav`…) or a `.circuittrackspack` with just the samples, ready for the Circuit Tracks tool or Components.
 
+![One song for both Circuits: the Rhythm's drums and the Tracks' bass, lead and extra percussion, with the same scenes](media/rhythm-duo.jpg)
+
+- **One song for both Circuits** (*06 Songs → Rhythm + Tracks (duo)*): the Rhythm plays the drums; the Circuit Tracks plays bass, lead or stabs, an optional external synth and extra percussion that fills the Rhythm's gaps. With both on USB, play it on the two units at once, loop a section and change any lane while it plays. Save the Rhythm's part as a project in the pack and start both projects with the same clock. The Circuit Tracks tool open in the same browser shows the same song.
+
 More: [circuit-rhythm/README.md](circuit-rhythm/README.md)
 
 ---
@@ -159,6 +164,10 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 - Pattern generator recorded into the sequencer with the tool as master clock.
 - Song generator with arrangement strategies, a scene plan and a guided recording, plus the song as .mid.
 
+![One song with the Circuit Rhythm: bass, lead and extra percussion that fit the Rhythm's drums, with the same scenes](media/tracks-duo.jpg)
+
+- **One song with the Circuit Rhythm** (*Songs → Tracks + Rhythm (duo)*): the Tracks plays bass, lead or stabs, an optional external synth on MIDI 1 and extra percussion on Drum 1–4; the Rhythm plays the drums. The bass stays off the kick and the percussion fills the gaps, coming in as the energy rises. With both on USB, play it on the two units at once, loop a section and change any lane while it plays. Save the Tracks' part as a project in your pack (with its patches and drum samples) and start both projects with the same clock.
+
 More: [circuit-tracks/README.md](circuit-tracks/README.md)
 
 ---
@@ -197,7 +206,7 @@ Bug reports and ideas are welcome in [Issues](../../issues). For a bug, include 
 
 ## Licence
 
-© 2026 FalsePositive · GPL-3.0 (`LICENSE`). Modified versions must keep the authorship notice and publish their source under the same licence. Fonts: SIL OFL (each tool's `licenses/` and `media/fonts/`). Circuit Rhythm project template from CircuitGM, MPL-2.0 (`circuit-rhythm/third_party/circuitgm/`).
+© 2026 FalsePositive · GPL-3.0 (`LICENSE`). Modified versions must keep the authorship notice and publish their source under the same licence. Fonts: SIL OFL (each tool's `licenses/` and `media/fonts/`). Project templates from CircuitGM, MPL-2.0 (`circuit-rhythm/third_party/circuitgm/` and `circuit-tracks/third_party/circuitgm/`).
 
 Independent project, not affiliated with Novation or Focusrite. Novation, Circuit Tracks, Circuit Rhythm and Components are trademarks of Focusrite Audio Engineering Ltd.
 
@@ -217,6 +226,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Varios a la vez:** selecciona toda la lista o un tramo y acepta sus propuestas, valóralos, llévalos a un pack, aplícales las sugeridas en bloque o regenera sus etiquetas sin tocar las tuyas; Ctrl Z lo deshace.
 - **Packs a tu medida:** cuántos slots lleva cada cosa y qué suena en cada pad: el sample entero o solo las slices que elijas, solo en ese pad. 128 pads y 228 s siempre a la vista; a Components, a la microSD, ZIP o WAV numerados. Exportar en lote tal cual, como el original con tus cortes o para la Rhythm. Generador de patrones y de canciones completas.
 - **Kits para la Circuit Tracks:** 64 samples para sus 4 pistas Drum, una página por pista, dentro de sus 196,6 s; en WAV numerados o en un .circuittrackspack solo con samples.
+- **Una canción para las dos Circuits:** la Rhythm toca la batería y la Tracks el bajo, el lead y percusión extra en los huecos. Con las dos por USB suenan a la vez (en bucle y cambiando lo que quieras mientras suena), cada herramienta guarda su parte como proyecto en su pack y las dos arrancan con el mismo reloj.
 
 **Circuit Tracks · Patch Library / Editor**
 
@@ -227,8 +237,9 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada se escribe en la memoria flash del equipo.
 - **Un solo archivo para Components:** tus 128 patches en su orden con los samples y proyectos que elijas, en un .circuittrackspack (Components → Upload Pack). Abre un pack de Components para trabajar en él sin perder sus samples ni sus proyectos.
 - **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro.
+- **Canción a dúo con la Circuit Rhythm:** bajo que esquiva el bombo, lead y percusión extra que rellena los huecos de la Rhythm, escuchados en las dos a la vez y guardados como proyecto en tu pack, con tus patches y samples.
 
-**Versiones:** Rhythm 2.14 · Tracks 3.19 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 2.15 · Tracks 3.20 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

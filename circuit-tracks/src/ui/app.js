@@ -556,6 +556,7 @@ function paletteItems(q) {
   add('Hacer', 'Deshacer lo último (Ctrl Z)', () => undoLast());
   add('Hacer', 'Atajos de teclado (?)', () => showKeys());
   add('Packs', 'Pack para Components (.circuittrackspack)…', () => { S.view = 'banks'; rerender(); ctpModal(); });
+  add('Canciones', 'Canción a dúo con la Circuit Rhythm', async () => { await A.sgMode({ dataset: { v: 'duo' } }); S.view = 'songs'; rerender(); });
   add('Packs', 'Abrir un pack de Components…', () => ctpOpen());
   if (p) add('Patch', 'Eliminar (a la papelera)', () => trashIds([p.id]), 'Supr');
   const nq = norm(q).trim(), words = nq.split(/\s+/).filter(Boolean);

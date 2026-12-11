@@ -9,7 +9,7 @@ import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, s
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.15.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -87,6 +87,7 @@ async function loadAll() {
     S.roots.set(r.id, { ...r, perm });
   }
   S.midi.channels = S.set.channels.slice();
+  await duoLoad(); // v2.15: canción a dúo
 }
 
 // ---------- bytes de un sample ----------

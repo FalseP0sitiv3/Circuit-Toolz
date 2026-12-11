@@ -234,7 +234,8 @@ export function energyCurve(tl) { return tl.sections.map((s) => ({ start: s.star
 
 // ---------- proyecto .ncs (formato descrito por la comunidad; plantilla guardada por una Rhythm) ----------
 const SC_BASE = 0x38, BLOCK = 0x2e4, BSIZE = 2600, TAIL = BLOCK + 64 * BSIZE;
-export function writeProject(template, fam, tl, { name = 'Song', tempo = 128, swing = 50, kit = [], sampleMidi = [], color = 8 } = {}) {
+// lengths(t, sl): pasos de un patrón si no son los de la canción (v2.15, dúo: la pista reloj encadena patrones vacíos de 16)
+export function writeProject(template, fam, tl, { name = 'Song', tempo = 128, swing = 50, kit = [], sampleMidi = [], color = 8, lengths = null } = {}) {
   const d = new Uint8Array(template);
   if (String.fromCharCode(...d.subarray(0, 4)) !== 'RUSE' || d.length !== 169092) throw new Error('plantilla de proyecto no válida');
   d.set(new TextEncoder().encode(String(name).replace(/[^\x20-\x7e]/g, ' ').padEnd(32, ' ').slice(0, 32)), 0x10);
@@ -259,7 +260,8 @@ export function writeProject(template, fam, tl, { name = 'Song', tempo = 128, sw
       const o = BLOCK + (t * 8 + sl) * BSIZE;
       for (let s = 0; s < 32; s++) d.set([0, 6, 0, 0, 7, 0xff, 0, 0], o + s * 8);
       d.fill(0, o + 256, o + 296);
-      d[o + 256] = sl === 7 ? tEnd : fam.steps - 1; d[o + 257] = 0; d[o + 258] = sl === 7 ? tRate : 3; d[o + 259] = 0;
+      const own = lengths ? lengths(t, sl) : null;
+      d[o + 256] = own ? own - 1 : sl === 7 ? tEnd : fam.steps - 1; d[o + 257] = 0; d[o + 258] = own ? 3 : sl === 7 ? tRate : 3; d[o + 259] = 0;
       d.fill(0xff, o + 296, o + BSIZE);
       if (sl === 7) continue;
       fam.tracks[t][sl].forEach((st, s) => {

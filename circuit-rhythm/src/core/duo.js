@@ -1,0 +1,602 @@
+// core/duo.js — «Dúo»: una canción repartida entre la Circuit Rhythm y la Circuit Tracks, que suenan a la vez.
+// ESTE ARCHIVO ES EL MISMO EN LAS DOS HERRAMIENTAS (circuit-rhythm/src/core/duo.js y circuit-tracks/src/core/duo.js):
+// las dos generan exactamente la misma canción a partir del mismo estado. La prueba «duo» de cada una lo comprueba.
+// Sin dependencias y con nombres propios (duo…/DUO_…), porque cada herramienta une sus módulos en un solo ámbito.
+//
+// Reparto (16 carriles):
+//  · Rhythm: Kick, Clap, Hat, Open hat, Perc y FX. Su pista 6 no suena: encadena patrones vacíos de 1 compás que
+//    marcan cuánto dura cada escena (reloj). La pista 7 queda libre.
+//  · Tracks: bajo (Synth 1), lead o stabs (Synth 2), un sinte externo opcional (MIDI 1, p. ej. un Model D), reloj
+//    (MIDI 2) y percusión extra (Drum 1–4: grave, rim, shaker, clave/cencerro) que rellena los huecos de la Rhythm y
+//    entra cuando sube la energía.
+// Plan común: las mismas secciones, escenas y compases en los dos equipos, para que sus proyectos suenen juntos con un
+// reloj común. Determinista: mismo estado → misma canción. Cada carril tiene su semilla (cambiar uno no toca los
+// demás) y un carril con candado guarda sus patrones tal cual.
+
+export const DUO_V = 1;
+export const DUO_LANES = [
+  { dev: 'rhythm', t: 0, id: 'kick', kind: 'hit' },
+  { dev: 'rhythm', t: 1, id: 'clap', kind: 'hit' },
+  { dev: 'rhythm', t: 2, id: 'hat', kind: 'hit' },
+  { dev: 'rhythm', t: 3, id: 'ohat', kind: 'hit' },
+  { dev: 'rhythm', t: 4, id: 'perc', kind: 'hit' },
+  { dev: 'rhythm', t: 5, id: 'rclock', kind: 'timer' },
+  { dev: 'rhythm', t: 6, id: 'rfree', kind: 'free' },
+  { dev: 'rhythm', t: 7, id: 'fx', kind: 'hit' },
+  { dev: 'tracks', t: 0, id: 'bass', kind: 'note' },
+  { dev: 'tracks', t: 1, id: 'lead', kind: 'note' },
+  { dev: 'tracks', t: 2, id: 'ext', kind: 'note' },
+  { dev: 'tracks', t: 3, id: 'tclock', kind: 'timer' },
+  { dev: 'tracks', t: 4, id: 'low', kind: 'hit', drum: 0 },
+  { dev: 'tracks', t: 5, id: 'rim', kind: 'hit', drum: 1 },
+  { dev: 'tracks', t: 6, id: 'shaker', kind: 'hit', drum: 2 },
+  { dev: 'tracks', t: 7, id: 'bell', kind: 'hit', drum: 3 },
+];
+export const DUO_L = Object.fromEntries(DUO_LANES.map((x, i) => [x.id, i]));
+// Escalas de la Circuit Tracks en el orden de Scale View (tipo 0–15 en su proyecto)
+export const DUO_SCALES = {
+  minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10], melodic: [0, 2, 3, 5, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11], bebopDorian: [0, 2, 3, 4, 5, 7, 9, 10],
+  blues: [0, 3, 5, 6, 7, 10], pentaMinor: [0, 3, 5, 7, 10], hungarian: [0, 2, 3, 6, 7, 8, 11], ukrainian: [0, 2, 3, 6, 7, 9, 10],
+  marva: [0, 1, 4, 6, 7, 9, 11], todi: [0, 1, 3, 6, 7, 8, 11], wholeTone: [0, 2, 4, 6, 8, 10], chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+};
+export const DUO_SCALE_IDS = Object.keys(DUO_SCALES);
+export const DUO_STYLES = { techno: 130, rumble: 132, minimal: 126, house: 124, breakbeat: 130, electro: 128, industrial: 128, halftime: 140, euclid: 124 };
+export const DUO_STYLE_IDS = Object.keys(DUO_STYLES);
+// estilos de los synths (octava, gate, densidad, acentos, ligados) y los que salen con «auto» según la batería
+export const DUO_SYNTHS = {
+  offbeat: { oct: 36, gate: 0.5, dens: 0.35 }, rolling: { oct: 36, gate: 0.55, dens: 0.85 }, acid: { oct: 36, gate: 0.6, dens: 0.75, acc: 0.3, slide: 0.25 },
+  sub: { oct: 36, gate: 0.95, dens: 0.3 }, arp: { oct: 60, gate: 0.6, dens: 1 }, stab: { oct: 48, gate: 0.35, dens: 0.4 }, chords: { oct: 48, gate: 0.9, dens: 1 },
+  pad: { oct: 48, gate: 1, dens: 1 }, lead: { oct: 60, gate: 0.7, dens: 0.5 }, perc: { oct: 48, gate: 0.25, dens: 0.4, acc: 0.25 }, drone: { oct: 48, gate: 1, dens: 1 },
+};
+export const DUO_BASS_STYLES = ['offbeat', 'rolling', 'acid', 'sub'];
+export const DUO_LEAD_STYLES = ['stab', 'chords', 'arp', 'lead', 'pad', 'perc'];
+export const DUO_EXT_STYLES = ['pad', 'drone', 'sub', 'offbeat', 'rolling', 'acid', 'arp', 'lead'];
+export const DUO_AUTO = { techno: ['offbeat', 'stab'], rumble: ['rolling', 'stab'], minimal: ['offbeat', 'perc'], house: ['offbeat', 'chords'], breakbeat: ['acid', 'lead'],
+  electro: ['acid', 'arp'], industrial: ['rolling', 'stab'], halftime: ['sub', 'pad'], euclid: ['perc', 'arp'] };
+export const DUO_DEFAULTS = { v: DUO_V, strategy: 'dj', reshuffle: 0, seed: 1, style: 'techno', tempo: 130, root: 9, scale: 'minor', steps: 32, density: 0.5, swing: 50,
+  bass: 'auto', lead: 'auto', ext: '', perc: true, prob: true, laneSeeds: {}, frozen: {}, rch: [1, 2, 3, 4, 5, 6, 7, 8], tch: [1, 2, 3, 4, 10] };
+// notas de batería de la Tracks (Drum 1–4) y, para un Drum Rack de Ableton, las de cada carril
+export const DUO_TRACKS_DRUM_NOTES = [60, 62, 64, 65];
+export const DUO_GM = { kick: 36, clap: 39, hat: 42, ohat: 46, perc: 37, fx: 49, low: 45, rim: 37, shaker: 70, bell: 56 };
+
+// ---------- utilidades ----------
+export function duoRng(seed) {
+  let a = seed >>> 0 || 1;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const duoMix32 = (a, b) => (Math.imul((a >>> 0) ^ 0x9e3779b9, 2654435761) + Math.imul(b + 0x632be5ab, 40503)) >>> 0;
+const duoV = (v) => Math.max(1, Math.min(127, Math.round(v)));
+export function duoEuclid(k, n, rot = 0) {
+  const out = []; let b = 0;
+  for (let i = 0; i < n; i++) { const prev = b; b = Math.floor(((i + 1) * k) / n); out.push(b > prev); }
+  return out.map((_, i) => out[(((i - rot) % n) + n) % n]);
+}
+const duoTile = (arr, n) => Array.from({ length: n }, (_, i) => (arr[i % arr.length] ? { ...arr[i % arr.length] } : null));
+const duoCopy = (arr) => arr.map((s) => (s ? { ...s } : null));
+const duoHitsOf = (arr) => arr.map((s, t) => (s ? { t, v: s.v, ...(s.p != null ? { p: s.p } : {}) } : null)).filter(Boolean);
+const duoSort = (ns) => ns.sort((a, b) => a.t - b.t || (a.n ?? 0) - (b.n ?? 0));
+
+// Estado completo y válido a partir de cualquier cosa (también de un código pegado)
+export function duoState(x = {}) {
+  const s = { ...DUO_DEFAULTS, ...(x && typeof x === 'object' ? x : {}) };
+  if (!DUO_STRATEGIES[s.strategy]) s.strategy = 'dj';
+  if (!DUO_STYLES[s.style]) s.style = 'techno';
+  if (!DUO_SCALES[s.scale]) s.scale = 'minor';
+  s.steps = +s.steps === 16 ? 16 : 32;
+  s.seed = Math.max(1, Math.floor(+s.seed) || 1);
+  s.reshuffle = Math.max(0, Math.floor(+s.reshuffle) || 0);
+  s.root = ((Math.floor(+s.root) % 12) + 12) % 12 || 0;
+  s.tempo = Math.max(40, Math.min(240, Math.round(+s.tempo) || 130));
+  s.swing = Math.max(20, Math.min(80, Math.round(+s.swing) || 50));
+  s.density = Math.max(0, Math.min(1, +s.density));
+  if (!Number.isFinite(s.density)) s.density = 0.5;
+  if (s.bass !== 'auto' && !DUO_BASS_STYLES.includes(s.bass)) s.bass = 'auto';
+  if (s.lead !== 'auto' && !DUO_LEAD_STYLES.includes(s.lead)) s.lead = 'auto';
+  if (s.ext && !DUO_EXT_STYLES.includes(s.ext)) s.ext = '';
+  s.perc = s.perc !== false; s.prob = s.prob !== false;
+  s.laneSeeds = Object.fromEntries(Object.entries(s.laneSeeds || {}).filter(([k, v]) => DUO_LANES[+k] && Number.isFinite(+v)).map(([k, v]) => [k, Math.floor(+v)]));
+  s.frozen = Object.fromEntries(Object.entries(s.frozen || {}).filter(([k, v]) => DUO_LANES[+k] && Array.isArray(v) && v.length === 8));
+  s.rch = Array.from({ length: 8 }, (_, i) => Math.max(1, Math.min(16, Math.round(+(s.rch || [])[i]) || i + 1)));
+  s.tch = [1, 2, 3, 4, 10].map((d, i) => Math.max(1, Math.min(16, Math.round(+(s.tch || [])[i]) || d)));
+  s.v = DUO_V;
+  return s;
+}
+export const duoBassStyle = (s) => (s.bass === 'auto' ? DUO_AUTO[s.style][0] : s.bass);
+export const duoLeadStyle = (s) => (s.lead === 'auto' ? DUO_AUTO[s.style][1] : s.lead);
+export const duoExtIsBass = (s) => DUO_BASS_STYLES.includes(s.ext);
+export const duoLaneSeed = (s, l) => (s.laneSeeds[l] != null ? s.laneSeeds[l] : s.seed);
+
+// ---------- batería de la Rhythm: base de 16 pasos por carril y estilo ----------
+function duoDrumBase(id, style, R, d) {
+  const out = Array(16).fill(null), maybe = (p) => R() < p;
+  const put = (i, v) => { out[((i % 16) + 16) % 16] = { v: duoV(v * (0.85 + R() * 0.15)) }; };
+  const all = (f) => { for (let i = 0; i < 16; i++) f(i); };
+  if (id === 'fx') { if (maybe(0.6)) put(0, 100); return out; }
+  if (style === 'euclid') {
+    const j = ['kick', 'clap', 'hat', 'ohat', 'perc'].indexOf(id);
+    const k = [4, 2 + Math.floor(R() * 2), 5 + Math.floor(R() * 6 * d), 2 + Math.floor(R() * 3), 3 + Math.floor(R() * 5 * d)][j];
+    duoEuclid(k, 16, id === 'kick' ? 0 : Math.floor(R() * 16)).forEach((on, i) => { if (on) put(i, [120, 105, 85, 90, 80][j]); });
+    return out;
+  }
+  const S = {
+    techno: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 120); if (maybe(0.5)) put(14 + (maybe(0.5) ? 1 : 0), 70); },
+      clap: () => { put(4, 105); put(12, 105); }, ohat: () => all((i) => { if (i % 4 === 2) put(i, 95); }),
+      hat: () => all((i) => { if (i % 4 !== 2 && maybe(0.35 + d * 0.6)) put(i, i % 2 ? 70 : 90); }), perc: () => all((i) => { if (i % 4 && maybe(d * 0.35)) put(i, 80); }) },
+    rumble: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 125); }, clap: () => { for (const i of [4, 12]) if (maybe(0.7)) put(i, 95); },
+      hat: () => all((i) => put(i, i % 4 === 2 ? 100 : 60)), ohat: () => {}, perc: () => all((i) => { if (i % 4 === 3 && maybe(d)) put(i, 75); }) },
+    minimal: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 115); }, clap: () => { if (maybe(0.6)) put(12, 90); },
+      hat: () => { for (let i = 2; i < 16; i += 4) put(i, 85); }, ohat: () => { if (maybe(0.5)) put(10, 70); }, perc: () => all((i) => { if (maybe(d * 0.3)) put(i, 65 + R() * 30); }) },
+    house: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 118); }, clap: () => { put(4, 108); put(12, 108); }, ohat: () => { for (let i = 2; i < 16; i += 4) put(i, 92); },
+      hat: () => { for (const i of [1, 5, 9, 13]) if (maybe(0.5 + d * 0.4)) put(i, 70); }, perc: () => all((i) => { if (maybe(d * 0.25)) put(i, 70); }) },
+    breakbeat: { kick: () => { put(0, 120); put(10, 120); if (maybe(0.6)) put(7, 90); }, clap: () => { put(4, 112); put(12, 112); if (maybe(0.5)) put(15, 60); },
+      hat: () => { for (let i = 0; i < 16; i += 2) put(i, i % 4 ? 70 : 90); }, ohat: () => { if (maybe(d)) put(14, 80); }, perc: () => { if (maybe(d * 0.5)) put(3, 70); } },
+    electro: { kick: () => { for (const i of [0, 6, 10]) put(i, 120); if (maybe(0.5)) put(13, 90); }, clap: () => { put(4, 110); put(12, 110); },
+      hat: () => all((i) => { if (maybe(0.4 + d * 0.4)) put(i, i % 2 ? 65 : 95); }), ohat: () => {}, perc: () => all((i) => { if (maybe(d * 0.3)) put(i, 80); }) },
+    industrial: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 127); all((i) => { if (i % 4 && maybe(d * 0.4)) put(i, 80); }); },
+      clap: () => { put(4, 115); put(12, 115); if (maybe(0.5)) put(14, 90); }, hat: () => all((i) => put(i, i % 2 ? 80 : 110)), ohat: () => {},
+      perc: () => all((i) => { if (maybe(0.3 + d * 0.4)) put(i, 90 + R() * 30); }) },
+    halftime: { kick: () => { put(0, 125); if (maybe(0.6)) put(3, 90); if (maybe(0.5)) put(11, 85); }, clap: () => put(8, 115),
+      hat: () => { for (let i = 0; i < 16; i += 2) put(i, i % 4 ? 70 : 95); }, ohat: () => { if (maybe(d)) put(6, 80); }, perc: () => {} },
+  };
+  (S[style] || S.techno)[id]();
+  return out;
+}
+
+// ---------- los 8 papeles de un carril de golpes (los mismos que en las canciones de la Rhythm) ----------
+//   1 ligero (intro; break en FX) · 2 A · 3 A · 4 A' (remate sutil en el último tiempo) · 5 fill · 6 B · 7 build · 8 silencio
+function duoHitSlots(id, main, alt, n, R, prob) {
+  const empty = () => Array(n).fill(null), h = (v) => ({ v: duoV(v) });
+  let light = empty();
+  if (id === 'kick') main.forEach((s, i) => { if (s && i % 4 === 0) light[i] = { ...s }; });
+  if (id === 'hat' || id === 'shaker') { main.forEach((s, i) => { if (s && i % 4 === 2) light[i] = h(Math.min(s.v, 85)); }); if (!light.some(Boolean)) for (let i = 2; i < n; i += 4) light[i] = h(78); }
+  if (id === 'perc' || id === 'bell') main.forEach((s, i) => { if (s && i % 8 === 6) light[i] = { ...s }; });
+  if (id === 'low' || id === 'rim') { let k = 0; main.forEach((s, i) => { if (s && k++ % 2 === 0) light[i] = h(s.v - 15); }); }
+  if (id === 'fx') { light = empty(); light[0] = h(100); } // FX: atmósfera o pad largo (break)
+  const fill = duoCopy(main), a = n - 4;
+  if (id === 'kick') { fill[n - 2] = null; fill[n - 1] = null; }
+  if (id === 'clap') for (let i = a; i < n; i++) fill[i] = h(55 + (i - a) * 20);
+  if (id === 'hat' || id === 'shaker') for (let i = a; i < n; i++) fill[i] = h(70 + (i - a) * 12);
+  if (id === 'perc') { fill[n - 3] = h(95); fill[n - 1] = h(110); }
+  if (id === 'low') { for (let i = a; i < n; i++) fill[i] = null; for (let i = n - 3; i < n; i++) fill[i] = h(80 + (i - n + 3) * 18); } // redoble de tom tras el último bombo
+  if (id === 'rim' || id === 'bell' || id === 'ohat') for (let i = a; i < n; i++) fill[i] = null;
+  const turn = duoCopy(main);
+  if (id === 'hat' || id === 'shaker') { if (!turn[n - 3]) turn[n - 3] = h(68); if (!turn[n - 1]) turn[n - 1] = h(76); }
+  if (id === 'ohat' && R() < 0.6) turn[n - 2] = h(88);
+  if (id === 'perc') { turn[n - 2] = h(86); if (R() < 0.5) turn[n - 4] = null; }
+  if (id === 'clap' && !turn[n - 1]) turn[n - 1] = h(48);
+  if (id === 'low' && !turn[n - 2]) turn[n - 2] = h(88);
+  if (id === 'rim' && !turn[n - 1]) turn[n - 1] = h(58);
+  const build = empty(), ramp = (i) => 35 + (92 * i) / (n - 1);
+  if (id === 'kick') for (let i = 0; i < n - 4; i += 4) build[i] = h(118);
+  if (id === 'clap') for (let i = 0; i < n; i++) if (i < n / 2 ? i % 2 === 0 : true) build[i] = h(ramp(i));
+  if (id === 'hat' || id === 'shaker') for (let i = 0; i < n; i++) build[i] = h(id === 'shaker' ? 40 + (70 * i) / (n - 1) : 50 + (70 * i) / (n - 1));
+  if (id === 'perc') for (let i = 2; i < n - 2; i += 4) build[i] = h(80 + (i / n) * 30);
+  if (id === 'low') for (const i of [n - 7, n - 5, n - 3, n - 2, n - 1]) build[i] = h(70 + ((i - n + 7) / 6) * 50);
+  if (id === 'fx') build[0] = h(110); // riser o impacto
+  const slots = [light, duoCopy(main), duoCopy(main), turn, fill, alt, build, empty()];
+  // probabilidad en golpes suaves de hats y percusión: la repetición cambia sola en cada vuelta
+  if (prob && (id === 'hat' || id === 'perc' || id === 'shaker')) for (const sl of [1, 2, 3, 5]) slots[sl].forEach((s) => { if (s && s.v < 80) s.p = 5; });
+  return slots;
+}
+
+// ---------- percusión extra de la Tracks: rellena los huecos de la batería de la Rhythm ----------
+// occ: pasos (de 16) ocupados por el bombo, la palma, los hats y la percusión de la Rhythm en su groove A
+function duoPercBase(id, R, d, occ) {
+  const out = Array(16).fill(null);
+  const put = (i, v) => { out[i] = { v: duoV(v) }; };
+  const free = (i) => !occ.kick.has(i) && !occ.clap.has(i);
+  if (id === 'low') { // grave (tom / conga): golpes sincopados donde no hay bombo ni palma
+    const pref = [3, 6, 11, 14, 7, 10, 15, 2, 13, 9].filter(free);
+    const k = Math.min(pref.length, 2 + Math.round(d * 2) + (R() < 0.3 ? 1 : 0)), r0 = Math.floor(R() * 3);
+    const pick = [...pref.slice(r0), ...pref.slice(0, r0)].slice(0, k).sort((a, b) => a - b);
+    pick.forEach((i, j) => put(i, (j === 0 ? 98 : 76) + R() * 14));
+  } else if (id === 'rim') { // golpes fantasma en semicorcheas impares, sin pisar bombo, palma ni percusión
+    const c = [1, 3, 5, 7, 9, 11, 13, 15].filter((i) => free(i) && !occ.perc.has(i));
+    const k = Math.min(c.length, 1 + Math.round(d * 2)), r0 = Math.floor(R() * c.length);
+    for (let j = 0; j < k; j++) put(c[(r0 + j * 3) % c.length], 52 + R() * 26);
+  } else if (id === 'shaker') { // shaker: semicorcheas suaves si los hats son escasos; si no, acentos en la «a» de cada tiempo
+    if (occ.hats.size >= 8) { for (let i = 3; i < 16; i += 4) if (R() < 0.55 + d * 0.4) put(i, 64 + R() * 18); if (R() < d) put(1 + 4 * Math.floor(R() * 4), 58); }
+    else for (let i = 0; i < 16; i++) put(i, [84, 50, 66, 52][i % 4] + R() * 8 - (occ.hats.has(i) ? 14 : 0));
+  } else if (id === 'bell') { // clave / cencerro: euclídeo de 3 o 5 golpes, girado para no caer en el bombo ni en la palma
+    const k = R() < 0.5 ? 3 : 5, r0 = Math.floor(R() * 16);
+    let best = null;
+    for (let r = 0; r < 16 && !best; r++) { const e = duoEuclid(k, 16, (r0 + r) % 16); if (e.every((on, i) => !on || free(i))) best = e; }
+    (best || duoEuclid(k, 16, r0)).forEach((on, i) => { if (on && free(i)) put(i, 86 + R() * 14); });
+  }
+  return out;
+}
+
+// ---------- synths de la Tracks (mismo generador que «Patrones» en la herramienta de la Tracks) ----------
+const DUO_PROGS = [[0], [0, 5], [0, 3], [0, 5, 6, 4], [0, 6, 5, 6], [0, 2, 5, 4], [0, 3, 4, 0], [0, 5, 2, 6], [0, 0, 5, 6]];
+function duoArp(tones, mode, r) {
+  const up = [...tones].sort((a, b) => a - b), down = [...up].reverse();
+  switch (mode) {
+    case 'down': return down;
+    case 'updown': return up.length > 2 ? [...up, ...down.slice(1, -1)] : up;
+    case 'downup': return down.length > 2 ? [...down, ...up.slice(1, -1)] : down;
+    case 'random': { const a = [...up]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    case 'converge': { const out = []; let i = 0, j = up.length - 1; while (i <= j) { out.push(up[i++]); if (i <= j) out.push(up[j--]); } return out; }
+    case 'pinky': return up.slice(1).flatMap((x) => [up[0], x]);
+    case 'leap': return up.flatMap((x, i) => (i % 2 ? [x + 12] : [x]));
+    default: return up;
+  }
+}
+export function duoSynthPattern({ style = 'offbeat', root = 0, scale = 'minor', steps = 16, seed = 1, density = null, octave = null } = {}) {
+  const st = DUO_SYNTHS[style] || DUO_SYNTHS.offbeat;
+  const dens = density ?? st.dens, acc = st.acc ?? 0.15, sl = st.slide ?? 0, gate = st.gate;
+  const base = (octave ?? st.oct) + root, iv = DUO_SCALES[scale] || DUO_SCALES.minor, L = iv.length, N = steps, r = duoRng(seed);
+  const deg = (x) => base + iv[((x % L) + L) % L] + 12 * Math.floor(x / L);
+  const pick = (arr) => arr[Math.floor(r() * arr.length)];
+  const vel = (a = false) => (a ? 127 : Math.round(88 + r() * 30 * 0.6));
+  const notes = [], add = (t, n, d, v, extra = {}) => { if (t < N && n >= 0 && n <= 127) notes.push({ t, n, d: Math.max(0.25, Math.min(d, N - t)), v, ...extra }); };
+  const voicing = (x, size, inv) => { const ns = [0, 2, 4, 6].slice(0, size).map((y) => deg(x + y)); for (let i = 0; i < inv % size; i++) ns.push(ns.shift() + 12); return ns; };
+  const fifth = Math.max(0, iv.indexOf(7)), seventh = L >= 7 ? 6 : L - 1;
+  switch (style) {
+    case 'offbeat': for (let t = 0; t < N; t++) { if (t % 4 === 2) add(t, r() < 0.8 ? deg(0) : pick([deg(L), deg(fifth)]), gate, vel(r() < acc)); else if (t % 4 !== 0 && r() < dens * 0.35) add(t, pick([deg(0), deg(0), deg(seventh - L), deg(L)]), gate * 0.8, vel()); } break;
+    case 'rolling': for (let t = 0; t < N; t++) { if (t % 4 === 0) continue; if (r() < dens) add(t, r() < 0.75 ? deg(0) : pick([deg(L), deg(fifth), deg(2)]), gate, vel(t % 4 === 2 && r() < acc + 0.2)); } break;
+    case 'acid': { let prev = null; for (let t = 0; t < N; t++) { if (r() > dens) { prev = null; continue; } const n = pick([0, 0, 0, 2, fifth, seventh, L].map(deg)) + (r() < 0.22 ? 12 : 0); const slide = prev !== null && r() < sl; if (slide) { prev.d = 1.05; prev.slide = true; } const e = { t, n, d: gate, v: vel(r() < acc) }; notes.push(e); prev = e; } break; }
+    case 'sub': { let t = 0; while (t < N) { const len = r() < 0.6 ? 8 : 4; add(t, r() < 0.7 ? deg(0) : pick([deg(seventh - L), deg(fifth - L)]), len * gate, vel()); t += len; } break; }
+    case 'arp': {
+      const prog = pick(DUO_PROGS), shape = pick([[0, 2, 4], [0, 2, 4, 6], [0, 2, 4, L], [0, 4, L, L + 2], [0, 1, 4], [0, 2, 6]]);
+      const mode = pick(['up', 'down', 'updown', 'downup', 'random', 'converge', 'pinky', 'leap']), span = pick([1, 1, 2, 2, 3]);
+      const rate = pick([1, 1, 1, 2]), gaps = r() < 0.35 ? duoEuclid(Math.max(3, Math.round((N / rate) * (0.55 + dens * 0.35))), Math.ceil(N / rate), Math.floor(r() * 8)) : null;
+      const accEvery = pick([3, 4, 4, 6, 8]);
+      let k = 0;
+      for (let t = 0; t < N; t += rate) {
+        const chord = prog[Math.floor(t / 16) % prog.length], tones = [];
+        for (let o = 0; o < span; o++) for (const x of shape) tones.push(deg(chord + x + o * L));
+        const seq = duoArp(tones, mode, r), on = gaps ? gaps[(t / rate) % gaps.length] : r() < Math.max(dens, 0.55);
+        if (on) add(t, seq[k % seq.length], gate * rate, vel(k % accEvery === 0 && r() < acc + 0.5));
+        k++;
+      }
+      break;
+    }
+    case 'stab': { const prog = pick(DUO_PROGS), k0 = Math.max(2, Math.round(dens * 8 * (N / 16)) + Math.floor(r() * 3) - 1), hits = duoEuclid(k0, N, Math.floor(r() * N)), size = pick([3, 4]), inv = Math.floor(r() * 3);
+      hits.forEach((on, t) => { if (on) voicing(prog[Math.floor(t / 16) % prog.length], size, inv).forEach((n) => add(t, n, gate * 2, vel(r() < acc))); }); break; }
+    case 'chords': { const prog = pick(DUO_PROGS), size = pick([3, 4, 4]), inv = Math.floor(r() * 3), rhythm = pick([[[0, 16]], [[0, 8], [8, 8]], [[0, 6], [6, 4], [10, 6]], [[0, 3], [3, 5], [8, 8]], [[0, 12], [12, 4]]]);
+      let ci = 0; for (let b = 0; b * 16 < N; b++) for (const [o, len] of rhythm) { const x = prog[ci++ % prog.length]; voicing(x, size, inv).forEach((n) => add(b * 16 + o, n, len * gate, 96)); } break; }
+    case 'pad': { const prog = pick(DUO_PROGS), per = pick(N >= 32 ? [16, N / 2, N] : [8, 16]), size = pick([3, 4]), inv = Math.floor(r() * 3);
+      for (let t = 0, i = 0; t < N; t += per, i++) voicing(prog[i % prog.length], size, inv).forEach((n) => add(t, n, per * gate, 88 + Math.floor(r() * 10)));
+      if (r() < 0.5) add(Math.floor(N / 2), deg(L + pick([4, 6, L])), (N / 2) * gate, 80); break; }
+    case 'lead': { const motif = []; let t = 0; while (t < 8) { const len = pick([1, 1, 2, 2, 3]); motif.push({ t, d: pick([0, 2, 4, fifth, seventh, L, L + 2]), len }); t += len; }
+      for (let rep = 0; rep * 8 < N; rep++) for (const m of motif) { const x = rep % 2 === 1 && r() < 0.4 ? m.d + pick([-1, 1, 2]) : m.d; if (r() < 0.5 + dens / 2) add(rep * 8 + m.t, deg(x), m.len * gate, vel(m.t === 0)); } break; }
+    case 'perc': { const hits = duoEuclid(Math.max(2, Math.round(dens * N * 0.6)), N, Math.floor(r() * N)); hits.forEach((on, t) => { if (on) add(t, r() < 0.8 ? deg(0) : deg(L), gate, vel(r() < acc)); }); break; }
+    case 'drone': { const v = pick(['root', 'fifth', 'octave', 'move', 'pulse']);
+      if (v === 'pulse') { const every = pick([4, 8, 16]); for (let t = 0; t < N; t += every) add(t, deg(0), every * 0.95, 100); }
+      else if (v === 'move') { add(0, deg(0), N / 2, 100); add(N / 2, deg(pick([seventh - L, 5 - L, 2])), N / 2, 100); }
+      else { add(0, deg(0), N, 100); if (v === 'fifth') add(0, deg(fifth), N, 90); if (v === 'octave') add(0, deg(L), N, 90); }
+      break; }
+    default: break;
+  }
+  return { notes: duoSort(notes), octave: octave ?? st.oct };
+}
+// Los 8 papeles de un synth (como las canciones de la Tracks). role: 'bass' | 'lead' | 'pad'. avoid: pasos con bombo
+function duoSynthSlots(role, style, s, seed, avoid) {
+  const N = s.steps, R = duoRng(duoMix32(seed, 77)), dens = s.density === 0.5 ? null : s.density;
+  const gen = (stl, sd, extra = {}) => duoSynthPattern({ style: stl, root: s.root, scale: s.scale, steps: N, seed: sd, density: dens, ...extra });
+  const m0 = gen(style, duoMix32(seed, 1)), oct = m0.octave, iv = DUO_SCALES[s.scale], L = iv.length;
+  const deg = (x) => oct + s.root + iv[((x % L) + L) % L] + 12 * Math.floor(x / L);
+  const altStyle = style === 'offbeat' ? 'rolling' : style === 'rolling' ? 'offbeat' : style === 'stab' ? 'chords' : style;
+  // el bajo esquiva el bombo de la Rhythm (los subs, notas largas, no: su cola la controla el sidechain)
+  const dodge = (ns) => (role === 'bass' && style !== 'sub' && avoid ? ns.filter((e) => !avoid.has(Math.round(e.t) % N)) : ns);
+  const main = dodge(m0.notes), alt = dodge(gen(role === 'bass' ? altStyle : style, duoMix32(seed, 101)).notes);
+  const cp = (ns) => ns.map((e) => ({ ...e }));
+  const sustained = ['pad', 'drone', 'chords', 'sub'].includes(style);
+  const light = sustained ? cp(main).map((e) => ({ ...e, v: duoV(e.v - 20) })) : cp(main).filter((e, i) => i % 2 === 0 || e.t % 8 === 0).map((e) => ({ ...e, v: duoV(e.v - 15), slide: false }));
+  const fill = cp(main).filter((e) => e.t < N - 4).map((e) => ({ ...e, d: Math.min(e.d, N - 4 - e.t) }));
+  if (role === 'bass') { fill.push({ t: N - 3, n: deg(L), d: 0.5, v: 118 }, { t: N - 1, n: deg(0) + 12, d: 0.5, v: 110 }); }
+  else if (!sustained) [0, 1, 2, 3].forEach((k) => fill.push({ t: N - 4 + k, n: deg(k * 2), d: 0.6, v: 90 + k * 10 }));
+  else fill.push({ t: N - 4, n: deg(4), d: 4, v: 96 });
+  const build = [], ramp = (i) => 40 + (85 * i) / Math.max(1, N - 1);
+  // bajo en el build: notas repetidas que se aceleran, fuera de los bombos de la Rhythm (en el build su bombo toca A' y el fill: cada negra)
+  if (role === 'bass') for (let i = 0; i < N; i += i < N / 2 ? 2 : 1) { if (i % 4 === 0) continue; build.push({ t: i, n: deg(0) + (i >= (3 * N) / 4 && R() < 0.5 ? 12 : 0), d: 0.5, v: duoV(ramp(i)) }); }
+  else if (role === 'lead') for (let i = 0; i < N; i += 2) build.push({ t: i, n: deg(Math.floor((i / N) * 7)), d: 0.8, v: duoV(ramp(i)) });
+  else build.push({ t: 0, n: deg(0), d: N, v: 100 }, { t: 0, n: deg(4), d: N, v: 90 });
+  let brk;
+  if (role === 'bass') brk = gen('sub', duoMix32(seed, 55)).notes;
+  else if (role === 'lead') brk = gen('pad', duoMix32(seed, 56), { octave: 48 }).notes;
+  else brk = gen(style === 'drone' ? 'drone' : 'pad', duoMix32(seed, 57)).notes;
+  const sparse = sustained ? light : brk;
+  const slots = [sparse, cp(main), cp(main), cp(main), fill, alt, build, []];
+  // el bajo no pisa ningún golpe del bombo del groove (tampoco sus fantasmas): las notas largas se retrasan un octavo
+  if (role === 'bass' && style !== 'sub' && avoid) return slots.map((ns) => duoSort(ns.flatMap((e) => (!avoid.has(Math.round(e.t) % N) ? [e] : e.d > 3 ? [{ ...e, t: e.t + 2, d: e.d - 2 }] : []))));
+  return slots.map(duoSort);
+}
+
+// ---------- la canción entera: 16 carriles × 8 patrones ----------
+// fam.lanes[l][slot] = eventos: golpes { t, v, p? } · notas { t, n, d, v, slide? } · t en semicorcheas del patrón
+export function duoFamily(state) {
+  const s = duoState(state), N = s.steps, lanes = Array(16).fill(null);
+  const seedOf = (l) => duoMix32(duoLaneSeed(s, l), l * 131 + DUO_STYLE_IDS.indexOf(s.style) * 17 + 3);
+  const frozen = (l) => (s.frozen[l] ? s.frozen[l].map((sl) => sl.map((e) => ({ ...e }))) : null);
+  const steps = {}; // patrones de golpes en pasos (para la percusión extra y el bajo)
+  for (const id of ['kick', 'clap', 'hat', 'ohat', 'perc', 'fx']) {
+    const l = DUO_L[id];
+    if (frozen(l)) { lanes[l] = frozen(l); const A = Array(N).fill(null); lanes[l][1].forEach((e) => { if (e.t < N) A[e.t] = { v: e.v }; }); steps[id] = A; continue; }
+    const sd = seedOf(l), R = duoRng(sd);
+    const main = duoTile(duoDrumBase(id, s.style, duoRng(duoMix32(sd, 1)), s.density), N);
+    const alt = id === 'kick' ? duoCopy(main) : duoTile(duoDrumBase(id, s.style, duoRng(duoMix32(sd, 101)), Math.min(1, s.density + 0.15)), N);
+    steps[id] = main;
+    lanes[l] = duoHitSlots(id, main, alt, N, R, s.prob).map(duoHitsOf);
+  }
+  const set16 = (arr) => new Set(arr.map((x, i) => (x ? i % 16 : -1)).filter((i) => i >= 0));
+  const occ = { kick: set16(steps.kick), clap: set16(steps.clap), perc: set16(steps.perc), hats: new Set([...set16(steps.hat), ...set16(steps.ohat)]) };
+  for (const id of ['low', 'rim', 'shaker', 'bell']) {
+    const l = DUO_L[id];
+    if (frozen(l)) { lanes[l] = frozen(l); continue; }
+    const sd = seedOf(l), R = duoRng(sd);
+    const main = duoTile(duoPercBase(id, duoRng(duoMix32(sd, 1)), s.density, occ), N);
+    const alt = duoTile(duoPercBase(id, duoRng(duoMix32(sd, 101)), Math.min(1, s.density + 0.15), occ), N);
+    // ni en el build ni en los remates: grave, rim y clave nunca caen donde golpea el bombo del groove (fantasmas incluidos)
+    const kickA = new Set(steps.kick.map((x, i) => (x ? i : -1)).filter((i) => i >= 0));
+    lanes[l] = duoHitSlots(id, main, alt, N, R, s.prob).map((sl) => (id === 'shaker' ? sl : sl.map((x, i) => (x && kickA.has(i) ? null : x)))).map(duoHitsOf);
+  }
+  const kickAvoid = new Set(steps.kick.map((x, i) => (x ? i : -1)).filter((i) => i >= 0));
+  const synth = (id, role, style) => { const l = DUO_L[id]; lanes[l] = frozen(l) || duoSynthSlots(role, style, s, seedOf(l), kickAvoid); };
+  synth('bass', 'bass', duoBassStyle(s));
+  synth('lead', 'lead', duoLeadStyle(s));
+  if (s.ext) synth('ext', duoExtIsBass(s) ? 'bass' : 'pad', s.ext); else lanes[DUO_L.ext] = Array.from({ length: 8 }, () => []);
+  for (const id of ['rclock', 'rfree', 'tclock']) lanes[DUO_L[id]] = Array.from({ length: 8 }, () => []);
+  return { steps: N, root: s.root, scale: s.scale, style: s.style, lanes };
+}
+// Candado: guarda los patrones actuales del carril en el estado (así no cambian aunque cambie todo lo demás)
+export function duoLock(state, fam, l) {
+  const s = duoState(state);
+  if (s.frozen[l]) delete s.frozen[l]; else s.frozen[l] = fam.lanes[l].map((sl) => sl.map((e) => ({ ...e })));
+  return s;
+}
+// Otro patrón solo para este carril (los candados mandan: un carril con candado no cambia)
+export function duoReroll(state, l) {
+  const s = duoState(state);
+  if (s.frozen[l]) return s;
+  s.laneSeeds = { ...s.laneSeeds, [l]: duoLaneSeed(s, l) * 31 + 1009 + l };
+  return s;
+}
+// Otra canción / otros patrones: semilla nueva para todos los carriles sin candado
+export function duoNext(state, { keepStructure = false } = {}) {
+  const s = duoState(state);
+  s.seed++; s.laneSeeds = {};
+  if (!keepStructure) s.reshuffle = 0;
+  return s;
+}
+
+// ---------- arreglo: las mismas estrategias que las canciones de cada herramienta ----------
+// mix: una letra por pista de la Rhythm (K C H O P B S F) → papel; '-' = en silencio
+const duoSec = (id, bars, mix, energy) => ({ id, bars, mix, energy });
+export const DUO_STRATEGIES = {
+  dj: [duoSec('intro', 16, 'g-l-----', 0.3), duoSec('intro2', 8, 'g-glh---', 0.45), duoSec('bassin', 16, 'g-ggggh-', 0.6), duoSec('build', 8, 'ffbbbb-b', 0.7), duoSec('drop', 32, 'gggggggl', 1),
+    duoSec('break', 16, '--l-lkkk', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.75), duoSec('drop2', 16, 'aaaaaaal', 1), duoSec('outro', 8, 'g-gglh--', 0.4)],
+  hypnotic: [duoSec('intro', 8, 'g-------', 0.25), duoSec('add', 8, 'g-g-----', 0.35), duoSec('add', 8, 'g-g-g---', 0.45), duoSec('add', 8, 'g-g-gg--', 0.6), duoSec('add', 16, 'g-gggg--', 0.7),
+    duoSec('peak', 16, 'gggggghl', 0.85), duoSec('break', 8, '--l-hk--', 0.4), duoSec('peak', 16, 'gggggggl', 0.95), duoSec('sub', 8, 'g-gggg--', 0.65), duoSec('sub', 8, 'g-g-g---', 0.45), duoSec('outro', 8, 'g-------', 0.3)],
+  peak: [duoSec('intro', 8, 'g-l-----', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.65), duoSec('drop', 32, 'gggggggl', 1), duoSec('break', 16, '----lkkk', 0.35), duoSec('build', 4, 'ffbbbb-b', 0.85),
+    duoSec('drop2', 32, 'aaaaaaal', 1), duoSec('outro', 16, 'g-ggl---', 0.4)],
+  melodic: [duoSec('intro', 16, 'g-l--h--', 0.3), duoSec('groove', 16, 'g-ggghh-', 0.6), duoSec('break', 32, '----lkkk', 0.4), duoSec('build', 16, 'ffbbbbh-', 0.7),
+    duoSec('drop', 32, 'gggggggl', 1), duoSec('outro', 16, 'g-gglh--', 0.45)],
+  live: [duoSec('base', 8, 'g-l-----', 0.3), duoSec('groove', 8, 'g-ggg---', 0.5), duoSec('bassin', 8, 'g-ggggh-', 0.65), duoSec('full', 8, 'gggggggl', 0.9),
+    duoSec('fullb', 8, 'aaaaaaal', 0.95), duoSec('break', 8, '----lkkk', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.75), duoSec('drop', 8, 'gggggggl', 1)],
+};
+export const DUO_STRATEGY_IDS = Object.keys(DUO_STRATEGIES);
+export function duoArrange(strategy, seed = 1, reshuffle = 0) {
+  const st = DUO_STRATEGIES[strategy] || DUO_STRATEGIES.dj, R = duoRng(duoMix32(seed * 31 + reshuffle * 7919, 3));
+  return st.map((x) => {
+    let bars = x.bars;
+    if (reshuffle && R() < 0.35 && bars >= 16) bars = R() < 0.5 ? bars / 2 : bars;
+    if (reshuffle && R() < 0.25 && bars <= 8 && x.id !== 'build') bars *= 2;
+    let mix = x.mix.split('');
+    if (reshuffle) mix = mix.map((m, i) => (m === 'g' && i !== 0 && R() < 0.12 ? 'h' : m === 'h' && R() < 0.2 ? 'g' : m));
+    return { ...x, bars, mix: mix.join('') };
+  });
+}
+// De las 8 letras de la Rhythm a los 16 carriles del dúo. La percusión extra de la Tracks entra con la energía:
+// shaker desde 0,45, grave desde 0,6, rim desde 0,75 y clave/cencerro desde 0,9.
+export function duoMix(sec, state) {
+  const s = duoState(state), m = sec.mix, e = sec.energy, g = (x) => 'gha'.includes(x);
+  const ext = !s.ext ? '-' : duoExtIsBass(s) ? m[5] : m[7];
+  const P = s.perc;
+  const low = P && e >= 0.6 && (g(m[4]) || m[4] === 'b') ? m[4] : '-';
+  const rim = P && e >= 0.75 && g(m[1]) ? m[1] : '-';
+  const shaker = P && (m[2] === 'b' ? 'b' : e >= 0.45 && (g(m[2]) || m[2] === 'l') ? m[2] : '-');
+  const bell = P && e >= 0.9 && g(m[4]) ? m[4] : '-';
+  // la pista FX de la Rhythm en «ligero» no tiene golpes: calla (como en las canciones de la Rhythm)
+  return [m[0], m[1], m[2], m[3], m[4], '-', '-', m[7] === 'l' ? '-' : m[7], m[5], m[6], ext, '-', low, rim, shaker || '-', bell].join('');
+}
+
+// ---------- plan de escenas común ----------
+// En las dos Circuits una escena dura lo que su cadena de patrones más larga y, en la cadena de escenas, suena una vez.
+// Las dos pistas reloj (Rhythm 6, Tracks MIDI 2) encadenan L patrones vacíos de 1 compás: así cada escena dura
+// exactamente L compases (1–8) en los dos equipos. Una sección larga son varias escenas iguales seguidas (como mucho
+// 16 escenas); las escenas del medio de una sección tocan solo A y la última remata con A' y el fill.
+export const DUO_RANGES = { light: [0, 0], groove: [1, 4], groove2: [1, 2], alt: [5, 5], fillbuild: [3, 4], build: [6, 6], break: [0, 0], off: [7, 7] };
+const DUO_KEY = { '-': 'off', l: 'light', g: 'groove', h: 'groove2', a: 'alt', f: 'fillbuild', b: 'build', k: 'break' };
+export const DUO_MAX_SCENES = 16, DUO_MAX_SCENE_BARS = 8;
+export function duoPlan(state, sections = null) {
+  const s = duoState(state), secs0 = sections || duoArrange(s.strategy, s.seed, s.reshuffle), pb = s.steps / 16;
+  const secs = secs0.map((s0, i) => {
+    const mix = duoMix(s0, s);
+    const lanes = DUO_LANES.map((ln, l) => {
+      if (ln.kind === 'timer') return { key: 'timer', from: 0, to: 0 };
+      const key = ln.kind === 'free' ? 'off' : DUO_KEY[mix[l]] || 'off', [a, b] = DUO_RANGES[key];
+      return { key, from: a, to: b };
+    });
+    const realMax = Math.max(pb, ...lanes.filter((x) => x.key !== 'off' && x.key !== 'timer').map((x) => (x.to - x.from + 1) * pb));
+    let L = realMax;
+    for (let k = Math.min(DUO_MAX_SCENE_BARS, s0.bars); k >= realMax; k--) if (s0.bars % k === 0 && k % realMax === 0) { L = k; break; }
+    return { ...s0, mix16: mix, index: i, L, copies: Math.max(1, Math.round(s0.bars / L)), want: s0.bars, lanes };
+  });
+  let total = secs.reduce((a, x) => a + x.copies, 0);
+  while (total > DUO_MAX_SCENES) { const big = secs.filter((x) => x.copies > 1).sort((a, b) => b.copies - a.copies || b.index - a.index)[0]; if (!big) break; big.copies--; total--; }
+  const kept = [], cut = [];
+  for (const x of secs) (kept.reduce((a, y) => a + y.copies, 0) + x.copies <= DUO_MAX_SCENES ? kept : cut).push(x);
+  let bar = 0; const scenes = [];
+  for (const x of kept) {
+    x.start = bar; x.bars = x.copies * x.L;
+    const first = scenes.length + 1;
+    for (let c = 0; c < x.copies; c++) {
+      const last = c === x.copies - 1;
+      const lanes = x.lanes.map((ln) => (ln.key === 'timer' ? { key: 'timer', from: 0, to: x.L - 1 } : ln.key === 'groove' && !last ? { key: 'groove', from: 1, to: 2, mid: true } : { ...ln }));
+      const key = JSON.stringify(lanes.map((ln) => [ln.from, ln.to]));
+      const same = c > 0 ? scenes.slice(first - 1).find((y) => y.key === key && y.same == null)?.n ?? null : null;
+      scenes.push({ n: scenes.length + 1, sec: x.index, id: x.id, copy: c, of: x.copies, start: bar + c * x.L, bars: x.L, lanes, key, same, end: x.copies > 1 && last && x.lanes.some((ln) => ln.key === 'groove') });
+    }
+    bar += x.bars;
+  }
+  const changed = kept.filter((x) => x.bars !== x.want).map((x) => ({ id: x.id, index: x.index, from: x.want, to: x.bars }));
+  return { sections: kept, scenes, bars: bar, steps: s.steps, cut: cut.map((x) => x.id), changed, wanted: secs0.reduce((a, x) => a + x.bars, 0) };
+}
+// Las 8 pistas de un equipo, escena a escena: [{ from, to, key }] en el orden de sus pistas
+export const duoDeviceScenes = (plan, dev) => plan.scenes.map((sc) => ({ ...sc, tracks: sc.lanes.filter((_, l) => DUO_LANES[l].dev === dev) }));
+// Compases que dura cada escena en un equipo, a partir de lo que dura cada patrón (para comprobar que coinciden)
+export function duoSceneBars(plan, dev, patBars) {
+  return duoDeviceScenes(plan, dev).map((sc) => Math.max(...sc.tracks.map((tr, t) => { let x = 0; for (let k = tr.from; k <= tr.to; k++) x += patBars(t, k, tr.key); return x; })));
+}
+
+// ---------- eventos de la canción (para tocarla, para el .mid) ----------
+// [{ s (semicorchea absoluta), l (carril), v, n?, d (pasos), p? }] entre los pasos from y to
+export function duoEvents(fam, plan, { from = 0, to = Infinity, mutes = null } = {}) {
+  const ev = [], N = fam.steps;
+  for (const sc of plan.scenes) {
+    const a = sc.start * 16, len = sc.bars * 16;
+    if (a >= to || a + len <= from) continue;
+    sc.lanes.forEach((ln, l) => {
+      if (ln.key === 'off' || ln.key === 'timer' || (mutes && mutes.has(l))) return;
+      const chain = []; for (let k = ln.from; k <= ln.to; k++) chain.push(fam.lanes[l][k] || []);
+      const clen = chain.length * N;
+      for (let o = 0; o < len; o += clen) chain.forEach((p, ci) => {
+        for (const e of p) {
+          const k = o + ci * N + e.t; if (k >= len) continue;
+          const at = a + k; if (at < from || at >= to) continue;
+          ev.push({ s: at, l, v: e.v, ...(e.n != null ? { n: e.n, d: Math.min(e.d, len - k) } : { d: 0.5 }), ...(e.p != null ? { p: e.p } : {}), ...(e.slide ? { slide: true } : {}) });
+        }
+      });
+    });
+  }
+  return ev.sort((x, y) => x.s - y.s || x.l - y.l || (x.n ?? 0) - (y.n ?? 0));
+}
+// Mensaje MIDI de un evento: a qué equipo, canal (0–15) y nota. tch = canales 1–16 de Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1–4
+export function duoMidiOf(e, state, { drumRack = false } = {}) {
+  const ln = DUO_LANES[e.l];
+  if (drumRack && ln.kind === 'hit') return { dev: ln.dev, ch: 9, n: DUO_GM[ln.id] };
+  if (ln.dev === 'rhythm') return { dev: 'rhythm', ch: state.rch[ln.t] - 1, n: 60 };
+  if (ln.kind === 'hit') return { dev: 'tracks', ch: state.tch[4] - 1, n: DUO_TRACKS_DRUM_NOTES[ln.drum] };
+  return { dev: 'tracks', ch: state.tch[ln.t] - 1, n: e.n };
+}
+
+// ---------- reproducción en los dos equipos a la vez (Web MIDI) ----------
+// mode 'notes': la herramienta toca las notas de los dos equipos (no hace falta guardar nada en ellos).
+// mode 'clock': Start, reloj (24 pulsos por negra) y Stop a los dos: cada equipo toca el proyecto que tenga cargado.
+// Envío justo a tiempo: solo se programa lo que toca en los próximos `ahead` ms, así lo que cambias mientras suena
+// entra en la vuelta siguiente y al parar no queda casi nada en camino.
+export class DuoPlayer {
+  constructor({ now = () => performance.now(), every = (f, ms) => setInterval(f, ms), cancel = (h) => clearInterval(h), ahead = 160, tick = 25 } = {}) {
+    Object.assign(this, { now, every, cancel, ahead, tick, playing: false, h: null, sounding: new Map() });
+  }
+  // o: { outs: { rhythm, tracks } (MIDIOutput o null), mode, tempo, swing, from, to (pasos), loop, events: (a, b) => [{ s, dev, ch, n, v, d, p }], onEnd, lead }
+  play(o) {
+    this.stop();
+    const stepMs = 60000 / o.tempo / 4, t0 = this.now() + (o.lead ?? 120);
+    Object.assign(this, { o, stepMs, t0, cursor: o.from, base: t0, playing: true, pulse: 0, rnd: duoRng(duoMix32(Math.round(t0), 9)) });
+    this.outs = Object.entries(o.outs).filter(([, x]) => x);
+    if (o.mode === 'clock') for (const [, out] of this.outs) { out.send([0xfc], t0 - 40); out.send([0xf2, 0, 0], t0 - 20); out.send([0xfa], t0); }
+    this.pump();
+    this.h = this.every(() => this.pump(), this.tick);
+    return { start: t0 };
+  }
+  timeOf(step) { const sw = step % 2 === 1 ? (Math.max(0, (this.o.swing ?? 50) - 50) / 50) * this.stepMs : 0; return this.base + (step - this.o.from) * this.stepMs + sw; }
+  pos() { if (!this.playing) return null; const x = this.o.from + (this.now() - this.base) / this.stepMs; return Math.max(this.o.from, Math.min(this.o.to, x)); }
+  pump() {
+    if (!this.playing) return;
+    const o = this.o, lim = this.now() + this.ahead;
+    while (this.playing) {
+      const stepAtLim = o.from + (lim - this.base) / this.stepMs, b = Math.min(o.to, Math.floor(stepAtLim) + 1);
+      if (this.cursor >= b && this.cursor < o.to) break;
+      if (this.cursor < b) {
+        if (o.mode === 'clock') {
+          for (let p = this.cursor * 6; p < b * 6; p++) { const at = this.base + (p / 6 - o.from) * this.stepMs; for (const [, out] of this.outs) out.send([0xf8], at); }
+        } else {
+          for (const e of o.events(this.cursor, b)) {
+            if (e.p != null && e.p < 7 && this.rnd() >= (e.p + 1) / 8) continue;
+            const out = o.outs[e.dev]; if (!out) continue;
+            const on = this.timeOf(e.s), off = Math.max(on + 8, on + e.d * this.stepMs - 3), k = `${e.dev}:${e.ch}:${e.n}`;
+            out.send([0x90 | e.ch, e.n & 127, duoV(e.v)], on); out.send([0x80 | e.ch, e.n & 127, 0], off);
+            this.sounding.set(k, { dev: e.dev, ch: e.ch, n: e.n, until: off });
+          }
+        }
+        this.cursor = b;
+      }
+      if (this.cursor >= o.to) {
+        if (o.loop && o.mode !== 'clock') { this.base += (o.to - o.from) * this.stepMs; this.cursor = o.from; continue; }
+        const end = this.base + (o.to - o.from) * this.stepMs;
+        if (o.mode === 'clock') for (const [, out] of this.outs) out.send([0xfc], end);
+        this.playing = false; this.cancel(this.h); this.h = null;
+        const wait = Math.max(0, end - this.now());
+        if (o.onEnd) (typeof setTimeout === 'function' ? setTimeout(() => o.onEnd(), wait) : o.onEnd());
+      }
+      break;
+    }
+    const t = this.now();
+    for (const [k, x] of this.sounding) if (x.until < t) this.sounding.delete(k);
+  }
+  stop() {
+    if (this.h) { this.cancel(this.h); this.h = null; }
+    const was = this.playing; this.playing = false;
+    if (!this.o || !this.outs) return;
+    const t = this.now(), later = t + this.ahead + 20;
+    if (this.o.mode === 'clock') { if (was) for (const [, out] of this.outs) out.send([0xfc], t); return; }
+    if (!was && !this.sounding.size) return;
+    for (const x of this.sounding.values()) { const out = this.o.outs[x.dev]; if (out) { out.send([0x80 | x.ch, x.n & 127, 0], t); out.send([0x80 | x.ch, x.n & 127, 0], later); } }
+    this.sounding.clear();
+    for (const [dev, out] of this.outs) for (const ch of this.o.channels?.[dev] || []) { out.send([0xb0 | ch, 123, 0], t); out.send([0xb0 | ch, 123, 0], later); }
+  }
+}
+
+// ---------- .mid de las dos partes (SMF tipo 1, una pista por carril, para Ableton) ----------
+const duoVlq = (n) => { const b = [n & 0x7f]; while ((n >>= 7)) b.unshift((n & 0x7f) | 0x80); return b; };
+const duoStr = (x) => [...new TextEncoder().encode(x)];
+const duoU32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+// names: nombre de cada carril (16); drumRack: golpes en el canal 10 con notas de batería GM
+export function duoToMidi(fam, plan, state, { names, sectionNames = {}, title = 'Duo', drumRack = false, ppq = 96 } = {}) {
+  const s = duoState(state), q = ppq / 4, us = Math.round(60000000 / s.tempo), chunks = [];
+  const meta = [...duoVlq(0), 0xff, 0x03, ...duoVlq(duoStr(title).length), ...duoStr(title), ...duoVlq(0), 0xff, 0x51, 0x03, (us >> 16) & 255, (us >> 8) & 255, us & 255, ...duoVlq(0), 0xff, 0x58, 0x04, 4, 2, 24, 8];
+  let last = 0;
+  for (const x of plan.sections) { const at = x.start * 16 * q, txt = duoStr(sectionNames[x.id] || x.id); meta.push(...duoVlq(at - last), 0xff, 0x06, ...duoVlq(txt.length), ...txt); last = at; }
+  meta.push(...duoVlq(plan.bars * 16 * q - last), 0xff, 0x2f, 0); chunks.push(meta);
+  const all = duoEvents(fam, plan), tick = (st) => Math.round((st + (Math.floor(st) % 2 === 1 ? (Math.max(0, s.swing - 50) / 50) : 0)) * q);
+  DUO_LANES.forEach((ln, l) => {
+    const ev = all.filter((e) => e.l === l); if (!ev.length) return;
+    const out = [];
+    ev.forEach((e, i) => {
+      const m = duoMidiOf(e, s, { drumRack }), on = tick(e.s);
+      let off = Math.max(on + 1, Math.round((e.s + Math.min(e.d, 16)) * q));
+      const nx = ev.slice(i + 1).find((x) => (x.n ?? -1) === (e.n ?? -1)); if (nx) off = Math.min(off, tick(nx.s));
+      out.push([on, 1, [0x90 | m.ch, m.n, duoV(e.v)]], [Math.max(on + 1, off), 0, [0x80 | m.ch, m.n, 0]]);
+    });
+    out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const nm = duoStr((names && names[l]) || ln.id), trk = [...duoVlq(0), 0xff, 0x03, ...duoVlq(nm.length), ...nm];
+    let lt = 0; for (const [at, , b] of out) { trk.push(...duoVlq(at - lt), ...b); lt = at; }
+    trk.push(...duoVlq(Math.max(0, plan.bars * 16 * q - lt)), 0xff, 0x2f, 0); chunks.push(trk);
+  });
+  const bytes = [0x4d, 0x54, 0x68, 0x64, ...duoU32(6), 0, 1, 0, chunks.length, (ppq >> 8) & 255, ppq & 255];
+  for (const c of chunks) bytes.push(0x4d, 0x54, 0x72, 0x6b, ...duoU32(c.length), ...c);
+  return new Uint8Array(bytes);
+}
+
+// ---------- pasar la canción de una herramienta a otra ----------
+// Abiertas en el mismo navegador las dos herramientas comparten este almacén: lo que cambias en una aparece en la otra.
+// El código (texto) sirve para llevarla a otro navegador u ordenador.
+export const DUO_STORE_KEY = 'circuit-tools:duo';
+const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen'];
+export function duoShared(state) { const s = duoState(state); return Object.fromEntries(DUO_SHARED.map((k) => [k, s[k]])); }
+const duoB64 = (str) => { const b = new TextEncoder().encode(str); let bin = ''; for (const x of b) bin += String.fromCharCode(x); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const duoUnB64 = (txt) => { const bin = atob(txt.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); };
+export function duoEncode(state) {
+  const s = duoShared(state), d = duoShared({}), o = {};
+  for (const k of DUO_SHARED) if (JSON.stringify(s[k]) !== JSON.stringify(d[k])) o[k] = s[k];
+  return 'DUO1.' + duoB64(JSON.stringify(o));
+}
+export function duoDecode(code) {
+  const m = String(code || '').trim().match(/DUO1\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('código de dúo no válido');
+  let o; try { o = JSON.parse(duoUnB64(m[1])); } catch { throw new Error('código de dúo no válido'); }
+  return duoState(o);
+}

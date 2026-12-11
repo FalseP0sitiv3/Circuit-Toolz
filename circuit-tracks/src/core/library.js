@@ -12,7 +12,7 @@ import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '3.19.0';
+export const APP_VERSION = '3.20.0';
 // v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
 const ALL_STORES = [...STORES, 'kitdata'];
@@ -911,6 +911,26 @@ export class Library {
     got.forEach((r, j) => { const [t, i] = where[j]; if (!r) { lost++; return; } if (t === 's') samples[i] = { name: info.sk.samples[i].name, bytes: r.bytes }; else projects[i] = { name: info.pk.projects[i].name, bytes: r.bytes }; });
     const out = writeCtPack({ name: name || b.ctpName || b.name, patches, samples, projects }, writeZip);
     return { ...out, info, lost };
+  }
+  // v3.20 · Pone un proyecto (p. ej. la parte de la Tracks de una canción a dúo) en el slot de proyecto de un pack.
+  // Los kits no se modifican: se hace uno nuevo con los proyectos que ya tenía el pack y este, y el viejo se borra si ya
+  // no lo usa nadie. El proyecto nuevo guarda qué había en los slots de patch y de sample al escribirlo (keys), para
+  // avisar si cambian.
+  async ctpPutProject(b, slot, { name, bytes }) {
+    if (!b || slot < 0 || slot >= CTP.PROJECTS || bytes?.length !== CTP.NCS_SIZE) throw new Error('proyecto no válido');
+    const pk = this.kitById(b.kit?.projects), projects = new Array(CTP.PROJECTS).fill(null), keys = new Array(CTP.PROJECTS).fill(null);
+    if (pk) {
+      const ids = pk.projects.map((p, i) => (p && i !== slot ? `${pk.id}:p${i}` : null)), want = ids.filter(Boolean), got = want.length ? await this.store.getMany('kitdata', want) : [];
+      let j = 0; ids.forEach((id, i) => { if (!id) return; const r = got[j++]; if (r) { projects[i] = { name: pk.projects[i].name, bytes: r.bytes, uses: pk.projects[i].uses }; keys[i] = pk.projects[i].keys || { patches: pk.patchKeys || [], samples: pk.samples.map((x) => x?.key ?? null) }; } });
+    }
+    projects[slot] = { name: ctpName(name, 32, 'Project'), bytes };
+    const kit = await this.saveKit({ name: b.ctpName || b.name, from: 'project', projects, patchKeys: this.bankKeys(b) });
+    const samples = this.ctpSamples(b).map((x) => x?.key ?? null);
+    kit.projects.forEach((p, i) => { if (p) p.keys = i === slot ? { patches: this.bankKeys(b), samples } : keys[i]; });
+    await this.store.putMany('kits', [kit]);
+    b.kit = { samples: b.kit?.samples || null, projects: kit.id, drop: b.kit?.drop || [] };
+    await this.saveBank(b); await this.gcKits();
+    return kit;
   }
   // Abrir un .circuittrackspack como pack: sus patches entran en la biblioteca (como al importarlo) y el mapa queda en
   // su orden; sus samples y proyectos se guardan con él. convert(bytes) → WAV 48 kHz · 16 bit · mono (lo da el navegador)

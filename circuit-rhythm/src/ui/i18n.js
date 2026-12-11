@@ -20,7 +20,7 @@ const ERR_EN = [
   [/^profundidad (\d+)$/, 'unsupported bit depth $1'], [/^FORM sin AIFF$/, 'FORM without AIFF'], [/^AIFF incompleto$/, 'incomplete AIFF'],
   [/^AIFC comprimido \((.*)\)$/, 'compressed AIFC ($1)'], [/^ZIP sin directorio central$/, 'ZIP without a central directory'], [/^ZIP64 no admitido$/, 'ZIP64 not supported'],
   [/^ZIP dañado$/, 'damaged ZIP'], [/^cabecera local dañada$/, 'damaged local header'], [/^ZIP cifrado$/, 'encrypted ZIP'], [/^método ZIP (\d+)$/, 'ZIP method $1'],
-  [/^sin salida MIDI$/, 'no MIDI output'], [/^falta la plantilla de proyecto$/, 'project template missing'],
+  [/^sin salida MIDI$/, 'no MIDI output'], [/^falta la plantilla de proyecto$/, 'project template missing'], [/^código de dúo no válido$/, 'not a valid duo code'],
 ];
 function errT(m) {
   m = String(m == null ? '' : m);

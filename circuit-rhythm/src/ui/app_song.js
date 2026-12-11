@@ -51,7 +51,8 @@ function curTimeline() { const s = songState(); if (!s.fam || !s.sections) regen
 const songBpm = () => S.pack?.bpm || S.set.bpm;
 
 function renderSong(v) {
-  if (tracksKitGuard(v)) return; // v2.14
+  if (S.songMode === 'duo') { renderDuo(v); return; } // v2.15: canción a dúo con la Circuit Tracks
+  if (tracksKitGuard(v)) { v.insertAdjacentHTML('afterbegin', duoModeBar()); return; } // v2.14
   const s = songState();
   const tl = curTimeline();
   const ST = STRAT(), L = SEC_LABEL();
@@ -60,7 +61,7 @@ function renderSong(v) {
   const W = 100 / tl.bars, eshape = shapePath(tl.sections, 1000, 34);
   const songsIn = S.pack?.songs ? Object.keys(S.pack.songs).map(Number) : [];
   const occupied = new Set([...(S.pack?.extra?.projects || []).map((p) => p.i), ...songsIn]);
-  v.innerHTML = `<div class="songw">
+  v.innerHTML = `${duoModeBar()}<div class="songw">
   <section class="panel"><h2>${t('Estrategia')}</h2>
     <div class="strats" role="radiogroup" aria-label="${t('Estrategia')}">${STRATEGY_IDS.map((id, i) => { const secs = arrange(id, 1), sh = shapePath(secs, 120, 22), on = s.strategy === id; return `<button class="strat ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="sg-strat" data-v="${id}"><span class="sn"><kbd>${i + 1}</kbd>${ST[id].name}</span><svg class="shape" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${sh.area}"/><path class="l" d="${sh.line}"/></svg><span class="sm mono">${secs.reduce((a, x) => a + x.bars, 0)} c · ${nf((secs.reduce((a, x) => a + x.bars, 0) * 4) / songBpm(), 1)} min</span></button>`; }).join('')}</div>
     <p class="note sdesc">${ST[s.strategy].desc}</p>
@@ -322,7 +323,7 @@ document.addEventListener('change', (ev) => {
 
 // Teclado en 06 Canciones
 document.addEventListener('keydown', (e) => {
-  if (S.view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal,.busy')) return;
+  if (S.view !== 'songs' || S.songMode === 'duo' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal,.busy')) return;
   const k = e.key.toLowerCase();
   const go = (f) => { e.preventDefault(); e.stopPropagation(); f(); };
   if (e.code === 'Space') go(() => playSong(0));

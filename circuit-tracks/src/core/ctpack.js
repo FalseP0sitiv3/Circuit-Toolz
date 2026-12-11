@@ -98,8 +98,9 @@ export function ctpChanges(projects, before, after) {
   const out = [];
   (projects || []).forEach((pr, i) => {
     if (!pr || !pr.uses) return;
-    const p = pr.uses.patches.filter((s) => (before.patches?.[s] ?? null) !== (after.patches?.[s] ?? null));
-    const sm = pr.uses.samples.filter((s) => (before.samples?.[s] ?? null) !== (after.samples?.[s] ?? null));
+    const bp = pr.keys?.patches || before.patches, bs = pr.keys?.samples || before.samples; // v3.20: claves propias del proyecto
+    const p = pr.uses.patches.filter((s) => (bp?.[s] ?? null) !== (after.patches?.[s] ?? null));
+    const sm = pr.uses.samples.filter((s) => (bs?.[s] ?? null) !== (after.samples?.[s] ?? null));
     if (p.length || sm.length) out.push({ slot: i, name: pr.name || '', patches: p, samples: sm });
   });
   return out;

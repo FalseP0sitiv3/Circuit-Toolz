@@ -21,6 +21,8 @@ import { rawSeconds, kindOf, autoKindOf, isLoopSample, autoTrimOf } from '../src
 import { tunePlan, shiftToPc, shiftToSemitone, effectiveMidi, pitchLabel, tuneRatio } from '../src/core/tune.js';
 import { loudnessMax, kCoefficients, matchGroup } from '../src/core/loud.js';
 import { hitOnsets, findHits, describeHits, groupHits, hitAudio, hitBaseName } from '../src/core/hits.js';
+import * as DUO from '../src/core/duo.js';
+import { DUO_CHECKS } from './duo_checks.mjs';
 let pass = 0, fail = 0;
 const results = [];
 async function test(name, fn) {
@@ -1185,6 +1187,36 @@ await test('v2.14 · kit de 64 para la Circuit Tracks: límites, distribución, 
   const ti = tracksPackIndex(index);
   ok(ti.samples.length === 64 && ti.samples[5].name === 'Clap' && tracksPackIndex({ product: 'circuit-rhythm', samples: [] }) === null, 'leer el index de un pack de la Tracks');
 });
+
+// ---------- v2.15 · Canción a dúo (Rhythm + Tracks) ----------
+await test('v2.15 · dúo: el motor y sus pruebas son el mismo archivo en las dos herramientas', async () => {
+  for (const [mine, other] of [['../src/core/duo.js', '../../circuit-tracks/src/core/duo.js'], ['./duo_checks.mjs', '../../circuit-tracks/tests/duo_checks.mjs']]) {
+    const o = new URL(other, import.meta.url); let txt = null; try { txt = readFileSync(o, 'utf8'); } catch { continue; }
+    ok(readFileSync(new URL(mine, import.meta.url), 'utf8') === txt, mine + ' distinto en la Tracks');
+  }
+});
+for (const [name, fn] of DUO_CHECKS) await test('v2.15 · ' + name, async () => fn(DUO, ok));
+await test('v2.15 · dúo: el proyecto de la Rhythm dura lo mismo que el de la Tracks, escena a escena', async () => {
+  const tpl = new Uint8Array(readFileSync(new URL('../third_party/circuitgm/RhythmEmpty.ncs', import.meta.url)));
+  for (const strategy of DUO.DUO_STRATEGY_IDS) for (const steps of [16, 32]) {
+    const st = DUO.duoState({ strategy, steps, tempo: 131, swing: 55 }), fam = DUO.duoFamily(st), plan = DUO.duoPlan(st);
+    const rf = duoRhythmFam(fam), tl = { scenes: DUO.duoDeviceScenes(plan, 'rhythm'), timers: null };
+    const kit = [0, 16, 32, 40, 48, null, null, 96];
+    const d = writeProject(tpl, rf, tl, { name: 'Duo', tempo: 131, swing: 55, kit, lengths: (t) => (t === 5 ? 16 : null) });
+    const r = readProject(d);
+    ok(JSON.stringify(r.sceneBars) === JSON.stringify(plan.scenes.map((x) => x.bars)), `escenas (${strategy} ${steps}): ${r.sceneBars} / ${plan.scenes.map((x) => x.bars)}`);
+    ok(r.tempo === 131 && r.swing === 55 && r.scenes.length === plan.scenes.length, 'tempo, swing y cadena');
+    const kickA = r.pat(0, 1).map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
+    ok(JSON.stringify(kickA) === JSON.stringify(fam.lanes[0][1].map((e) => e.t)), 'bombo A');
+    ok(r.patSteps(5, 0) === 16 && r.patSteps(5, 7) === 16 && r.pat(5, 3).every((x) => !x), 'reloj: 8 patrones vacíos de 1 compás');
+    ok(r.defaults[0] === 0 && r.defaults[7] === 96, 'sample de cada pista');
+  }
+});
+// dúo → familia de la Rhythm (igual que en app_duo.js): pasos con { v, p }
+function duoRhythmFam(fam) {
+  return { steps: fam.steps, root: 33, scale: 'minor', tracks: fam.lanes.slice(0, 8).map((slots, t) => slots.map((ev) => {
+    const a = Array(t === 5 ? 16 : fam.steps).fill(null); for (const e of ev) if (e.t < a.length) a[e.t] = { v: e.v, ...(e.p != null ? { p: e.p } : {}) }; return a; })) };
+}
 
 console.log(results.join('\n'));
 console.log(`\n${pass} correctas, ${fail} con fallo`);

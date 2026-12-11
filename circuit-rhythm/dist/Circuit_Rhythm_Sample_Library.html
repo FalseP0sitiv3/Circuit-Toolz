@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Rhythm · Sample Library 2.14.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint b60ad5eb1d9d01b0 -->
+<!-- Circuit Rhythm · Sample Library 2.15.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 92aea815bc9a4c80 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -551,11 +551,29 @@ select.prole{padding:2px 6px;font-size:13px}
 .padcut .shchips { display: inline-flex; flex-wrap: wrap; gap: 3px; }
 .padcut .seg button[disabled] { opacity: .45; cursor: default; }
 
+.duo-mode{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.duo-mode .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.duo-grp{font:600 11px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 0 3px;border-bottom:1px solid var(--line)}
+.duo-grp .muted{font:400 11px var(--f-mono);text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo-hd{grid-template-columns:24px minmax(0,1fr) 20px}
+.duo-hd small{grid-column:2 / 4}
+.duo-name{border:0;background:none;padding:0;font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duo-dice{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0;line-height:1}
+.duo-dice:hover:not(:disabled){color:var(--ink)}
+.duo-dice:disabled{opacity:.25;cursor:default}
+.duo-l.muted .acell{opacity:.25}
+.duo-l.muted .duo-name{text-decoration:line-through;opacity:.6}
+.duo-l.dim{opacity:.45}
+.arrsec.loopon{background:var(--panel2);box-shadow:inset 0 -2px 0 #4aa3e8}
+.duo-code{width:100%;min-height:90px;font:12px var(--f-mono);background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:8px;box-sizing:border-box}
+.duo-steps{margin:4px 0 8px;padding-left:18px}
+.duo-conn{margin:-4px 0 10px}
+
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌‌​​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​‌​‌​‌‌​​​‌​​​‌‌​​​‌​‌‌​​‌​​​​‌‌‌​​‌​‌‌​​‌​​​​‌‌​​​​​​‌‌​​​‌​‌‌​​​‌​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
+  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​‌​​‌‌​​‌​​‌‌​​​​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌‌‌​​​​​‌‌​​​‌​​‌‌​‌​‌​‌‌​​​‌​​‌‌​​​‌‌​​‌‌‌​​‌​‌‌​​​​‌​​‌‌​‌​​​‌‌​​​‌‌​​‌‌‌​​​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="status" id="status"></div>
 </header>
@@ -570,8 +588,8 @@ const __LANG__ = "es";
 const __DICT__ = {};
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Rhythm_Sample_Library.html","en":"Circuit_Rhythm_Sample_Library_EN.html"}};
 const __NCS_TPL__ = "7da9ahRRGMfh/86b/SAGTGFhISEBi4AWIhYWwk6KgGCzJOQO0lgoIhZaTeMleL9H1pmAHwTsQtjnYdgzO3Pe7gz8Lq4uz7//6DJL8iDJ+YdPX74d3y5Jvr6swL2xSJZtd9eH+b/vtQEA7BidqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEJwUA0Ik6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6USfqRABAJ+pEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnagTAQCdqBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1ok4EAHSiTtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgDATnTiX95Obv4f1I0/th1uf/oMfTL8urau+3/7ysbbNnbXH8eb/ZOhTrY38+3TcdmcZrVOjo6S5Xas7/txejaburWy1yqrVjlolcNWedQqj1vlSasct8rTVjltleet8qJVXrXK61Z508r8fZ/PcjwH83GZvs7pcOxNJ2x8Vr8fnG6c68a5bnzXje/m++8262S+uvj8LFmsN2dnyeL9MAwB7sBP";
-const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.14.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"b60ad5eb1d9d01b0"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌‌​​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​‌​‌​‌‌​​​‌​​​‌‌​​​‌​‌‌​​‌​​​​‌‌‌​​‌​‌‌​​‌​​​​‌‌​​​​​​‌‌​​​‌​‌‌​​​‌​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
+const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.15.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"92aea815bc9a4c80"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​‌​​‌‌​​‌​​‌‌​​​​‌​‌‌​​‌​‌​‌‌​​​​‌​​‌‌‌​​​​​‌‌​​​‌​​‌‌​‌​‌​‌‌​​​‌​​‌‌​​​‌‌​​‌‌‌​​‌​‌‌​​​​‌​​‌‌​‌​​​‌‌​​​‌‌​​‌‌‌​​​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
 // ---- src/core/wav.js ----
 // core/wav.js — lectura de WAV/AIFF/AIFC y escritura de WAV 16 bit mono.
 // Puro JS (sin Web Audio) para poder probarlo en Node y para conservar la frecuencia original.
@@ -3543,7 +3561,8 @@ function energyCurve(tl) { return tl.sections.map((s) => ({ start: s.start, bars
 
 // ---------- proyecto .ncs (formato descrito por la comunidad; plantilla guardada por una Rhythm) ----------
 const SC_BASE = 0x38, BLOCK = 0x2e4, BSIZE = 2600, TAIL = BLOCK + 64 * BSIZE;
-function writeProject(template, fam, tl, { name = 'Song', tempo = 128, swing = 50, kit = [], sampleMidi = [], color = 8 } = {}) {
+// lengths(t, sl): pasos de un patrón si no son los de la canción (v2.15, dúo: la pista reloj encadena patrones vacíos de 16)
+function writeProject(template, fam, tl, { name = 'Song', tempo = 128, swing = 50, kit = [], sampleMidi = [], color = 8, lengths = null } = {}) {
   const d = new Uint8Array(template);
   if (String.fromCharCode(...d.subarray(0, 4)) !== 'RUSE' || d.length !== 169092) throw new Error('plantilla de proyecto no válida');
   d.set(new TextEncoder().encode(String(name).replace(/[^\x20-\x7e]/g, ' ').padEnd(32, ' ').slice(0, 32)), 0x10);
@@ -3568,7 +3587,8 @@ function writeProject(template, fam, tl, { name = 'Song', tempo = 128, swing = 5
       const o = BLOCK + (t * 8 + sl) * BSIZE;
       for (let s = 0; s < 32; s++) d.set([0, 6, 0, 0, 7, 0xff, 0, 0], o + s * 8);
       d.fill(0, o + 256, o + 296);
-      d[o + 256] = sl === 7 ? tEnd : fam.steps - 1; d[o + 257] = 0; d[o + 258] = sl === 7 ? tRate : 3; d[o + 259] = 0;
+      const own = lengths ? lengths(t, sl) : null;
+      d[o + 256] = own ? own - 1 : sl === 7 ? tEnd : fam.steps - 1; d[o + 257] = 0; d[o + 258] = own ? 3 : sl === 7 ? tRate : 3; d[o + 259] = 0;
       d.fill(0xff, o + 296, o + BSIZE);
       if (sl === 7) continue;
       fam.tracks[t][sl].forEach((st, s) => {
@@ -3637,6 +3657,610 @@ function mixEvents(ev, bufOf, { kit, midi = [], root = 33, stepSec, swing = 50, 
     }
   });
   return out;
+}
+
+// ---- src/core/duo.js ----
+// core/duo.js — «Dúo»: una canción repartida entre la Circuit Rhythm y la Circuit Tracks, que suenan a la vez.
+// ESTE ARCHIVO ES EL MISMO EN LAS DOS HERRAMIENTAS (circuit-rhythm/src/core/duo.js y circuit-tracks/src/core/duo.js):
+// las dos generan exactamente la misma canción a partir del mismo estado. La prueba «duo» de cada una lo comprueba.
+// Sin dependencias y con nombres propios (duo…/DUO_…), porque cada herramienta une sus módulos en un solo ámbito.
+//
+// Reparto (16 carriles):
+//  · Rhythm: Kick, Clap, Hat, Open hat, Perc y FX. Su pista 6 no suena: encadena patrones vacíos de 1 compás que
+//    marcan cuánto dura cada escena (reloj). La pista 7 queda libre.
+//  · Tracks: bajo (Synth 1), lead o stabs (Synth 2), un sinte externo opcional (MIDI 1, p. ej. un Model D), reloj
+//    (MIDI 2) y percusión extra (Drum 1–4: grave, rim, shaker, clave/cencerro) que rellena los huecos de la Rhythm y
+//    entra cuando sube la energía.
+// Plan común: las mismas secciones, escenas y compases en los dos equipos, para que sus proyectos suenen juntos con un
+// reloj común. Determinista: mismo estado → misma canción. Cada carril tiene su semilla (cambiar uno no toca los
+// demás) y un carril con candado guarda sus patrones tal cual.
+
+const DUO_V = 1;
+const DUO_LANES = [
+  { dev: 'rhythm', t: 0, id: 'kick', kind: 'hit' },
+  { dev: 'rhythm', t: 1, id: 'clap', kind: 'hit' },
+  { dev: 'rhythm', t: 2, id: 'hat', kind: 'hit' },
+  { dev: 'rhythm', t: 3, id: 'ohat', kind: 'hit' },
+  { dev: 'rhythm', t: 4, id: 'perc', kind: 'hit' },
+  { dev: 'rhythm', t: 5, id: 'rclock', kind: 'timer' },
+  { dev: 'rhythm', t: 6, id: 'rfree', kind: 'free' },
+  { dev: 'rhythm', t: 7, id: 'fx', kind: 'hit' },
+  { dev: 'tracks', t: 0, id: 'bass', kind: 'note' },
+  { dev: 'tracks', t: 1, id: 'lead', kind: 'note' },
+  { dev: 'tracks', t: 2, id: 'ext', kind: 'note' },
+  { dev: 'tracks', t: 3, id: 'tclock', kind: 'timer' },
+  { dev: 'tracks', t: 4, id: 'low', kind: 'hit', drum: 0 },
+  { dev: 'tracks', t: 5, id: 'rim', kind: 'hit', drum: 1 },
+  { dev: 'tracks', t: 6, id: 'shaker', kind: 'hit', drum: 2 },
+  { dev: 'tracks', t: 7, id: 'bell', kind: 'hit', drum: 3 },
+];
+const DUO_L = Object.fromEntries(DUO_LANES.map((x, i) => [x.id, i]));
+// Escalas de la Circuit Tracks en el orden de Scale View (tipo 0–15 en su proyecto)
+const DUO_SCALES = {
+  minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10],
+  mixolydian: [0, 2, 4, 5, 7, 9, 10], melodic: [0, 2, 3, 5, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11], bebopDorian: [0, 2, 3, 4, 5, 7, 9, 10],
+  blues: [0, 3, 5, 6, 7, 10], pentaMinor: [0, 3, 5, 7, 10], hungarian: [0, 2, 3, 6, 7, 8, 11], ukrainian: [0, 2, 3, 6, 7, 9, 10],
+  marva: [0, 1, 4, 6, 7, 9, 11], todi: [0, 1, 3, 6, 7, 8, 11], wholeTone: [0, 2, 4, 6, 8, 10], chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+};
+const DUO_SCALE_IDS = Object.keys(DUO_SCALES);
+const DUO_STYLES = { techno: 130, rumble: 132, minimal: 126, house: 124, breakbeat: 130, electro: 128, industrial: 128, halftime: 140, euclid: 124 };
+const DUO_STYLE_IDS = Object.keys(DUO_STYLES);
+// estilos de los synths (octava, gate, densidad, acentos, ligados) y los que salen con «auto» según la batería
+const DUO_SYNTHS = {
+  offbeat: { oct: 36, gate: 0.5, dens: 0.35 }, rolling: { oct: 36, gate: 0.55, dens: 0.85 }, acid: { oct: 36, gate: 0.6, dens: 0.75, acc: 0.3, slide: 0.25 },
+  sub: { oct: 36, gate: 0.95, dens: 0.3 }, arp: { oct: 60, gate: 0.6, dens: 1 }, stab: { oct: 48, gate: 0.35, dens: 0.4 }, chords: { oct: 48, gate: 0.9, dens: 1 },
+  pad: { oct: 48, gate: 1, dens: 1 }, lead: { oct: 60, gate: 0.7, dens: 0.5 }, perc: { oct: 48, gate: 0.25, dens: 0.4, acc: 0.25 }, drone: { oct: 48, gate: 1, dens: 1 },
+};
+const DUO_BASS_STYLES = ['offbeat', 'rolling', 'acid', 'sub'];
+const DUO_LEAD_STYLES = ['stab', 'chords', 'arp', 'lead', 'pad', 'perc'];
+const DUO_EXT_STYLES = ['pad', 'drone', 'sub', 'offbeat', 'rolling', 'acid', 'arp', 'lead'];
+const DUO_AUTO = { techno: ['offbeat', 'stab'], rumble: ['rolling', 'stab'], minimal: ['offbeat', 'perc'], house: ['offbeat', 'chords'], breakbeat: ['acid', 'lead'],
+  electro: ['acid', 'arp'], industrial: ['rolling', 'stab'], halftime: ['sub', 'pad'], euclid: ['perc', 'arp'] };
+const DUO_DEFAULTS = { v: DUO_V, strategy: 'dj', reshuffle: 0, seed: 1, style: 'techno', tempo: 130, root: 9, scale: 'minor', steps: 32, density: 0.5, swing: 50,
+  bass: 'auto', lead: 'auto', ext: '', perc: true, prob: true, laneSeeds: {}, frozen: {}, rch: [1, 2, 3, 4, 5, 6, 7, 8], tch: [1, 2, 3, 4, 10] };
+// notas de batería de la Tracks (Drum 1–4) y, para un Drum Rack de Ableton, las de cada carril
+const DUO_TRACKS_DRUM_NOTES = [60, 62, 64, 65];
+const DUO_GM = { kick: 36, clap: 39, hat: 42, ohat: 46, perc: 37, fx: 49, low: 45, rim: 37, shaker: 70, bell: 56 };
+
+// ---------- utilidades ----------
+function duoRng(seed) {
+  let a = seed >>> 0 || 1;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const duoMix32 = (a, b) => (Math.imul((a >>> 0) ^ 0x9e3779b9, 2654435761) + Math.imul(b + 0x632be5ab, 40503)) >>> 0;
+const duoV = (v) => Math.max(1, Math.min(127, Math.round(v)));
+function duoEuclid(k, n, rot = 0) {
+  const out = []; let b = 0;
+  for (let i = 0; i < n; i++) { const prev = b; b = Math.floor(((i + 1) * k) / n); out.push(b > prev); }
+  return out.map((_, i) => out[(((i - rot) % n) + n) % n]);
+}
+const duoTile = (arr, n) => Array.from({ length: n }, (_, i) => (arr[i % arr.length] ? { ...arr[i % arr.length] } : null));
+const duoCopy = (arr) => arr.map((s) => (s ? { ...s } : null));
+const duoHitsOf = (arr) => arr.map((s, t) => (s ? { t, v: s.v, ...(s.p != null ? { p: s.p } : {}) } : null)).filter(Boolean);
+const duoSort = (ns) => ns.sort((a, b) => a.t - b.t || (a.n ?? 0) - (b.n ?? 0));
+
+// Estado completo y válido a partir de cualquier cosa (también de un código pegado)
+function duoState(x = {}) {
+  const s = { ...DUO_DEFAULTS, ...(x && typeof x === 'object' ? x : {}) };
+  if (!DUO_STRATEGIES[s.strategy]) s.strategy = 'dj';
+  if (!DUO_STYLES[s.style]) s.style = 'techno';
+  if (!DUO_SCALES[s.scale]) s.scale = 'minor';
+  s.steps = +s.steps === 16 ? 16 : 32;
+  s.seed = Math.max(1, Math.floor(+s.seed) || 1);
+  s.reshuffle = Math.max(0, Math.floor(+s.reshuffle) || 0);
+  s.root = ((Math.floor(+s.root) % 12) + 12) % 12 || 0;
+  s.tempo = Math.max(40, Math.min(240, Math.round(+s.tempo) || 130));
+  s.swing = Math.max(20, Math.min(80, Math.round(+s.swing) || 50));
+  s.density = Math.max(0, Math.min(1, +s.density));
+  if (!Number.isFinite(s.density)) s.density = 0.5;
+  if (s.bass !== 'auto' && !DUO_BASS_STYLES.includes(s.bass)) s.bass = 'auto';
+  if (s.lead !== 'auto' && !DUO_LEAD_STYLES.includes(s.lead)) s.lead = 'auto';
+  if (s.ext && !DUO_EXT_STYLES.includes(s.ext)) s.ext = '';
+  s.perc = s.perc !== false; s.prob = s.prob !== false;
+  s.laneSeeds = Object.fromEntries(Object.entries(s.laneSeeds || {}).filter(([k, v]) => DUO_LANES[+k] && Number.isFinite(+v)).map(([k, v]) => [k, Math.floor(+v)]));
+  s.frozen = Object.fromEntries(Object.entries(s.frozen || {}).filter(([k, v]) => DUO_LANES[+k] && Array.isArray(v) && v.length === 8));
+  s.rch = Array.from({ length: 8 }, (_, i) => Math.max(1, Math.min(16, Math.round(+(s.rch || [])[i]) || i + 1)));
+  s.tch = [1, 2, 3, 4, 10].map((d, i) => Math.max(1, Math.min(16, Math.round(+(s.tch || [])[i]) || d)));
+  s.v = DUO_V;
+  return s;
+}
+const duoBassStyle = (s) => (s.bass === 'auto' ? DUO_AUTO[s.style][0] : s.bass);
+const duoLeadStyle = (s) => (s.lead === 'auto' ? DUO_AUTO[s.style][1] : s.lead);
+const duoExtIsBass = (s) => DUO_BASS_STYLES.includes(s.ext);
+const duoLaneSeed = (s, l) => (s.laneSeeds[l] != null ? s.laneSeeds[l] : s.seed);
+
+// ---------- batería de la Rhythm: base de 16 pasos por carril y estilo ----------
+function duoDrumBase(id, style, R, d) {
+  const out = Array(16).fill(null), maybe = (p) => R() < p;
+  const put = (i, v) => { out[((i % 16) + 16) % 16] = { v: duoV(v * (0.85 + R() * 0.15)) }; };
+  const all = (f) => { for (let i = 0; i < 16; i++) f(i); };
+  if (id === 'fx') { if (maybe(0.6)) put(0, 100); return out; }
+  if (style === 'euclid') {
+    const j = ['kick', 'clap', 'hat', 'ohat', 'perc'].indexOf(id);
+    const k = [4, 2 + Math.floor(R() * 2), 5 + Math.floor(R() * 6 * d), 2 + Math.floor(R() * 3), 3 + Math.floor(R() * 5 * d)][j];
+    duoEuclid(k, 16, id === 'kick' ? 0 : Math.floor(R() * 16)).forEach((on, i) => { if (on) put(i, [120, 105, 85, 90, 80][j]); });
+    return out;
+  }
+  const S = {
+    techno: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 120); if (maybe(0.5)) put(14 + (maybe(0.5) ? 1 : 0), 70); },
+      clap: () => { put(4, 105); put(12, 105); }, ohat: () => all((i) => { if (i % 4 === 2) put(i, 95); }),
+      hat: () => all((i) => { if (i % 4 !== 2 && maybe(0.35 + d * 0.6)) put(i, i % 2 ? 70 : 90); }), perc: () => all((i) => { if (i % 4 && maybe(d * 0.35)) put(i, 80); }) },
+    rumble: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 125); }, clap: () => { for (const i of [4, 12]) if (maybe(0.7)) put(i, 95); },
+      hat: () => all((i) => put(i, i % 4 === 2 ? 100 : 60)), ohat: () => {}, perc: () => all((i) => { if (i % 4 === 3 && maybe(d)) put(i, 75); }) },
+    minimal: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 115); }, clap: () => { if (maybe(0.6)) put(12, 90); },
+      hat: () => { for (let i = 2; i < 16; i += 4) put(i, 85); }, ohat: () => { if (maybe(0.5)) put(10, 70); }, perc: () => all((i) => { if (maybe(d * 0.3)) put(i, 65 + R() * 30); }) },
+    house: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 118); }, clap: () => { put(4, 108); put(12, 108); }, ohat: () => { for (let i = 2; i < 16; i += 4) put(i, 92); },
+      hat: () => { for (const i of [1, 5, 9, 13]) if (maybe(0.5 + d * 0.4)) put(i, 70); }, perc: () => all((i) => { if (maybe(d * 0.25)) put(i, 70); }) },
+    breakbeat: { kick: () => { put(0, 120); put(10, 120); if (maybe(0.6)) put(7, 90); }, clap: () => { put(4, 112); put(12, 112); if (maybe(0.5)) put(15, 60); },
+      hat: () => { for (let i = 0; i < 16; i += 2) put(i, i % 4 ? 70 : 90); }, ohat: () => { if (maybe(d)) put(14, 80); }, perc: () => { if (maybe(d * 0.5)) put(3, 70); } },
+    electro: { kick: () => { for (const i of [0, 6, 10]) put(i, 120); if (maybe(0.5)) put(13, 90); }, clap: () => { put(4, 110); put(12, 110); },
+      hat: () => all((i) => { if (maybe(0.4 + d * 0.4)) put(i, i % 2 ? 65 : 95); }), ohat: () => {}, perc: () => all((i) => { if (maybe(d * 0.3)) put(i, 80); }) },
+    industrial: { kick: () => { for (const i of [0, 4, 8, 12]) put(i, 127); all((i) => { if (i % 4 && maybe(d * 0.4)) put(i, 80); }); },
+      clap: () => { put(4, 115); put(12, 115); if (maybe(0.5)) put(14, 90); }, hat: () => all((i) => put(i, i % 2 ? 80 : 110)), ohat: () => {},
+      perc: () => all((i) => { if (maybe(0.3 + d * 0.4)) put(i, 90 + R() * 30); }) },
+    halftime: { kick: () => { put(0, 125); if (maybe(0.6)) put(3, 90); if (maybe(0.5)) put(11, 85); }, clap: () => put(8, 115),
+      hat: () => { for (let i = 0; i < 16; i += 2) put(i, i % 4 ? 70 : 95); }, ohat: () => { if (maybe(d)) put(6, 80); }, perc: () => {} },
+  };
+  (S[style] || S.techno)[id]();
+  return out;
+}
+
+// ---------- los 8 papeles de un carril de golpes (los mismos que en las canciones de la Rhythm) ----------
+//   1 ligero (intro; break en FX) · 2 A · 3 A · 4 A' (remate sutil en el último tiempo) · 5 fill · 6 B · 7 build · 8 silencio
+function duoHitSlots(id, main, alt, n, R, prob) {
+  const empty = () => Array(n).fill(null), h = (v) => ({ v: duoV(v) });
+  let light = empty();
+  if (id === 'kick') main.forEach((s, i) => { if (s && i % 4 === 0) light[i] = { ...s }; });
+  if (id === 'hat' || id === 'shaker') { main.forEach((s, i) => { if (s && i % 4 === 2) light[i] = h(Math.min(s.v, 85)); }); if (!light.some(Boolean)) for (let i = 2; i < n; i += 4) light[i] = h(78); }
+  if (id === 'perc' || id === 'bell') main.forEach((s, i) => { if (s && i % 8 === 6) light[i] = { ...s }; });
+  if (id === 'low' || id === 'rim') { let k = 0; main.forEach((s, i) => { if (s && k++ % 2 === 0) light[i] = h(s.v - 15); }); }
+  if (id === 'fx') { light = empty(); light[0] = h(100); } // FX: atmósfera o pad largo (break)
+  const fill = duoCopy(main), a = n - 4;
+  if (id === 'kick') { fill[n - 2] = null; fill[n - 1] = null; }
+  if (id === 'clap') for (let i = a; i < n; i++) fill[i] = h(55 + (i - a) * 20);
+  if (id === 'hat' || id === 'shaker') for (let i = a; i < n; i++) fill[i] = h(70 + (i - a) * 12);
+  if (id === 'perc') { fill[n - 3] = h(95); fill[n - 1] = h(110); }
+  if (id === 'low') { for (let i = a; i < n; i++) fill[i] = null; for (let i = n - 3; i < n; i++) fill[i] = h(80 + (i - n + 3) * 18); } // redoble de tom tras el último bombo
+  if (id === 'rim' || id === 'bell' || id === 'ohat') for (let i = a; i < n; i++) fill[i] = null;
+  const turn = duoCopy(main);
+  if (id === 'hat' || id === 'shaker') { if (!turn[n - 3]) turn[n - 3] = h(68); if (!turn[n - 1]) turn[n - 1] = h(76); }
+  if (id === 'ohat' && R() < 0.6) turn[n - 2] = h(88);
+  if (id === 'perc') { turn[n - 2] = h(86); if (R() < 0.5) turn[n - 4] = null; }
+  if (id === 'clap' && !turn[n - 1]) turn[n - 1] = h(48);
+  if (id === 'low' && !turn[n - 2]) turn[n - 2] = h(88);
+  if (id === 'rim' && !turn[n - 1]) turn[n - 1] = h(58);
+  const build = empty(), ramp = (i) => 35 + (92 * i) / (n - 1);
+  if (id === 'kick') for (let i = 0; i < n - 4; i += 4) build[i] = h(118);
+  if (id === 'clap') for (let i = 0; i < n; i++) if (i < n / 2 ? i % 2 === 0 : true) build[i] = h(ramp(i));
+  if (id === 'hat' || id === 'shaker') for (let i = 0; i < n; i++) build[i] = h(id === 'shaker' ? 40 + (70 * i) / (n - 1) : 50 + (70 * i) / (n - 1));
+  if (id === 'perc') for (let i = 2; i < n - 2; i += 4) build[i] = h(80 + (i / n) * 30);
+  if (id === 'low') for (const i of [n - 7, n - 5, n - 3, n - 2, n - 1]) build[i] = h(70 + ((i - n + 7) / 6) * 50);
+  if (id === 'fx') build[0] = h(110); // riser o impacto
+  const slots = [light, duoCopy(main), duoCopy(main), turn, fill, alt, build, empty()];
+  // probabilidad en golpes suaves de hats y percusión: la repetición cambia sola en cada vuelta
+  if (prob && (id === 'hat' || id === 'perc' || id === 'shaker')) for (const sl of [1, 2, 3, 5]) slots[sl].forEach((s) => { if (s && s.v < 80) s.p = 5; });
+  return slots;
+}
+
+// ---------- percusión extra de la Tracks: rellena los huecos de la batería de la Rhythm ----------
+// occ: pasos (de 16) ocupados por el bombo, la palma, los hats y la percusión de la Rhythm en su groove A
+function duoPercBase(id, R, d, occ) {
+  const out = Array(16).fill(null);
+  const put = (i, v) => { out[i] = { v: duoV(v) }; };
+  const free = (i) => !occ.kick.has(i) && !occ.clap.has(i);
+  if (id === 'low') { // grave (tom / conga): golpes sincopados donde no hay bombo ni palma
+    const pref = [3, 6, 11, 14, 7, 10, 15, 2, 13, 9].filter(free);
+    const k = Math.min(pref.length, 2 + Math.round(d * 2) + (R() < 0.3 ? 1 : 0)), r0 = Math.floor(R() * 3);
+    const pick = [...pref.slice(r0), ...pref.slice(0, r0)].slice(0, k).sort((a, b) => a - b);
+    pick.forEach((i, j) => put(i, (j === 0 ? 98 : 76) + R() * 14));
+  } else if (id === 'rim') { // golpes fantasma en semicorcheas impares, sin pisar bombo, palma ni percusión
+    const c = [1, 3, 5, 7, 9, 11, 13, 15].filter((i) => free(i) && !occ.perc.has(i));
+    const k = Math.min(c.length, 1 + Math.round(d * 2)), r0 = Math.floor(R() * c.length);
+    for (let j = 0; j < k; j++) put(c[(r0 + j * 3) % c.length], 52 + R() * 26);
+  } else if (id === 'shaker') { // shaker: semicorcheas suaves si los hats son escasos; si no, acentos en la «a» de cada tiempo
+    if (occ.hats.size >= 8) { for (let i = 3; i < 16; i += 4) if (R() < 0.55 + d * 0.4) put(i, 64 + R() * 18); if (R() < d) put(1 + 4 * Math.floor(R() * 4), 58); }
+    else for (let i = 0; i < 16; i++) put(i, [84, 50, 66, 52][i % 4] + R() * 8 - (occ.hats.has(i) ? 14 : 0));
+  } else if (id === 'bell') { // clave / cencerro: euclídeo de 3 o 5 golpes, girado para no caer en el bombo ni en la palma
+    const k = R() < 0.5 ? 3 : 5, r0 = Math.floor(R() * 16);
+    let best = null;
+    for (let r = 0; r < 16 && !best; r++) { const e = duoEuclid(k, 16, (r0 + r) % 16); if (e.every((on, i) => !on || free(i))) best = e; }
+    (best || duoEuclid(k, 16, r0)).forEach((on, i) => { if (on && free(i)) put(i, 86 + R() * 14); });
+  }
+  return out;
+}
+
+// ---------- synths de la Tracks (mismo generador que «Patrones» en la herramienta de la Tracks) ----------
+const DUO_PROGS = [[0], [0, 5], [0, 3], [0, 5, 6, 4], [0, 6, 5, 6], [0, 2, 5, 4], [0, 3, 4, 0], [0, 5, 2, 6], [0, 0, 5, 6]];
+function duoArp(tones, mode, r) {
+  const up = [...tones].sort((a, b) => a - b), down = [...up].reverse();
+  switch (mode) {
+    case 'down': return down;
+    case 'updown': return up.length > 2 ? [...up, ...down.slice(1, -1)] : up;
+    case 'downup': return down.length > 2 ? [...down, ...up.slice(1, -1)] : down;
+    case 'random': { const a = [...up]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    case 'converge': { const out = []; let i = 0, j = up.length - 1; while (i <= j) { out.push(up[i++]); if (i <= j) out.push(up[j--]); } return out; }
+    case 'pinky': return up.slice(1).flatMap((x) => [up[0], x]);
+    case 'leap': return up.flatMap((x, i) => (i % 2 ? [x + 12] : [x]));
+    default: return up;
+  }
+}
+function duoSynthPattern({ style = 'offbeat', root = 0, scale = 'minor', steps = 16, seed = 1, density = null, octave = null } = {}) {
+  const st = DUO_SYNTHS[style] || DUO_SYNTHS.offbeat;
+  const dens = density ?? st.dens, acc = st.acc ?? 0.15, sl = st.slide ?? 0, gate = st.gate;
+  const base = (octave ?? st.oct) + root, iv = DUO_SCALES[scale] || DUO_SCALES.minor, L = iv.length, N = steps, r = duoRng(seed);
+  const deg = (x) => base + iv[((x % L) + L) % L] + 12 * Math.floor(x / L);
+  const pick = (arr) => arr[Math.floor(r() * arr.length)];
+  const vel = (a = false) => (a ? 127 : Math.round(88 + r() * 30 * 0.6));
+  const notes = [], add = (t, n, d, v, extra = {}) => { if (t < N && n >= 0 && n <= 127) notes.push({ t, n, d: Math.max(0.25, Math.min(d, N - t)), v, ...extra }); };
+  const voicing = (x, size, inv) => { const ns = [0, 2, 4, 6].slice(0, size).map((y) => deg(x + y)); for (let i = 0; i < inv % size; i++) ns.push(ns.shift() + 12); return ns; };
+  const fifth = Math.max(0, iv.indexOf(7)), seventh = L >= 7 ? 6 : L - 1;
+  switch (style) {
+    case 'offbeat': for (let t = 0; t < N; t++) { if (t % 4 === 2) add(t, r() < 0.8 ? deg(0) : pick([deg(L), deg(fifth)]), gate, vel(r() < acc)); else if (t % 4 !== 0 && r() < dens * 0.35) add(t, pick([deg(0), deg(0), deg(seventh - L), deg(L)]), gate * 0.8, vel()); } break;
+    case 'rolling': for (let t = 0; t < N; t++) { if (t % 4 === 0) continue; if (r() < dens) add(t, r() < 0.75 ? deg(0) : pick([deg(L), deg(fifth), deg(2)]), gate, vel(t % 4 === 2 && r() < acc + 0.2)); } break;
+    case 'acid': { let prev = null; for (let t = 0; t < N; t++) { if (r() > dens) { prev = null; continue; } const n = pick([0, 0, 0, 2, fifth, seventh, L].map(deg)) + (r() < 0.22 ? 12 : 0); const slide = prev !== null && r() < sl; if (slide) { prev.d = 1.05; prev.slide = true; } const e = { t, n, d: gate, v: vel(r() < acc) }; notes.push(e); prev = e; } break; }
+    case 'sub': { let t = 0; while (t < N) { const len = r() < 0.6 ? 8 : 4; add(t, r() < 0.7 ? deg(0) : pick([deg(seventh - L), deg(fifth - L)]), len * gate, vel()); t += len; } break; }
+    case 'arp': {
+      const prog = pick(DUO_PROGS), shape = pick([[0, 2, 4], [0, 2, 4, 6], [0, 2, 4, L], [0, 4, L, L + 2], [0, 1, 4], [0, 2, 6]]);
+      const mode = pick(['up', 'down', 'updown', 'downup', 'random', 'converge', 'pinky', 'leap']), span = pick([1, 1, 2, 2, 3]);
+      const rate = pick([1, 1, 1, 2]), gaps = r() < 0.35 ? duoEuclid(Math.max(3, Math.round((N / rate) * (0.55 + dens * 0.35))), Math.ceil(N / rate), Math.floor(r() * 8)) : null;
+      const accEvery = pick([3, 4, 4, 6, 8]);
+      let k = 0;
+      for (let t = 0; t < N; t += rate) {
+        const chord = prog[Math.floor(t / 16) % prog.length], tones = [];
+        for (let o = 0; o < span; o++) for (const x of shape) tones.push(deg(chord + x + o * L));
+        const seq = duoArp(tones, mode, r), on = gaps ? gaps[(t / rate) % gaps.length] : r() < Math.max(dens, 0.55);
+        if (on) add(t, seq[k % seq.length], gate * rate, vel(k % accEvery === 0 && r() < acc + 0.5));
+        k++;
+      }
+      break;
+    }
+    case 'stab': { const prog = pick(DUO_PROGS), k0 = Math.max(2, Math.round(dens * 8 * (N / 16)) + Math.floor(r() * 3) - 1), hits = duoEuclid(k0, N, Math.floor(r() * N)), size = pick([3, 4]), inv = Math.floor(r() * 3);
+      hits.forEach((on, t) => { if (on) voicing(prog[Math.floor(t / 16) % prog.length], size, inv).forEach((n) => add(t, n, gate * 2, vel(r() < acc))); }); break; }
+    case 'chords': { const prog = pick(DUO_PROGS), size = pick([3, 4, 4]), inv = Math.floor(r() * 3), rhythm = pick([[[0, 16]], [[0, 8], [8, 8]], [[0, 6], [6, 4], [10, 6]], [[0, 3], [3, 5], [8, 8]], [[0, 12], [12, 4]]]);
+      let ci = 0; for (let b = 0; b * 16 < N; b++) for (const [o, len] of rhythm) { const x = prog[ci++ % prog.length]; voicing(x, size, inv).forEach((n) => add(b * 16 + o, n, len * gate, 96)); } break; }
+    case 'pad': { const prog = pick(DUO_PROGS), per = pick(N >= 32 ? [16, N / 2, N] : [8, 16]), size = pick([3, 4]), inv = Math.floor(r() * 3);
+      for (let t = 0, i = 0; t < N; t += per, i++) voicing(prog[i % prog.length], size, inv).forEach((n) => add(t, n, per * gate, 88 + Math.floor(r() * 10)));
+      if (r() < 0.5) add(Math.floor(N / 2), deg(L + pick([4, 6, L])), (N / 2) * gate, 80); break; }
+    case 'lead': { const motif = []; let t = 0; while (t < 8) { const len = pick([1, 1, 2, 2, 3]); motif.push({ t, d: pick([0, 2, 4, fifth, seventh, L, L + 2]), len }); t += len; }
+      for (let rep = 0; rep * 8 < N; rep++) for (const m of motif) { const x = rep % 2 === 1 && r() < 0.4 ? m.d + pick([-1, 1, 2]) : m.d; if (r() < 0.5 + dens / 2) add(rep * 8 + m.t, deg(x), m.len * gate, vel(m.t === 0)); } break; }
+    case 'perc': { const hits = duoEuclid(Math.max(2, Math.round(dens * N * 0.6)), N, Math.floor(r() * N)); hits.forEach((on, t) => { if (on) add(t, r() < 0.8 ? deg(0) : deg(L), gate, vel(r() < acc)); }); break; }
+    case 'drone': { const v = pick(['root', 'fifth', 'octave', 'move', 'pulse']);
+      if (v === 'pulse') { const every = pick([4, 8, 16]); for (let t = 0; t < N; t += every) add(t, deg(0), every * 0.95, 100); }
+      else if (v === 'move') { add(0, deg(0), N / 2, 100); add(N / 2, deg(pick([seventh - L, 5 - L, 2])), N / 2, 100); }
+      else { add(0, deg(0), N, 100); if (v === 'fifth') add(0, deg(fifth), N, 90); if (v === 'octave') add(0, deg(L), N, 90); }
+      break; }
+    default: break;
+  }
+  return { notes: duoSort(notes), octave: octave ?? st.oct };
+}
+// Los 8 papeles de un synth (como las canciones de la Tracks). role: 'bass' | 'lead' | 'pad'. avoid: pasos con bombo
+function duoSynthSlots(role, style, s, seed, avoid) {
+  const N = s.steps, R = duoRng(duoMix32(seed, 77)), dens = s.density === 0.5 ? null : s.density;
+  const gen = (stl, sd, extra = {}) => duoSynthPattern({ style: stl, root: s.root, scale: s.scale, steps: N, seed: sd, density: dens, ...extra });
+  const m0 = gen(style, duoMix32(seed, 1)), oct = m0.octave, iv = DUO_SCALES[s.scale], L = iv.length;
+  const deg = (x) => oct + s.root + iv[((x % L) + L) % L] + 12 * Math.floor(x / L);
+  const altStyle = style === 'offbeat' ? 'rolling' : style === 'rolling' ? 'offbeat' : style === 'stab' ? 'chords' : style;
+  // el bajo esquiva el bombo de la Rhythm (los subs, notas largas, no: su cola la controla el sidechain)
+  const dodge = (ns) => (role === 'bass' && style !== 'sub' && avoid ? ns.filter((e) => !avoid.has(Math.round(e.t) % N)) : ns);
+  const main = dodge(m0.notes), alt = dodge(gen(role === 'bass' ? altStyle : style, duoMix32(seed, 101)).notes);
+  const cp = (ns) => ns.map((e) => ({ ...e }));
+  const sustained = ['pad', 'drone', 'chords', 'sub'].includes(style);
+  const light = sustained ? cp(main).map((e) => ({ ...e, v: duoV(e.v - 20) })) : cp(main).filter((e, i) => i % 2 === 0 || e.t % 8 === 0).map((e) => ({ ...e, v: duoV(e.v - 15), slide: false }));
+  const fill = cp(main).filter((e) => e.t < N - 4).map((e) => ({ ...e, d: Math.min(e.d, N - 4 - e.t) }));
+  if (role === 'bass') { fill.push({ t: N - 3, n: deg(L), d: 0.5, v: 118 }, { t: N - 1, n: deg(0) + 12, d: 0.5, v: 110 }); }
+  else if (!sustained) [0, 1, 2, 3].forEach((k) => fill.push({ t: N - 4 + k, n: deg(k * 2), d: 0.6, v: 90 + k * 10 }));
+  else fill.push({ t: N - 4, n: deg(4), d: 4, v: 96 });
+  const build = [], ramp = (i) => 40 + (85 * i) / Math.max(1, N - 1);
+  // bajo en el build: notas repetidas que se aceleran, fuera de los bombos de la Rhythm (en el build su bombo toca A' y el fill: cada negra)
+  if (role === 'bass') for (let i = 0; i < N; i += i < N / 2 ? 2 : 1) { if (i % 4 === 0) continue; build.push({ t: i, n: deg(0) + (i >= (3 * N) / 4 && R() < 0.5 ? 12 : 0), d: 0.5, v: duoV(ramp(i)) }); }
+  else if (role === 'lead') for (let i = 0; i < N; i += 2) build.push({ t: i, n: deg(Math.floor((i / N) * 7)), d: 0.8, v: duoV(ramp(i)) });
+  else build.push({ t: 0, n: deg(0), d: N, v: 100 }, { t: 0, n: deg(4), d: N, v: 90 });
+  let brk;
+  if (role === 'bass') brk = gen('sub', duoMix32(seed, 55)).notes;
+  else if (role === 'lead') brk = gen('pad', duoMix32(seed, 56), { octave: 48 }).notes;
+  else brk = gen(style === 'drone' ? 'drone' : 'pad', duoMix32(seed, 57)).notes;
+  const sparse = sustained ? light : brk;
+  const slots = [sparse, cp(main), cp(main), cp(main), fill, alt, build, []];
+  // el bajo no pisa ningún golpe del bombo del groove (tampoco sus fantasmas): las notas largas se retrasan un octavo
+  if (role === 'bass' && style !== 'sub' && avoid) return slots.map((ns) => duoSort(ns.flatMap((e) => (!avoid.has(Math.round(e.t) % N) ? [e] : e.d > 3 ? [{ ...e, t: e.t + 2, d: e.d - 2 }] : []))));
+  return slots.map(duoSort);
+}
+
+// ---------- la canción entera: 16 carriles × 8 patrones ----------
+// fam.lanes[l][slot] = eventos: golpes { t, v, p? } · notas { t, n, d, v, slide? } · t en semicorcheas del patrón
+function duoFamily(state) {
+  const s = duoState(state), N = s.steps, lanes = Array(16).fill(null);
+  const seedOf = (l) => duoMix32(duoLaneSeed(s, l), l * 131 + DUO_STYLE_IDS.indexOf(s.style) * 17 + 3);
+  const frozen = (l) => (s.frozen[l] ? s.frozen[l].map((sl) => sl.map((e) => ({ ...e }))) : null);
+  const steps = {}; // patrones de golpes en pasos (para la percusión extra y el bajo)
+  for (const id of ['kick', 'clap', 'hat', 'ohat', 'perc', 'fx']) {
+    const l = DUO_L[id];
+    if (frozen(l)) { lanes[l] = frozen(l); const A = Array(N).fill(null); lanes[l][1].forEach((e) => { if (e.t < N) A[e.t] = { v: e.v }; }); steps[id] = A; continue; }
+    const sd = seedOf(l), R = duoRng(sd);
+    const main = duoTile(duoDrumBase(id, s.style, duoRng(duoMix32(sd, 1)), s.density), N);
+    const alt = id === 'kick' ? duoCopy(main) : duoTile(duoDrumBase(id, s.style, duoRng(duoMix32(sd, 101)), Math.min(1, s.density + 0.15)), N);
+    steps[id] = main;
+    lanes[l] = duoHitSlots(id, main, alt, N, R, s.prob).map(duoHitsOf);
+  }
+  const set16 = (arr) => new Set(arr.map((x, i) => (x ? i % 16 : -1)).filter((i) => i >= 0));
+  const occ = { kick: set16(steps.kick), clap: set16(steps.clap), perc: set16(steps.perc), hats: new Set([...set16(steps.hat), ...set16(steps.ohat)]) };
+  for (const id of ['low', 'rim', 'shaker', 'bell']) {
+    const l = DUO_L[id];
+    if (frozen(l)) { lanes[l] = frozen(l); continue; }
+    const sd = seedOf(l), R = duoRng(sd);
+    const main = duoTile(duoPercBase(id, duoRng(duoMix32(sd, 1)), s.density, occ), N);
+    const alt = duoTile(duoPercBase(id, duoRng(duoMix32(sd, 101)), Math.min(1, s.density + 0.15), occ), N);
+    // ni en el build ni en los remates: grave, rim y clave nunca caen donde golpea el bombo del groove (fantasmas incluidos)
+    const kickA = new Set(steps.kick.map((x, i) => (x ? i : -1)).filter((i) => i >= 0));
+    lanes[l] = duoHitSlots(id, main, alt, N, R, s.prob).map((sl) => (id === 'shaker' ? sl : sl.map((x, i) => (x && kickA.has(i) ? null : x)))).map(duoHitsOf);
+  }
+  const kickAvoid = new Set(steps.kick.map((x, i) => (x ? i : -1)).filter((i) => i >= 0));
+  const synth = (id, role, style) => { const l = DUO_L[id]; lanes[l] = frozen(l) || duoSynthSlots(role, style, s, seedOf(l), kickAvoid); };
+  synth('bass', 'bass', duoBassStyle(s));
+  synth('lead', 'lead', duoLeadStyle(s));
+  if (s.ext) synth('ext', duoExtIsBass(s) ? 'bass' : 'pad', s.ext); else lanes[DUO_L.ext] = Array.from({ length: 8 }, () => []);
+  for (const id of ['rclock', 'rfree', 'tclock']) lanes[DUO_L[id]] = Array.from({ length: 8 }, () => []);
+  return { steps: N, root: s.root, scale: s.scale, style: s.style, lanes };
+}
+// Candado: guarda los patrones actuales del carril en el estado (así no cambian aunque cambie todo lo demás)
+function duoLock(state, fam, l) {
+  const s = duoState(state);
+  if (s.frozen[l]) delete s.frozen[l]; else s.frozen[l] = fam.lanes[l].map((sl) => sl.map((e) => ({ ...e })));
+  return s;
+}
+// Otro patrón solo para este carril (los candados mandan: un carril con candado no cambia)
+function duoReroll(state, l) {
+  const s = duoState(state);
+  if (s.frozen[l]) return s;
+  s.laneSeeds = { ...s.laneSeeds, [l]: duoLaneSeed(s, l) * 31 + 1009 + l };
+  return s;
+}
+// Otra canción / otros patrones: semilla nueva para todos los carriles sin candado
+function duoNext(state, { keepStructure = false } = {}) {
+  const s = duoState(state);
+  s.seed++; s.laneSeeds = {};
+  if (!keepStructure) s.reshuffle = 0;
+  return s;
+}
+
+// ---------- arreglo: las mismas estrategias que las canciones de cada herramienta ----------
+// mix: una letra por pista de la Rhythm (K C H O P B S F) → papel; '-' = en silencio
+const duoSec = (id, bars, mix, energy) => ({ id, bars, mix, energy });
+const DUO_STRATEGIES = {
+  dj: [duoSec('intro', 16, 'g-l-----', 0.3), duoSec('intro2', 8, 'g-glh---', 0.45), duoSec('bassin', 16, 'g-ggggh-', 0.6), duoSec('build', 8, 'ffbbbb-b', 0.7), duoSec('drop', 32, 'gggggggl', 1),
+    duoSec('break', 16, '--l-lkkk', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.75), duoSec('drop2', 16, 'aaaaaaal', 1), duoSec('outro', 8, 'g-gglh--', 0.4)],
+  hypnotic: [duoSec('intro', 8, 'g-------', 0.25), duoSec('add', 8, 'g-g-----', 0.35), duoSec('add', 8, 'g-g-g---', 0.45), duoSec('add', 8, 'g-g-gg--', 0.6), duoSec('add', 16, 'g-gggg--', 0.7),
+    duoSec('peak', 16, 'gggggghl', 0.85), duoSec('break', 8, '--l-hk--', 0.4), duoSec('peak', 16, 'gggggggl', 0.95), duoSec('sub', 8, 'g-gggg--', 0.65), duoSec('sub', 8, 'g-g-g---', 0.45), duoSec('outro', 8, 'g-------', 0.3)],
+  peak: [duoSec('intro', 8, 'g-l-----', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.65), duoSec('drop', 32, 'gggggggl', 1), duoSec('break', 16, '----lkkk', 0.35), duoSec('build', 4, 'ffbbbb-b', 0.85),
+    duoSec('drop2', 32, 'aaaaaaal', 1), duoSec('outro', 16, 'g-ggl---', 0.4)],
+  melodic: [duoSec('intro', 16, 'g-l--h--', 0.3), duoSec('groove', 16, 'g-ggghh-', 0.6), duoSec('break', 32, '----lkkk', 0.4), duoSec('build', 16, 'ffbbbbh-', 0.7),
+    duoSec('drop', 32, 'gggggggl', 1), duoSec('outro', 16, 'g-gglh--', 0.45)],
+  live: [duoSec('base', 8, 'g-l-----', 0.3), duoSec('groove', 8, 'g-ggg---', 0.5), duoSec('bassin', 8, 'g-ggggh-', 0.65), duoSec('full', 8, 'gggggggl', 0.9),
+    duoSec('fullb', 8, 'aaaaaaal', 0.95), duoSec('break', 8, '----lkkk', 0.35), duoSec('build', 8, 'ffbbbb-b', 0.75), duoSec('drop', 8, 'gggggggl', 1)],
+};
+const DUO_STRATEGY_IDS = Object.keys(DUO_STRATEGIES);
+function duoArrange(strategy, seed = 1, reshuffle = 0) {
+  const st = DUO_STRATEGIES[strategy] || DUO_STRATEGIES.dj, R = duoRng(duoMix32(seed * 31 + reshuffle * 7919, 3));
+  return st.map((x) => {
+    let bars = x.bars;
+    if (reshuffle && R() < 0.35 && bars >= 16) bars = R() < 0.5 ? bars / 2 : bars;
+    if (reshuffle && R() < 0.25 && bars <= 8 && x.id !== 'build') bars *= 2;
+    let mix = x.mix.split('');
+    if (reshuffle) mix = mix.map((m, i) => (m === 'g' && i !== 0 && R() < 0.12 ? 'h' : m === 'h' && R() < 0.2 ? 'g' : m));
+    return { ...x, bars, mix: mix.join('') };
+  });
+}
+// De las 8 letras de la Rhythm a los 16 carriles del dúo. La percusión extra de la Tracks entra con la energía:
+// shaker desde 0,45, grave desde 0,6, rim desde 0,75 y clave/cencerro desde 0,9.
+function duoMix(sec, state) {
+  const s = duoState(state), m = sec.mix, e = sec.energy, g = (x) => 'gha'.includes(x);
+  const ext = !s.ext ? '-' : duoExtIsBass(s) ? m[5] : m[7];
+  const P = s.perc;
+  const low = P && e >= 0.6 && (g(m[4]) || m[4] === 'b') ? m[4] : '-';
+  const rim = P && e >= 0.75 && g(m[1]) ? m[1] : '-';
+  const shaker = P && (m[2] === 'b' ? 'b' : e >= 0.45 && (g(m[2]) || m[2] === 'l') ? m[2] : '-');
+  const bell = P && e >= 0.9 && g(m[4]) ? m[4] : '-';
+  // la pista FX de la Rhythm en «ligero» no tiene golpes: calla (como en las canciones de la Rhythm)
+  return [m[0], m[1], m[2], m[3], m[4], '-', '-', m[7] === 'l' ? '-' : m[7], m[5], m[6], ext, '-', low, rim, shaker || '-', bell].join('');
+}
+
+// ---------- plan de escenas común ----------
+// En las dos Circuits una escena dura lo que su cadena de patrones más larga y, en la cadena de escenas, suena una vez.
+// Las dos pistas reloj (Rhythm 6, Tracks MIDI 2) encadenan L patrones vacíos de 1 compás: así cada escena dura
+// exactamente L compases (1–8) en los dos equipos. Una sección larga son varias escenas iguales seguidas (como mucho
+// 16 escenas); las escenas del medio de una sección tocan solo A y la última remata con A' y el fill.
+const DUO_RANGES = { light: [0, 0], groove: [1, 4], groove2: [1, 2], alt: [5, 5], fillbuild: [3, 4], build: [6, 6], break: [0, 0], off: [7, 7] };
+const DUO_KEY = { '-': 'off', l: 'light', g: 'groove', h: 'groove2', a: 'alt', f: 'fillbuild', b: 'build', k: 'break' };
+const DUO_MAX_SCENES = 16, DUO_MAX_SCENE_BARS = 8;
+function duoPlan(state, sections = null) {
+  const s = duoState(state), secs0 = sections || duoArrange(s.strategy, s.seed, s.reshuffle), pb = s.steps / 16;
+  const secs = secs0.map((s0, i) => {
+    const mix = duoMix(s0, s);
+    const lanes = DUO_LANES.map((ln, l) => {
+      if (ln.kind === 'timer') return { key: 'timer', from: 0, to: 0 };
+      const key = ln.kind === 'free' ? 'off' : DUO_KEY[mix[l]] || 'off', [a, b] = DUO_RANGES[key];
+      return { key, from: a, to: b };
+    });
+    const realMax = Math.max(pb, ...lanes.filter((x) => x.key !== 'off' && x.key !== 'timer').map((x) => (x.to - x.from + 1) * pb));
+    let L = realMax;
+    for (let k = Math.min(DUO_MAX_SCENE_BARS, s0.bars); k >= realMax; k--) if (s0.bars % k === 0 && k % realMax === 0) { L = k; break; }
+    return { ...s0, mix16: mix, index: i, L, copies: Math.max(1, Math.round(s0.bars / L)), want: s0.bars, lanes };
+  });
+  let total = secs.reduce((a, x) => a + x.copies, 0);
+  while (total > DUO_MAX_SCENES) { const big = secs.filter((x) => x.copies > 1).sort((a, b) => b.copies - a.copies || b.index - a.index)[0]; if (!big) break; big.copies--; total--; }
+  const kept = [], cut = [];
+  for (const x of secs) (kept.reduce((a, y) => a + y.copies, 0) + x.copies <= DUO_MAX_SCENES ? kept : cut).push(x);
+  let bar = 0; const scenes = [];
+  for (const x of kept) {
+    x.start = bar; x.bars = x.copies * x.L;
+    const first = scenes.length + 1;
+    for (let c = 0; c < x.copies; c++) {
+      const last = c === x.copies - 1;
+      const lanes = x.lanes.map((ln) => (ln.key === 'timer' ? { key: 'timer', from: 0, to: x.L - 1 } : ln.key === 'groove' && !last ? { key: 'groove', from: 1, to: 2, mid: true } : { ...ln }));
+      const key = JSON.stringify(lanes.map((ln) => [ln.from, ln.to]));
+      const same = c > 0 ? scenes.slice(first - 1).find((y) => y.key === key && y.same == null)?.n ?? null : null;
+      scenes.push({ n: scenes.length + 1, sec: x.index, id: x.id, copy: c, of: x.copies, start: bar + c * x.L, bars: x.L, lanes, key, same, end: x.copies > 1 && last && x.lanes.some((ln) => ln.key === 'groove') });
+    }
+    bar += x.bars;
+  }
+  const changed = kept.filter((x) => x.bars !== x.want).map((x) => ({ id: x.id, index: x.index, from: x.want, to: x.bars }));
+  return { sections: kept, scenes, bars: bar, steps: s.steps, cut: cut.map((x) => x.id), changed, wanted: secs0.reduce((a, x) => a + x.bars, 0) };
+}
+// Las 8 pistas de un equipo, escena a escena: [{ from, to, key }] en el orden de sus pistas
+const duoDeviceScenes = (plan, dev) => plan.scenes.map((sc) => ({ ...sc, tracks: sc.lanes.filter((_, l) => DUO_LANES[l].dev === dev) }));
+// Compases que dura cada escena en un equipo, a partir de lo que dura cada patrón (para comprobar que coinciden)
+function duoSceneBars(plan, dev, patBars) {
+  return duoDeviceScenes(plan, dev).map((sc) => Math.max(...sc.tracks.map((tr, t) => { let x = 0; for (let k = tr.from; k <= tr.to; k++) x += patBars(t, k, tr.key); return x; })));
+}
+
+// ---------- eventos de la canción (para tocarla, para el .mid) ----------
+// [{ s (semicorchea absoluta), l (carril), v, n?, d (pasos), p? }] entre los pasos from y to
+function duoEvents(fam, plan, { from = 0, to = Infinity, mutes = null } = {}) {
+  const ev = [], N = fam.steps;
+  for (const sc of plan.scenes) {
+    const a = sc.start * 16, len = sc.bars * 16;
+    if (a >= to || a + len <= from) continue;
+    sc.lanes.forEach((ln, l) => {
+      if (ln.key === 'off' || ln.key === 'timer' || (mutes && mutes.has(l))) return;
+      const chain = []; for (let k = ln.from; k <= ln.to; k++) chain.push(fam.lanes[l][k] || []);
+      const clen = chain.length * N;
+      for (let o = 0; o < len; o += clen) chain.forEach((p, ci) => {
+        for (const e of p) {
+          const k = o + ci * N + e.t; if (k >= len) continue;
+          const at = a + k; if (at < from || at >= to) continue;
+          ev.push({ s: at, l, v: e.v, ...(e.n != null ? { n: e.n, d: Math.min(e.d, len - k) } : { d: 0.5 }), ...(e.p != null ? { p: e.p } : {}), ...(e.slide ? { slide: true } : {}) });
+        }
+      });
+    });
+  }
+  return ev.sort((x, y) => x.s - y.s || x.l - y.l || (x.n ?? 0) - (y.n ?? 0));
+}
+// Mensaje MIDI de un evento: a qué equipo, canal (0–15) y nota. tch = canales 1–16 de Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1–4
+function duoMidiOf(e, state, { drumRack = false } = {}) {
+  const ln = DUO_LANES[e.l];
+  if (drumRack && ln.kind === 'hit') return { dev: ln.dev, ch: 9, n: DUO_GM[ln.id] };
+  if (ln.dev === 'rhythm') return { dev: 'rhythm', ch: state.rch[ln.t] - 1, n: 60 };
+  if (ln.kind === 'hit') return { dev: 'tracks', ch: state.tch[4] - 1, n: DUO_TRACKS_DRUM_NOTES[ln.drum] };
+  return { dev: 'tracks', ch: state.tch[ln.t] - 1, n: e.n };
+}
+
+// ---------- reproducción en los dos equipos a la vez (Web MIDI) ----------
+// mode 'notes': la herramienta toca las notas de los dos equipos (no hace falta guardar nada en ellos).
+// mode 'clock': Start, reloj (24 pulsos por negra) y Stop a los dos: cada equipo toca el proyecto que tenga cargado.
+// Envío justo a tiempo: solo se programa lo que toca en los próximos `ahead` ms, así lo que cambias mientras suena
+// entra en la vuelta siguiente y al parar no queda casi nada en camino.
+class DuoPlayer {
+  constructor({ now = () => performance.now(), every = (f, ms) => setInterval(f, ms), cancel = (h) => clearInterval(h), ahead = 160, tick = 25 } = {}) {
+    Object.assign(this, { now, every, cancel, ahead, tick, playing: false, h: null, sounding: new Map() });
+  }
+  // o: { outs: { rhythm, tracks } (MIDIOutput o null), mode, tempo, swing, from, to (pasos), loop, events: (a, b) => [{ s, dev, ch, n, v, d, p }], onEnd, lead }
+  play(o) {
+    this.stop();
+    const stepMs = 60000 / o.tempo / 4, t0 = this.now() + (o.lead ?? 120);
+    Object.assign(this, { o, stepMs, t0, cursor: o.from, base: t0, playing: true, pulse: 0, rnd: duoRng(duoMix32(Math.round(t0), 9)) });
+    this.outs = Object.entries(o.outs).filter(([, x]) => x);
+    if (o.mode === 'clock') for (const [, out] of this.outs) { out.send([0xfc], t0 - 40); out.send([0xf2, 0, 0], t0 - 20); out.send([0xfa], t0); }
+    this.pump();
+    this.h = this.every(() => this.pump(), this.tick);
+    return { start: t0 };
+  }
+  timeOf(step) { const sw = step % 2 === 1 ? (Math.max(0, (this.o.swing ?? 50) - 50) / 50) * this.stepMs : 0; return this.base + (step - this.o.from) * this.stepMs + sw; }
+  pos() { if (!this.playing) return null; const x = this.o.from + (this.now() - this.base) / this.stepMs; return Math.max(this.o.from, Math.min(this.o.to, x)); }
+  pump() {
+    if (!this.playing) return;
+    const o = this.o, lim = this.now() + this.ahead;
+    while (this.playing) {
+      const stepAtLim = o.from + (lim - this.base) / this.stepMs, b = Math.min(o.to, Math.floor(stepAtLim) + 1);
+      if (this.cursor >= b && this.cursor < o.to) break;
+      if (this.cursor < b) {
+        if (o.mode === 'clock') {
+          for (let p = this.cursor * 6; p < b * 6; p++) { const at = this.base + (p / 6 - o.from) * this.stepMs; for (const [, out] of this.outs) out.send([0xf8], at); }
+        } else {
+          for (const e of o.events(this.cursor, b)) {
+            if (e.p != null && e.p < 7 && this.rnd() >= (e.p + 1) / 8) continue;
+            const out = o.outs[e.dev]; if (!out) continue;
+            const on = this.timeOf(e.s), off = Math.max(on + 8, on + e.d * this.stepMs - 3), k = `${e.dev}:${e.ch}:${e.n}`;
+            out.send([0x90 | e.ch, e.n & 127, duoV(e.v)], on); out.send([0x80 | e.ch, e.n & 127, 0], off);
+            this.sounding.set(k, { dev: e.dev, ch: e.ch, n: e.n, until: off });
+          }
+        }
+        this.cursor = b;
+      }
+      if (this.cursor >= o.to) {
+        if (o.loop && o.mode !== 'clock') { this.base += (o.to - o.from) * this.stepMs; this.cursor = o.from; continue; }
+        const end = this.base + (o.to - o.from) * this.stepMs;
+        if (o.mode === 'clock') for (const [, out] of this.outs) out.send([0xfc], end);
+        this.playing = false; this.cancel(this.h); this.h = null;
+        const wait = Math.max(0, end - this.now());
+        if (o.onEnd) (typeof setTimeout === 'function' ? setTimeout(() => o.onEnd(), wait) : o.onEnd());
+      }
+      break;
+    }
+    const t = this.now();
+    for (const [k, x] of this.sounding) if (x.until < t) this.sounding.delete(k);
+  }
+  stop() {
+    if (this.h) { this.cancel(this.h); this.h = null; }
+    const was = this.playing; this.playing = false;
+    if (!this.o || !this.outs) return;
+    const t = this.now(), later = t + this.ahead + 20;
+    if (this.o.mode === 'clock') { if (was) for (const [, out] of this.outs) out.send([0xfc], t); return; }
+    if (!was && !this.sounding.size) return;
+    for (const x of this.sounding.values()) { const out = this.o.outs[x.dev]; if (out) { out.send([0x80 | x.ch, x.n & 127, 0], t); out.send([0x80 | x.ch, x.n & 127, 0], later); } }
+    this.sounding.clear();
+    for (const [dev, out] of this.outs) for (const ch of this.o.channels?.[dev] || []) { out.send([0xb0 | ch, 123, 0], t); out.send([0xb0 | ch, 123, 0], later); }
+  }
+}
+
+// ---------- .mid de las dos partes (SMF tipo 1, una pista por carril, para Ableton) ----------
+const duoVlq = (n) => { const b = [n & 0x7f]; while ((n >>= 7)) b.unshift((n & 0x7f) | 0x80); return b; };
+const duoStr = (x) => [...new TextEncoder().encode(x)];
+const duoU32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+// names: nombre de cada carril (16); drumRack: golpes en el canal 10 con notas de batería GM
+function duoToMidi(fam, plan, state, { names, sectionNames = {}, title = 'Duo', drumRack = false, ppq = 96 } = {}) {
+  const s = duoState(state), q = ppq / 4, us = Math.round(60000000 / s.tempo), chunks = [];
+  const meta = [...duoVlq(0), 0xff, 0x03, ...duoVlq(duoStr(title).length), ...duoStr(title), ...duoVlq(0), 0xff, 0x51, 0x03, (us >> 16) & 255, (us >> 8) & 255, us & 255, ...duoVlq(0), 0xff, 0x58, 0x04, 4, 2, 24, 8];
+  let last = 0;
+  for (const x of plan.sections) { const at = x.start * 16 * q, txt = duoStr(sectionNames[x.id] || x.id); meta.push(...duoVlq(at - last), 0xff, 0x06, ...duoVlq(txt.length), ...txt); last = at; }
+  meta.push(...duoVlq(plan.bars * 16 * q - last), 0xff, 0x2f, 0); chunks.push(meta);
+  const all = duoEvents(fam, plan), tick = (st) => Math.round((st + (Math.floor(st) % 2 === 1 ? (Math.max(0, s.swing - 50) / 50) : 0)) * q);
+  DUO_LANES.forEach((ln, l) => {
+    const ev = all.filter((e) => e.l === l); if (!ev.length) return;
+    const out = [];
+    ev.forEach((e, i) => {
+      const m = duoMidiOf(e, s, { drumRack }), on = tick(e.s);
+      let off = Math.max(on + 1, Math.round((e.s + Math.min(e.d, 16)) * q));
+      const nx = ev.slice(i + 1).find((x) => (x.n ?? -1) === (e.n ?? -1)); if (nx) off = Math.min(off, tick(nx.s));
+      out.push([on, 1, [0x90 | m.ch, m.n, duoV(e.v)]], [Math.max(on + 1, off), 0, [0x80 | m.ch, m.n, 0]]);
+    });
+    out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const nm = duoStr((names && names[l]) || ln.id), trk = [...duoVlq(0), 0xff, 0x03, ...duoVlq(nm.length), ...nm];
+    let lt = 0; for (const [at, , b] of out) { trk.push(...duoVlq(at - lt), ...b); lt = at; }
+    trk.push(...duoVlq(Math.max(0, plan.bars * 16 * q - lt)), 0xff, 0x2f, 0); chunks.push(trk);
+  });
+  const bytes = [0x4d, 0x54, 0x68, 0x64, ...duoU32(6), 0, 1, 0, chunks.length, (ppq >> 8) & 255, ppq & 255];
+  for (const c of chunks) bytes.push(0x4d, 0x54, 0x72, 0x6b, ...duoU32(c.length), ...c);
+  return new Uint8Array(bytes);
+}
+
+// ---------- pasar la canción de una herramienta a otra ----------
+// Abiertas en el mismo navegador las dos herramientas comparten este almacén: lo que cambias en una aparece en la otra.
+// El código (texto) sirve para llevarla a otro navegador u ordenador.
+const DUO_STORE_KEY = 'circuit-tools:duo';
+const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen'];
+function duoShared(state) { const s = duoState(state); return Object.fromEntries(DUO_SHARED.map((k) => [k, s[k]])); }
+const duoB64 = (str) => { const b = new TextEncoder().encode(str); let bin = ''; for (const x of b) bin += String.fromCharCode(x); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const duoUnB64 = (txt) => { const bin = atob(txt.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); };
+function duoEncode(state) {
+  const s = duoShared(state), d = duoShared({}), o = {};
+  for (const k of DUO_SHARED) if (JSON.stringify(s[k]) !== JSON.stringify(d[k])) o[k] = s[k];
+  return 'DUO1.' + duoB64(JSON.stringify(o));
+}
+function duoDecode(code) {
+  const m = String(code || '').trim().match(/DUO1\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('código de dúo no válido');
+  let o; try { o = JSON.parse(duoUnB64(m[1])); } catch { throw new Error('código de dúo no válido'); }
+  return duoState(o);
 }
 
 // ---- src/core/map.js ----
@@ -4796,7 +5420,7 @@ const ERR_EN = [
   [/^profundidad (\d+)$/, 'unsupported bit depth $1'], [/^FORM sin AIFF$/, 'FORM without AIFF'], [/^AIFF incompleto$/, 'incomplete AIFF'],
   [/^AIFC comprimido \((.*)\)$/, 'compressed AIFC ($1)'], [/^ZIP sin directorio central$/, 'ZIP without a central directory'], [/^ZIP64 no admitido$/, 'ZIP64 not supported'],
   [/^ZIP dañado$/, 'damaged ZIP'], [/^cabecera local dañada$/, 'damaged local header'], [/^ZIP cifrado$/, 'encrypted ZIP'], [/^método ZIP (\d+)$/, 'ZIP method $1'],
-  [/^sin salida MIDI$/, 'no MIDI output'], [/^falta la plantilla de proyecto$/, 'project template missing'],
+  [/^sin salida MIDI$/, 'no MIDI output'], [/^falta la plantilla de proyecto$/, 'project template missing'], [/^código de dúo no válido$/, 'not a valid duo code'],
 ];
 function errT(m) {
   m = String(m == null ? '' : m);
@@ -4862,7 +5486,7 @@ const Player = {
 
 
 
-const APP_VERSION = '2.14.0';
+const APP_VERSION = '2.15.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -4940,6 +5564,7 @@ async function loadAll() {
     S.roots.set(r.id, { ...r, perm });
   }
   S.midi.channels = S.set.channels.slice();
+  await duoLoad(); // v2.15: canción a dúo
 }
 
 // ---------- bytes de un sample ----------
@@ -6561,7 +7186,7 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, duo: { st: () => duoS(), cur: () => duoCur(), UI: DuoUI }, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();
 
@@ -7485,7 +8110,8 @@ function curTimeline() { const s = songState(); if (!s.fam || !s.sections) regen
 const songBpm = () => S.pack?.bpm || S.set.bpm;
 
 function renderSong(v) {
-  if (tracksKitGuard(v)) return; // v2.14
+  if (S.songMode === 'duo') { renderDuo(v); return; } // v2.15: canción a dúo con la Circuit Tracks
+  if (tracksKitGuard(v)) { v.insertAdjacentHTML('afterbegin', duoModeBar()); return; } // v2.14
   const s = songState();
   const tl = curTimeline();
   const ST = STRAT(), L = SEC_LABEL();
@@ -7494,7 +8120,7 @@ function renderSong(v) {
   const W = 100 / tl.bars, eshape = shapePath(tl.sections, 1000, 34);
   const songsIn = S.pack?.songs ? Object.keys(S.pack.songs).map(Number) : [];
   const occupied = new Set([...(S.pack?.extra?.projects || []).map((p) => p.i), ...songsIn]);
-  v.innerHTML = `<div class="songw">
+  v.innerHTML = `${duoModeBar()}<div class="songw">
   <section class="panel"><h2>${t('Estrategia')}</h2>
     <div class="strats" role="radiogroup" aria-label="${t('Estrategia')}">${STRATEGY_IDS.map((id, i) => { const secs = arrange(id, 1), sh = shapePath(secs, 120, 22), on = s.strategy === id; return `<button class="strat ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="sg-strat" data-v="${id}"><span class="sn"><kbd>${i + 1}</kbd>${ST[id].name}</span><svg class="shape" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${sh.area}"/><path class="l" d="${sh.line}"/></svg><span class="sm mono">${secs.reduce((a, x) => a + x.bars, 0)} c · ${nf((secs.reduce((a, x) => a + x.bars, 0) * 4) / songBpm(), 1)} min</span></button>`; }).join('')}</div>
     <p class="note sdesc">${ST[s.strategy].desc}</p>
@@ -7756,12 +8382,317 @@ document.addEventListener('change', (ev) => {
 
 // Teclado en 06 Canciones
 document.addEventListener('keydown', (e) => {
-  if (S.view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal,.busy')) return;
+  if (S.view !== 'songs' || S.songMode === 'duo' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal,.busy')) return;
   const k = e.key.toLowerCase();
   const go = (f) => { e.preventDefault(); e.stopPropagation(); f(); };
   if (e.code === 'Space') go(() => playSong(0));
   else if (k === 'n') go(ACT['sg-new']); else if (k === 'p') go(ACT['sg-pats']); else if (k === 'e') go(ACT['sg-struct']);
   else if (/^[1-5]$/.test(k) && STRATEGY_IDS[+k - 1]) go(() => ACT['sg-strat']({ dataset: { v: STRATEGY_IDS[+k - 1] } }));
+}, true);
+
+// ---- src/ui/app_duo.js ----
+// ui/app_duo.js — v2.15: Canción a dúo (Circuit Rhythm + Circuit Tracks), dentro de 06 Canciones.
+// El motor (core/duo.js) es el mismo archivo que en la herramienta de la Tracks: las dos ven y generan la misma canción.
+// Abiertas en el mismo navegador comparten el estado (localStorage): lo que cambias en una aparece en la otra.
+// Aquí: los 16 carriles, la escucha en los dos equipos a la vez (también en bucle y cambiando mientras suena), el
+// proyecto de la Rhythm dentro del pack, el reloj común para arrancar los dos proyectos y el .mid de las dos partes.
+
+
+
+const DUO_NOTE = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
+const DUO_NOTE_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const duoNoteName = (k) => (LANG === 'es' ? DUO_NOTE : DUO_NOTE_EN)[k];
+const DUO_SCALE_LABEL = () => ({ minor: t('Menor natural'), major: t('Mayor'), dorian: t('Dórico'), phrygian: t('Frigio'), mixolydian: t('Mixolidio'), melodic: t('Menor melódica'),
+  harmonic: t('Menor armónica'), bebopDorian: t('Bebop dórico'), blues: 'Blues', pentaMinor: t('Pentatónica menor'), hungarian: t('Húngara menor'), ukrainian: t('Dórica ucraniana'),
+  marva: 'Marva', todi: 'Todi', wholeTone: t('Tonos enteros'), chromatic: t('Cromática') });
+const DUO_SYNTH_LABEL = () => ({ offbeat: t('Bajo en contratiempo'), rolling: t('Bajo rodante'), acid: 'Acid', sub: t('Sub largo'), arp: t('Arpegio'), stab: t('Stabs de acorde'),
+  chords: t('Progresión de acordes'), pad: t('Pad sostenido'), lead: t('Motivo melódico'), perc: t('Golpes'), drone: 'Drone' });
+// carriles: nombre, papel y color (categorías de la paleta de la herramienta)
+const DUO_LANE_UI = () => ({
+  kick: ['Kick', '', 'kick'], clap: ['Clap', '', 'clap'], hat: ['Closed hat', '', 'hat'], ohat: ['Open hat', '', 'ohat'], perc: ['Perc', '', 'perc'],
+  rclock: [t('Pista 6'), t('reloj de escenas'), 'perc'], rfree: [t('Pista 7'), t('libre'), 'perc'], fx: ['FX / Atmos', '', 'atmos'],
+  bass: ['Synth 1', t('bajo'), 'bass'], lead: ['Synth 2', t('lead / stabs'), 'synth'], ext: ['MIDI 1', t('sinte externo'), 'atmos'], tclock: ['MIDI 2', t('reloj de escenas'), 'perc'],
+  low: ['Drum 1', t('grave (tom, conga)'), 'tom'], rim: ['Drum 2', t('rim'), 'clap'], shaker: ['Drum 3', t('shaker'), 'hat'], bell: ['Drum 4', t('clave / cencerro'), 'perc'],
+});
+const DUO_HIDDEN = new Set([DUO_L.rclock, DUO_L.rfree, DUO_L.tclock]);
+const DUO_RANGE_LABEL = { light: 'intro', groove: "A … A'·fill", groove2: 'A', alt: 'B', fillbuild: "A'·fill", build: 'build', break: 'break', off: '' };
+
+// ---------- estado ----------
+const DuoUI = { player: null, mutes: new Set(), loop: false, loopSec: null, playing: null, raf: 0, cache: null };
+function duoS() {
+  if (!S.duo) S.duo = duoState(S._duoSaved || {});
+  return S.duo;
+}
+function duoCur() {
+  const st = duoS(), key = JSON.stringify(duoShared(st));
+  if (!DuoUI.cache || DuoUI.cache.key !== key) DuoUI.cache = { key, fam: duoFamily(st), plan: duoPlan(st) };
+  return DuoUI.cache;
+}
+let duoSaveT = 0;
+// guarda (en esta herramienta y en el almacén común) y avisa a la otra herramienta, si está abierta en este navegador
+function duoSet(st, { share = true } = {}) {
+  S.duo = duoState(st);
+  clearTimeout(duoSaveT); duoSaveT = setTimeout(() => S.lib.kvSet('duo', S.duo), 300);
+  if (share) try { localStorage.setItem(DUO_STORE_KEY, JSON.stringify({ at: Date.now(), from: 'rhythm', st: duoShared(S.duo) })); } catch { /* sin almacén común */ }
+}
+function duoFromStore() {
+  try { const x = JSON.parse(localStorage.getItem(DUO_STORE_KEY) || 'null'); return x && x.st ? x : null; } catch { return null; }
+}
+async function duoLoad() {
+  const saved = await S.lib.kvGet('duo'), mode = await S.lib.kvGet('songMode'), shared = duoFromStore();
+  S._duoSaved = shared ? shared.st : saved || {};
+  S.duo = null; S.songMode = mode === 'duo' ? 'duo' : 'solo';
+}
+window.addEventListener('storage', (e) => {
+  if (e.key !== DUO_STORE_KEY || !e.newValue) return;
+  let x; try { x = JSON.parse(e.newValue); } catch { return; }
+  if (!x || !x.st || x.from === 'rhythm') return;
+  const before = JSON.stringify(duoShared(duoS()));
+  if (before === JSON.stringify(duoShared(x.st))) return;
+  const structural = ['strategy', 'reshuffle', 'steps', 'tempo'].some((k) => duoS()[k] !== duoState(x.st)[k]);
+  if (structural) duoStop();
+  duoSet({ ...duoS(), ...x.st }, { share: false });
+  if (S.view === 'songs' && S.songMode === 'duo') { renderView(); toast(t('Canción a dúo actualizada desde la herramienta de la Tracks.'), 'ok', 2500); }
+});
+
+// ---------- equipos ----------
+function duoOuts() {
+  const access = S.midiOn ? S.midi.access : null;
+  const outs = access ? [...access.outputs.values()] : [];
+  const tracks = outs.find((o) => o.id === S.set.duoTracksOut) || outs.find((o) => /circuit\s*tracks/i.test(o.name)) || null;
+  return { rhythm: S.midiOn ? S.midi.out : null, tracks, list: outs };
+}
+function duoChannels() { const st = duoS(); return { rhythm: S.set.channels.map((c) => c - 1), tracks: [...new Set([...st.tch.map((c) => c - 1)])] }; }
+function duoMsgs(fam, plan, a, b) {
+  const st = { ...duoS(), rch: S.set.channels };
+  return duoEvents(fam, plan, { from: a, to: b, mutes: DuoUI.mutes }).map((e) => ({ ...e, ...duoMidiOf(e, st) }));
+}
+// lo que suena: siempre la canción actual (lo que cambias mientras suena entra en la vuelta siguiente)
+function duoPlay({ fromSection = null, clock = false } = {}) {
+  const o = duoOuts();
+  if (!o.rhythm && !o.tracks) { toast(t('Conecta las Circuits por USB en 07 Equipo (o con el botón Conectar de esta sección).'), 'warn'); return; }
+  duoStop();
+  const { plan } = duoCur(), st = duoS();
+  const sec = fromSection != null ? plan.sections.find((x) => x.index === fromSection) : null;
+  const loop = !clock && DuoUI.loop && (sec || plan.sections.find((x) => x.index === DuoUI.loopSec));
+  const from = clock ? 0 : (loop ? loop.start : sec ? sec.start : 0) * 16;
+  const to = clock ? plan.bars * 16 : loop ? (loop.start + loop.bars) * 16 : plan.bars * 16;
+  if (loop) DuoUI.loopSec = loop.index;
+  // el kit del pack en cada pista de la Rhythm (CC 8), si tienes el mismo pack cargado en ella
+  if (!clock && o.rhythm && S.pack && !isTracksPack(S.pack)) try { packKit().forEach((sl, i) => { if (sl != null && i !== 5 && i !== 6) S.midi.selectSlot(i, sl); }); } catch { /* sin kit */ }
+  DuoUI.player = DuoUI.player || new DuoPlayer();
+  DuoUI.player.play({ outs: { rhythm: o.rhythm, tracks: o.tracks }, mode: clock ? 'clock' : 'notes', tempo: st.tempo, swing: st.swing, from, to, loop: !!loop,
+    channels: duoChannels(), events: (a, b) => { const c = duoCur(); return duoMsgs(c.fam, c.plan, a, b); }, onEnd: () => { DuoUI.playing = null; cancelAnimationFrame(DuoUI.raf); if (S.view === 'songs') renderView(); } });
+  DuoUI.playing = clock ? 'clock' : 'notes';
+  if (!o.rhythm || !o.tracks) toast(o.rhythm ? t('No veo la Circuit Tracks: suena solo la Rhythm.') : t('No veo la Circuit Rhythm: suena solo la Tracks.'), 'warn', 3500);
+  renderView(); duoTick();
+}
+function duoStop() {
+  if (DuoUI.player) DuoUI.player.stop();
+  DuoUI.playing = null; cancelAnimationFrame(DuoUI.raf);
+}
+function duoTick() {
+  if (!DuoUI.playing || !DuoUI.player) return;
+  const p = DuoUI.player.pos(), { plan } = duoCur(), total = plan.bars * 16;
+  const line = document.getElementById('duo-line'), pos = document.getElementById('duo-pos');
+  if (p != null) {
+    if (line) line.style.left = `calc(170px + (100% - 170px) * ${Math.max(0, p) / total})`;
+    if (pos) pos.textContent = t('compás {b} de {n}', { b: Math.max(1, Math.floor(p / 16) + 1), n: plan.bars }) + (DuoUI.playing === 'clock' ? ' · ' + t('reloj a los dos equipos') : '');
+  }
+  DuoUI.raf = requestAnimationFrame(duoTick);
+}
+
+// ---------- vista ----------
+function duoModeBar() {
+  const duo = S.songMode === 'duo';
+  return `<div class="duo-mode" role="radiogroup" aria-label="${t('Canción para')}"><span class="lbl">${t('Canción para')}</span><span class="seg"><button class="${duo ? '' : 'on'}" role="radio" aria-checked="${!duo}" data-act="song-mode" data-v="solo">${t('La Rhythm')}</button><button class="${duo ? 'on' : ''}" role="radio" aria-checked="${duo}" data-act="song-mode" data-v="duo">${t('Rhythm + Tracks (dúo)')}</button></span></div>`;
+}
+function renderDuo(v) {
+  const st = duoS(), { fam, plan } = duoCur(), ST = STRAT(), L = SEC_LABEL(), LU = DUO_LANE_UI(), SL = DUO_SYNTH_LABEL();
+  const o = duoOuts(), W = 100 / plan.bars, eshape = shapePath(plan.sections, 1000, 34), minutes = (plan.bars * 4) / st.tempo;
+  const lanes = DUO_LANES.map((ln, l) => ({ ln, l })).filter(({ l }) => !DUO_HIDDEN.has(l));
+  const sub = (l) => {
+    const id = DUO_LANES[l].id;
+    if (id === 'bass') return SL[duoBassStyle(st)];
+    if (id === 'lead') return SL[duoLeadStyle(st)];
+    if (id === 'ext') return st.ext ? SL[st.ext] : t('apagada');
+    if (DUO_LANES[l].dev === 'tracks' && DUO_LANES[l].kind === 'hit') return st.perc ? LU[id][1] : t('apagada');
+    const kit = S.pack && !isTracksPack(S.pack) ? packKit() : [], sl = kit[DUO_LANES[l].t], sid = sl != null ? S.pack.slots[sl] : null;
+    return sid && S.byId[sid] ? esc(S.pack.names[sl] || S.byId[sid].name) : t('sin sample');
+  };
+  const laneRow = ({ ln, l }) => {
+    const [nm, , cat] = LU[ln.id], locked = !!st.frozen[l], muted = DuoUI.mutes.has(l), off = (ln.id === 'ext' && !st.ext) || (ln.dev === 'tracks' && ln.kind === 'hit' && !st.perc);
+    return `<div class="arrlane duo-l ${muted ? 'muted' : ''} ${off ? 'dim' : ''}"><span class="lanehd duo-hd"><button class="lock ${locked ? 'on' : ''}" data-act="duo-lock" data-i="${l}" title="${t('Conservar los patrones de este carril')}" aria-pressed="${locked}">${locked ? LOCK_ON : LOCK_OFF}</button><button class="duo-name" data-act="duo-mute" data-i="${l}" title="${t('Silenciar en la escucha')}" aria-pressed="${muted}" style="color:${catVar(cat)}">${esc(nm)}</button><button class="duo-dice" data-act="duo-reroll" data-i="${l}" title="${t('Otro patrón (solo este carril)')}" ${locked || off ? 'disabled' : ''}>↻</button><small>${sub(l)}</small></span><div class="arrsecs">${plan.sections.map((x) => { const k = x.lanes[l].key; return `<div class="acell r-${k}" style="width:${x.bars * W}%;--c:${catVar(cat)}">${DUO_RANGE_LABEL[k] || ''}</div>`; }).join('')}</div></div>`;
+  };
+  const grp = (dev, label, port) => `<div class="arrlane duo-grp"><span>${label}</span><span class="muted">${port ? '● ' + esc(port.name) : t('no conectada')}</span></div>`;
+  const selO = (id, opts, val) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(val) === String(k) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const songsIn = S.pack?.songs ? Object.keys(S.pack.songs).map(Number) : [];
+  const occupied = new Set([...(S.pack?.extra?.projects || []).map((p) => p.i), ...songsIn]);
+  const rhythmPack = S.pack && !isTracksPack(S.pack);
+  const playing = DuoUI.playing === 'notes', clocking = DuoUI.playing === 'clock';
+  v.innerHTML = `${duoModeBar()}<div class="songw">
+  <section class="panel"><h2>${t('Canción a dúo')}</h2>
+    <p class="note" style="margin-top:0">${t('Una canción para las dos Circuits a la vez: la Rhythm toca la batería y la Tracks el bajo, el lead y percusión extra. Mismas escenas y compases en las dos. Si abres la herramienta de la Tracks en este navegador, verá esta misma canción.')}</p>
+    <div class="strats" role="radiogroup" aria-label="${t('Estrategia')}">${DUO_STRATEGY_IDS.map((id, i) => { const secs = duoArrange(id, 1, 0), sh = shapePath(secs, 120, 22), on = st.strategy === id; return `<button class="strat ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="duo-strat" data-v="${id}"><span class="sn"><kbd>${i + 1}</kbd>${ST[id].name}</span><svg class="shape" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${sh.area}"/><path class="l" d="${sh.line}"/></svg><span class="sm mono">${secs.reduce((a, x) => a + x.bars, 0)} c · ${nf((secs.reduce((a, x) => a + x.bars, 0) * 4) / st.tempo, 1)} min</span></button>`; }).join('')}</div>
+    <p class="note sdesc">${ST[st.strategy].desc}</p>
+    <div class="sep"></div>
+    <div class="prep">
+      <span class="lbl">${t('Estilo')}</span>${selO('duo-style', DUO_STYLE_IDS.map((x) => [x, x]), st.style)}
+      <span class="lbl">${t('Tempo')}</span><input type="number" id="duo-tempo" min="40" max="240" value="${st.tempo}">
+      <span class="lbl">${t('Tónica')}</span>${selO('duo-root', DUO_NOTE.map((_, k) => [k, duoNoteName(k)]), st.root)}
+      <span class="lbl">${t('Escala')}</span>${selO('duo-scale', DUO_SCALE_IDS.map((k) => [k, DUO_SCALE_LABEL()[k]]), st.scale)}
+      <span class="lbl">${t('Patrones de')}</span><span class="seg"><button class="${st.steps === 16 ? 'on' : ''}" data-act="duo-steps" data-v="16">1 ${t('compás')}</button><button class="${st.steps === 32 ? 'on' : ''}" data-act="duo-steps" data-v="32">2 ${t('compases')}</button></span>
+      <span class="lbl">${t('Densidad')}</span><input type="range" id="duo-density" min="0" max="1" step="0.05" value="${st.density}">
+      <span class="lbl">Swing <b class="mono">${st.swing}</b></span><input type="range" id="duo-swing" min="50" max="75" step="1" value="${st.swing}">
+    </div>
+    <div class="sep"></div>
+    <h3>${t('Qué toca la Tracks')}</h3>
+    <div class="prep">
+      <span class="lbl">Synth 1</span>${selO('duo-bass', [['auto', t('Según el estilo') + ' · ' + SL[duoBassStyle({ ...st, bass: 'auto' })]], ...DUO_BASS_STYLES.map((k) => [k, SL[k]])], st.bass)}
+      <span class="lbl">Synth 2</span>${selO('duo-lead', [['auto', t('Según el estilo') + ' · ' + SL[duoLeadStyle({ ...st, lead: 'auto' })]], ...DUO_LEAD_STYLES.map((k) => [k, SL[k]])], st.lead)}
+      <span class="lbl">MIDI 1</span>${selO('duo-ext', [['', t('Apagada')], ...DUO_EXT_STYLES.map((k) => [k, SL[k]])], st.ext)}
+      <span class="lbl">Drum 1–4</span><label class="inl"><input type="checkbox" id="duo-perc" ${st.perc ? 'checked' : ''}> ${t('percusión extra en los huecos de la Rhythm')}</label>
+      <span class="lbl">${t('Variación viva')}</span><label class="inl"><input type="checkbox" id="duo-prob" ${st.prob ? 'checked' : ''}> ${t('probabilidad en golpes suaves')}</label>
+    </div>
+    <p class="note">${t('MIDI 1 manda notas por el canal 3 de la Tracks: conéctale un sinte (p. ej. un Model D) por MIDI o USB host. La percusión extra entra cuando sube la energía: shaker, grave, rim y por último clave o cencerro.')}</p>
+  </section>
+  <section class="panel arr"><div class="sgbar">
+      <button class="btn ${playing ? 'on' : ''}" data-act="duo-play" title="${t('Espacio')}" ${o.rhythm || o.tracks ? '' : 'disabled'}>${playing ? '■ ' + t('Parar') : '▶ ' + t('Escuchar en las dos')}</button>
+      <button class="btn ${DuoUI.loop ? 'on' : ''}" data-act="duo-loop" aria-pressed="${DuoUI.loop}" title="L">⟳ ${t('En bucle')}</button>
+      <span class="vsep"></span>
+      <button class="btn primary" data-act="duo-new" title="N">${t('Otra canción')}</button><button class="btn" data-act="duo-pats" title="P">${t('Otros patrones')}</button><button class="btn" data-act="duo-struct" title="E">${t('Otra estructura')}</button>
+      <span class="grow"></span><span class="mono muted">${t('semilla')} ${st.seed}</span></div>
+    ${S.midiOn ? '' : `<p class="note duo-conn"><button class="btn small" data-act="midi-connect">${t('Conectar las Circuits')}</button> ${t('Conecta las dos por USB para escucharla en ellas.')}</p>`}
+    <div class="row"><h2 class="grow" style="margin:0">${t('Arreglo')} · ${ST[st.strategy].name}</h2><span class="muted">${t('{b} compases · {m} min a {bpm} BPM', { b: plan.bars, m: nf(minutes, 1), bpm: st.tempo })} · ${t('{n} escenas', { n: plan.scenes.length })}</span></div>
+    <div class="arrgrid duo-grid">
+      <div class="arrhead"><span></span><div class="arrsecs">${plan.sections.map((x) => `<button class="arrsec ${DuoUI.loop && DuoUI.loopSec === x.index ? 'loopon' : ''}" style="width:${x.bars * W}%" data-act="duo-sec" data-i="${x.index}" title="${DuoUI.loop ? t('Escuchar esta sección en bucle') : t('Escuchar desde aquí')}"><b>${esc(L[x.id] || x.id)}</b><span class="mono">${duoSceneRange(plan, x)} · ${x.bars}</span></button>`).join('')}</div></div>
+      <div class="arrlane energy"><span class="muted">${t('Energía')}</span><svg class="curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">${plan.sections.slice(1).map((x) => `<line x1="${(x.start * 1000) / plan.bars}" x2="${(x.start * 1000) / plan.bars}" y1="0" y2="34"/>`).join('')}<path class="a" d="${eshape.area}"/><path class="l" d="${eshape.line}"/></svg></div>
+      ${grp('rhythm', 'Circuit Rhythm', o.rhythm)}
+      ${lanes.filter(({ ln }) => ln.dev === 'rhythm').map(laneRow).join('')}
+      ${grp('tracks', 'Circuit Tracks', o.tracks)}
+      ${lanes.filter(({ ln }) => ln.dev === 'tracks').map(laneRow).join('')}
+      <div class="playline" id="duo-line" ${DuoUI.playing ? '' : 'hidden'}></div>
+    </div>
+    <div class="row" style="margin-top:8px"><span class="muted" id="duo-pos"></span></div>
+    ${duoPlanWarn(plan, L)}
+    <p class="note sgkeys"><kbd>${t('Espacio')}</kbd> ${t('escuchar / parar')} · <kbd>L</kbd> ${t('en bucle')} · <kbd>N</kbd> ${t('otra canción')} · <kbd>P</kbd> ${t('otros patrones')} · <kbd>E</kbd> ${t('otra estructura')} · <kbd>1</kbd>–<kbd>5</kbd> ${t('estrategia')} · ${t('clic en el nombre de un carril: silenciarlo en la escucha; ↻ otro patrón solo para él')}</p>
+    <p class="note">${t('La pista 6 de la Rhythm y MIDI 2 de la Tracks no suenan: encadenan patrones vacíos que marcan cuánto dura cada escena, para que los dos equipos cambien de escena a la vez.')}</p>
+  </section>
+  <aside class="panel"><h2>${t('Llevarla a los equipos')}</h2>
+    <h3>1 · ${t('En la Rhythm')}</h3>
+    ${rhythmPack ? `<p class="note" style="margin-top:0">${t('Proyecto con la batería de la canción, sus escenas y su cadena, dentro de «{p}». Viaja en el .circuitrhythmpack (04 Packs → Para Components).', { p: esc(S.pack.name) })}</p>
+      <div class="row"><label class="inl">${t('Proyecto')} <select id="duo-slot">${[...Array(64).keys()].map((i) => `<option value="${i}" ${(S._duoSlot ?? 0) === i ? 'selected' : ''}>${i + 1}${occupied.has(i) ? ' ●' : ''}</option>`).join('')}</select></label><button class="btn" data-act="duo-topack">${t('Guardar en «{p}»', { p: esc(S.pack.name) })}</button></div>` : `<p class="muted">${t('Abre o crea un pack de la Rhythm en 04 Packs: el kit de la batería sale de sus slots.')}</p>`}
+    <h3>2 · ${t('En la Tracks')}</h3>
+    <p class="note" style="margin-top:0">${t('Abre la herramienta de la Tracks en este navegador y ve a Canciones → Tracks + Rhythm: tendrá esta misma canción y la guardará como proyecto en su pack para Components, con tus patches. Usa el mismo número de proyecto en las dos.')}</p>
+    <div class="row"><button class="btn small" data-act="duo-copy">${t('Copiar código')}</button><button class="btn small" data-act="duo-paste">${t('Pegar código…')}</button><span class="muted small">${t('para llevarla a otro navegador u ordenador')}</span></div>
+    <h3>3 · ${t('Que suenen juntas')}</h3>
+    <ol class="note duo-steps"><li>${t('Carga el proyecto {n} en las dos Circuits.', { n: (S._duoSlot ?? 0) + 1 })}</li><li>${t('Comprueba que las dos tienen activado Clock Rx (Setup View; viene así de fábrica).')}</li><li>${t('Pulsa «Arrancar los dos proyectos»: la herramienta les manda Start y el reloj a la vez y cada una toca su parte, escena a escena.')}</li></ol>
+    <button class="btn ${clocking ? 'on' : ''}" data-act="duo-clock" ${o.rhythm && o.tracks ? '' : 'disabled'}>${clocking ? '■ ' + t('Parar los dos') : '▶ ' + t('Arrancar los dos proyectos')}</button>
+    <p class="note">${t('Desde Ableton también: activa Sync en las salidas MIDI de las dos Circuits y Ableton hace de reloj.')}</p>
+    <div class="sep"></div>
+    <h3>${t('Para Ableton u otro DAW')}</h3>
+    <div class="row"><select id="duo-midmode"><option value="dev">${t('.mid: canales de cada Circuit')}</option><option value="drumrack">${t('.mid: golpes en Drum Rack (canal 10)')}</option></select><button class="btn" data-act="duo-mid">${t('Exportar .mid')}</button></div>
+    <p class="note">${t('Una pista por carril (las dos Circuits), alineadas desde el compás 1, con las secciones marcadas.')}</p>
+    <div class="sep"></div>
+    <h3>${t('Hoja de ruta')}</h3>
+    <table class="t rm"><tr class="muted"><td>${t('Esc.')}</td><td>${t('Sección')}</td><td>${t('Comp.')}</td><td>Rhythm</td><td>Tracks</td></tr>${plan.scenes.map((sc) => `<tr class="${sc.same ? 'dup' : ''}"><td class="mono">${sc.n}</td><td>${sc.same ? `<span class="muted">= ${sc.same}</span>` : esc(L[sc.id] || sc.id)}${sc.of > 1 && !sc.same ? ` <span class="muted mono">×${sc.of}</span>` : ''}${sc.end ? ` <span class="muted">· ${t('remate')}</span>` : ''}</td><td class="mono">${sc.bars}</td><td class="mono muted">${duoWho(sc, 'rhythm')}</td><td class="mono muted">${duoWho(sc, 'tracks')}</td></tr>`).join('')}</table>
+    <button class="btn small" data-act="duo-sheet" style="margin-top:6px">${t('Descargar hoja de ruta')}</button>
+  </aside></div>`;
+  if (DuoUI.playing) duoTick();
+}
+const DUO_WHO = { kick: 'K', clap: 'C', hat: 'H', ohat: 'O', perc: 'P', fx: 'F', bass: '1', lead: '2', ext: 'M', low: 'a', rim: 'b', shaker: 'c', bell: 'd' };
+function duoWho(sc, dev) { return DUO_LANES.map((ln, l) => (ln.dev === dev && DUO_WHO[ln.id] ? (sc.lanes[l].key === 'off' ? '·' : DUO_WHO[ln.id]) : '')).join(''); }
+function duoSceneRange(plan, x) { const sc = plan.scenes.filter((y) => y.sec === x.index); return !sc.length ? '—' : sc.length === 1 ? t('esc. {n}', { n: sc[0].n }) : t('esc. {a}–{b}', { a: sc[0].n, b: sc[sc.length - 1].n }); }
+function duoPlanWarn(plan, L) {
+  const out = [];
+  if (plan.changed.length) out.push(t('Para que las dos Circuits lo toquen tal cual: {l}.', { l: plan.changed.map((x) => `${esc(L[x.id] || x.id)} ${x.from} → ${x.to} ${t('comp.')}`).join(', ') }));
+  if (plan.cut.length) out.push(t('No caben en 16 escenas y se quedan fuera: {l}. Prueba otra estructura (E).', { l: plan.cut.map((x) => esc(L[x] || x)).join(', ') }));
+  return out.length ? `<p class="note warnline">${out.join(' ')}</p>` : '';
+}
+function duoSheet() {
+  const st = duoS(), { plan } = duoCur(), L = SEC_LABEL(), ST = STRAT();
+  const head = [`${t('Canción a dúo')} · ${ST[st.strategy].name} · ${st.style} · ${duoNoteName(st.root)} ${DUO_SCALE_LABEL()[st.scale]} · ${st.tempo} BPM · ${t('semilla')} ${st.seed}`, '',
+    t('Las dos Circuits tienen las mismas escenas, con la misma duración: cada una toca su parte. Rhythm: K C H O P F. Tracks: 1 2 (Synth 1 y 2), M (MIDI 1), a b c d (Drum 1–4).'), ''];
+  const rows = plan.scenes.map((sc) => `${String(sc.n).padStart(2)} · ${(sc.same ? '= ' + sc.same : L[sc.id] || sc.id).padEnd(20)} · ${String(sc.bars).padStart(2)} ${t('comp.')} · Rhythm ${duoWho(sc, 'rhythm')} · Tracks ${duoWho(sc, 'tracks')}`);
+  const how = ['', t('Para que suenen juntas'), '- ' + t('Carga el proyecto en las dos Circuits.'), '- ' + t('Clock Rx activado en las dos (Setup View).'), '- ' + t('Arranca las dos con el mismo reloj: la herramienta («Arrancar los dos proyectos») o Ableton (Sync en las dos salidas MIDI).')];
+  return [...head, ...rows, ...how].join('\n');
+}
+
+// ---------- acciones ----------
+function duoChange(f, { stop = false } = {}) { if (stop) duoStop(); duoSet(f(duoS())); renderView(); }
+Object.assign(ACT, {
+  'song-mode': (el) => { const m = el.dataset.v === 'duo' ? 'duo' : 'solo'; if (m === S.songMode) return; if (S.songPlaying) stopSong(); duoStop(); S.songMode = m; S.lib.kvSet('songMode', m); renderView(); },
+  'duo-strat': (el) => duoChange((s) => ({ ...s, strategy: el.dataset.v, reshuffle: 0 }), { stop: true }),
+  'duo-new': () => duoChange((s) => duoNext(s), { stop: !DuoUI.loop }),
+  'duo-pats': () => duoChange((s) => duoNext(s, { keepStructure: true })),
+  'duo-struct': () => duoChange((s) => ({ ...s, reshuffle: s.reshuffle + 1 }), { stop: true }),
+  'duo-steps': (el) => duoChange((s) => ({ ...s, steps: +el.dataset.v, frozen: {} }), { stop: true }),
+  'duo-lock': (el) => { const l = +el.dataset.i; duoSet(duoLock(duoS(), duoCur().fam, l)); renderView(); },
+  'duo-reroll': (el) => { duoSet(duoReroll(duoS(), +el.dataset.i)); renderView(); },
+  'duo-mute': (el) => { const l = +el.dataset.i; if (DuoUI.mutes.has(l)) DuoUI.mutes.delete(l); else DuoUI.mutes.add(l); renderView(); },
+  'duo-loop': () => { DuoUI.loop = !DuoUI.loop; if (DuoUI.playing === 'notes') { const p = DuoUI.player.pos(), sec = duoCur().plan.sections.find((x) => p >= x.start * 16 && p < (x.start + x.bars) * 16); duoPlay({ fromSection: sec ? sec.index : null }); } else renderView(); },
+  'duo-play': () => { if (DuoUI.playing === 'notes') { duoStop(); renderView(); } else duoPlay({ fromSection: DuoUI.loop ? DuoUI.loopSec : null }); },
+  'duo-sec': (el) => duoPlay({ fromSection: +el.dataset.i }),
+  'duo-clock': () => { if (DuoUI.playing === 'clock') { duoStop(); renderView(); } else duoPlay({ clock: true }); },
+  'duo-mid': () => {
+    const st = duoS(), { fam, plan } = duoCur(), LU = DUO_LANE_UI(), L = SEC_LABEL(), drumRack = document.getElementById('duo-midmode').value === 'drumrack';
+    const names = DUO_LANES.map((ln) => `${ln.dev === 'rhythm' ? 'Rhythm' : 'Tracks'} · ${LU[ln.id][0]}${LU[ln.id][1] ? ' (' + LU[ln.id][1] + ')' : ''}`);
+    download(duoToMidi(fam, plan, { ...st, rch: S.set.channels }, { names, sectionNames: L, title: `Duo ${st.strategy} ${st.seed}`, drumRack }), `${safeName(t('Dúo') + ' ' + STRAT()[st.strategy].name + ' ' + st.style + ' ' + st.seed)}.mid`, 'audio/midi');
+  },
+  'duo-sheet': () => { const st = duoS(); download(duoSheet(), `${safeName(t('hoja de ruta') + ' ' + t('Dúo') + ' ' + st.style + ' ' + st.seed)}.txt`, 'text/plain'); },
+  'duo-copy': async () => { const code = duoEncode(duoS()); try { await navigator.clipboard.writeText(code); toast(t('Código copiado: pégalo en «Pegar código…» de la otra herramienta.')); } catch { modal(`<h2>${t('Código de la canción')}</h2><textarea class="duo-code" readonly>${esc(code)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="modal-close">${t('Cerrar')}</button></div>`); } },
+  'duo-paste': () => modal(`<h2>${t('Pegar el código de una canción a dúo')}</h2><textarea class="duo-code" id="duo-code" placeholder="DUO1.…"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="duo-paste-ok">${t('Usar esta canción')}</button></div>`),
+  'duo-paste-ok': () => {
+    try { const s = duoDecode(document.getElementById('duo-code').value); duoStop(); duoSet(s); closeModal(); renderView(); toast(t('Canción a dúo cargada.')); }
+    catch (e) { toast(esc(errT(e.message)), 'bad'); }
+  },
+  'duo-topack': async () => {
+    if (!S.pack || isTracksPack(S.pack)) return;
+    const st = duoS(), { fam, plan } = duoCur(), slot = S._duoSlot ?? +document.getElementById('duo-slot').value;
+    try {
+      const tpl = await songTemplate(), name = `Duo ${st.strategy} ${st.seed}`.slice(0, 32);
+      const rf = { steps: fam.steps, root: 33, scale: 'minor', tracks: fam.lanes.slice(0, 8).map((slots, tr) => slots.map((ev) => { const a = Array(tr === 5 ? 16 : fam.steps).fill(null); for (const e of ev) if (e.t < a.length) a[e.t] = { v: e.v, ...(e.p != null ? { p: e.p } : {}) }; return a; })) };
+      const kit = packKit().map((x, i) => (i === 5 || i === 6 ? null : x));
+      const data = writeProject(tpl, rf, { scenes: duoDeviceScenes(plan, 'rhythm'), timers: null }, { name, tempo: st.tempo, swing: st.swing, kit, lengths: (tr) => (tr === 5 ? 16 : null) });
+      S.pack.songs = { ...(S.pack.songs || {}), [slot]: { name, data, duo: true } };
+      await savePack(S.pack);
+      const over = (S.pack.extra?.projects || []).some((p) => p.i === slot);
+      toast(t('Parte de la Rhythm guardada como proyecto {n} de «{p}». Exporta el pack para Components (04 Packs) y envíalo a la Rhythm.', { n: slot + 1, p: esc(S.pack.name) }) + (over ? `<br><span class="warn">${t('Sustituye al proyecto {n} que traía el pack importado.', { n: slot + 1 })}</span>` : ''), over ? 'warn' : 'ok', 9000);
+      renderView();
+    } catch (e) { toast(esc(errT(e.message)), 'bad'); }
+  },
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target; if (!(el.id || '').startsWith('duo-')) return;
+  const s = duoS(), v = el.value;
+  if (el.id === 'duo-slot') { S._duoSlot = +v; renderView(); return; }
+  if (el.id === 'duo-midmode') return;
+  const next = { ...s };
+  if (el.id === 'duo-style') { next.style = v; if (!S._duoTempoTouched) next.tempo = DUO_STYLES[v] || s.tempo; }
+  else if (el.id === 'duo-tempo') { next.tempo = Math.max(40, Math.min(240, +v || 130)); S._duoTempoTouched = true; }
+  else if (el.id === 'duo-root') next.root = +v;
+  else if (el.id === 'duo-scale') next.scale = v;
+  else if (el.id === 'duo-density') next.density = +v;
+  else if (el.id === 'duo-swing') next.swing = +v;
+  else if (el.id === 'duo-bass') { next.bass = v; delete (next.frozen = { ...s.frozen })[DUO_L.bass]; }
+  else if (el.id === 'duo-lead') { next.lead = v; delete (next.frozen = { ...s.frozen })[DUO_L.lead]; }
+  else if (el.id === 'duo-ext') { next.ext = v; delete (next.frozen = { ...s.frozen })[DUO_L.ext]; }
+  else if (el.id === 'duo-perc') next.perc = el.checked;
+  else if (el.id === 'duo-prob') next.prob = el.checked;
+  else return;
+  const restart = el.id === 'duo-tempo' || el.id === 'duo-style';
+  const wasPlaying = DuoUI.playing === 'notes';
+  duoSet(next);
+  if (restart && wasPlaying) duoPlay({ fromSection: DuoUI.loop ? DuoUI.loopSec : null }); else renderView();
+});
+// Teclado en 06 Canciones con el dúo
+document.addEventListener('keydown', (e) => {
+  if (S.view !== 'songs' || S.songMode !== 'duo' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('#modal.on,.busy')) return;
+  const k = e.key.toLowerCase(), go = (f) => { e.preventDefault(); e.stopImmediatePropagation(); f(); };
+  if (e.code === 'Space') go(ACT['duo-play']);
+  else if (k === 'l') go(ACT['duo-loop']);
+  else if (k === 'n') go(ACT['duo-new']); else if (k === 'p') go(ACT['duo-pats']); else if (k === 'e') go(ACT['duo-struct']);
+  else if (/^[1-5]$/.test(k) && DUO_STRATEGY_IDS[+k - 1]) go(() => ACT['duo-strat']({ dataset: { v: DUO_STRATEGY_IDS[+k - 1] } }));
 }, true);
 
 // ---- src/ui/app_org.js ----
@@ -10292,7 +11223,8 @@ function paletteItems(q) {
     ...(S.pack ? [isTracksPack(S.pack) ? { label: t('Exportar «{p}» para la Tracks (WAV numerados)', { p: S.pack.name }), run: () => ACT['exp-tracks-wav']() } : { label: t('Exportar «{p}» para Components', { p: S.pack.name }), run: () => ACT['exp-components']() }] : []),
     { label: t('Enlazar carpeta de samples'), run: () => ACT.link() },
     { label: t('Descargar copia de seguridad'), run: () => ACT.backup() },
-    { label: t('Canción: otra canción'), run: () => { go('songs'); ACT['sg-new'](); } },
+    { label: t('Canción: otra canción'), run: () => { go('songs'); ACT[S.songMode === 'duo' ? 'duo-new' : 'sg-new'](); } },
+    { label: t('Canción a dúo con la Circuit Tracks'), run: () => { ACT['song-mode']({ dataset: { v: 'duo' } }); go('songs'); } },
     ...(S.multi.size ? [] : selPaletteItems()),
     ...allTags().slice(0, 30).map(([x, n]) => ({ label: t('Filtrar por etiqueta «{t}»', { t: tagName(x) }), hint: String(n), run: () => { S.libMode = 'list'; S.f = { ...S.f, tag: x }; go('library'); } })),
     ...CATS.map((c) => ({ label: t('Ver {c} en la biblioteca', { c: catLabel(c.id) }), run: () => { S.libMode = 'list'; S.f = { ...S.f, cat: c.id, sub: '' }; go('library'); } })),

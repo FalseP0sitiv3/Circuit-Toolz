@@ -68,6 +68,7 @@ const sgMinutes = (sections, tempo) => (sections.reduce((a, x) => a + x.bars, 0)
 
 const sceneRange = (tl, x) => { const sc = tl.scenes.filter((y) => y.sec === x.index); return sc.length ? (sc.length > 1 ? `esc. ${sc[0].n}–${sc.at(-1).n}` : `esc. ${sc[0].n}`) : '—'; };
 function viewSongs() {
+  if (sgMode() === 'duo') return viewDuo(); // v3.20: canción a dúo con la Circuit Rhythm
   const s = sgState(), tl = sgTl(), L = SG_SEC(), st = SG_STRAT[s.strategy], live = !!S.dev.session;
   const W = 100 / tl.bars, off = sgOff(), used = usedSlots(tl), rm = songRoadmap(s.fam, tl, s.tempo);
   const sel = (k, opts, v, extra = '') => html`<select class="field" data-act="sgSet" data-k="${k}" ${raw(extra)}>${opts.map(([val, l]) => html`<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`)}</select>`;
@@ -84,7 +85,7 @@ function viewSongs() {
     return html`<button class="sg-strat ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="sgStrat" data-v="${id}"><span class="sg-sn"><kbd>${STRATEGY_IDS.indexOf(id) + 1}</kbd>${SG_STRAT[id].name}</span><svg class="sg-shape" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${sh.area}"/><path class="l" d="${sh.line}"/></svg><span class="sg-sm">${secs.reduce((a, x) => a + x.bars, 0)} c · ${sgMinutes(secs, s.tempo).toFixed(1)} min</span></button>`;
   };
   const more = S.sgMore;
-  return html`<div class="pad"><div class="ptitle"><h2>Canciones</h2><p>De patrones sueltos a un tema entero: elige una estrategia de arreglo y la herramienta escribe 8 patrones por pista (intro, groove A, A’, B, fill, build, break y silencio), los reparte en escenas y te guía para grabarlos en el Circuit Tracks. También sale el .mid de la canción completa para Ableton.</p></div>
+  return html`<div class="pad">${sgModeBar()}<div class="ptitle"><h2>Canciones</h2><p>De patrones sueltos a un tema entero: elige una estrategia de arreglo y la herramienta escribe 8 patrones por pista (intro, groove A, A’, B, fill, build, break y silencio), los reparte en escenas y te guía para grabarlos en el Circuit Tracks. También sale el .mid de la canción completa para Ableton.</p></div>
   <div class="sg-grid">
     <div class="box sg-ctl">
       <h3>Estrategia</h3>
@@ -191,41 +192,47 @@ async function sgPlay(fromSection = 0) {
 }
 
 // ---------- grabación guiada ----------
+// v3.20: la misma grabación sirve para las canciones de la Tracks y para su parte de una canción a dúo.
+// ctx: { fam, tl, off (pistas que no se graban), steps, tempo, keyName, loadPatches, hasPatches, recorded (patrón → true), onSave }
 async function sgRecord() {
+  const s = sgState();
+  return sgRecordWith({ fam: s.fam, tl: sgTl(), off: sgOff(), steps: s.steps, tempo: s.tempo, keyName: songKeyName(s.root, s.scale), loadPatches: sgLoadPatches, hasPatches: s.patches.some(Boolean), recorded: s.recorded, onSave: sgSave });
+}
+async function sgRecordWith(ctx) {
   const ss = S.dev.session; if (!ss || S.recording) return;
-  const s = sgState(), tl = sgTl(), off = sgOff(), slots = usedSlots(tl), on = SONG_TRACKS.filter((_, t) => !off.has(t)).map((x) => x.label);
+  const { fam, tl, off, steps, tempo } = ctx, slots = usedSlots(tl), on = SONG_TRACKS.filter((_, t) => !off.has(t)).map((x) => x.label);
   const ok = await modal('Grabar la canción en el Circuit Tracks', html`<ol class="steps">
     <li>Abre un <b>proyecto vacío</b> en el Circuit: la grabación se suma a lo que haya.</li>
-    <li>Pon la escala del proyecto en <b>${songKeyName(s.root, s.scale)}</b> (Scale View) o en <b>Chromatic</b>, y el tempo en <b>${s.tempo} BPM</b>.</li>
-    ${s.steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, el Circuit lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
+    <li>Pon la escala del proyecto en <b>${ctx.keyName}</b> (Scale View) o en <b>Chromatic</b>, y el tempo en <b>${tempo} BPM</b>.</li>
+    ${steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, el Circuit lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
     <li>Deja las pistas sin cadenas (un solo patrón elegido en cada una) mientras grabas.</li>
     <li>Comprueba que <b>Clock Rx</b> está activado (Setup View; viene activado de fábrica).</li>
     <li>Después, para cada patrón, la herramienta te pedirá que lo elijas en todas las pistas (${on.join(', ')}) en Patterns View y que pulses <b>REC</b> (sin Play).</li>
-    ${s.patches.some(Boolean) ? html`<li>Antes de empezar se cargan los patches elegidos en Synth 1 y 2 (solo RAM: guarda el proyecto con Save al acabar).</li>` : ''}</ol>`,
+    ${ctx.hasPatches ? html`<li>Antes de empezar se cargan los patches elegidos en Synth 1 y 2 (solo RAM: guarda el proyecto con Save al acabar).</li>` : ''}</ol>`,
   [{ label: 'Cancelar', value: false }, { label: 'Empezar', primary: true, value: true }]);
   if (!ok) return;
   sgStopNow(); patStopNow();
-  await sgLoadPatches();
+  await ctx.loadPatches?.();
   const chans = sgChannels(), dch = S.dev.chDrum ?? 9;
   for (let i = 0; i < slots.length; i++) {
     const k = slots[i];
     const go = await modal(`Patrón ${k + 1} · ${SLOT_ROLES[k]}`, html`<p class="note">Pasada ${i + 1} de ${slots.length}.</p><ol class="steps">
       <li>En Patterns View, elige el <b>patrón ${k + 1}</b> en cada pista: ${on.join(', ')}.</li>
-      ${s.steps === 32 ? html`<li>En cada una de esas pistas (con su patrón ${k + 1} a la vista), mantén <b>Duplicate</b> y pulsa <b>Step Page</b>: el patrón pasa a 32 pasos (está vacío, no copia nada). Si Step Page ya alterna azul y naranja, ya mide 32.</li>` : ''}
+      ${steps === 32 ? html`<li>En cada una de esas pistas (con su patrón ${k + 1} a la vista), mantén <b>Duplicate</b> y pulsa <b>Step Page</b>: el patrón pasa a 32 pasos (está vacío, no copia nada). Si Step Page ya alterna azul y naranja, ya mide 32.</li>` : ''}
       <li>Pulsa <b>REC</b> en el Circuit (sin Play).</li>
       <li>Pulsa «Grabar patrón ${k + 1}».</li></ol>
       ${k === 2 ? html`<p class="note">El patrón 3 es igual que el 2 (así el groove repite A). Puedes grabarlo igual o, más rápido, copiarlo en el Circuit: en Patterns View, mantén <b>Duplicate</b>, pulsa el patrón 2 y después el 3 en cada pista, y salta esta pasada.</p>` : ''}`,
     [{ label: 'Terminar aquí', value: 'stop' }, { label: 'Saltar', value: 'skip' }, { label: `● Grabar patrón ${k + 1}`, primary: true, value: 'rec' }]);
     if (!go || go === 'stop') break;
     if (go === 'skip') continue;
-    const events = slotEvents(s.fam, k, { channels: chans, drumChannel: dch, off });
-    const r = ss.recordPattern(events, { tempo: s.tempo, steps: s.steps, swing: 0, lead: 250 });
+    const events = slotEvents(fam, k, { channels: chans, drumChannel: dch, off });
+    const r = ss.recordPattern(events, { tempo, steps, swing: 0, lead: 250 });
     S.recording = true; rerender();
-    toast(`● Grabando el patrón ${k + 1} (${s.steps} pasos)…`, Math.max(1500, r.end - performance.now()));
+    toast(`● Grabando el patrón ${k + 1} (${steps} pasos)…`, Math.max(1500, r.end - performance.now()));
     await waitMs(Math.max(0, r.end - performance.now() + 150));
-    S.recording = false; s.recorded[k] = true; sgSave(); rerender();
+    S.recording = false; ctx.recorded[k] = true; ctx.onSave?.(); rerender();
   }
-  const done = slots.filter((k) => s.recorded[k]).length;
+  const done = slots.filter((k) => ctx.recorded[k]).length;
   if (done) await modal('Patrones grabados', html`<p>${done} de ${slots.length} patrones grabados. Ahora monta las escenas con la hoja de ruta (la tienes en la sección y en «Descargar hoja de ruta») y guarda el proyecto con <b>Save</b>.</p>`);
 }
 
@@ -264,7 +271,7 @@ Object.assign(A, {
 });
 // Teclado en Canciones: Espacio escucha/para, N/P/E variantes, 1–5 estrategia
 document.addEventListener('keydown', (e) => {
-  if (S.view !== 'songs' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal')) return;
+  if (S.view !== 'songs' || sgMode() === 'duo' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select') || document.querySelector('.modal')) return;
   const k = e.key.toLowerCase();
   if (e.code === 'Space') { e.preventDefault(); if (S.sgPlaying) { sgStopNow(); rerender(); } else if (S.dev.session) sgPlay(0); return; }
   if (k === 'n') A.sgNew(); else if (k === 'p') A.sgPats(); else if (k === 'e') A.sgStruct();

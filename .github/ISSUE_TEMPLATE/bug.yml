@@ -16,7 +16,7 @@ body:
     attributes:
       label: Tool version / Versión
       description: Shown in About · Aparece en «Acerca de»
-      placeholder: "2.8.0"
+      placeholder: "2.13.0"
     validations:
       required: true
   - type: input

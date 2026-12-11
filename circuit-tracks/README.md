@@ -28,7 +28,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - `npm test` — core tests (Node 20+)
 - `npm run build` — writes both HTML files to `dist/` and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
 - `node tests/make-fixtures.mjs` — synthetic fixtures in `tests/out`
-- `python3 tests/browser_test.py`, `python3 tests/song_ui.py [file]`, `python3 tests/listen_ui.py [file]`, `python3 tests/phrase_ui.py [file]`, `python3 tests/livemacros_ui.py [file]`, `python3 tests/tagsuggest_ui.py [file]`, `python3 tests/phrasepick_ui.py [file]`, `python3 tests/review_voice_ui.py [file]`, `python3 tests/bulk_ui.py [file]`, `python3 tests/flows_ui.py tests/out`, `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
+- `python3 tests/browser_test.py` and `python3 tests/<name>_ui.py [file]` for the rest (`song`, `listen`, `phrase`, `phrasepick`, `livemacros`, `tagsuggest`, `review_voice`, `bulk`, `rating`, `attach`, `dock_palette`, `lab`, `mapsel`, `octave_tags`, `parity`, `quick`, `trash_keys`); `python3 tests/flows_ui.py tests/out` and `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
 
 ## Configure for your website
 Edit `src/site.json` and rebuild: brand name, site URL, Ko-fi, GitHub and issues links (empty links are hidden), licence, and the file names used by the language switch.

@@ -181,7 +181,7 @@ Nothing is uploaded. Your library, decisions and packs stay in your browser. The
 
 ## Build from source
 
-Node 18+. In each tool folder: `npm test` and `npm run build` (outputs `dist/`). Builds are reproducible: the result matches `SHA256SUMS.txt`.
+Node 20+. In each tool folder: `npm test` and `npm run build` (outputs `dist/`). Builds are reproducible: the result matches `SHA256SUMS.txt`.
 
 ## Contributing
 
@@ -215,7 +215,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **La anatomía del patch:** el recorrido de la señal y una receta en lenguaje claro sacada de los bytes; macros en directo con plantillas, y **Macros en vivo**: giras las macros en el Circuit con el bucle sonando y guardas esa posición en el patch.
 - **Laboratorio de sonido:** mutar, cruzar dos patches o mezclar de A a B en directo.
 - **Etiquetas sugeridas** con su porqué: de los ajustes del patch frente a los de su tipo en tu colección, de su nombre y de cómo etiquetas tú los parecidos, también con tus etiquetas inventadas. Intro marca revisado y pasa al siguiente; Mono / Poly siempre a mano. Elige por valoración como los favoritos; selecciona todos (Ctrl A) o un tramo y márcalos revisados, aplícales sus sugeridas, descárgalos, valóralos, llévalos a un pack o elimínalos de una vez.
-- **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada toca la memoria del equipo.
+- **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada se escribe en la memoria flash del equipo.
 - **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro, y packs de 128 para Components.
 
 **Versiones:** Rhythm 2.13 · Tracks 3.18 · [cambios](CHANGELOG.md) (en inglés).

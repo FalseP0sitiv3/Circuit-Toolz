@@ -1,6 +1,6 @@
 name: Idea / Sugerencia
 description: Something that would help your workflow · Algo que te ayudaría al trabajar
-labels: [idea]
+labels: [enhancement]
 body:
   - type: dropdown
     id: tool

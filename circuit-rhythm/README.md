@@ -19,8 +19,8 @@ Free browser tool for the **Novation Circuit Rhythm**: measure and sort your sam
 - Nothing is uploaded anywhere: your library lives in your browser (IndexedDB). Download backups from *08 Data*.
 
 ## Build and test
-- `npm test` — core tests (Node 18+)
-- `npm run build` — writes both HTML files to `dist/`. Fonts are embedded when Python `fontTools` and the Google Fonts `ofl/` folder (env `GF_OFL`) are available; otherwise system fonts are used.
+- `npm test` — core tests (Node 20+)
+- `npm run build` — writes both HTML files to `dist/`. The fonts, already subset, are in `assets/fonts/` and are always embedded; Python `fontTools` and the Google Fonts `ofl/` folder (env `GF_OFL`) are only needed to regenerate one that is missing.
 - `python3 tests/make_fixture.py /tmp/crsl_fixture` then `python3 tests/browser_test.py dist/Circuit_Rhythm_Sample_Library_EN.html /tmp/crsl_fixture` — browser tests (Playwright + Chrome)
 - `tests/org_ui.py` (folders, tags, reanalysis, dock, Ctrl K, song scenes), `tests/tags_ui.py` (suggested tags), `tests/sel_ui.py` (several at once, tags in bulk, regenerate), `tests/padcut_ui.py` (slices per pad), `tests/layout_ui.py` (pack layout), `tests/short_ui.py dist/….html` (shortening loops), `tests/trash_ui.py` (bin), `tests/monkey_ui.py` (clicks every control), `tests/i18n_scan.py` (no Spanish left in the English build)
 

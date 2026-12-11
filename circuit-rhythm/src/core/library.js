@@ -52,7 +52,7 @@ export async function sha256hex(u8) {
 }
 
 export const AUDIO_EXT = /\.(wav|wave|aif|aiff|aifc|mp3|flac|ogg)$/i;
-export const PACK_EXT = /\.circuitrhythmpack$/i;
+export const PACK_EXT = /\.(circuitrhythmpack|circuittrackspack)$/i; // v2.14: también los de la Circuit Tracks (sus samples)
 export const isJunk = (path) => /(^|\/)(__MACOSX|\.Trash|\.Spotlight)/.test(path) || /(^|\/)\._/.test(path) || /(^|\/)\.DS_Store$/.test(path);
 
 // Recorre una carpeta enlazada (File System Access). Devuelve [{rel, handle}]

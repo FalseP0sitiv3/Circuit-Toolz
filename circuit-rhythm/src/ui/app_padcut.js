@@ -5,16 +5,17 @@
 //  · «Repartir en N pads»: cada slice en su pad, seguidos (un break troceado en una fila de pads).
 //  · Lo que suena, el tiempo del pack, el aviso de 30 s, el Beat Match, la exportación (Components, SD, ZIP,
 //    WAV + CSV), Patrones y Canciones usan las slices del pad.
-import { cutOf, setCut, slotRecipe, slotSample, defaultEnd, validCut, sampleSeconds, rawSeconds, isLoopSample, safeName, shortName, SLOTS, MAX_SAMPLE_S } from '../core/pack.js';
+import { cutOf, setCut, slotRecipe, slotSample, defaultEnd, validCut, sampleSeconds, rawSeconds, isLoopSample, safeName, shortName, SLOTS, MAX_SAMPLE_S, isTracksPack, packSeconds, packLimits, TRACKS } from '../core/pack.js';
 import { parseSel, selText, validKeep, keepIsIdentity } from '../core/shorten.js';
 import { encodeWav16, quantize16 } from '../core/wav.js';
 
 // ---------- el audio de un pad ----------
-function slotRecipeOf(p, i) { const s = S.byId[p.slots[i]]; return slotRecipe(recipeOf(s), cutOf(p, i)); }
-async function slotRenderedOf(p, i) { const s = S.byId[p.slots[i]]; if (!s) throw new Error(t('falta')); return cutOf(p, i) ? renderWith(s, slotRecipeOf(p, i)) : renderedOf(s); }
+// v2.14: en un kit de la Tracks, cada sample puede durar hasta 98,3 s (en la Rhythm, 30 s)
+function slotRecipeOf(p, i) { const s = S.byId[p.slots[i]], r = slotRecipe(recipeOf(s), cutOf(p, i)); return isTracksPack(p) ? { ...r, maxSec: TRACKS.MAX_SAMPLE_S } : r; }
+async function slotRenderedOf(p, i) { const s = S.byId[p.slots[i]]; if (!s) throw new Error(t('falta')); return cutOf(p, i) || isTracksPack(p) ? renderWith(s, slotRecipeOf(p, i)) : renderedOf(s); }
 async function slotWavOf(p, i) { const r = await slotRenderedOf(p, i); return encodeWav16(quantize16(r.data), 48000); }
 const slotSampleOf = (p, i) => slotSample(S.byId[p.slots[i]], cutOf(p, i));
-const slotSecondsOf = (p, i) => sampleSeconds(slotSampleOf(p, i));
+const slotSecondsOf = (p, i) => packSeconds(p, slotSampleOf(p, i));
 const slotRawOf = (p, i) => rawSeconds(slotSampleOf(p, i));
 // «3/8», «1-2/4»…
 const cutLabel = (c) => `${selText(c.sel)}/${c.n}`;
@@ -103,10 +104,10 @@ function editCut(i, fn) {
 async function spreadSlices(i) {
   const p = S.pack, s = S.byId[p.slots[i]]; if (!s) return;
   const n = padN(p, i, s), id = s.id;
-  const after = () => { for (let k = 1; k < n; k++) if (i + k >= SLOTS || p.slots[i + k]) return false; return true; };
-  const run = (a) => { for (let k = 0; k < n; k++) if (a + k >= SLOTS || p.slots[a + k]) return false; return true; };
+  const after = () => { for (let k = 1; k < n; k++) if (i + k >= p.slots.length || p.slots[i + k]) return false; return true; };
+  const run = (a) => { for (let k = 0; k < n; k++) if (a + k >= p.slots.length || p.slots[a + k]) return false; return true; };
   let st = after() ? i : -1;
-  if (st < 0) { const pg = Math.floor(i / 16) * 16; for (let a = pg; a < SLOTS && st < 0; a++) if (run(a)) st = a; for (let a = 0; a < pg && st < 0; a++) if (run(a)) st = a; }
+  if (st < 0) { const pg = Math.floor(i / 16) * 16; for (let a = pg; a < p.slots.length && st < 0; a++) if (run(a)) st = a; for (let a = 0; a < pg && st < 0; a++) if (run(a)) st = a; }
   if (st < 0) { toast(t('No hay {n} pads libres seguidos en el pack.', { n }), 'warn', 4000); return; }
   pushHist();
   const base = shortName(s.name);

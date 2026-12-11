@@ -1,6 +1,6 @@
 // ui/app_events.js — acciones, teclado, arrastrar, reproducción e inicio
 import { catByKey, learnFrom } from '../core/classify.js';
-import { autoBuild, emptyPack, shortName, packRoles, roleFit, SLOTS, cutOf, setCut } from '../core/pack.js';
+import { autoBuild, emptyPack, shortName, packRoles, roleFit, SLOTS, cutOf, setCut, isTracksPack, packLimits, packSeconds } from '../core/pack.js';
 
 const TABS = () => [['library', '01', t('Biblioteca')], ['listen', '02', t('Escucha')], ['map', '03', t('Mapa')], ['packs', '04', t('Packs')], ['patterns', '05', t('Patrones')], ['songs', '06', t('Canciones')], ['device', '07', t('Equipo')], ['data', '08', t('Datos')]];
 
@@ -106,8 +106,8 @@ async function clearSlot(i) { const p = S.pack; if (!p || i == null || !p.slots[
 // v2.11: el primer slot libre que mejor le encaja: su subcarpeta, su categoría, uno libre y, si no, cualquier hueco
 function freeSlotFor(s) {
   const p = S.pack, roles = packRoles(p), cat = clsOf(s).cat, sub = packSubOf(s);
-  for (const f of [3, 2, 1]) for (let i = 0; i < SLOTS; i++) if (!p.slots[i] && roleFit(roles[i], cat, sub) === f) return i;
-  for (let i = 0; i < SLOTS; i++) if (!p.slots[i]) return i;
+  for (const f of [3, 2, 1]) for (let i = 0; i < p.slots.length; i++) if (!p.slots[i] && roleFit(roles[i], cat, sub) === f) return i;
+  for (let i = 0; i < p.slots.length; i++) if (!p.slots[i]) return i;
   return -1;
 }
 async function addToPack(ids) {
@@ -135,9 +135,9 @@ async function addToPack(ids) {
   toast(t('{n} añadidos a «{p}»', { n, p: esc(p.name) }) + (already ? ' · ' + t('{n} ya estaban', { n: already }) : '') + (full ? ` · <span class="warn">${t('{n} no caben: pack lleno', { n: full })}</span>` : ''), full ? 'warn' : 'ok');
   renderAll();
 }
-async function newPack() {
-  const l = newPackLayout();
-  const p = emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), l.layout, l.blocks);
+async function newPack(device = 'rhythm') {
+  const l = device === 'tracks' ? { layout: 'tracks' } : newPackLayout();
+  const p = device === 'tracks' ? emptyPack(t('Kit Tracks {n}', { n: S.packs.filter(isTracksPack).length + 1 }), 'tracks', null, 'tracks') : emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), l.layout, l.blocks);
   if (l.tpl) p.tpl = l.tpl;
   p.bpm = S.set.bpm;
   S.packs.push(p); S.pack = p; S.packSel = null; S.history = [];
@@ -151,7 +151,8 @@ async function runAutoBuild() {
   const keep = document.getElementById('ab-keep').checked;
   saveSettings();
   const pool = packPool(), roles = packRoles(p);
-  const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null });
+  const lim = packLimits(p); // v2.14: 64 samples y 196,6 s en un kit de la Tracks
+  const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null, slots: lim.slots, budget: lim.total, secOf: (s) => packSeconds(p, s) });
   pushHist();
   slots.forEach((id, i) => { if (id !== p.slots[i]) { p.slots[i] = id; p.names[i] = id ? slotName(S.byId[id]) : ''; } });
   await savePack(p);
@@ -230,6 +231,10 @@ const ACT = {
   lrebuild: () => { buildQueue(); renderView(); },
   // packs
   'pack-new': async () => { await newPack(); renderAll(); },
+  'pack-new-tracks': async () => { await newPack('tracks'); renderAll(); },
+  'exp-tracks-wav': () => exportWavZip(S.pack).catch((e) => toast(esc(errT(e.message)), 'bad', 8000)),
+  'exp-tracks-pack': () => exportTracksPack(S.pack).catch((e) => toast(esc(errT(e.message)), 'bad', 8000)),
+  'pt-to-rhythm': async (el) => { const q = S.packs.find((x) => x.id === el.dataset.id); if (!q) return; S.pack = q; S.packSel = null; S.history = []; await S.lib.kvSet('packId', q.id); renderView(); },
   'pack-dup': async () => { const q = JSON.parse(JSON.stringify({ ...S.pack, extra: undefined })); q.id = 'pk_' + Math.random().toString(36).slice(2, 10); q.name = (S.pack.name + ' 2').slice(0, 32); q.created = Date.now(); q.extra = S.pack.extra; S.packs.push(q); S.pack = q; await savePack(q); renderAll(); },
   'pack-del': () => {
     modal(`<h2>${t('¿Borrar el pack «{n}»?', { n: esc(S.pack.name) })}</h2><p class="note">${t('Solo se borra la distribución; los samples siguen en la biblioteca.')}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn danger" data-act="pack-del-ok">${t('Borrar')}</button></div>`);
@@ -272,7 +277,7 @@ const ACT = {
   link: linkFolder,
   'pick-files': async () => importFiles(await pickFiles({ accept: '.wav,.wave,.aif,.aiff,.aifc,.mp3,.flac,.ogg,.zip,.circuitrhythmpack' })),
   'pick-dir': async () => importFiles(await pickFiles({ dir: true })),
-  'pick-pack': async () => { for (const f of await pickFiles({ accept: '.circuitrhythmpack' })) await importComponentsPack(f); renderAll(); },
+  'pick-pack': async () => { for (const f of await pickFiles({ accept: '.circuitrhythmpack,.circuittrackspack' })) await importComponentsPack(f); renderAll(); },
   rescan: async (el) => { const r = S.roots.get(el.dataset.r); if (r.perm !== 'granted') await reconnectRoots(); if (r.perm === 'granted') await scanRoot(r); },
   unlink: (el) => {
     const r = S.roots.get(el.dataset.r); const n = S.samples.filter((s) => s.src?.root === r.id).length;
@@ -478,6 +483,6 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Circuit Rhythm · Sample Library 2.13.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint 890b6ad5a45b8714 -->
+<!-- Circuit Rhythm · Sample Library 2.14.0 · © 2026 FalsePositive · GPL-3.0 · https://ko-fi.com/falsepositive · fingerprint b60ad5eb1d9d01b0 -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -196,6 +196,7 @@ label.inl { display: inline-flex; align-items: center; gap: 6px; color: var(--mu
 .mini .mi .nm { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .warnlist { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: #e9d3a3; }
 .export { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.export.one { grid-template-columns: 1fr; } 
 
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; align-items: start; }
 .knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -554,7 +555,7 @@ select.prole{padding:2px 6px;font-size:13px}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​​​​‌‌​​​‌​​​‌‌​‌‌​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​​​‌​​‌‌​‌​​​​‌‌​‌​‌​‌‌​​​‌​​​‌‌‌​​​​​‌‌​‌‌‌​​‌‌​​​‌​​‌‌​‌​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
+  <div class="brand"><span class="dev">CIRCUIT⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌‌​​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​‌​‌​‌‌​​​‌​​​‌‌​​​‌​‌‌​​‌​​​​‌‌‌​​‌​‌‌​​‌​​​​‌‌​​​​​​‌‌​​​‌​‌‌​​​‌​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠ <span class="thin">RHYTHM</span></span><span class="sub">Sample Library · Pack Builder</span></div>
   <nav class="tabs" id="tabs"></nav>
   <div class="status" id="status"></div>
 </header>
@@ -569,8 +570,8 @@ const __LANG__ = "es";
 const __DICT__ = {};
 const __SITE__ = {"brand":"Circuit Tools","author":"FalsePositive","siteUrl":"","kofiUrl":"https://ko-fi.com/falsepositive","githubUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz","issuesUrl":"https://github.com/FalseP0sitiv3/Circuit-Toolz/issues","license":"GPL-3.0","langFiles":{"es":"Circuit_Rhythm_Sample_Library.html","en":"Circuit_Rhythm_Sample_Library_EN.html"}};
 const __NCS_TPL__ = "7da9ahRRGMfh/86b/SAGTGFhISEBi4AWIhYWwk6KgGCzJOQO0lgoIhZaTeMleL9H1pmAHwTsQtjnYdgzO3Pe7gz8Lq4uz7//6DJL8iDJ+YdPX74d3y5Jvr6swL2xSJZtd9eH+b/vtQEA7BidqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEAACdqBMBAHSiTgQA0Ik6EQBAJ+pEJwUA0Ik6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6USfqRABAJ+pEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnagTAQCdqBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1ok4EAHSiTtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgCATtSJAAA6UScCAOhEnQgAoBN1IgDATnTiX95Obv4f1I0/th1uf/oMfTL8urau+3/7ysbbNnbXH8eb/ZOhTrY38+3TcdmcZrVOjo6S5Xas7/txejaburWy1yqrVjlolcNWedQqj1vlSasct8rTVjltleet8qJVXrXK61Z508r8fZ/PcjwH83GZvs7pcOxNJ2x8Vr8fnG6c68a5bnzXje/m++8262S+uvj8LFmsN2dnyeL9MAwB7sBP";
-const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.13.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"890b6ad5a45b8714"};
-const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​​‌‌‌​​​​​‌‌‌​​‌​​‌‌​​​​​‌‌​​​‌​​​‌‌​‌‌​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​​​‌​​‌‌​‌​​​​‌‌​‌​‌​‌‌​​​‌​​​‌‌‌​​​​​‌‌​‌‌‌​​‌‌​​​‌​​‌‌​‌​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
+const __ORIGIN__ = {"tool":"Circuit Rhythm · Sample Library","version":"2.14.0","author":"FalsePositive","year":2026,"url":"https://ko-fi.com/falsepositive","license":"GPL-3.0","fp":"b60ad5eb1d9d01b0"};
+const __WM__ = "⁠​‌​​​​‌‌​‌​‌​‌​​​​‌‌​​​‌​‌‌‌‌‌​​​‌‌​​​‌​​​‌‌​‌‌​​​‌‌​​​​​‌‌​​​​‌​‌‌​​‌​​​​‌‌​‌​‌​‌‌​​‌​‌​‌‌​​​‌​​​‌‌​​​‌​‌‌​​‌​​​​‌‌‌​​‌​‌‌​​‌​​​​‌‌​​​​​​‌‌​​​‌​‌‌​​​‌​​​‌‌​​​​​‌‌‌‌‌​​​‌​​​‌‌​​‌‌​​​​‌​‌‌​‌‌​​​‌‌‌​​‌‌​‌‌​​‌​‌​‌​‌​​​​​‌‌​‌‌‌‌​‌‌‌​​‌‌​‌‌​‌​​‌​‌‌‌​‌​​​‌‌​‌​​‌​‌‌‌​‌‌​​‌‌​​‌​‌​‌‌‌‌‌​​​‌​​​​‌‌​‌‌​‌​​‌​‌‌‌​​‌​​‌‌​​​‌‌​‌‌‌​‌​‌​‌‌​‌​​‌​‌‌‌​‌​​​​‌​​​​​​‌​‌​​‌​​‌‌​‌​​​​‌‌‌‌​​‌​‌‌‌​‌​​​‌‌​‌​​​​‌‌​‌‌​‌​​‌​​​​​‌‌​​​​‌​‌​‌‌​‌‌‌​​‌​​​​​​‌​‌​​‌‌​‌‌​​​​‌​‌‌​‌‌​‌​‌‌‌​​​​​‌‌​‌‌​​​‌‌​​‌​‌​​‌​​​​​​‌​​‌‌​​​‌‌​‌​​‌​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​‌​‌‌‌​​‌​​‌‌‌‌​​‌⁠";
 // ---- src/core/wav.js ----
 // core/wav.js — lectura de WAV/AIFF/AIFC y escritura de WAV 16 bit mono.
 // Puro JS (sin Web Audio) para poder probarlo en Node y para conservar la frecuencia original.
@@ -2260,6 +2261,11 @@ const PAGE = 16;
 const MAX_TOTAL_S = 228;   // tiempo total de samples por pack (Novation)
 const MAX_SAMPLE_S = 30;   // máximo por sample (Novation)
 const PROJECT_SIZE = 169092;
+// v2.14: kits de 64 samples para la Circuit Tracks (sus 4 pistas Drum). 48 kHz · 16 bit · mono como la Rhythm;
+// firmware 1.1.5 o posterior: 196,6 s en total y 98,3 s por sample. Un kit es un pack con device: 'tracks' y 64 slots.
+const TRACKS = { SLOTS: 64, MAX_TOTAL_S: 196.6, MAX_SAMPLE_S: 98.3, PAGES: 4 };
+const isTracksPack = (p) => !!p && p.device === 'tracks';
+const packLimits = (p) => (isTracksPack(p) ? { slots: TRACKS.SLOTS, total: TRACKS.MAX_TOTAL_S, sample: TRACKS.MAX_SAMPLE_S, pages: TRACKS.PAGES } : { slots: SLOTS, total: MAX_TOTAL_S, sample: MAX_SAMPLE_S, pages: SLOTS / PAGE });
 
 // ---------- distribuciones ----------
 const R = (id, cats) => ({ id, cats });
@@ -2284,6 +2290,8 @@ const LAYOUT_BLOCKS = {
     blk(ROLE.mel, 16), blk(ROLE.mloop, 12), blk(ROLE.dloop, 4),
   ],
   free: [],
+  // v2.14 · Circuit Tracks: una página por pista Drum (Drum 1 kicks, Drum 2 snares y claps, Drum 3 hats, Drum 4 percusión)
+  tracks: [blk(ROLE.kick, 16), blk(ROLE.snare, 16), { cats: ['hat', 'ohat', 'cymbal'], sub: null, n: 16 }, { cats: ['perc', 'tom', 'fx'], sub: null, n: 16 }],
 };
 // Lo que se puede elegir en cada bloque (el orden es el del menú). Las que coinciden con un papel de siempre usan ese papel.
 const PICKS = [
@@ -2301,25 +2309,29 @@ function roleFor(cats, sub = null) {
   return { id: 'c:' + cats.join('+') + (sub ? '/' + sub : ''), cats: cats.slice(), sub: sub || null };
 }
 const blocksTotal = (blocks) => (blocks || []).reduce((t, b) => t + Math.max(0, b.n | 0), 0);
-function blocksToRoles(blocks) {
+function blocksToRoles(blocks, slots = SLOTS) {
   const out = [];
   for (const b of blocks || []) {
-    const r = roleFor(b.cats, b.sub), n = Math.max(0, Math.min(SLOTS - out.length, b.n | 0));
+    const r = roleFor(b.cats, b.sub), n = Math.max(0, Math.min(slots - out.length, b.n | 0));
     for (let i = 0; i < n; i++) out.push(r);
   }
-  while (out.length < SLOTS) out.push(ROLE.any);
+  while (out.length < slots) out.push(ROLE.any);
   return out;
 }
-const LAYOUTS = Object.fromEntries(Object.entries(LAYOUT_BLOCKS).map(([k, b]) => [k, blocksToRoles(b)]));
-const LAYOUT_IDS = Object.keys(LAYOUTS);
+const LAYOUTS = Object.fromEntries(Object.entries(LAYOUT_BLOCKS).map(([k, b]) => [k, blocksToRoles(b, k === 'tracks' ? TRACKS.SLOTS : SLOTS)]));
+// Las distribuciones de siempre para cada equipo (la de la Tracks solo para sus kits)
+const LAYOUT_IDS = Object.keys(LAYOUTS).filter((k) => k !== 'tracks');
+const TRACKS_LAYOUT_IDS = ['tracks', 'free'];
 // Los bloques de un pack: los suyos si es «a tu medida» o los de su distribución de siempre
 function blocksOf(pack) {
   if (pack && pack.layout === 'custom' && Array.isArray(pack.blocks)) return pack.blocks.map((b) => ({ ...b, cats: b.cats ? b.cats.slice() : null }));
   return (LAYOUT_BLOCKS[pack && pack.layout] || LAYOUT_BLOCKS.free).map((b) => ({ ...b, cats: b.cats ? b.cats.slice() : null }));
 }
 function packRoles(pack) {
-  if (pack && pack.layout === 'custom' && Array.isArray(pack.blocks)) return blocksToRoles(pack.blocks);
-  return LAYOUTS[pack && pack.layout] || LAYOUTS.free;
+  const n = packLimits(pack).slots;
+  if (pack && pack.layout === 'custom' && Array.isArray(pack.blocks)) return blocksToRoles(pack.blocks, n);
+  const L = LAYOUTS[pack && pack.layout] || LAYOUTS.free;
+  return L.length === n ? L : blocksToRoles(LAYOUT_BLOCKS[pack && pack.layout] || [], n);
 }
 // roleOf(pack, slot) o, como antes, roleOf('instrument', slot)
 const roleOf = (layout, slot) => (layout && typeof layout === 'object' ? packRoles(layout) : LAYOUTS[layout] || LAYOUTS.free)[slot];
@@ -2341,7 +2353,8 @@ function roleFit(role, cat, sub = null) {
 const validCut = (c) => !!c && typeof c.id === 'string' && validKeep(c) && !keepIsIdentity(c);
 function cutOf(pack, i) { const c = pack && pack.cuts && pack.cuts[i]; return c && validCut(c) && pack.slots[i] === c.id ? c : null; }
 function setCut(pack, i, c) {
-  if (!pack.cuts || pack.cuts.length !== SLOTS) pack.cuts = Array.from({ length: SLOTS }, (_, k) => (pack.cuts && pack.cuts[k]) || null);
+  const n = pack.slots.length; // v2.14: 128 en la Rhythm, 64 en un kit de la Tracks
+  if (!pack.cuts || pack.cuts.length !== n) pack.cuts = Array.from({ length: n }, (_, k) => (pack.cuts && pack.cuts[k]) || null);
   pack.cuts[i] = c && validCut(c) ? { id: c.id, n: c.n, sel: c.sel.slice(), end: c.end === 'fade' ? 'fade' : 'loop', ...(c.endSet ? { endSet: true } : {}) } : null;
 }
 // La receta de un pad: la del sample con las slices del pad en lugar de lo acortado
@@ -2352,8 +2365,10 @@ const defaultEnd = (isLoop, n, sel) => (isLoop && sel.length / n >= 0.25 ? 'loop
 // Los pads de un pack que van detrás de otro: las slices viajan con su pad (mover, intercambiar, recolocar)
 function moveCuts(pack, from) { const old = pack.cuts || []; pack.cuts = from.map((k) => (k != null ? old[k] || null : null)); }
 
-function emptyPack(name = 'Pack', layout = 'instrument', blocks = null) {
-  const p = { id: 'pk_' + Math.random().toString(36).slice(2, 10), name, layout, color: 'orange', slots: Array(SLOTS).fill(null), names: Array(SLOTS).fill(''), bpm: 128, created: Date.now(), updated: Date.now() };
+function emptyPack(name = 'Pack', layout = 'instrument', blocks = null, device = 'rhythm') {
+  const n = device === 'tracks' ? TRACKS.SLOTS : SLOTS;
+  const p = { id: 'pk_' + Math.random().toString(36).slice(2, 10), name, layout, color: 'orange', slots: Array(n).fill(null), names: Array(n).fill(''), bpm: 128, created: Date.now(), updated: Date.now() };
+  if (device === 'tracks') p.device = 'tracks';
   if (layout === 'custom') p.blocks = (blocks || []).map((b) => ({ cats: b.cats ? b.cats.slice() : null, sub: b.sub || null, n: b.n | 0 }));
   return p;
 }
@@ -2363,7 +2378,7 @@ function emptyPack(name = 'Pack', layout = 'instrument', blocks = null) {
 // primer slot libre de lo suyo (su subcarpeta, su categoría, uno libre) y, si no queda ninguno, al primer hueco.
 // Devuelve { slots, from (de qué slot viene cada uno), moved, off (los que acaban fuera de lo suyo) }.
 function relayout(slots, roles, infoOf) {
-  const out = Array(SLOTS).fill(null), from = Array(SLOTS).fill(null);
+  const out = Array(slots.length).fill(null), from = Array(slots.length).fill(null);
   const items = [];
   slots.forEach((id, i) => { if (id) items.push({ id, i, inf: infoOf(id) }); });
   const best = (inf) => roles.reduce((m, r) => Math.max(m, roleFit(r, inf && inf.cat, inf && inf.sub)), 0);
@@ -2435,18 +2450,20 @@ function fitToBeats(durSec, bpm) {
   return { beats, sec: (beats * 60) / bpm, diff: (beats * 60) / bpm - durSec };
 }
 
+// Segundos de un sample en un pack: en la Rhythm, hasta 30 s; en un kit de la Tracks, hasta 98,3 s (v2.14)
+const packSeconds = (pack, s) => (isTracksPack(pack) ? Math.min(TRACKS.MAX_SAMPLE_S, rawSeconds(s)) : sampleSeconds(s));
 function budget(pack, byId) {
-  const per = Array(SLOTS).fill(0), pages = Array(8).fill(0);
+  const lim = packLimits(pack), per = Array(pack.slots.length).fill(0), pages = Array(lim.pages).fill(0);
   let total = 0, used = 0, over30 = [];
   pack.slots.forEach((id, i) => {
     if (!id || !byId[id]) return;
     const s = slotSample(byId[id], cutOf(pack, i)); // v2.13: con las slices del pad
     const raw = s.analysis ? rawSeconds(s) : 0;
-    const sec = sampleSeconds(s);
+    const sec = packSeconds(pack, s);
     per[i] = sec; pages[Math.floor(i / PAGE)] += sec; total += sec; used++;
-    if (raw > MAX_SAMPLE_S) over30.push(i);
+    if (raw > lim.sample) over30.push(i); // over30: los que pasan del máximo por sample (30 s en la Rhythm)
   });
-  return { per, pages, total, used, free: MAX_TOTAL_S - total, over: total > MAX_TOTAL_S, over30 };
+  return { per, pages, total, used, free: lim.total - total, over: total > lim.total + 1e-9, over30, max: lim.total, maxSample: lim.sample, slots: lim.slots };
 }
 
 // ---------- Beat Match (guía de usuario, firmware 2.0) ----------
@@ -2530,6 +2547,33 @@ function componentsFiles(pack, wavBySlot, { projects = null, gridFx = null } = {
   return { files, index };
 }
 
+// ---------- v2.14 · kit para la Circuit Tracks ----------
+// .circuittrackspack (formato comunitario de CircuitGM, hoy en RosettaGM, comprobado con packs de Components): solo los
+// samples del kit; los 128 patches como «Initial Patch» y los 64 proyectos vacíos, sin archivo, como en los packs reales.
+// La herramienta de la Tracks lo junta con tus patches (Packs → ⤓ Para Components → + Añadir samples).
+function tracksPackFiles(pack, wavBySlot) {
+  const index = { name: safeName(pack.name, 32), color: 'orange', product: 'circuit-tracks', version: '2.0', projects: [], samples: [], patches: [] };
+  const files = [{ name: 'projects/', data: null }];
+  for (let i = 0; i < 64; i++) index.projects.push({ name: '', url: `projects/project_${i}.ncs` });
+  files.push({ name: 'samples/', data: null });
+  for (let i = 0; i < TRACKS.SLOTS; i++) {
+    const has = pack.slots[i] && wavBySlot[i];
+    index.samples.push({ name: has ? safeName(pack.names[i]) : '', url: `samples/sample_${i}.wav` });
+    if (has) files.push({ name: `samples/sample_${i}.wav`, data: wavBySlot[i] });
+  }
+  files.push({ name: 'patches/', data: null });
+  for (let i = 0; i < 128; i++) index.patches.push({ name: 'Initial Patch', url: `patches/patch_${i}.syx` });
+  files.push({ name: 'index.json', data: JSON.stringify(index) });
+  return { files, index };
+}
+// WAV numerados de un kit: «01 Kick.wav»… El número es el slot (la herramienta de la Tracks los coloca solos).
+const tracksWavName = (i, name) => `${String(i + 1).padStart(2, '0')} ${safeName(name)}.wav`;
+// Samples de un .circuittrackspack: { name, color, samples: [{ slot, name, url }] } a partir de su index.json
+function tracksPackIndex(index) {
+  if (!index || index.product !== 'circuit-tracks' || !Array.isArray(index.samples)) return null;
+  return { name: String(index.name || 'Circuit Tracks'), samples: index.samples.slice(0, TRACKS.SLOTS).map((e, i) => ({ slot: i, name: String(e?.name || ''), url: String(e?.url || '') })).filter((e) => e.url) };
+}
+
 // Uso de samples en los proyectos de un pack (lectura comunitaria del formato .ncs)
 function projectUsage(ncs) {
   const u8 = ncs instanceof Uint8Array ? ncs : new Uint8Array(ncs);
@@ -2572,21 +2616,23 @@ function fillPrio(r) { const c = r.cats ? r.cats[0] : 'any'; return ['kick', 'sn
 // v2.11: `layout` es el id de una distribución o la lista de 128 papeles de un pack (packRoles); un papel con
 // subcarpeta («Drum loop › Perc») solo acepta los samples de esa subcarpeta y se llena antes que los generales.
 function autoBuild(samples, opts = {}) {
-  const o = { layout: 'instrument', minCert: 'onehint', budget: MAX_TOTAL_S, loopMaxSec: 8, bpm: 128, keep: null, fill: true, ...opts };
+  const o = { layout: 'instrument', minCert: 'onehint', budget: MAX_TOTAL_S, loopMaxSec: 8, bpm: 128, keep: null, fill: true, slots: SLOTS, secOf: null, ...opts };
   const layout = Array.isArray(o.layout) ? o.layout : LAYOUTS[o.layout] || LAYOUTS.instrument;
-  const slots = o.keep ? o.keep.slice() : Array(SLOTS).fill(null);
+  const N = o.keep ? o.keep.length : o.slots; // v2.14: 64 en un kit de la Tracks
+  const slots = o.keep ? o.keep.slice() : Array(N).fill(null);
+  const secOf = o.secOf || sampleSeconds;
   const used = new Set(slots.filter(Boolean));
   const usedSha = new Set();
   const byId = Object.fromEntries(samples.map((s) => [s.id, s]));
   for (const id of used) if (byId[id]?.sha) usedSha.add(byId[id].sha);
   // v2.13: keepSec, los segundos de cada pad que se conserva (con sus slices)
-  let total = slots.reduce((t, id, i) => t + (id && byId[id] ? (o.keepSec && o.keepSec[i] != null ? o.keepSec[i] : sampleSeconds(byId[id])) : 0), 0);
+  let total = slots.reduce((t, id, i) => t + (id && byId[id] ? (o.keepSec && o.keepSec[i] != null ? o.keepSec[i] : secOf(byId[id])) : 0), 0);
   const minRank = MIN_CERT[o.minCert] ?? 2;
   const pool = samples.filter((s) => !s.discard && s.cls && s.cls.cat && (CERT_RANK[s.cls.cert] ?? -1) >= minRank);
   const report = { placed: 0, kept: used.size, emptyNoCandidates: {}, emptyBudget: 0, emptySimilar: 0, skippedLong: 0 };
   const score = (s, role) => {
     let v = (s.rating || 0) * 2 + (s.fav ? 3 : 0) + (CERT_RANK[s.cls.cert] || 0);
-    const sec = sampleSeconds(s);
+    const sec = secOf(s);
     const isLoop = role.cats && role.cats.some((c) => c === 'dloop' || c === 'mloop');
     if (isLoop) {
       const bm = beatMatch(sec, o.bpm);
@@ -2596,7 +2642,7 @@ function autoBuild(samples, opts = {}) {
     return v;
   };
   // orden de llenado: baterías (baratas) → notas → texturas → loops; a igualdad, los papeles con subcarpeta primero
-  const order = [...Array(SLOTS).keys()].sort((a, b) => fillPrio(layout[a]) - fillPrio(layout[b]) || (layout[a].sub ? 0 : 1) - (layout[b].sub ? 0 : 1) || a - b);
+  const order = [...Array(N).keys()].sort((a, b) => fillPrio(layout[a]) - fillPrio(layout[b]) || (layout[a].sub ? 0 : 1) - (layout[b].sub ? 0 : 1) || a - b);
   const chosenByRole = {};
   for (const i of order) {
     if (slots[i]) continue;
@@ -2607,7 +2653,7 @@ function autoBuild(samples, opts = {}) {
     cands.sort((a, b) => score(b, role) - score(a, role));
     let pick = null, why = null;
     for (const c of cands) {
-      const sec = sampleSeconds(c);
+      const sec = secOf(c);
       const isLoop = c.cls.cat === 'dloop' || c.cls.cat === 'mloop';
       if (isLoop && sec > o.loopMaxSec) { report.skippedLong++; why ||= 'long'; continue; }
       if (total + sec > o.budget) { why = 'budget'; continue; }
@@ -2618,7 +2664,7 @@ function autoBuild(samples, opts = {}) {
     if (!pick) { if (why === 'budget') report.emptyBudget++; else if (why === 'similar') report.emptySimilar++; else report.emptyNoCandidates[role.id] = (report.emptyNoCandidates[role.id] || 0) + 1; continue; }
     slots[i] = pick.id; used.add(pick.id); if (pick.sha) usedSha.add(pick.sha);
     (chosenByRole[role.id] ||= []).push(pick);
-    total += sampleSeconds(pick); report.placed++;
+    total += secOf(pick); report.placed++;
   }
   report.total = total;
   return { slots, report };
@@ -2628,13 +2674,14 @@ function autoBuild(samples, opts = {}) {
 // se llenarían y cuánto tiempo ocuparían. Es una cuenta rápida (por valoración, sin mirar los casi idénticos) en el
 // mismo orden que el constructor; los slots libres se cuentan con lo mejor que sobre.
 function blockEstimate(blocks, samples, opts = {}) {
-  const o = { minCert: 'onehint', loopMaxSec: 8, budget: MAX_TOTAL_S, ...opts };
+  const o = { minCert: 'onehint', loopMaxSec: 8, budget: MAX_TOTAL_S, slots: SLOTS, secOf: null, ...opts };
+  const secOf = o.secOf || sampleSeconds;
   const minRank = MIN_CERT[o.minCert] ?? 2;
   const pool = samples.filter((s) => !s.discard && s.cls && s.cls.cat && (CERT_RANK[s.cls.cert] ?? -1) >= minRank)
-    .map((s) => ({ s, sec: sampleSeconds(s), loop: s.cls.cat === 'dloop' || s.cls.cat === 'mloop', v: (s.rating || 0) * 2 + (s.fav ? 3 : 0) + (CERT_RANK[s.cls.cert] || 0) }))
+    .map((s) => ({ s, sec: secOf(s), loop: s.cls.cat === 'dloop' || s.cls.cat === 'mloop', v: (s.rating || 0) * 2 + (s.fav ? 3 : 0) + (CERT_RANK[s.cls.cert] || 0) }))
     .filter((x) => !(x.loop && x.sec > o.loopMaxSec))
     .sort((a, b) => b.v - a.v || a.sec - b.sec);
-  let left = SLOTS;
+  let left = o.slots;
   const rows = (blocks || []).map((b, k) => { const n = Math.max(0, Math.min(left, b.n | 0)); left -= n; return { k, role: roleFor(b.cats, b.sub), n, cands: 0, fill: 0, sec: 0 }; });
   const used = new Set();
   const take = (r) => {
@@ -4609,7 +4656,7 @@ async function sha256hex(u8) {
 }
 
 const AUDIO_EXT = /\.(wav|wave|aif|aiff|aifc|mp3|flac|ogg)$/i;
-const PACK_EXT = /\.circuitrhythmpack$/i;
+const PACK_EXT = /\.(circuitrhythmpack|circuittrackspack)$/i; // v2.14: también los de la Circuit Tracks (sus samples)
 const isJunk = (path) => /(^|\/)(__MACOSX|\.Trash|\.Spotlight)/.test(path) || /(^|\/)\._/.test(path) || /(^|\/)\.DS_Store$/.test(path);
 
 // Recorre una carpeta enlazada (File System Access). Devuelve [{rel, handle}]
@@ -4815,7 +4862,7 @@ const Player = {
 
 
 
-const APP_VERSION = '2.13.0';
+const APP_VERSION = '2.14.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -5107,14 +5154,15 @@ async function importComponentsPack(file) {
     const ie = z.entries.find((e) => e.name === 'index.json');
     if (!ie) throw new Error(t('falta index.json'));
     const index = JSON.parse(new TextDecoder().decode(await zipRead(z, ie)));
-    if (index.product && index.product !== 'circuit-rhythm') throw new Error(t('es un pack de {p}, no de Circuit Rhythm', { p: index.product }));
+    const forTracks = index.product === 'circuit-tracks'; // v2.14: sus samples, como un kit para la Tracks
+    if (index.product && index.product !== 'circuit-rhythm' && !forTracks) throw new Error(t('es un pack de {p}, no de Circuit Rhythm', { p: index.product }));
     const pname = index.name || file.name.replace(PACK_EXT, '');
-    const pack = emptyPack(pname, 'free');
+    const pack = forTracks ? emptyPack(pname, 'free', null, 'tracks') : emptyPack(pname, 'free');
     pack.color = index.color || 'orange';
     pack.source = { kind: 'components', file: file.name };
     const busy = startBusy(t('Importando el pack «{n}»', { n: pname }), (index.samples || []).length);
     const batch = [];
-    for (let i = 0; i < (index.samples || []).length && i < SLOTS; i++) {
+    for (let i = 0; i < (index.samples || []).length && i < pack.slots.length; i++) {
       busy.step(i, index.samples[i].name);
       const ent = z.entries.find((e) => e.name === index.samples[i].url);
       if (!ent || !index.samples[i].name) continue;
@@ -5132,9 +5180,9 @@ async function importComponentsPack(file) {
       }
       pack.slots[i] = rec.id; pack.names[i] = nm;
     }
-    // proyectos y Grid FX se conservan para volver a exportar el pack sin perderlos
+    // proyectos y Grid FX se conservan para volver a exportar el pack sin perderlos (los de la Tracks son de su herramienta)
     const projects = [], usage = {};
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < (forTracks ? 0 : 64); i++) {
       const pe = z.entries.find((e) => e.name === (index.projects?.[i]?.url || `projects/project_${i}.ncs`));
       if (!pe) continue;
       const d = await zipRead(z, pe);
@@ -5144,17 +5192,16 @@ async function importComponentsPack(file) {
       if (u) for (const sl of u.slots) (usage[sl] ||= []).push(index.projects[i].name || `#${i + 1}`);
     }
     const grid = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (forTracks ? 0 : 16); i++) {
       const g = index.gridEffects?.[i]; const ge = g && z.entries.find((e) => e.name === g.url);
       grid.push(ge ? { effectType: g.effectType, data: await zipRead(z, ge) } : null);
     }
-    pack.extra = { projects, grid };
-    pack.usage = usage;
-    pack.origSlots = pack.slots.slice();
+    if (!forTracks) { pack.extra = { projects, grid }; pack.usage = usage; pack.origSlots = pack.slots.slice(); }
     busy.done();
     await saveSamples(batch);
     S.packs.push(pack); S.pack = pack; await savePack(pack); await S.lib.kvSet('packId', pack.id);
-    toast(t('Pack «{n}» importado: {s} samples, {p} proyectos con contenido.', { n: esc(pname), s: pack.slots.filter(Boolean).length, p: projects.length }) + (projects.length ? '<br>' + t('Sus proyectos se conservan al exportar a Components.') : ''), 'ok', 8000);
+    if (forTracks) toast(t('Pack de la Circuit Tracks «{n}»: sus {s} samples, en la biblioteca y como kit para la Tracks.', { n: esc(pname), s: pack.slots.filter(Boolean).length }), 'ok', 8000);
+    else toast(t('Pack «{n}» importado: {s} samples, {p} proyectos con contenido.', { n: esc(pname), s: pack.slots.filter(Boolean).length, p: projects.length }) + (projects.length ? '<br>' + t('Sus proyectos se conservan al exportar a Components.') : ''), 'ok', 8000);
   } catch (err) {
     toast(t('No se pudo importar {n}: {e}', { n: esc(file.name), e: esc(errT(err.message)) }), 'bad', 8000);
   }
@@ -5181,8 +5228,9 @@ function packChecks(p) {
   for (const id of p.slots) if (id && S.byId[id]) clsOf(S.byId[id]);
   const b = budget(p, S.byId);
   const issues = [];
-  if (b.over) issues.push({ k: 'bad', m: t('Te pasas del límite: {a} s de {b} s. La Rhythm no avisa y no cargará el pack completo.', { a: nf(b.total), b: MAX_TOTAL_S }) });
-  if (b.over30.length) issues.push({ k: 'warn', m: t('{n} samples duran más de 30 s: se recortan a 30 s al exportar.', { n: b.over30.length }) });
+  const tr = isTracksPack(p);
+  if (b.over) issues.push({ k: 'bad', m: tr ? t('Te pasas del límite: {a} s de {b} s. La Circuit Tracks no avisa y no cargará el kit completo.', { a: nf(b.total), b: nf(b.max) }) : t('Te pasas del límite: {a} s de {b} s. La Rhythm no avisa y no cargará el pack completo.', { a: nf(b.total), b: MAX_TOTAL_S }) });
+  if (b.over30.length) issues.push({ k: 'warn', m: tr ? t('{n} samples duran más de {s} s: se recortan al exportar.', { n: b.over30.length, s: nf(b.maxSample) }) : t('{n} samples duran más de 30 s: se recortan a 30 s al exportar.', { n: b.over30.length }) });
   const missing = p.slots.map((id, i) => [id, i]).filter(([id]) => id && !S.byId[id]);
   if (missing.length) issues.push({ k: 'bad', m: t('{n} slots apuntan a samples que ya no están en la biblioteca.', { n: missing.length }) });
   const locked = p.slots.filter((id) => id && S.byId[id]?.src?.kind === 'root' && S.roots.get(S.byId[id].src.root)?.perm !== 'granted');
@@ -5191,7 +5239,7 @@ function packChecks(p) {
     const moved = Object.keys(p.usage).map(Number).filter((sl) => p.slots[sl] !== p.origSlots[sl]);
     if (moved.length) issues.push({ k: 'warn', m: t('Sus proyectos usan slots que has cambiado ({l}): sonarán con el sample nuevo.', { l: moved.slice(0, 8).map((x) => x + 1).join(', ') + (moved.length > 8 ? '…' : '') }) });
   }
-  if (!p.slots.some(Boolean)) issues.push({ k: 'bad', m: t('El pack está vacío.') });
+  if (!p.slots.some(Boolean)) issues.push({ k: 'bad', m: tr ? t('El kit está vacío.') : t('El pack está vacío.') });
   return { b, issues, blocking: issues.some((i) => i.k === 'bad') };
 }
 async function renderPackWavs(p) {
@@ -5264,19 +5312,30 @@ async function exportSdFolder(p, packNumber, dir) {
   toast(t('Pack escrito en la tarjeta: {b}. Expúlsala bien antes de sacarla.', { b: `<span class="mono">${esc(plan.base)}</span>` }), 'ok', 9000);
 }
 async function exportWavZip(p) {
+  if (isTracksPack(p)) { const c = packChecks(p); if (c.blocking) { showChecks(c, t('No se puede exportar todavía')); return; } }
   const wavs = await renderPackWavs(p);
-  const files = [];
+  const files = [], tr = isTracksPack(p);
   const rows = [['slot', 'sd_file', 'name', 'category', 'seconds', 'source', 'sha256', 'slices'].join(',')];
   const csv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   p.slots.forEach((id, i) => {
     if (!id || !wavs[i]) return;
     const s = S.byId[id];
-    const fn = `${String(i + 1).padStart(3, '0')} ${safeName(p.names[i])}.wav`;
+    const fn = tr ? tracksWavName(i, p.names[i]) : `${String(i + 1).padStart(3, '0')} ${safeName(p.names[i])}.wav`;
     files.push({ name: safeName(p.name) + '/' + fn, data: wavs[i] });
-    rows.push([i + 1, csv(`${i < 10 ? '0' + i : i}${S.set.sep}${safeName(p.names[i])}.wav`), csv(p.names[i]), clsOf(s).cat || '', nf(slotSecondsOf(p, i), 3).replace(',', '.'), csv(s.path), s.sha, cutOf(p, i) ? csv(cutLabel(cutOf(p, i))) : ''].join(','));
+    rows.push([i + 1, csv(tr ? fn : `${i < 10 ? '0' + i : i}${S.set.sep}${safeName(p.names[i])}.wav`), csv(p.names[i]), clsOf(s).cat || '', nf(slotSecondsOf(p, i), 3).replace(',', '.'), csv(s.path), s.sha, cutOf(p, i) ? csv(cutLabel(cutOf(p, i))) : ''].join(','));
   });
-  files.push({ name: safeName(p.name) + '/pack.csv', data: rows.join('\n') });
-  download(await zipWrite(files, { compress: false }), safeName(p.name) + '_wav.zip', 'application/zip');
+  files.push({ name: safeName(p.name) + (tr ? '/kit.csv' : '/pack.csv'), data: rows.join('\n') });
+  download(await zipWrite(files, { compress: false }), safeName(p.name) + (tr ? '_Circuit_Tracks.zip' : '_wav.zip'), 'application/zip');
+  if (tr) toast(t('ZIP listo: {n} WAV numerados. En la herramienta de la Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples.', { n: files.length - 1 }), 'ok', 8000);
+}
+// v2.14 · el kit como pack de Components de la Tracks, solo con samples (los patches y los proyectos van vacíos)
+async function exportTracksPack(p) {
+  const c = packChecks(p);
+  if (c.blocking) { showChecks(c, t('No se puede exportar todavía')); return; }
+  const wavs = await renderPackWavs(p);
+  const { files } = tracksPackFiles(p, wavs);
+  download(await zipWrite(files), safeName(p.name) + '.circuittrackspack', 'application/zip');
+  toast(t('Listo: un .circuittrackspack solo con los samples. Júntalo con tus patches en la herramienta de la Circuit Tracks (Packs → ⤓ Para Components → + Añadir samples).'), 'ok', 9000);
 }
 
 // ---------- copia de seguridad ----------
@@ -5488,7 +5547,7 @@ function emptyLibrary() {
       <button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button>
       <button class="btn" data-act="pick-files">${t('Copiar archivos')}</button>
       <button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button>
-      <button class="btn" data-act="pick-pack">${t('Importar .circuitrhythmpack')}</button></div>
+      <button class="btn" data-act="pick-pack" title=".circuitrhythmpack · .circuittrackspack">${t('Importar un pack de Components')}</button></div>
     <p class="note" style="margin-top:14px">${t('También puedes arrastrar archivos, carpetas o ZIP a esta ventana. Formatos: WAV, AIFF, MP3, FLAC, OGG.')}</p></div>`;
 }
 function rowHTML(s, i, inPack) {
@@ -5825,15 +5884,25 @@ function renderListen(v) {
 }
 
 // ---------- packs ----------
+// v2.14: Patrones y Canciones son de la Rhythm; con un kit para la Tracks abierto, se elige uno de sus packs
+function tracksKitGuard(v) {
+  if (!isTracksPack(S.pack)) return false;
+  const rh = S.packs.filter((q) => !isTracksPack(q));
+  v.innerHTML = `<div class="panel empty"><h2>${t('Esto es de la Rhythm')}</h2><p>${t('«{p}» es un kit para la Circuit Tracks. Patrones y Canciones usan un pack de la Rhythm: elige uno.', { p: esc(S.pack.name) })}</p>
+    <div class="row" style="justify-content:center">${rh.map((q) => `<button class="btn" data-act="pt-to-rhythm" data-id="${q.id}">${esc(q.name)}</button>`).join('') || `<button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button>`}</div></div>`;
+  return true;
+}
 function renderPacks(v) {
   if (S.pack) for (const id of S.pack.slots) if (id && S.byId[id]) clsOf(S.byId[id]);
   if (!S.pack) {
     v.innerHTML = `<div class="panel empty"><h2>${t('Todavía no hay packs')}</h2><p>${t('Un pack son los 128 samples que carga la Rhythm (8 páginas de 16). Límite: {t} s en total y 30 s por sample.', { t: MAX_TOTAL_S })}</p>
-      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button></div>`;
+      <p class="note">${t('Para la Circuit Tracks: un kit de 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>
+      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button> <button class="btn" data-act="pack-new-tracks">${t('Nuevo kit para la Tracks')}</button></div>`;
     return;
   }
   const p = S.pack;
   const b = budget(p, S.byId);
+  const lim = packLimits(p), tr = isTracksPack(p); // v2.14: kit de 64 para la Circuit Tracks
   const roles = ROLE_LABEL();
   // v2.11: la distribución puede ser una de siempre o a tu medida (bloques)
   const layout = packRoles(p);
@@ -5848,29 +5917,30 @@ function renderPacks(v) {
   const usage = p.usage || {};
   v.innerHTML = `<div class="packs"><section>
     <div class="panel"><div class="row">
-      <select id="packsel">${S.packs.map((q) => `<option value="${q.id}" ${q.id === p.id ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select>
+      <select id="packsel">${S.packs.map((q) => `<option value="${q.id}" ${q.id === p.id ? 'selected' : ''}>${esc(q.name)}${isTracksPack(q) ? ' · Circuit Tracks' : ''}</option>`).join('')}</select>
       <input type="text" id="packname" value="${esc(p.name)}" maxlength="32" style="width:200px" title="${t('Nombre del pack')}">
-      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
+      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-new-tracks" title="${t('64 samples para las 4 pistas Drum de la Circuit Tracks')}">${t('Kit para la Tracks')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
       <span class="grow"></span>
       <label class="inl">${t('Distribución')} ${layoutSelectHTML(p)}</label><button class="btn small" data-act="pack-layout-edit" title="${t('Cuántos slots lleva cada cosa: 8 kicks, 24 loops de percusión…')}">✎ ${t('Personalizar')}</button>
-      <label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>
+      ${tr ? '' : `<label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>`}
     </div>
-    <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(MAX_TOTAL_S, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > MAX_TOTAL_S ? `<span class="lim" style="left:${(MAX_TOTAL_S / b.total) * 100}%"></span>` : ''}</div>
-      <div class="btext"><span><b class="${b.over ? 'bad' : ''}">${nf(b.total)} s</b> ${t('de {m} s', { m: MAX_TOTAL_S })} · ${b.over ? `<b class="bad">${t('te pasas {x} s', { x: nf(-b.free) })}</b>` : t('quedan {x} s', { x: nf(b.free) })}</span><span>${t('{n} de 128 slots', { n: b.used })}</span><button class="btn small" data-act="sh-from-pack" title="${t('Loops que se repiten: quedarse con una parte para ahorrar tiempo')}">✂ ${t('Acortar loops')}</button><span class="row" style="gap:6px">${packSoundHTML(p)}</span>
+    ${tr ? `<p class="note trnote">${t('Kit para la Circuit Tracks: 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample. Se exporta en WAV numerados para la herramienta de la Tracks o para Components.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>` : ''}
+    <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(lim.total, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > lim.total ? `<span class="lim" style="left:${(lim.total / b.total) * 100}%"></span>` : ''}</div>
+      <div class="btext"><span><b class="${b.over ? 'bad' : ''}">${nf(b.total)} s</b> ${t('de {m} s', { m: nf(lim.total) })} · ${b.over ? `<b class="bad">${t('te pasas {x} s', { x: nf(-b.free) })}</b>` : t('quedan {x} s', { x: nf(b.free) })}</span><span>${t('{n} de {m} slots', { n: b.used, m: lim.slots })}</span><button class="btn small" data-act="sh-from-pack" title="${t('Loops que se repiten: quedarse con una parte para ahorrar tiempo')}">✂ ${t('Acortar loops')}</button><span class="row" style="gap:6px">${packSoundHTML(p)}</span>
         <span>${p.source ? t('Importado de {f}', { f: esc(p.source.file) }) : ''}</span></div></div>
     ${chk.issues.length ? `<ul class="warnlist">${chk.issues.map((i) => `<li class="${i.k}">${i.m}</li>`).join('')}</ul>` : ''}
     </div>
-    <div class="pages" style="margin-top:12px">${[...Array(8).keys()].map((pg) => `<div class="page"><div class="ph"><span><b>${t('Página {n}', { n: pg + 1 })}</b> ${pageNames[pg] ? '· ' + esc(pageNames[pg]) : ''}</span><span class="mono">${nf(b.pages[pg])} s · ${t('pista')} ${pg + 1} ▼▲</span></div>
+    <div class="pages" style="margin-top:12px">${[...Array(lim.pages).keys()].map((pg) => `<div class="page"><div class="ph"><span><b>${t('Página {n}', { n: pg + 1 })}</b> ${pageNames[pg] ? '· ' + esc(pageNames[pg]) : ''}</span><span class="mono">${nf(b.pages[pg])} s${tr ? '' : ` · ${t('pista')} ${pg + 1} ▼▲`}</span></div>
       <div class="pads">${[...Array(PAGE).keys()].map((k) => { const i = pg * PAGE + k; return padHTML(p, i, layout[i], roles, usage); }).join('')}</div></div>`).join('')}</div>
   </section>
   <aside class="side">
     <div class="panel">${sel == null ? `<h2>${t('Slot')}</h2><p class="muted">${t('Pulsa un slot para elegir qué va en él. Arrastra samples desde la lista o entre slots; Supr lo vacía.')}</p>` : `
-      <h2>${t('Slot {n}', { n: sel + 1 })} <span class="muted mono" style="font-weight:400">· SD ${sel < 10 ? '0' + sel : sel} · ${t('página {p}, pad {k}', { p: Math.floor(sel / 16) + 1, k: (sel % 16) + 1 })}</span></h2>
+      <h2>${t('Slot {n}', { n: sel + 1 })} <span class="muted mono" style="font-weight:400">· ${tr ? 'Circuit Tracks' : `SD ${sel < 10 ? '0' + sel : sel}`} · ${t('página {p}, pad {k}', { p: Math.floor(sel / 16) + 1, k: (sel % 16) + 1 })}</span></h2>
       <p class="muted" style="margin:0 0 8px">${t('Papel')}: ${esc(roleLabel(role))}${usage[sel] ? ` · <span class="ok">${t('lo usan {n} proyectos', { n: usage[sel].length })}</span>` : ''}</p>
       ${selS ? `<div class="row"><b class="grow" style="color:${catVar(clsOf(selS).cat)}">${esc(selS.name)}</b></div>
         <label class="inl" style="margin:6px 0">${t('Nombre en el equipo')} <input type="text" id="slotname" value="${esc(p.names[sel])}" maxlength="32" style="width:170px"></label>
-        <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop' ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > MAX_SAMPLE_S ? ` · <span class="warn">${t('más de 30 s: se corta')}</span>` : ''}</p>
-        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
+        <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${!tr && (['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop') ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > lim.sample ? ` · <span class="warn">${tr ? t('más de {s} s: se corta', { s: nf(lim.sample) }) : t('más de 30 s: se corta')}</span>` : ''}</p>
+        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out && !tr ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
         ${padCutHTML(p, sel, selS)}` : `<p class="muted">${t('Vacío.')}</p>`}`}
     </div>
     <div class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Candidatos')}</h2>
@@ -5883,18 +5953,20 @@ function renderPacks(v) {
       <div class="prep"><span class="lbl">${t('Certeza mínima')}</span><select id="ab-cert">${[['user', t('Decidido por ti')], ['confirmed', t('Confirmado o más')], ['onehint', t('Una pista o más')], ['any', t('Cualquiera')]].map(([k, l]) => `<option value="${k}" ${S.set.minCert === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="lbl">${t('Loops de hasta')}</span><span><input type="number" id="ab-loop" value="${S.set.loopMax}" min="1" max="30" style="width:60px"> s</span>
         <span class="lbl">${t('Slots ocupados')}</span><label class="inl"><input type="checkbox" id="ab-keep" checked> ${t('conservar')}</label></div>
-      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final para no agotar los {t} s.', { t: MAX_TOTAL_S })}</p>
+      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final para no agotar los {t} s.', { t: nf(lim.total) })}</p>
       <button class="btn primary" data-act="autobuild">${t('Rellenar el pack')}</button> ${S.history.length ? `<button class="btn small" data-act="pack-undo">${t('Deshacer')} <span class="kbd">Ctrl+Z</span></button>` : ''}
     </div>
     <div class="panel"><h2>${t('Exportar')}</h2>
-      <div class="export">
+      ${tr ? `<div class="export one"><button class="btn primary" data-act="exp-tracks-wav">${t('WAV numerados para la Tracks')}</button><button class="btn" data-act="exp-tracks-pack">${t('.circuittrackspack (solo samples)')}</button></div>
+      <p class="note">${t('Los WAV salen a 48 kHz · mono · 16 bit con el número de su slot delante («01 Kick.wav»). En la herramienta de la Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples los pone en su sitio junto a tus patches, en un solo pack. También puedes arrastrarlos a Components.')}<br>
+        <b>.circuittrackspack</b>: ${t('un pack de Components con estos samples y los patches y proyectos vacíos: para juntarlo con tus patches en la herramienta de la Tracks.')}</p>` : `<div class="export">
         <button class="btn primary" data-act="exp-components">${t('Para Components')}</button>
         <button class="btn" data-act="exp-sd">${t('A la tarjeta SD')}</button>
         <button class="btn" data-act="exp-sdzip">${t('ZIP para la SD')}</button>
         <button class="btn" data-act="exp-wav">${t('WAV numerados + CSV')}</button></div>
       <p class="note"><b>Components</b>: ${t('archivo .circuitrhythmpack para abrir en Components y enviarlo a la Rhythm.')} ${p.extra?.projects?.length ? t('Incluye los {n} proyectos del pack original.', { n: p.extra.projects.length }) : t('Con proyectos vacíos.')}<br>
         <b>${t('Tarjeta SD')}</b>: ${t('escribe Rhythm/<n>/PCM directamente en la microSD (Chrome/Edge). No sobrescribe packs existentes.')}</p>
-      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}
+      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}`}
     </div>
   </aside></div>`;
   paintPadWave(); // v2.13: la onda del pad elegido
@@ -5913,7 +5985,7 @@ function padHTML(p, i, role, roles, usage) {
   const c = clsOf(s), cut = cutOf(p, i);
   const sec = slotSecondsOf(p, i);
   const off = role.cats && c.cat && !roleMatches(role, c.cat, packSubOf(s));
-  const warn = slotRawOf(p, i) > MAX_SAMPLE_S ? '<span class="warn">30s</span>' : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
+  const lim = packLimits(p), warn = slotRawOf(p, i) > lim.sample ? `<span class="warn">${Math.round(lim.sample)}s</span>` : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
   const cutTag = cut ? `<span class="pcut" title="${t('Este pad: slices {s} de {n}', { s: selText(cut.sel), n: cut.n })}">✂${esc(cutLabel(cut))}</span>` : '';
   return `<div class="pad filled ${sel} ${usage[i] ? 'used' : ''}" data-act="slot" data-i="${i}" draggable="true" style="--c:${catVar(c.cat)}" title="${esc(s.name)}${cut ? ' · ✂ ' + esc(cutLabel(cut)) : ''}"><span class="no">${i + 1}</span><span class="ps">${nf(sec, sec < 10 ? 2 : 1)}</span><span class="pn">${esc(p.names[i] || s.name)}</span><span class="pw">${cutTag}${padLinkHTML(s)}${warn}</span></div>`;
 }
@@ -5970,7 +6042,7 @@ function renderData(v) {
   const rules = Object.entries(S.learned).map(([tok, c]) => { const tot = Object.values(c).reduce((a, b) => a + b, 0); const [cat, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return { tok, cat, n, tot, active: tot >= 3 && n / tot >= 0.8 }; }).filter((r) => r.tot >= 2).sort((a, b) => b.active - a.active || b.tot - a.tot);
   v.innerHTML = `<div class="cols">
     <section class="panel"><h2>${t('Importar')}</h2>
-      <div class="row"><button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button><button class="btn" data-act="pick-files">${t('Copiar archivos')}</button><button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button><button class="btn" data-act="pick-pack">${t('Importar .circuitrhythmpack')}</button></div>
+      <div class="row"><button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button><button class="btn" data-act="pick-files">${t('Copiar archivos')}</button><button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button><button class="btn" data-act="pick-pack" title=".circuitrhythmpack · .circuittrackspack">${t('Importar un pack de Components')}</button></div>
       <p class="note"><b>${t('Enlazar')}</b> (Chrome/Edge): ${t('no copia nada; lee de tu disco cuando hace falta. Al volver a abrir la herramienta hay que pulsar «Reconectar».')}<br><b>${t('Copiar')}</b>: ${t('guarda el audio dentro del navegador. Útil para pocos archivos o fuera de Chrome.')}</p>
       <h3>${t('Carpetas enlazadas')}</h3>
       ${S.roots.size ? `<table class="t"><tr><th>${t('Carpeta')}</th><th>${t('Samples')}</th><th>${t('Estado')}</th><th></th></tr>${[...S.roots.values()].map((r) => `<tr><td>${esc(r.name)}</td><td class="mono">${S.samples.filter((s) => s.src?.root === r.id).length}</td><td>${r.perm === 'granted' ? `<span class="ok">${t('conectada')}</span>` : `<span class="warn">${t('reconectar')}</span>`}</td><td><button class="btn small" data-act="rescan" data-r="${r.id}">${t('Volver a leer')}</button> <button class="btn small danger" data-act="unlink" data-r="${r.id}">${t('Quitar')}</button></td></tr>`).join('')}</table>` : `<p class="muted">${t('Ninguna.')}</p>`}
@@ -6112,8 +6184,8 @@ async function clearSlot(i) { const p = S.pack; if (!p || i == null || !p.slots[
 // v2.11: el primer slot libre que mejor le encaja: su subcarpeta, su categoría, uno libre y, si no, cualquier hueco
 function freeSlotFor(s) {
   const p = S.pack, roles = packRoles(p), cat = clsOf(s).cat, sub = packSubOf(s);
-  for (const f of [3, 2, 1]) for (let i = 0; i < SLOTS; i++) if (!p.slots[i] && roleFit(roles[i], cat, sub) === f) return i;
-  for (let i = 0; i < SLOTS; i++) if (!p.slots[i]) return i;
+  for (const f of [3, 2, 1]) for (let i = 0; i < p.slots.length; i++) if (!p.slots[i] && roleFit(roles[i], cat, sub) === f) return i;
+  for (let i = 0; i < p.slots.length; i++) if (!p.slots[i]) return i;
   return -1;
 }
 async function addToPack(ids) {
@@ -6141,9 +6213,9 @@ async function addToPack(ids) {
   toast(t('{n} añadidos a «{p}»', { n, p: esc(p.name) }) + (already ? ' · ' + t('{n} ya estaban', { n: already }) : '') + (full ? ` · <span class="warn">${t('{n} no caben: pack lleno', { n: full })}</span>` : ''), full ? 'warn' : 'ok');
   renderAll();
 }
-async function newPack() {
-  const l = newPackLayout();
-  const p = emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), l.layout, l.blocks);
+async function newPack(device = 'rhythm') {
+  const l = device === 'tracks' ? { layout: 'tracks' } : newPackLayout();
+  const p = device === 'tracks' ? emptyPack(t('Kit Tracks {n}', { n: S.packs.filter(isTracksPack).length + 1 }), 'tracks', null, 'tracks') : emptyPack(t('Pack {n}', { n: S.packs.length + 1 }), l.layout, l.blocks);
   if (l.tpl) p.tpl = l.tpl;
   p.bpm = S.set.bpm;
   S.packs.push(p); S.pack = p; S.packSel = null; S.history = [];
@@ -6157,7 +6229,8 @@ async function runAutoBuild() {
   const keep = document.getElementById('ab-keep').checked;
   saveSettings();
   const pool = packPool(), roles = packRoles(p);
-  const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null });
+  const lim = packLimits(p); // v2.14: 64 samples y 196,6 s en un kit de la Tracks
+  const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null, slots: lim.slots, budget: lim.total, secOf: (s) => packSeconds(p, s) });
   pushHist();
   slots.forEach((id, i) => { if (id !== p.slots[i]) { p.slots[i] = id; p.names[i] = id ? slotName(S.byId[id]) : ''; } });
   await savePack(p);
@@ -6236,6 +6309,10 @@ const ACT = {
   lrebuild: () => { buildQueue(); renderView(); },
   // packs
   'pack-new': async () => { await newPack(); renderAll(); },
+  'pack-new-tracks': async () => { await newPack('tracks'); renderAll(); },
+  'exp-tracks-wav': () => exportWavZip(S.pack).catch((e) => toast(esc(errT(e.message)), 'bad', 8000)),
+  'exp-tracks-pack': () => exportTracksPack(S.pack).catch((e) => toast(esc(errT(e.message)), 'bad', 8000)),
+  'pt-to-rhythm': async (el) => { const q = S.packs.find((x) => x.id === el.dataset.id); if (!q) return; S.pack = q; S.packSel = null; S.history = []; await S.lib.kvSet('packId', q.id); renderView(); },
   'pack-dup': async () => { const q = JSON.parse(JSON.stringify({ ...S.pack, extra: undefined })); q.id = 'pk_' + Math.random().toString(36).slice(2, 10); q.name = (S.pack.name + ' 2').slice(0, 32); q.created = Date.now(); q.extra = S.pack.extra; S.packs.push(q); S.pack = q; await savePack(q); renderAll(); },
   'pack-del': () => {
     modal(`<h2>${t('¿Borrar el pack «{n}»?', { n: esc(S.pack.name) })}</h2><p class="note">${t('Solo se borra la distribución; los samples siguen en la biblioteca.')}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn danger" data-act="pack-del-ok">${t('Borrar')}</button></div>`);
@@ -6278,7 +6355,7 @@ const ACT = {
   link: linkFolder,
   'pick-files': async () => importFiles(await pickFiles({ accept: '.wav,.wave,.aif,.aiff,.aifc,.mp3,.flac,.ogg,.zip,.circuitrhythmpack' })),
   'pick-dir': async () => importFiles(await pickFiles({ dir: true })),
-  'pick-pack': async () => { for (const f of await pickFiles({ accept: '.circuitrhythmpack' })) await importComponentsPack(f); renderAll(); },
+  'pick-pack': async () => { for (const f of await pickFiles({ accept: '.circuitrhythmpack,.circuittrackspack' })) await importComponentsPack(f); renderAll(); },
   rescan: async (el) => { const r = S.roots.get(el.dataset.r); if (r.perm !== 'granted') await reconnectRoots(); if (r.perm === 'granted') await scanRoot(r); },
   unlink: (el) => {
     const r = S.roots.get(el.dataset.r); const n = S.samples.filter((s) => s.src?.root === r.id).length;
@@ -6484,7 +6561,7 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();
 
@@ -6496,6 +6573,9 @@ init();
 // tienes en la biblioteca para llenarlo y cuánto tiempo ocuparía, y se guarda con nombre para usarla en otros packs.
 // Al aplicarla, los samples que ya hay en el pack pueden ir cada uno a un slot de lo suyo (sin perder ninguno).
 
+// v2.14: el pack puede ser un kit de 64 para la Circuit Tracks (4 páginas, 196,6 s)
+const lyLim = () => packLimits(S.pack);
+const layoutIdsOf = (p) => (isTracksPack(p) ? TRACKS_LAYOUT_IDS : LAYOUT_IDS);
 
 const PICK_LABEL = () => ({
   kick: 'Kick', snare: 'Snare', clap: 'Clap', snareclap: 'Snare / Clap', hat: 'Closed hat', ohat: 'Open hat', hats: t('Hats (cerrados y abiertos)'), ohatcym: 'Open hat / Cymbal',
@@ -6545,12 +6625,12 @@ const packInfoOf = (id) => { const s = S.byId[id]; return s ? { cat: clsOf(s).ca
 // ---------- distribuciones guardadas ----------
 const userLayouts = () => (Array.isArray(S.set.layouts) ? S.set.layouts : []);
 const userLayout = (id) => userLayouts().find((x) => x.id === id) || null;
-const cleanBlocks = (blocks) => {
-  let left = SLOTS;
+const cleanBlocks = (blocks, slots = SLOTS) => {
+  let left = slots;
   return (blocks || []).map((b) => { const n = Math.max(0, Math.min(left, b.n | 0)); left -= n; return { cats: b.cats ? b.cats.slice() : null, sub: b.sub || null, n }; }).filter((b) => b.n > 0);
 };
 const sameBlocks = (a, b) => JSON.stringify(cleanBlocks(a)) === JSON.stringify(cleanBlocks(b));
-const BUILTIN_LABEL = () => ({ instrument: t('Una página por instrumento'), novation: t('Como el pack de fábrica'), free: t('Libre') });
+const BUILTIN_LABEL = () => ({ instrument: t('Una página por instrumento'), novation: t('Como el pack de fábrica'), free: t('Libre'), tracks: t('Una página por pista Drum') });
 // El nombre de la distribución de un pack, para el selector y la cabecera
 function layoutName(p) {
   if (p.layout !== 'custom') return BUILTIN_LABEL()[p.layout] || p.layout;
@@ -6559,18 +6639,18 @@ function layoutName(p) {
 }
 function layoutSelectHTML(p) {
   const us = userLayouts(), cur = p.layout === 'custom' ? (p.tpl && userLayout(p.tpl) && sameBlocks(userLayout(p.tpl).blocks, p.blocks) ? p.tpl : 'custom') : p.layout;
-  return `<select id="packlayout">${LAYOUT_IDS.map((k) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${BUILTIN_LABEL()[k]}</option>`).join('')}
+  return `<select id="packlayout">${layoutIdsOf(p).map((k) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${BUILTIN_LABEL()[k]}</option>`).join('')}
     ${us.length ? `<optgroup label="${t('Tus distribuciones')}">${us.map((u) => `<option value="${esc(u.id)}" ${cur === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</optgroup>` : ''}
     ${cur === 'custom' ? `<option value="custom" selected>${t('A tu medida')}</option>` : ''}
     <option value="__edit">✎ ${t('Personalizar…')}</option></select>`;
 }
 // Nombre de cada página según lo que cae en ella (para las distribuciones tuyas)
 function pageNamesOf(p) {
-  const fixed = { instrument: ['Kicks', 'Snares · Claps', 'Hats', 'Perc · Toms · Cymbals', 'Bass', 'Synth', 'Atmos · FX · Vox', 'Loops'], novation: ['Kit 1', 'Kit 2', 'Kit 3', 'Kit 4', 'Kit 5', 'Kit 6', t('Melódicos'), t('Loops + breaks')] }[p.layout];
+  const fixed = { instrument: ['Kicks', 'Snares · Claps', 'Hats', 'Perc · Toms · Cymbals', 'Bass', 'Synth', 'Atmos · FX · Vox', 'Loops'], novation: ['Kit 1', 'Kit 2', 'Kit 3', 'Kit 4', 'Kit 5', 'Kit 6', t('Melódicos'), t('Loops + breaks')], tracks: ['Drum 1 · Kicks', 'Drum 2 · Snares · Claps', 'Drum 3 · Hats', 'Drum 4 · Perc'] }[p.layout];
   if (fixed) return fixed;
   if (p.layout !== 'custom') return [];
   const roles = packRoles(p);
-  return [...Array(8).keys()].map((pg) => {
+  return [...Array(packLimits(p).pages).keys()].map((pg) => {
     const ids = [], seen = new Set();
     for (let k = pg * PAGE; k < pg * PAGE + PAGE; k++) { const r = roles[k]; if (!r.cats || seen.has(r.id)) continue; seen.add(r.id); ids.push(r); }
     return ids.length > 3 ? ids.slice(0, 2).map(roleLabel).join(' · ') + ' …' : ids.map(roleLabel).join(' · ');
@@ -6589,7 +6669,7 @@ function newPackLayout() {
 // Cada sample a un slot de lo suyo; los nombres y el kit de Patrones van con él.
 function relayoutPack(p) {
   const r = relayout(p.slots, packRoles(p), packInfoOf);
-  const names = Array(SLOTS).fill('');
+  const names = Array(p.slots.length).fill('');
   r.from.forEach((k, j) => { if (k != null) names[j] = p.names[k] || ''; });
   if (p.kit) p.kit = p.kit.map((k) => { if (k == null) return k; const j = r.from.indexOf(k); return j >= 0 ? j : k; });
   p.slots = r.slots; p.names = names;
@@ -6608,8 +6688,9 @@ async function setPackLayout(v) {
   if (v === 'custom') return;
   pushHist();
   const u = userLayout(v);
-  if (u) { p.layout = 'custom'; p.blocks = cleanBlocks(u.blocks); p.tpl = u.id; } else { p.layout = v; delete p.blocks; delete p.tpl; }
-  S.set.layout = v; await saveSettings(); await savePack(p); renderView();
+  if (u) { p.layout = 'custom'; p.blocks = cleanBlocks(u.blocks, packLimits(p).slots); p.tpl = u.id; } else { p.layout = v; delete p.blocks; delete p.tpl; }
+  if (!isTracksPack(p)) S.set.layout = v; // la de la Rhythm para los packs nuevos
+  await saveSettings(); await savePack(p); renderView();
   const off = offRole(p);
   if (off) toast(t('Distribución cambiada. {n} samples quedan en slots que ya no son de lo suyo.', { n: off }) + ` <button class="btn small" data-act="pack-relayout">${t('Recolocar')}</button>`, 'warn', 9000);
 }
@@ -6635,8 +6716,9 @@ function lyWhere(from, to) {
 }
 function lyRender(first = false) {
   const p = S.pack, box = document.querySelector('#modal .box'), top = !first && box ? box.scrollTop : 0;
-  const est = blockEstimate(LY.blocks, LY.pool, { minCert: S.set.minCert, loopMaxSec: S.set.loopMax });
-  const total = Math.min(SLOTS, blocksTotal(LY.blocks)), left = SLOTS - total;
+  const lim = lyLim(), tr = isTracksPack(p);
+  const est = blockEstimate(LY.blocks, LY.pool, { minCert: S.set.minCert, loopMaxSec: S.set.loopMax, slots: lim.slots, budget: lim.total, secOf: (s) => packSeconds(p, s) });
+  const total = Math.min(lim.slots, blocksTotal(LY.blocks)), left = lim.slots - total;
   let at = 0;
   const rows = LY.blocks.map((b, i) => {
     const r = est.rows[i], from = at + 1, to = at + r.n; at += r.n;
@@ -6648,28 +6730,28 @@ function lyRender(first = false) {
       <div class="ly1"><select data-lyb="pick" data-i="${i}" aria-label="${t('Qué va')}">${lyPickOptions(b)}</select>
         ${subs.length ? `<select data-lyb="sub" data-i="${i}" aria-label="${t('Subcarpeta')}"><option value="">${t('Todas sus subcarpetas')}</option>${subs.map((x) => `<option value="${esc(x.id)}" ${b.sub === x.id ? 'selected' : ''}>${esc(t(x.label))}</option>`).join('')}</select>` : ''}
         <span class="grow"></span>
-        <span class="lyn"><button class="ib" data-act="ly-n" data-i="${i}" data-d="-1" aria-label="${t('Uno menos')}">−</button><input type="number" data-lyb="n" data-i="${i}" value="${b.n}" min="1" max="128" aria-label="${t('Slots')}"><button class="ib" data-act="ly-n" data-i="${i}" data-d="1" aria-label="${t('Uno más')}">+</button></span>
+        <span class="lyn"><button class="ib" data-act="ly-n" data-i="${i}" data-d="-1" aria-label="${t('Uno menos')}">−</button><input type="number" data-lyb="n" data-i="${i}" value="${b.n}" min="1" max="${lim.slots}" aria-label="${t('Slots')}"><button class="ib" data-act="ly-n" data-i="${i}" data-d="1" aria-label="${t('Uno más')}">+</button></span>
         <span class="lymv"><button class="ib" data-act="ly-mv" data-i="${i}" data-d="-1" title="${t('Subir')}" ${i ? '' : 'disabled'}>↑</button><button class="ib" data-act="ly-mv" data-i="${i}" data-d="1" title="${t('Bajar')}" ${i < LY.blocks.length - 1 ? '' : 'disabled'}>↓</button><button class="ib del" data-act="ly-del" data-i="${i}" title="${t('Quitar el bloque')}">✕</button></span></div>
       <div class="ly2"><span class="chips">${[4, 8, 16, 32].map((q) => `<button class="chip2 ${b.n === q ? 'on' : ''}" data-act="ly-q" data-i="${i}" data-v="${q}">${q}</button>`).join('')}</span>
         <span class="lymeta">${r.n ? `${t('Slots {a}–{b}', { a: from, b: to })} · ${lyWhere(from, to)} · ` : ''}${fillTxt}${r.sec ? ` · ≈ ${nf(r.sec)} s` : ''}</span></div></div>`;
   }).join('');
   // vista de las 8 páginas: cada pad con el color de su bloque
-  const roles = []; LY.blocks.forEach((b) => { for (let k = 0; k < Math.max(0, b.n | 0) && roles.length < SLOTS; k++) roles.push(b); });
-  const prev = [...Array(8).keys()].map((pg) => `<div class="lyp"><span class="mono dim">${pg + 1}</span><div class="lycells">${[...Array(PAGE).keys()].map((k) => {
+  const roles = []; LY.blocks.forEach((b) => { for (let k = 0; k < Math.max(0, b.n | 0) && roles.length < lim.slots; k++) roles.push(b); });
+  const prev = [...Array(lim.pages).keys()].map((pg) => `<div class="lyp"><span class="mono dim">${pg + 1}</span><div class="lycells">${[...Array(PAGE).keys()].map((k) => {
     const i = pg * PAGE + k, b = roles[i];
     return b ? `<i style="--c:${blockColor(b)}" title="${i + 1} · ${esc(roleLabel(roleFor(b.cats, b.sub)))}"></i>` : `<i class="free" title="${i + 1} · ${t('Libre')}"></i>`;
   }).join('')}</div></div>`).join('');
-  const segs = LY.blocks.map((b, i) => est.rows[i].sec ? `<i style="width:${(est.rows[i].sec / Math.max(MAX_TOTAL_S, est.total)) * 100}%;background:${blockColor(b)}"></i>` : '').join('') + (est.free.sec ? `<i style="width:${(est.free.sec / Math.max(MAX_TOTAL_S, est.total)) * 100}%;background:var(--c-none)"></i>` : '');
+  const segs = LY.blocks.map((b, i) => est.rows[i].sec ? `<i style="width:${(est.rows[i].sec / Math.max(lim.total, est.total)) * 100}%;background:${blockColor(b)}"></i>` : '').join('') + (est.free.sec ? `<i style="width:${(est.free.sec / Math.max(lim.total, est.total)) * 100}%;background:var(--c-none)"></i>` : '');
   const us = userLayouts(), hasSamples = p.slots.some(Boolean), hasProjects = !!(p.usage && Object.keys(p.usage).length);
   modal(`<h2>${t('Distribución del pack')} <span class="muted" style="font-weight:400">· ${esc(p.name)}</span></h2>
-    <p class="note" style="margin-top:0">${t('Decide cuántos slots lleva cada cosa: 8 kicks y 24 loops de percusión, por ejemplo. Los bloques se reparten en orden por las 8 páginas; lo que no repartas queda libre.')}</p>
-    <div class="row" style="margin-bottom:8px"><label class="inl">${t('Partir de')} <select id="ly-from"><option value="">—</option>${LAYOUT_IDS.map((k) => `<option value="${k}">${BUILTIN_LABEL()[k]}</option>`).join('')}${us.length ? `<optgroup label="${t('Tus distribuciones')}">${us.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</optgroup>` : ''}<option value="__empty">${t('Vacía (empezar de cero)')}</option></select></label></div>
+    <p class="note" style="margin-top:0">${tr ? t('Decide cuántos samples lleva cada cosa: 16 kicks y 8 claps, por ejemplo. Los bloques se reparten en orden por las 4 páginas del kit; lo que no repartas queda libre.') : t('Decide cuántos slots lleva cada cosa: 8 kicks y 24 loops de percusión, por ejemplo. Los bloques se reparten en orden por las 8 páginas; lo que no repartas queda libre.')}</p>
+    <div class="row" style="margin-bottom:8px"><label class="inl">${t('Partir de')} <select id="ly-from"><option value="">—</option>${layoutIdsOf(p).map((k) => `<option value="${k}">${BUILTIN_LABEL()[k]}</option>`).join('')}${us.length ? `<optgroup label="${t('Tus distribuciones')}">${us.map((u) => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</optgroup>` : ''}<option value="__empty">${t('Vacía (empezar de cero)')}</option></select></label></div>
     <div class="lyx"><div class="lyblocks">${rows || `<p class="muted">${t('Sin bloques: todo el pack queda libre.')}</p>`}
       <button class="btn small" data-act="ly-add" ${left ? '' : 'disabled'}>+ ${t('Añadir bloque')}</button></div>
-      <div class="lyprev"><div class="lyph">${t('Las 8 páginas')}</div>${prev}
-        <div class="lysum"><b class="${total > SLOTS ? 'bad' : ''}">${total}</b> ${t('de 128 slots')}${left ? ' · ' + t('{n} libres', { n: left }) : ''}</div>
-        <div class="budget"><div class="bbar">${segs}${est.total > MAX_TOTAL_S ? `<span class="lim" style="left:${(MAX_TOTAL_S / est.total) * 100}%"></span>` : ''}</div>
-          <div class="note" style="margin-top:4px">${t('Con tu biblioteca, ≈ {s} s de {m} s', { s: nf(est.total), m: MAX_TOTAL_S })}</div></div>
+      <div class="lyprev"><div class="lyph">${tr ? t('Las 4 páginas del kit') : t('Las 8 páginas')}</div>${prev}
+        <div class="lysum"><b class="${total > lim.slots ? 'bad' : ''}">${total}</b> ${tr ? t('de 64 samples') : t('de 128 slots')}${left ? ' · ' + t('{n} libres', { n: left }) : ''}</div>
+        <div class="budget"><div class="bbar">${segs}${est.total > lim.total ? `<span class="lim" style="left:${(lim.total / est.total) * 100}%"></span>` : ''}</div>
+          <div class="note" style="margin-top:4px">${t('Con tu biblioteca, ≈ {s} s de {m} s', { s: nf(est.total), m: nf(lim.total) })}</div></div>
         ${est.over ? `<p class="warn" style="margin:6px 0 0">${t('No cabría todo: el constructor llena antes las baterías y dejaría loops sin poner. Quita slots de loops, acórtalos o baja «Loops de hasta».')}</p>` : ''}</div></div>
     <p class="note">${left ? t('Los {n} slots libres los llena «Rellenar el pack» con lo mejor valorado de cualquier tipo, y en ellos puedes poner lo que quieras.', { n: left }) + ' ' : ''}${t('La estimación cuenta lo que pondría el constructor con la certeza mínima y «Loops de hasta» del pack.')}</p>
     <div class="sep"></div>
@@ -6682,17 +6764,17 @@ function lyRender(first = false) {
 }
 function lyBlock(i) { return LY && LY.blocks[+i]; }
 // Lo que se puede poner en un bloque: como mucho lo que dejan libre los demás
-function lySetN(i, n) { const b = lyBlock(i); if (!b) return; const others = blocksTotal(LY.blocks) - b.n; b.n = Math.max(1, Math.min(SLOTS - others, n | 0)); }
+function lySetN(i, n) { const b = lyBlock(i); if (!b) return; const others = blocksTotal(LY.blocks) - b.n; b.n = Math.max(1, Math.min(lyLim().slots - others, n | 0)); }
 async function lyApply() {
   const p = S.pack; if (!p || !LY) return;
-  const blocks = cleanBlocks(LY.blocks), move = document.getElementById('ly-move')?.checked;
+  const blocks = cleanBlocks(LY.blocks, packLimits(p).slots), move = document.getElementById('ly-move')?.checked, tr = isTracksPack(p);
   pushHist();
-  const builtin = LAYOUT_IDS.find((k) => sameBlocks(LAYOUT_BLOCKS[k], blocks));
-  if (builtin) { p.layout = builtin; delete p.blocks; delete p.tpl; S.set.layout = builtin; }
+  const builtin = layoutIdsOf(p).find((k) => sameBlocks(LAYOUT_BLOCKS[k], blocks));
+  if (builtin) { p.layout = builtin; delete p.blocks; delete p.tpl; if (!tr) S.set.layout = builtin; }
   else {
     p.layout = 'custom'; p.blocks = blocks;
     const u = LY.tpl && userLayout(LY.tpl);
-    if (u && sameBlocks(u.blocks, blocks)) { p.tpl = u.id; S.set.layout = u.id; } else { delete p.tpl; S.set.layout = 'custom'; S.set.customBlocks = blocks; }
+    if (u && sameBlocks(u.blocks, blocks)) { p.tpl = u.id; if (!tr) S.set.layout = u.id; } else { delete p.tpl; if (!tr) { S.set.layout = 'custom'; S.set.customBlocks = blocks; } }
   }
   let msg = t('Distribución aplicada a «{p}».', { p: esc(p.name) });
   if (move && p.slots.some(Boolean)) {
@@ -6732,7 +6814,7 @@ Object.assign(ACT, {
     toast((r.moved ? t('{n} samples recolocados.', { n: r.moved }) : t('Todos los samples ya estaban en un slot de lo suyo.')) + (r.off ? ' ' + t('{n} no tienen sitio de lo suyo y van a un hueco libre (≠).', { n: r.off }) : '') + ` <button class="btn small" data-act="pack-undo">${t('Deshacer')}</button>`, r.off ? 'warn' : 'ok', 8000);
   },
   'ly-add': () => {
-    if (!LY) return; const left = SLOTS - blocksTotal(LY.blocks); if (left <= 0) return;
+    if (!LY) return; const left = lyLim().slots - blocksTotal(LY.blocks); if (left <= 0) return;
     // el primero que todavía no tiene bloque
     const have = new Set(LY.blocks.map((b) => pickOf(b.cats)?.id)), pk = PICKS.find((x) => x.cats && !have.has(x.id)) || PICKS[0];
     LY.blocks.push({ cats: pk.cats.slice(), sub: null, n: Math.min(8, left) }); lyRender();
@@ -6958,6 +7040,7 @@ function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => S.lib.k
 const noteLabel = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const ROLE_NAME = () => ({ kick: 'Kick', clap: 'Clap/Snare', hat: 'Closed hat', ohat: 'Open hat', perc: 'Perc', bass: 'Bass', synth: 'Synth', fx: 'FX' });
 function renderPatterns(v) {
+  if (tracksKitGuard(v)) return; // v2.14: un kit para la Tracks no se toca en la Rhythm
   const p = curPat(), o = p.opts, kit = packKit();
   const n = p.lanes[0].steps.length;
   const rn = ROLE_NAME();
@@ -7402,6 +7485,7 @@ function curTimeline() { const s = songState(); if (!s.fam || !s.sections) regen
 const songBpm = () => S.pack?.bpm || S.set.bpm;
 
 function renderSong(v) {
+  if (tracksKitGuard(v)) return; // v2.14
   const s = songState();
   const tl = curTimeline();
   const ST = STRAT(), L = SEC_LABEL();
@@ -9579,7 +9663,7 @@ function shortModeHTML() {
   const save = withOpt.reduce((a, r) => { const k = chosen(r); if (!k || sameKeep(k, keepOf(r.s))) return a; return a + (sampleSeconds(r.s) - Math.min(30, secNoKeep(r.s) * keepFraction(k))); }, 0);
   const nApply = withOpt.filter((r) => { const k = chosen(r); return k && !sameKeep(k, keepOf(r.s)); }).length;
   let packLine = '';
-  if (sc === 'pack' && S.pack) { const b = budget(S.pack, S.byId); packLine = `<span class="muted">${t('El pack ocupa {a} s de {m} s', { a: nf(b.total, 1), m: MAX_TOTAL_S })}${save > 0 ? ` → <b class="ok">${nf(b.total - save, 1)} s</b>` : ''}</span>`; }
+  if (sc === 'pack' && S.pack) { const b = budget(S.pack, S.byId); packLine = `<span class="muted">${t('El pack ocupa {a} s de {m} s', { a: nf(b.total, 1), m: nf(b.max) })}${save > 0 ? ` → <b class="ok">${nf(b.total - save, 1)} s</b>` : ''}</span>`; }
   const tr = (r) => {
     const s = r.s, k = keepOf(s), now = sampleSeconds(s), base = secNoKeep(s);
     const opts = r.rep ? r.rep.options : [];
@@ -9839,11 +9923,12 @@ Object.assign(ACT, {
 
 
 // ---------- el audio de un pad ----------
-function slotRecipeOf(p, i) { const s = S.byId[p.slots[i]]; return slotRecipe(recipeOf(s), cutOf(p, i)); }
-async function slotRenderedOf(p, i) { const s = S.byId[p.slots[i]]; if (!s) throw new Error(t('falta')); return cutOf(p, i) ? renderWith(s, slotRecipeOf(p, i)) : renderedOf(s); }
+// v2.14: en un kit de la Tracks, cada sample puede durar hasta 98,3 s (en la Rhythm, 30 s)
+function slotRecipeOf(p, i) { const s = S.byId[p.slots[i]], r = slotRecipe(recipeOf(s), cutOf(p, i)); return isTracksPack(p) ? { ...r, maxSec: TRACKS.MAX_SAMPLE_S } : r; }
+async function slotRenderedOf(p, i) { const s = S.byId[p.slots[i]]; if (!s) throw new Error(t('falta')); return cutOf(p, i) || isTracksPack(p) ? renderWith(s, slotRecipeOf(p, i)) : renderedOf(s); }
 async function slotWavOf(p, i) { const r = await slotRenderedOf(p, i); return encodeWav16(quantize16(r.data), 48000); }
 const slotSampleOf = (p, i) => slotSample(S.byId[p.slots[i]], cutOf(p, i));
-const slotSecondsOf = (p, i) => sampleSeconds(slotSampleOf(p, i));
+const slotSecondsOf = (p, i) => packSeconds(p, slotSampleOf(p, i));
 const slotRawOf = (p, i) => rawSeconds(slotSampleOf(p, i));
 // «3/8», «1-2/4»…
 const cutLabel = (c) => `${selText(c.sel)}/${c.n}`;
@@ -9932,10 +10017,10 @@ function editCut(i, fn) {
 async function spreadSlices(i) {
   const p = S.pack, s = S.byId[p.slots[i]]; if (!s) return;
   const n = padN(p, i, s), id = s.id;
-  const after = () => { for (let k = 1; k < n; k++) if (i + k >= SLOTS || p.slots[i + k]) return false; return true; };
-  const run = (a) => { for (let k = 0; k < n; k++) if (a + k >= SLOTS || p.slots[a + k]) return false; return true; };
+  const after = () => { for (let k = 1; k < n; k++) if (i + k >= p.slots.length || p.slots[i + k]) return false; return true; };
+  const run = (a) => { for (let k = 0; k < n; k++) if (a + k >= p.slots.length || p.slots[a + k]) return false; return true; };
   let st = after() ? i : -1;
-  if (st < 0) { const pg = Math.floor(i / 16) * 16; for (let a = pg; a < SLOTS && st < 0; a++) if (run(a)) st = a; for (let a = 0; a < pg && st < 0; a++) if (run(a)) st = a; }
+  if (st < 0) { const pg = Math.floor(i / 16) * 16; for (let a = pg; a < p.slots.length && st < 0; a++) if (run(a)) st = a; for (let a = 0; a < pg && st < 0; a++) if (run(a)) st = a; }
   if (st < 0) { toast(t('No hay {n} pads libres seguidos en el pack.', { n }), 'warn', 4000); return; }
   pushHist();
   const base = shortName(s.name);
@@ -10204,7 +10289,7 @@ function paletteItems(q) {
     { label: t('Escuchar los dudosos'), run: () => { S.listen.src = 'doubt'; go('listen'); } },
     { label: S.dock ? t('Cerrar «Sample actual»') : t('Abrir «Sample actual»'), hint: '.', run: () => { S.dock = !S.dock; paintDock(); } },
     { label: t('Nuevo pack'), run: async () => { await newPack(); go('packs'); } },
-    ...(S.pack ? [{ label: t('Exportar «{p}» para Components', { p: S.pack.name }), run: () => ACT['exp-components']() }] : []),
+    ...(S.pack ? [isTracksPack(S.pack) ? { label: t('Exportar «{p}» para la Tracks (WAV numerados)', { p: S.pack.name }), run: () => ACT['exp-tracks-wav']() } : { label: t('Exportar «{p}» para Components', { p: S.pack.name }), run: () => ACT['exp-components']() }] : []),
     { label: t('Enlazar carpeta de samples'), run: () => ACT.link() },
     { label: t('Descargar copia de seguridad'), run: () => ACT.backup() },
     { label: t('Canción: otra canción'), run: () => { go('songs'); ACT['sg-new'](); } },

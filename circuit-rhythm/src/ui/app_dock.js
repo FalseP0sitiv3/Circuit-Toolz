@@ -53,7 +53,7 @@ function paletteItems(q) {
     { label: t('Escuchar los dudosos'), run: () => { S.listen.src = 'doubt'; go('listen'); } },
     { label: S.dock ? t('Cerrar «Sample actual»') : t('Abrir «Sample actual»'), hint: '.', run: () => { S.dock = !S.dock; paintDock(); } },
     { label: t('Nuevo pack'), run: async () => { await newPack(); go('packs'); } },
-    ...(S.pack ? [{ label: t('Exportar «{p}» para Components', { p: S.pack.name }), run: () => ACT['exp-components']() }] : []),
+    ...(S.pack ? [isTracksPack(S.pack) ? { label: t('Exportar «{p}» para la Tracks (WAV numerados)', { p: S.pack.name }), run: () => ACT['exp-tracks-wav']() } : { label: t('Exportar «{p}» para Components', { p: S.pack.name }), run: () => ACT['exp-components']() }] : []),
     { label: t('Enlazar carpeta de samples'), run: () => ACT.link() },
     { label: t('Descargar copia de seguridad'), run: () => ACT.backup() },
     { label: t('Canción: otra canción'), run: () => { go('songs'); ACT['sg-new'](); } },

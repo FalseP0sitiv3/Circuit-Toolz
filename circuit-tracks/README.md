@@ -1,6 +1,6 @@
 # Circuit Tracks · Patch Library / Editor
 
-Free browser tool for the **Novation Circuit Tracks**: understand how each patch is built, listen to it and measure it on the device, edit macros with templates, sort your synth collection into your own folders and subfolders (Bass → Subs, Drones, Groovy…, with proposals read from each patch's name and settings), build packs, generate patterns and record them into the sequencer, and turn them into **full songs** (arrangement strategies, 8 patterns per track, guided recording, scene road map and song .mid).
+Free browser tool for the **Novation Circuit Tracks**: understand how each patch is built, listen to it and measure it on the device, edit macros with templates, sort your synth collection into your own folders and subfolders (Bass → Subs, Drones, Groovy…, with proposals read from each patch's name and settings), build packs and save them as a single **.circuittrackspack for Components**, generate patterns and record them into the sequencer, and turn them into **full songs** (arrangement strategies, 8 patterns per track, guided recording, scene road map and song .mid).
 
 *Herramienta gratuita para el Circuit Tracks. Interfaz en español e inglés.*
 
@@ -20,6 +20,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - **Suggested tags**, each with its reason: from the patch's settings, compared with the patches of its kind in your library (*darker than 9 in 10 of your Basses*), from its name (slide → Glide, 303 → Acidic, reese, ebm) and from how you tag similar patches, your own invented tags included. Never two opposites at once, one tag per group of synonyms, nothing that nearly every patch of its kind would carry. **×** drops one for that sound, **Alt 0** adds the safest ones, and *Organise → Reanalyse → Suggested tags* reviews them across the whole library, tag by tag. Each kind of patch has its own quick tags (Glide, Short, Sub for basses; Slow attack, Lush for pads…) and the palette has a *Style* group (Acidic, Dub, Detroit, Industrial…).
 - Acoustic measurement (the Circuit's audio output into an audio interface) is optional: turn it on in *Device* if you have that set up.
 - **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows them, keeps takes you can go back to or A/B against what's saved (only the knobs that change are sent, the loop keeps playing), and saves the positions you like into the patch as its starting point, or as a new sound.
+- **A pack in one file for Components** (*Packs → ⤓ For Components*): the 128 patches of the map in their order (each sound's current version), plus the 64 samples and 64 projects you choose, as one `.circuittrackspack`. In Components: *Packs → Upload Pack*. **Open Components pack…** turns a `.circuittrackspack` into a pack of the tool: its patches go into the library and the map keeps their order, with its samples and projects kept alongside. Samples can also come from another pack, a .zip or audio files (the number at the start of a file name picks the slot; anything not at 48 kHz · 16-bit · mono is converted by the browser), within the Circuit Tracks' 196.6 s, with ✕ to leave one out of a pack. Projects point to patch and sample slots by number: if you change what's in a slot a project uses, the tool tells you. The samples aren't in the JSON backup (it carries no audio).
 - **Export** a patch straight away as a .syx (its current version or the original, with its pattern as .mid), or a selection as a .zip.
 - Copy a patch's folder and tags (**Shift V**) and paste them onto the one you're listening to or onto a selection (**V**). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - Nothing is uploaded anywhere: your library lives in your browser (IndexedDB). Patches are only ever sent to the device's RAM, never to its flash. Download backups from *Data*.
@@ -28,7 +29,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 - `npm test` — core tests (Node 20+)
 - `npm run build` — writes both HTML files to `dist/` and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
 - `node tests/make-fixtures.mjs` — synthetic fixtures in `tests/out`
-- `python3 tests/browser_test.py` and `python3 tests/<name>_ui.py [file]` for the rest (`song`, `listen`, `phrase`, `phrasepick`, `livemacros`, `tagsuggest`, `review_voice`, `bulk`, `rating`, `attach`, `dock_palette`, `lab`, `mapsel`, `octave_tags`, `parity`, `quick`, `trash_keys`); `python3 tests/flows_ui.py tests/out` and `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
+- `python3 tests/browser_test.py` and `python3 tests/<name>_ui.py [file]` for the rest (`ctpack`, `song`, `listen`, `phrase`, `phrasepick`, `livemacros`, `tagsuggest`, `review_voice`, `bulk`, `rating`, `attach`, `dock_palette`, `lab`, `mapsel`, `octave_tags`, `parity`, `quick`, `trash_keys`); `python3 tests/flows_ui.py tests/out` and `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
 
 ## Configure for your website
 Edit `src/site.json` and rebuild: brand name, site URL, Ko-fi, GitHub and issues links (empty links are hidden), licence, and the file names used by the language switch.
@@ -37,4 +38,4 @@ Edit `src/site.json` and rebuild: brand name, site URL, Ko-fi, GitHub and issues
 Pattern and song recording by MIDI clock and Drum/MIDI track recording over USB follow Novation's Programmer's Reference. Live macros need **CC Tx** on (Setup View, pad 28 lit orange; it is on by default). If something behaves differently on your unit, please open an issue.
 
 ## Credits
-Protocol per Novation's Circuit Tracks Programmer's Reference. Fonts: Archivo, Barlow Condensed, JetBrains Mono (SIL OFL, see `licenses/`).
+Protocol per Novation's Circuit Tracks Programmer's Reference. Components pack format (`.circuittrackspack`) per the notes of the open-source CircuitGM project (now part of RosettaGM). Fonts: Archivo, Barlow Condensed, JetBrains Mono (SIL OFL, see `licenses/`).

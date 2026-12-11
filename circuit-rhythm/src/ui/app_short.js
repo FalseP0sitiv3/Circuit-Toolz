@@ -195,7 +195,7 @@ function shortModeHTML() {
   const save = withOpt.reduce((a, r) => { const k = chosen(r); if (!k || sameKeep(k, keepOf(r.s))) return a; return a + (sampleSeconds(r.s) - Math.min(30, secNoKeep(r.s) * keepFraction(k))); }, 0);
   const nApply = withOpt.filter((r) => { const k = chosen(r); return k && !sameKeep(k, keepOf(r.s)); }).length;
   let packLine = '';
-  if (sc === 'pack' && S.pack) { const b = budget(S.pack, S.byId); packLine = `<span class="muted">${t('El pack ocupa {a} s de {m} s', { a: nf(b.total, 1), m: MAX_TOTAL_S })}${save > 0 ? ` → <b class="ok">${nf(b.total - save, 1)} s</b>` : ''}</span>`; }
+  if (sc === 'pack' && S.pack) { const b = budget(S.pack, S.byId); packLine = `<span class="muted">${t('El pack ocupa {a} s de {m} s', { a: nf(b.total, 1), m: nf(b.max) })}${save > 0 ? ` → <b class="ok">${nf(b.total - save, 1)} s</b>` : ''}</span>`; }
   const tr = (r) => {
     const s = r.s, k = keepOf(s), now = sampleSeconds(s), base = secNoKeep(s);
     const opts = r.rep ? r.rep.options : [];

@@ -14,7 +14,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.13 · Tracks 3.18 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.14 · Tracks 3.19 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
@@ -25,6 +25,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | **A break becomes a kit.** Hits cut from loops, repeated bars removed, slices kept as separate samples. | **Sound Lab.** Mutate a patch, cross two of them, or morph from A to B live on the unit. |
 | **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
 | **Packs your way.** Decide how many slots each kind of sound gets and what plays on each pad: the whole sample or just the slices you pick. 228 seconds always in view, straight to Components or the microSD card. | **Patterns and songs.** Recorded into the sequencer, with the tool as master clock. |
+| **Drums for the Circuit Tracks too.** A kit of 64 samples for its four Drum tracks, one page per track, as numbered WAVs. | **One file for Components.** Your 128 patches in order, with the samples and projects you choose, in a single pack. |
 
 ---
 
@@ -93,6 +94,10 @@ Nothing here changes your files: it's a recipe applied on export.
 - Export for Components (`.circuitrhythmpack`), straight to the microSD card, as a ZIP or as numbered WAVs.
 - Pattern generator for the 8 tracks (9 styles) and a **song generator**: arrangement strategies written as a Rhythm project inside the pack, plus song .mid, WAV mix and stems.
 
+![A kit for the Circuit Tracks: 64 samples, one page per Drum track, within 196.6 seconds](media/rhythm-trackskit.jpg)
+
+- **A kit for the Circuit Tracks**: 64 samples for its four Drum tracks (one page per track: kicks, snares and claps, hats, percussion), within the Tracks' 196.6 seconds and up to 98.3 seconds per sample. Built like any pack, exported as numbered WAVs (`01 Kick.wav`…) or a `.circuittrackspack` with just the samples, ready for the Circuit Tracks tool or Components.
+
 More: [circuit-rhythm/README.md](circuit-rhythm/README.md)
 
 ---
@@ -109,10 +114,7 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 
 ![By rating, many at once: patches with four stars or more, selected, with download, rating and pack in the footer](media/tracks-selection.jpg)
 
-<p>
-<img src="media/tracks-analyze.jpg" width="49%" alt="Collection analysis: duplicates, groups and a map of the collection">
-<img src="media/tracks-packs.jpg" width="49%" alt="Packs of 128 sorted into the four pages of Patch View">
-</p>
+![Collection analysis: duplicates, groups and a map of the collection](media/tracks-analyze.jpg)
 
 - **Audition**: every patch is sent to the unit's RAM and played with a test phrase that suits it (bassline, acid, chords, arpeggio…), from the Circuit's first pad with that patch loaded, so patches can be judged on the same note. −8va / +8va (Alt ↓ / Alt ↑) move the patch and you hear it at once; ▼ ▲ move what you play for the whole category. You're told when most patches of the same kind sound an octave higher or lower. Esc or the next patch cuts the phrase at once. One key per category, or pick folder and subfolder right there.
 - **Each patch has its own test phrase**: any generator style for any patch (a pad with a melodic motif…), a fixed phrase or one of your patterns, remembered for that patch only. Scale, root, steps, note count, length and swing right there, and another variation with **N**.
@@ -122,7 +124,7 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 - **Suggested tags**, each with its reason: from the patch's settings compared with the patches of its kind in your library (*darker than 9 in 10 of your Basses*), from its name (slide → Glide, 303 → Acidic, reese, ebm) and from how you tag similar patches, your own invented tags included. Never two opposites at once. Review them tag by tag across the library. Each kind of patch has its own quick tags (Glide, Short, Sub for basses; Slow attack, Lush for pads…). Copy a patch's folder and tags and paste them on the next ones (Shift V / V). Each patch shows the exact folder and file name *Sort on disk* will give it.
 - **Export** a patch straight away as a .syx (its version or the original, with its pattern as .mid), or a selection as a .zip.
 - Explainable classification from the name, the folder and the synth settings (an acoustic measurement through your audio interface is optional). Folders, subfolders and quick tags.
-- Families of duplicates and variants, collection analysis and map. Packs of 128 sorted into the four pages of Patch View, exported as numbered .syx + CSV for Components.
+- Families of duplicates and variants, collection analysis and map.
 
 ![02 · Look inside and edit](media/tracks-section-2.jpg)
 
@@ -141,13 +143,19 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 - **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows every knob and shows what it moves; when you stop turning it keeps a take. Go back to any take or A/B it against what's saved without stopping the loop, then save the positions into the patch as its starting point, or as a new sound.
 - **One sound, one version**: what you edit adds up in a single version per sound (the one that plays and gets exported); the original is always kept and one click takes you back. Nothing is written to the unit's flash.
 
-![03 · Patterns and songs](media/tracks-section-3.jpg)
+![03 · Packs, patterns and songs](media/tracks-section-3.jpg)
 
+<p>
+<img src="media/tracks-packs.jpg" width="49%" alt="Packs of 128 sorted into the four pages of Patch View">
+<img src="media/tracks-components.jpg" width="49%" alt="One file for Components: patches in order, with the samples and projects you choose">
+</p>
 <p>
 <img src="media/tracks-patterns.jpg" width="49%" alt="Pattern generator recorded into the sequencer">
 <img src="media/tracks-songs.jpg" width="49%" alt="Song generator with a scene plan and a guided recording">
 </p>
 
+- Packs of 128 sorted into the four pages of Patch View, saved as **one `.circuittrackspack` for Components**: the patches in their order, with the 64 samples and 64 projects you choose (from a pack you opened, another pack, a .zip or audio files), within 196.6 seconds. In Components: *Packs → Upload Pack*.
+- **Open a Components pack** to work on it here: its patches go into the library in their order, its samples and projects stay with it, and the tool tells you if a project would play something else after you change a slot.
 - Pattern generator recorded into the sequencer with the tool as master clock.
 - Song generator with arrangement strategies, a scene plan and a guided recording, plus the song as .mid.
 
@@ -208,6 +216,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Mono reparado:** los estéreos que se cancelan al sumar se arreglan para la Rhythm; tu archivo sigue en estéreo. Afina al tono del pack e iguala el volumen por página.
 - **Varios a la vez:** selecciona toda la lista o un tramo y acepta sus propuestas, valóralos, llévalos a un pack, aplícales las sugeridas en bloque o regenera sus etiquetas sin tocar las tuyas; Ctrl Z lo deshace.
 - **Packs a tu medida:** cuántos slots lleva cada cosa y qué suena en cada pad: el sample entero o solo las slices que elijas, solo en ese pad. 128 pads y 228 s siempre a la vista; a Components, a la microSD, ZIP o WAV numerados. Exportar en lote tal cual, como el original con tus cortes o para la Rhythm. Generador de patrones y de canciones completas.
+- **Kits para la Circuit Tracks:** 64 samples para sus 4 pistas Drum, una página por pista, dentro de sus 196,6 s; en WAV numerados o en un .circuittrackspack solo con samples.
 
 **Circuit Tracks · Patch Library / Editor**
 
@@ -216,9 +225,10 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Laboratorio de sonido:** mutar, cruzar dos patches o mezclar de A a B en directo.
 - **Etiquetas sugeridas** con su porqué: de los ajustes del patch frente a los de su tipo en tu colección, de su nombre y de cómo etiquetas tú los parecidos, también con tus etiquetas inventadas. Intro marca revisado y pasa al siguiente; Mono / Poly siempre a mano. Elige por valoración como los favoritos; selecciona todos (Ctrl A) o un tramo y márcalos revisados, aplícales sus sugeridas, descárgalos, valóralos, llévalos a un pack o elimínalos de una vez.
 - **Un sonido, una versión:** lo que editas se suma en ella y el original siempre se guarda; nada se escribe en la memoria flash del equipo.
-- **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro, y packs de 128 para Components.
+- **Un solo archivo para Components:** tus 128 patches en su orden con los samples y proyectos que elijas, en un .circuittrackspack (Components → Upload Pack). Abre un pack de Components para trabajar en él sin perder sus samples ni sus proyectos.
+- **Patrones y canciones** grabados en el secuenciador con la herramienta como reloj maestro.
 
-**Versiones:** Rhythm 2.13 · Tracks 3.18 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 2.14 · Tracks 3.19 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

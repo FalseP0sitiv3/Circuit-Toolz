@@ -1,7 +1,7 @@
 // ui/app_views.js — vistas
 import { CATS, compatible } from '../core/classify.js';
 import { whatsOf, LOOP_HOME } from '../core/place.js';
-import { isLoopSample, kindOf, packRoles, roleMatches, budget, sampleSeconds, rawSeconds, beatMatch, MAX_TOTAL_S, MAX_SAMPLE_S, SLOTS, PAGE, featureDistance, cutOf } from '../core/pack.js';
+import { isLoopSample, kindOf, packRoles, roleMatches, budget, sampleSeconds, rawSeconds, beatMatch, MAX_TOTAL_S, MAX_SAMPLE_S, SLOTS, PAGE, featureDistance, cutOf, isTracksPack, packLimits, TRACKS } from '../core/pack.js';
 import { CC } from '../core/midi.js';
 
 const $ = (q, el = document) => el.querySelector(q);
@@ -174,7 +174,7 @@ function emptyLibrary() {
       <button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button>
       <button class="btn" data-act="pick-files">${t('Copiar archivos')}</button>
       <button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button>
-      <button class="btn" data-act="pick-pack">${t('Importar .circuitrhythmpack')}</button></div>
+      <button class="btn" data-act="pick-pack" title=".circuitrhythmpack · .circuittrackspack">${t('Importar un pack de Components')}</button></div>
     <p class="note" style="margin-top:14px">${t('También puedes arrastrar archivos, carpetas o ZIP a esta ventana. Formatos: WAV, AIFF, MP3, FLAC, OGG.')}</p></div>`;
 }
 function rowHTML(s, i, inPack) {
@@ -511,15 +511,25 @@ function renderListen(v) {
 }
 
 // ---------- packs ----------
+// v2.14: Patrones y Canciones son de la Rhythm; con un kit para la Tracks abierto, se elige uno de sus packs
+function tracksKitGuard(v) {
+  if (!isTracksPack(S.pack)) return false;
+  const rh = S.packs.filter((q) => !isTracksPack(q));
+  v.innerHTML = `<div class="panel empty"><h2>${t('Esto es de la Rhythm')}</h2><p>${t('«{p}» es un kit para la Circuit Tracks. Patrones y Canciones usan un pack de la Rhythm: elige uno.', { p: esc(S.pack.name) })}</p>
+    <div class="row" style="justify-content:center">${rh.map((q) => `<button class="btn" data-act="pt-to-rhythm" data-id="${q.id}">${esc(q.name)}</button>`).join('') || `<button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button>`}</div></div>`;
+  return true;
+}
 function renderPacks(v) {
   if (S.pack) for (const id of S.pack.slots) if (id && S.byId[id]) clsOf(S.byId[id]);
   if (!S.pack) {
     v.innerHTML = `<div class="panel empty"><h2>${t('Todavía no hay packs')}</h2><p>${t('Un pack son los 128 samples que carga la Rhythm (8 páginas de 16). Límite: {t} s en total y 30 s por sample.', { t: MAX_TOTAL_S })}</p>
-      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button></div>`;
+      <p class="note">${t('Para la Circuit Tracks: un kit de 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>
+      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button> <button class="btn" data-act="pack-new-tracks">${t('Nuevo kit para la Tracks')}</button></div>`;
     return;
   }
   const p = S.pack;
   const b = budget(p, S.byId);
+  const lim = packLimits(p), tr = isTracksPack(p); // v2.14: kit de 64 para la Circuit Tracks
   const roles = ROLE_LABEL();
   // v2.11: la distribución puede ser una de siempre o a tu medida (bloques)
   const layout = packRoles(p);
@@ -534,29 +544,30 @@ function renderPacks(v) {
   const usage = p.usage || {};
   v.innerHTML = `<div class="packs"><section>
     <div class="panel"><div class="row">
-      <select id="packsel">${S.packs.map((q) => `<option value="${q.id}" ${q.id === p.id ? 'selected' : ''}>${esc(q.name)}</option>`).join('')}</select>
+      <select id="packsel">${S.packs.map((q) => `<option value="${q.id}" ${q.id === p.id ? 'selected' : ''}>${esc(q.name)}${isTracksPack(q) ? ' · Circuit Tracks' : ''}</option>`).join('')}</select>
       <input type="text" id="packname" value="${esc(p.name)}" maxlength="32" style="width:200px" title="${t('Nombre del pack')}">
-      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
+      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-new-tracks" title="${t('64 samples para las 4 pistas Drum de la Circuit Tracks')}">${t('Kit para la Tracks')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
       <span class="grow"></span>
       <label class="inl">${t('Distribución')} ${layoutSelectHTML(p)}</label><button class="btn small" data-act="pack-layout-edit" title="${t('Cuántos slots lleva cada cosa: 8 kicks, 24 loops de percusión…')}">✎ ${t('Personalizar')}</button>
-      <label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>
+      ${tr ? '' : `<label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>`}
     </div>
-    <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(MAX_TOTAL_S, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > MAX_TOTAL_S ? `<span class="lim" style="left:${(MAX_TOTAL_S / b.total) * 100}%"></span>` : ''}</div>
-      <div class="btext"><span><b class="${b.over ? 'bad' : ''}">${nf(b.total)} s</b> ${t('de {m} s', { m: MAX_TOTAL_S })} · ${b.over ? `<b class="bad">${t('te pasas {x} s', { x: nf(-b.free) })}</b>` : t('quedan {x} s', { x: nf(b.free) })}</span><span>${t('{n} de 128 slots', { n: b.used })}</span><button class="btn small" data-act="sh-from-pack" title="${t('Loops que se repiten: quedarse con una parte para ahorrar tiempo')}">✂ ${t('Acortar loops')}</button><span class="row" style="gap:6px">${packSoundHTML(p)}</span>
+    ${tr ? `<p class="note trnote">${t('Kit para la Circuit Tracks: 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample. Se exporta en WAV numerados para la herramienta de la Tracks o para Components.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>` : ''}
+    <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(lim.total, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > lim.total ? `<span class="lim" style="left:${(lim.total / b.total) * 100}%"></span>` : ''}</div>
+      <div class="btext"><span><b class="${b.over ? 'bad' : ''}">${nf(b.total)} s</b> ${t('de {m} s', { m: nf(lim.total) })} · ${b.over ? `<b class="bad">${t('te pasas {x} s', { x: nf(-b.free) })}</b>` : t('quedan {x} s', { x: nf(b.free) })}</span><span>${t('{n} de {m} slots', { n: b.used, m: lim.slots })}</span><button class="btn small" data-act="sh-from-pack" title="${t('Loops que se repiten: quedarse con una parte para ahorrar tiempo')}">✂ ${t('Acortar loops')}</button><span class="row" style="gap:6px">${packSoundHTML(p)}</span>
         <span>${p.source ? t('Importado de {f}', { f: esc(p.source.file) }) : ''}</span></div></div>
     ${chk.issues.length ? `<ul class="warnlist">${chk.issues.map((i) => `<li class="${i.k}">${i.m}</li>`).join('')}</ul>` : ''}
     </div>
-    <div class="pages" style="margin-top:12px">${[...Array(8).keys()].map((pg) => `<div class="page"><div class="ph"><span><b>${t('Página {n}', { n: pg + 1 })}</b> ${pageNames[pg] ? '· ' + esc(pageNames[pg]) : ''}</span><span class="mono">${nf(b.pages[pg])} s · ${t('pista')} ${pg + 1} ▼▲</span></div>
+    <div class="pages" style="margin-top:12px">${[...Array(lim.pages).keys()].map((pg) => `<div class="page"><div class="ph"><span><b>${t('Página {n}', { n: pg + 1 })}</b> ${pageNames[pg] ? '· ' + esc(pageNames[pg]) : ''}</span><span class="mono">${nf(b.pages[pg])} s${tr ? '' : ` · ${t('pista')} ${pg + 1} ▼▲`}</span></div>
       <div class="pads">${[...Array(PAGE).keys()].map((k) => { const i = pg * PAGE + k; return padHTML(p, i, layout[i], roles, usage); }).join('')}</div></div>`).join('')}</div>
   </section>
   <aside class="side">
     <div class="panel">${sel == null ? `<h2>${t('Slot')}</h2><p class="muted">${t('Pulsa un slot para elegir qué va en él. Arrastra samples desde la lista o entre slots; Supr lo vacía.')}</p>` : `
-      <h2>${t('Slot {n}', { n: sel + 1 })} <span class="muted mono" style="font-weight:400">· SD ${sel < 10 ? '0' + sel : sel} · ${t('página {p}, pad {k}', { p: Math.floor(sel / 16) + 1, k: (sel % 16) + 1 })}</span></h2>
+      <h2>${t('Slot {n}', { n: sel + 1 })} <span class="muted mono" style="font-weight:400">· ${tr ? 'Circuit Tracks' : `SD ${sel < 10 ? '0' + sel : sel}`} · ${t('página {p}, pad {k}', { p: Math.floor(sel / 16) + 1, k: (sel % 16) + 1 })}</span></h2>
       <p class="muted" style="margin:0 0 8px">${t('Papel')}: ${esc(roleLabel(role))}${usage[sel] ? ` · <span class="ok">${t('lo usan {n} proyectos', { n: usage[sel].length })}</span>` : ''}</p>
       ${selS ? `<div class="row"><b class="grow" style="color:${catVar(clsOf(selS).cat)}">${esc(selS.name)}</b></div>
         <label class="inl" style="margin:6px 0">${t('Nombre en el equipo')} <input type="text" id="slotname" value="${esc(p.names[sel])}" maxlength="32" style="width:170px"></label>
-        <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop' ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > MAX_SAMPLE_S ? ` · <span class="warn">${t('más de 30 s: se corta')}</span>` : ''}</p>
-        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
+        <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${!tr && (['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop') ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > lim.sample ? ` · <span class="warn">${tr ? t('más de {s} s: se corta', { s: nf(lim.sample) }) : t('más de 30 s: se corta')}</span>` : ''}</p>
+        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out && !tr ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
         ${padCutHTML(p, sel, selS)}` : `<p class="muted">${t('Vacío.')}</p>`}`}
     </div>
     <div class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Candidatos')}</h2>
@@ -569,18 +580,20 @@ function renderPacks(v) {
       <div class="prep"><span class="lbl">${t('Certeza mínima')}</span><select id="ab-cert">${[['user', t('Decidido por ti')], ['confirmed', t('Confirmado o más')], ['onehint', t('Una pista o más')], ['any', t('Cualquiera')]].map(([k, l]) => `<option value="${k}" ${S.set.minCert === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="lbl">${t('Loops de hasta')}</span><span><input type="number" id="ab-loop" value="${S.set.loopMax}" min="1" max="30" style="width:60px"> s</span>
         <span class="lbl">${t('Slots ocupados')}</span><label class="inl"><input type="checkbox" id="ab-keep" checked> ${t('conservar')}</label></div>
-      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final para no agotar los {t} s.', { t: MAX_TOTAL_S })}</p>
+      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final para no agotar los {t} s.', { t: nf(lim.total) })}</p>
       <button class="btn primary" data-act="autobuild">${t('Rellenar el pack')}</button> ${S.history.length ? `<button class="btn small" data-act="pack-undo">${t('Deshacer')} <span class="kbd">Ctrl+Z</span></button>` : ''}
     </div>
     <div class="panel"><h2>${t('Exportar')}</h2>
-      <div class="export">
+      ${tr ? `<div class="export one"><button class="btn primary" data-act="exp-tracks-wav">${t('WAV numerados para la Tracks')}</button><button class="btn" data-act="exp-tracks-pack">${t('.circuittrackspack (solo samples)')}</button></div>
+      <p class="note">${t('Los WAV salen a 48 kHz · mono · 16 bit con el número de su slot delante («01 Kick.wav»). En la herramienta de la Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples los pone en su sitio junto a tus patches, en un solo pack. También puedes arrastrarlos a Components.')}<br>
+        <b>.circuittrackspack</b>: ${t('un pack de Components con estos samples y los patches y proyectos vacíos: para juntarlo con tus patches en la herramienta de la Tracks.')}</p>` : `<div class="export">
         <button class="btn primary" data-act="exp-components">${t('Para Components')}</button>
         <button class="btn" data-act="exp-sd">${t('A la tarjeta SD')}</button>
         <button class="btn" data-act="exp-sdzip">${t('ZIP para la SD')}</button>
         <button class="btn" data-act="exp-wav">${t('WAV numerados + CSV')}</button></div>
       <p class="note"><b>Components</b>: ${t('archivo .circuitrhythmpack para abrir en Components y enviarlo a la Rhythm.')} ${p.extra?.projects?.length ? t('Incluye los {n} proyectos del pack original.', { n: p.extra.projects.length }) : t('Con proyectos vacíos.')}<br>
         <b>${t('Tarjeta SD')}</b>: ${t('escribe Rhythm/<n>/PCM directamente en la microSD (Chrome/Edge). No sobrescribe packs existentes.')}</p>
-      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}
+      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}`}
     </div>
   </aside></div>`;
   paintPadWave(); // v2.13: la onda del pad elegido
@@ -599,7 +612,7 @@ function padHTML(p, i, role, roles, usage) {
   const c = clsOf(s), cut = cutOf(p, i);
   const sec = slotSecondsOf(p, i);
   const off = role.cats && c.cat && !roleMatches(role, c.cat, packSubOf(s));
-  const warn = slotRawOf(p, i) > MAX_SAMPLE_S ? '<span class="warn">30s</span>' : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
+  const lim = packLimits(p), warn = slotRawOf(p, i) > lim.sample ? `<span class="warn">${Math.round(lim.sample)}s</span>` : off ? `<span class="dim" title="${t('No coincide con el papel del slot')}">≠</span>` : '';
   const cutTag = cut ? `<span class="pcut" title="${t('Este pad: slices {s} de {n}', { s: selText(cut.sel), n: cut.n })}">✂${esc(cutLabel(cut))}</span>` : '';
   return `<div class="pad filled ${sel} ${usage[i] ? 'used' : ''}" data-act="slot" data-i="${i}" draggable="true" style="--c:${catVar(c.cat)}" title="${esc(s.name)}${cut ? ' · ✂ ' + esc(cutLabel(cut)) : ''}"><span class="no">${i + 1}</span><span class="ps">${nf(sec, sec < 10 ? 2 : 1)}</span><span class="pn">${esc(p.names[i] || s.name)}</span><span class="pw">${cutTag}${padLinkHTML(s)}${warn}</span></div>`;
 }
@@ -656,7 +669,7 @@ function renderData(v) {
   const rules = Object.entries(S.learned).map(([tok, c]) => { const tot = Object.values(c).reduce((a, b) => a + b, 0); const [cat, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return { tok, cat, n, tot, active: tot >= 3 && n / tot >= 0.8 }; }).filter((r) => r.tot >= 2).sort((a, b) => b.active - a.active || b.tot - a.tot);
   v.innerHTML = `<div class="cols">
     <section class="panel"><h2>${t('Importar')}</h2>
-      <div class="row"><button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button><button class="btn" data-act="pick-files">${t('Copiar archivos')}</button><button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button><button class="btn" data-act="pick-pack">${t('Importar .circuitrhythmpack')}</button></div>
+      <div class="row"><button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button><button class="btn" data-act="pick-files">${t('Copiar archivos')}</button><button class="btn" data-act="pick-dir">${t('Copiar carpeta')}</button><button class="btn" data-act="pick-pack" title=".circuitrhythmpack · .circuittrackspack">${t('Importar un pack de Components')}</button></div>
       <p class="note"><b>${t('Enlazar')}</b> (Chrome/Edge): ${t('no copia nada; lee de tu disco cuando hace falta. Al volver a abrir la herramienta hay que pulsar «Reconectar».')}<br><b>${t('Copiar')}</b>: ${t('guarda el audio dentro del navegador. Útil para pocos archivos o fuera de Chrome.')}</p>
       <h3>${t('Carpetas enlazadas')}</h3>
       ${S.roots.size ? `<table class="t"><tr><th>${t('Carpeta')}</th><th>${t('Samples')}</th><th>${t('Estado')}</th><th></th></tr>${[...S.roots.values()].map((r) => `<tr><td>${esc(r.name)}</td><td class="mono">${S.samples.filter((s) => s.src?.root === r.id).length}</td><td>${r.perm === 'granted' ? `<span class="ok">${t('conectada')}</span>` : `<span class="warn">${t('reconectar')}</span>`}</td><td><button class="btn small" data-act="rescan" data-r="${r.id}">${t('Volver a leer')}</button> <button class="btn small danger" data-act="unlink" data-r="${r.id}">${t('Quitar')}</button></td></tr>`).join('')}</table>` : `<p class="muted">${t('Ninguna.')}</p>`}

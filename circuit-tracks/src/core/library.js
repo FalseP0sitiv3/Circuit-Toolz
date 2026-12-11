@@ -10,9 +10,12 @@ import { analyze, hasFeature, integrityCheck } from './patch.js';
 import { auditMacros } from './macros.js';
 import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
+import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '3.18.0';
-export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings'];
+export const APP_VERSION = '3.19.0';
+// v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
+export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
+const ALL_STORES = [...STORES, 'kitdata'];
 const MAX_SYX = 2 * 1024 * 1024;
 
 export const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -22,8 +25,9 @@ const now = () => new Date().toISOString();
 
 // --- Adaptadores de almacenamiento ---
 export class MemoryStore {
-  constructor() { this.data = Object.fromEntries(STORES.map((s) => [s, new Map()])); this.kind = 'memory'; }
+  constructor() { this.data = Object.fromEntries(ALL_STORES.map((s) => [s, new Map()])); this.kind = 'memory'; }
   async getAll(s) { return [...this.data[s].values()].map((x) => structuredClone(x)); }
+  async getMany(s, ids) { return ids.map((id) => (this.data[s].has(id) ? structuredClone(this.data[s].get(id)) : null)); }
   async putMany(s, items) { for (const it of items) this.data[s].set(it.id, structuredClone(it)); }
   async delete(s, ids) { for (const id of ids) this.data[s].delete(id); }
   async clear(s) { this.data[s].clear(); }
@@ -32,8 +36,8 @@ export class IDBStore {
   constructor(name = 'circuit_tracks_patch_lab') { this.name = name; this.kind = 'indexeddb'; }
   open() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(this.name, 1);
-      req.onupgradeneeded = () => { for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: 'id' }); };
+      const req = indexedDB.open(this.name, 2);
+      req.onupgradeneeded = () => { for (const s of ALL_STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: 'id' }); };
       req.onsuccess = () => { this.db = req.result; resolve(this); };
       req.onerror = () => reject(req.error);
     });
@@ -46,6 +50,7 @@ export class IDBStore {
     });
   }
   getAll(s) { return this.tx(s, 'readonly', (st, set) => { const r = st.getAll(); r.onsuccess = () => set(r.result); }); }
+  getMany(s, ids) { return this.tx(s, 'readonly', (st, set) => { const out = new Array(ids.length).fill(null); set(out); ids.forEach((id, i) => { const r = st.get(id); r.onsuccess = () => { out[i] = r.result || null; }; }); }); }
   putMany(s, items) { return this.tx(s, 'readwrite', (st) => { for (const it of items) st.put(it); }); }
   delete(s, ids) { return this.tx(s, 'readwrite', (st) => { for (const id of ids) st.delete(id); }); }
   clear(s) { return this.tx(s, 'readwrite', (st) => st.clear()); }
@@ -75,7 +80,7 @@ export function starsOk(rating, v) {
 }
 
 export class Library {
-  constructor(store) { this.store = store; this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; this.settings = {}; this._cache = new Map(); this.listeners = new Set(); }
+  constructor(store) { this.store = store; this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; this.settings = {}; this.kits = []; this._cache = new Map(); this.listeners = new Set(); }
   async load() {
     for (const s of STORES) { const all = await this.store.getAll(s); if (s === 'settings') this.settings = Object.fromEntries(all.map((x) => [x.id, x.value])); else this[s] = all; }
     this.patches.sort((a, b) => (a.importedAt < b.importedAt ? -1 : 1));
@@ -821,7 +826,7 @@ export class Library {
   // ---------- Bancos (mapa virtual de 128 posiciones) ----------
   async createBank(name) { const b = { id: uid(), name, slots: new Array(128).fill(null), blocks: [], createdAt: now() }; this.banks.push(b); await this.store.putMany('banks', [b]); this.emit(); return b; }
   async saveBank(b) { await this.store.putMany('banks', [b]); this.emit(); }
-  async deleteBank(id) { this.banks = this.banks.filter((b) => b.id !== id); await this.store.delete('banks', [id]); this.emit(); }
+  async deleteBank(id) { this.banks = this.banks.filter((b) => b.id !== id); await this.store.delete('banks', [id]); await this.gcKits(); this.emit(); }
   bankIssues(b) {
     const out = { gaps: [], dups: [], blockMismatch: [] }; const seen = new Map();
     b.slots.forEach((id, i) => {
@@ -850,6 +855,132 @@ export class Library {
     return writeZip(files);
   }
 
+  // ---------- v3.19 · El pack de Components (.circuittrackspack) ----------
+  // Un pack lleva 128 patches, 64 samples y 64 proyectos. Los patches salen del mapa (b.slots, la versión de cada
+  // sonido); los samples y los proyectos, de un «kit»: los de un .circuittrackspack abierto o unos samples elegidos
+  // (un pack, un ZIP o WAV). b.kit = { samples: idKit|null, projects: idKit|null, drop: [slots de sample quitados] }.
+  // Los kits se guardan en este navegador (los bytes aparte, en 'kitdata') y no van en la copia de seguridad, que no
+  // lleva audio: al restaurar en otro navegador, el pack se queda sin ellos hasta que los vuelvas a elegir.
+  kitById(id) { return (id && this.kits.find((k) => k.id === id)) || null; }
+  async saveKit({ name, from = 'pack', fileName = '', samples = [], projects = [], patchKeys = null }) {
+    const id = uid(), data = [];
+    const meta = { id, name: ctpName(name, 40, 'Kit'), from, fileName, createdAt: now(), samples: new Array(CTP.SAMPLES).fill(null), projects: new Array(CTP.PROJECTS).fill(null), patchKeys };
+    samples.forEach((s, i) => {
+      if (!s || i >= CTP.SAMPLES) return; const w = wavInfo(s.bytes); if (!ctpWavOk(w)) return;
+      meta.samples[i] = { name: ctpName(s.name, 32, 'Sample'), sec: w.sec, key: quickHash(s.bytes), conv: !!s.conv, trimmed: !!s.trimmed, file: s.file || '' };
+      data.push({ id: `${id}:s${i}`, bytes: s.bytes });
+    });
+    projects.forEach((p, i) => {
+      if (!p || i >= CTP.PROJECTS || p.bytes?.length !== CTP.NCS_SIZE) return;
+      meta.projects[i] = { name: p.name || '', uses: p.uses || ncsUses(p.bytes) };
+      data.push({ id: `${id}:p${i}`, bytes: p.bytes });
+    });
+    if (data.length) await this.store.putMany('kitdata', data);
+    this.kits.push(meta); await this.store.putMany('kits', [meta]); return meta;
+  }
+  // Los kits que ya no usa ningún pack se borran (con sus bytes).
+  async gcKits() {
+    const used = new Set(this.banks.flatMap((b) => [b.kit?.samples, b.kit?.projects]).filter(Boolean)), gone = this.kits.filter((k) => !used.has(k.id));
+    if (!gone.length) return 0;
+    const ids = gone.flatMap((k) => [...k.samples.map((s, i) => (s ? `${k.id}:s${i}` : null)), ...k.projects.map((p, i) => (p ? `${k.id}:p${i}` : null))].filter(Boolean));
+    if (ids.length) await this.store.delete('kitdata', ids);
+    await this.store.delete('kits', gone.map((k) => k.id)); this.kits = this.kits.filter((k) => used.has(k.id));
+    return gone.length;
+  }
+  // Lo que suena en cada slot del mapa (para comparar con el pack del que vienen los proyectos).
+  bankKeys(b) { return b.slots.map((id) => { const p = id && this.byId(id), v = p && this.currentVersion(p); return v ? v.fp.synth : null; }); }
+  // Samples que van en el pack: los del kit, sin los que has quitado de este pack.
+  ctpSamples(b) {
+    const k = this.kitById(b.kit?.samples), drop = new Set(b.kit?.drop || []);
+    return k ? k.samples.map((s, i) => (s && !drop.has(i) ? s : null)) : new Array(CTP.SAMPLES).fill(null);
+  }
+  ctpInfo(b) {
+    const sk = this.kitById(b.kit?.samples), pk = this.kitById(b.kit?.projects), samples = this.ctpSamples(b);
+    const totals = ctpTotals(samples), keys = this.bankKeys(b);
+    const changes = pk ? ctpChanges(pk.projects, { patches: pk.patchKeys || [], samples: pk.samples.map((s) => s?.key ?? null) }, { patches: keys, samples: samples.map((s) => s?.key ?? null) }) : [];
+    return { sk, pk, samples, totals, patches: keys.filter(Boolean).length, projects: pk ? pk.projects.filter(Boolean).length : 0, changes, missing: { samples: !!b.kit?.samples && !sk, projects: !!b.kit?.projects && !pk } };
+  }
+  async ctpBuild(b, name) {
+    const info = this.ctpInfo(b);
+    const patches = b.slots.map((id) => { const p0 = id && this.byId(id), p = p0 && this.currentVersion(p0); return p ? { name: p.name, bytes: this.exportSyx(p) } : null; });
+    const want = [], where = [];
+    info.samples.forEach((s, i) => { if (s) { want.push(`${info.sk.id}:s${i}`); where.push(['s', i]); } });
+    if (info.pk) info.pk.projects.forEach((p, i) => { if (p) { want.push(`${info.pk.id}:p${i}`); where.push(['p', i]); } });
+    const got = want.length ? await this.store.getMany('kitdata', want) : [];
+    const samples = new Array(CTP.SAMPLES).fill(null), projects = new Array(CTP.PROJECTS).fill(null); let lost = 0;
+    got.forEach((r, j) => { const [t, i] = where[j]; if (!r) { lost++; return; } if (t === 's') samples[i] = { name: info.sk.samples[i].name, bytes: r.bytes }; else projects[i] = { name: info.pk.projects[i].name, bytes: r.bytes }; });
+    const out = writeCtPack({ name: name || b.ctpName || b.name, patches, samples, projects }, writeZip);
+    return { ...out, info, lost };
+  }
+  // Abrir un .circuittrackspack como pack: sus patches entran en la biblioteca (como al importarlo) y el mapa queda en
+  // su orden; sus samples y proyectos se guardan con él. convert(bytes) → WAV 48 kHz · 16 bit · mono (lo da el navegador)
+  // para los samples que no lo estén.
+  async openCtPack(bytes, fileName = '', { convert = null } = {}) {
+    const z = await readZip(bytes, (p) => /^(patches\/[^/]+\.syx|samples\/[^/]+\.wav|projects\/[^/]+\.ncs|index\.json)$/i.test(p), { maxEntrySize: 24 * 1024 * 1024, maxRatio: 1e6 });
+    if (!z.entries.length) throw new Error(z.errors[0] || 'No es un pack de Components');
+    const pk = readCtPack(z.entries, fileName);
+    if (pk.product && pk.product !== 'circuit-tracks') throw new Error(pk.warnings.at(-1));
+    const rep = await this.importInputs([{ name: fileName || pk.name + '.circuittrackspack', path: '', bytes }]);
+    const byPayload = new Map(this.patches.filter((p) => p.kind === 'original').map((p) => [p.fp.payload, p.id]));
+    const patchKeys = new Array(CTP.PATCHES).fill(null);
+    const slots = pk.patches.map((e, i) => {
+      if (!e) return null; const m = splitMessages(e.bytes).messages[0], r = m && parseMessage(m.bytes, m.repairs);
+      if (!r?.payload || r.payload.length !== 340) return null;
+      const fp = fingerprints(r.payload); patchKeys[i] = fp.synth; return byPayload.get(fp.payload) || null;
+    });
+    const samples = await this.ctpPrepSamples(pk.samples.map((s, i) => (s ? { name: s.name || `Sample ${i + 1}`, bytes: s.bytes, file: `sample_${i}.wav` } : null)), convert);
+    const kit = await this.saveKit({ name: pk.name, from: 'pack', fileName, samples: samples.list, projects: pk.projects, patchKeys });
+    const names = new Set(this.banks.map((b) => b.name)); let bn = pk.name, k = 2; while (names.has(bn)) bn = `${pk.name} (${k++})`;
+    const b = await this.createBank(bn);
+    b.slots = slots; b.ctpName = pk.name;
+    b.kit = { samples: kit.samples.some(Boolean) ? kit.id : null, projects: kit.projects.some(Boolean) ? kit.id : null, drop: [] };
+    await this.saveBank(b); await this.gcKits();
+    return { bank: b, kit, rep, pack: pk, placed: slots.filter(Boolean).length, inPack: pk.patches.filter(Boolean).length, samples: samples.report };
+  }
+  // Samples para un pack desde archivos: un .circuittrackspack (sus samples, en sus slots), un ZIP o WAV sueltos
+  // (el número de delante del nombre decide el slot). files: [{ name, bytes }].
+  async ctpKitFromFiles(files, { name = '', convert = null } = {}) {
+    let list = new Array(CTP.SAMPLES).fill(null); const loose = [], report = { skipped: [], extra: 0 };
+    const AUDIO = /\.(wav|wave|aif|aiff|mp3|flac|ogg|m4a)$/i;
+    for (const f of files) {
+      if (/\.circuittrackspack$/i.test(f.name)) {
+        const z = await readZip(f.bytes, (p) => /^(samples\/[^/]+\.wav|index\.json)$/i.test(p), { maxEntrySize: 24 * 1024 * 1024, maxRatio: 1e6 });
+        const pk = readCtPack(z.entries, f.name);
+        pk.samples.forEach((s, i) => { if (s && !list[i]) list[i] = { name: s.name || `Sample ${i + 1}`, bytes: s.bytes, file: `${f.name}/sample_${i}.wav` }; });
+        name = name || pk.name;
+      } else if (/\.zip$/i.test(f.name)) {
+        const z = await readZip(f.bytes, (p) => AUDIO.test(p), { maxEntrySize: 64 * 1024 * 1024, maxRatio: 1e6 });
+        for (const e of z.entries) loose.push({ name: e.path, bytes: e.bytes });
+        name = name || f.name.replace(/\.zip$/i, '');
+      } else if (AUDIO.test(f.name)) loose.push({ name: f.path ? f.path + '/' + f.name : f.name, bytes: f.bytes });
+      else report.skipped.push({ name: f.name, why: 'No es audio ni un pack' });
+    }
+    const slotOf = ctpAssign(loose.map((x) => x.name.split('/').pop()));
+    loose.forEach((x, j) => { const k = slotOf[j]; if (k < 0 || list[k]) { report.extra++; return; } list[k] = { name: ctpSampleName(x.name), bytes: x.bytes, file: x.name }; });
+    const prep = await this.ctpPrepSamples(list, convert);
+    report.skipped.push(...prep.report.skipped); report.converted = prep.report.converted; report.trimmed = prep.report.trimmed;
+    list = prep.list;
+    if (!list.some(Boolean)) return { kit: null, report };
+    const kit = await this.saveKit({ name: name || 'Samples', from: 'files', samples: list });
+    return { kit, report };
+  }
+  // Deja cada sample a 48 kHz · 16 bit · mono (con convert, si hace falta) y como mucho 98,3 s.
+  async ctpPrepSamples(list, convert) {
+    const report = { converted: 0, trimmed: 0, skipped: [] }, out = new Array(CTP.SAMPLES).fill(null);
+    for (let i = 0; i < CTP.SAMPLES; i++) {
+      const s = list[i]; if (!s) continue;
+      let bytes = s.bytes, conv = false;
+      if (!ctpWavOk(wavInfo(bytes))) {
+        if (!convert) { report.skipped.push({ name: s.file || s.name, why: 'No está a 48 kHz · 16 bit · mono' }); continue; }
+        try { bytes = await convert(bytes); conv = true; report.converted++; } catch { report.skipped.push({ name: s.file || s.name, why: 'No se puede leer este audio' }); continue; }
+      }
+      const w = wavInfo(bytes); if (!ctpWavOk(w)) { report.skipped.push({ name: s.file || s.name, why: 'No se puede leer este audio' }); continue; }
+      let trimmed = false; if (w.sec > CTP.MAX_SAMPLE_S + 1e-6) { bytes = ctpTrim(bytes); trimmed = true; report.trimmed++; }
+      out[i] = { ...s, bytes, conv, trimmed };
+    }
+    return { list: out, report };
+  }
+
   // ---------- Copias de seguridad ----------
   backupStatus() {
     const last = this.settings.lastBackup || null, lastChange = this.history.at(-1)?.at || null;
@@ -871,6 +1002,7 @@ export class Library {
     if (kept.length) await this.store.putMany('settings', kept.map(([id, value]) => ({ id, value })));
     this.settings = Object.fromEntries(kept);
     this.files = []; this.patches = []; this.banks = []; this.history = []; this.collections = smart; this._cache?.clear?.();
+    await this.gcKits();
     this.emit();
     return before;
   }
@@ -890,7 +1022,7 @@ export class Library {
     if (obj?.format !== 'ctpl-backup') throw new Error('Formato de copia no reconocido');
     const files = (obj.files || []).map((f) => ({ ...f, bytes: unb64(f.bytes) }));
     const patches = (obj.patches || []).map((p) => { const pl = unb64(p.payload); if (pl.length !== 340) throw new Error('Copia dañada: carga de tamaño incorrecto'); return { ...p, payload: pl, fp: fingerprints(pl), meta: { ...newMeta(), ...(p.meta || {}) } }; });
-    if (mode === 'replace') { for (const s of STORES) if (s !== 'settings') await this.store.clear(s); this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; }
+    if (mode === 'replace') { for (const s of STORES) if (s !== 'settings' && s !== 'kits') await this.store.clear(s); this.files = []; this.patches = []; this.collections = []; this.banks = []; this.rules = []; this.history = []; }
     const fileIds = new Set(this.files.map((f) => f.id)), patchIds = new Set(this.patches.map((p) => p.id));
     const nf = files.filter((f) => !fileIds.has(f.id)), np = patches.filter((p) => !patchIds.has(p.id));
     rep.skipped = patches.length - np.length; rep.files = nf.length; rep.patches = np.length;
@@ -901,6 +1033,7 @@ export class Library {
     if (obj.settings) { const t = [...(this.settings.templates || []), ...(obj.settings.templates || []).filter((x) => !(this.settings.templates || []).some((y) => y.id === x.id))]; const ph = { ...(obj.settings.phrases || {}), ...(this.settings.phrases || {}) }; const pts = [...(this.settings.patterns || []), ...(obj.settings.patterns || []).filter((x) => !(this.settings.patterns || []).some((y) => y.id === x.id))]; this.settings.patterns = pts; await this.store.putMany('settings', [{ id: 'patterns', value: pts }]); this.settings.templates = t; this.settings.phrases = ph; await this.store.putMany('settings', [{ id: 'templates', value: t }, { id: 'phrases', value: ph }]); rep.templates = (obj.settings.templates || []).length; }
     await this.store.putMany('files', nf); await this.store.putMany('patches', np); await this.store.putMany('collections', nc); await this.store.putMany('banks', nb); await this.store.putMany('rules', nr); await this.store.putMany('history', nh);
     if (!this.banks.length) await this.createBank('Pack principal');
+    if (mode === 'replace') await this.gcKits();
     const old = this.trash().filter((h) => Date.now() - Date.parse(h.at) > 30 * 864e5); if (old.length) await this.emptyTrash(old.map((h) => h.id));
     await this.log('restore', np.map((p) => p.id), null, null, `Restauración (${mode}): ${np.length} patches`);
     this.emit(); return rep;

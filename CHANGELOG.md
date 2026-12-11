@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.14 · 11 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.14](media/rhythm-whats-new-2.14.jpg)
+
+- **A kit for the Circuit Tracks.** *04 Packs → Kit for the Tracks*: 64 samples for its 4 Drum tracks, with the Tracks' own limits (196.6 seconds in total, up to 98.3 seconds per sample). *Fill the pack*, your own layout, slices per pad, tuning and loudness work as in a Rhythm pack.
+- **One page per Drum track.** By default Drum 1 gets kicks, Drum 2 snares and claps, Drum 3 hats and cymbals, Drum 4 percussion; change it like any pack layout. No BPM or Beat Match, which the Tracks doesn't have.
+- **Numbered WAVs in every slot.** Export as `01 Kick.wav`… at 48 kHz · mono · 16-bit, or as a `.circuittrackspack` with just the samples. The Circuit Tracks tool puts them in their slots next to your patches. Importing a `.circuittrackspack` brings its samples into the library as a kit.
+
 ### 2.13 · 6 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.13](media/rhythm-whats-new-2.13.jpg)
@@ -65,6 +73,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.19 · 11 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.19](media/tracks-whats-new-3.19.jpg)
+
+- **One file for Components.** *Packs → ⤓ For Components* saves the 128 patches of the map, in their order, with the 64 samples and 64 projects you choose, as a single `.circuittrackspack`. In Components: *Packs → Upload Pack*. No more dragging 128 .syx files (still there as *128 .syx (.zip)*).
+- **Open a pack, keep its samples.** *Open Components pack…* turns a `.circuittrackspack` into a pack of the tool: its patches go into the library and the map keeps their order, with its samples and projects kept alongside. Add samples from another pack, a .zip or audio files (the number in the file name picks the slot; anything else is converted to 48 kHz · 16-bit · mono), within 196.6 seconds.
+- **Projects warn when slots change.** Projects point to patches and samples by slot. If you change what's in a slot a project uses, the tool says which project and which slot.
 
 ### 3.18 · 4 Dec 2026
 

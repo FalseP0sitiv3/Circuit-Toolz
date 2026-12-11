@@ -51,6 +51,7 @@ function curTimeline() { const s = songState(); if (!s.fam || !s.sections) regen
 const songBpm = () => S.pack?.bpm || S.set.bpm;
 
 function renderSong(v) {
+  if (tracksKitGuard(v)) return; // v2.14
   const s = songState();
   const tl = curTimeline();
   const ST = STRAT(), L = SEC_LABEL();

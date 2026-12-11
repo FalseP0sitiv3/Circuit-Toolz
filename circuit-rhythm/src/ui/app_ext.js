@@ -193,6 +193,7 @@ function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => S.lib.k
 const noteLabel = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const ROLE_NAME = () => ({ kick: 'Kick', clap: 'Clap/Snare', hat: 'Closed hat', ohat: 'Open hat', perc: 'Perc', bass: 'Bass', synth: 'Synth', fx: 'FX' });
 function renderPatterns(v) {
+  if (tracksKitGuard(v)) return; // v2.14: un kit para la Tracks no se toca en la Rhythm
   const p = curPat(), o = p.opts, kit = packKit();
   const n = p.lanes[0].steps.length;
   const rn = ROLE_NAME();

@@ -1142,6 +1142,50 @@ await test('v2.13 · las slices de cada pad: solo en ese pad, en el tiempo del p
   ok(cutOf(q, 10).sel[0] === 4 && cutOf(q, 11).sel[0] === 1 && !q.cuts[0], 'moveCuts');
 });
 
+await test('v2.14 · kit de 64 para la Circuit Tracks: límites, distribución, constructor y archivos', async () => {
+  const { isTracksPack, packLimits, TRACKS, tracksPackFiles, tracksWavName, tracksPackIndex, TRACKS_LAYOUT_IDS, LAYOUT_IDS, packSeconds } = await import('../src/core/pack.js');
+  const k = emptyPack('Kit', 'tracks', null, 'tracks');
+  ok(isTracksPack(k) && k.slots.length === 64 && k.names.length === 64 && !isTracksPack(emptyPack('P')), 'un kit tiene 64 slots');
+  const L = packLimits(k);
+  ok(L.slots === 64 && L.total === 196.6 && L.sample === 98.3 && L.pages === 4 && packLimits(emptyPack('P')).total === 228, 'límites de la Tracks');
+  const roles = packRoles(k);
+  ok(roles.length === 64 && roles[0].id === 'kick' && roles[16].cats.includes('clap') && roles[32].cats.includes('ohat') && roles[48].cats.includes('tom'), 'una página por pista Drum');
+  ok(!LAYOUT_IDS.includes('tracks') && TRACKS_LAYOUT_IDS.includes('tracks'), 'la distribución de la Tracks solo para sus kits');
+  ok(packRoles({ ...k, layout: 'free' }).length === 64 && packRoles({ ...k, layout: 'custom', blocks: [{ cats: ['kick'], n: 100 }] }).length === 64, 'nunca más de 64');
+  // hasta 98,3 s por sample (en la Rhythm, 30 s)
+  const mk = (id, cat, dur, rating = 0) => ({ id, sha: id, cls: { cat, cert: 'confirmed' }, rating, analysis: { dur, activeDur: dur, leadMs: 0, bands: { sub: 0, low: Math.random(), lowmid: 0, mid: 0, high: Math.random(), air: 0 }, centroid: 100 + Math.random() * 9000, flatness: Math.random() }, recipe: { autoTrim: false } });
+  const long = mk('A', 'kick', 40), huge = mk('B', 'perc', 120);
+  near(packSeconds(k, long), 40, 1e-9, 'un kit cuenta 40 s'); near(packSeconds(emptyPack('P'), long), 30, 1e-9, 'la Rhythm, 30 s');
+  k.slots[0] = 'A'; k.slots[48] = 'B';
+  const b = budget(k, { A: long, B: huge });
+  ok(b.pages.length === 4 && b.slots === 64, 'cuatro páginas'); near(b.total, 40 + 98.3, 1e-9, 'tope por sample de la Tracks');
+  ok(b.over30.join() === '48' && !b.over && b.max === 196.6, 'el de 120 s pasa del máximo por sample');
+  k.slots[16] = 'C'; k.slots[17] = 'D'; ok(budget(k, { A: long, B: huge, C: mk('C', 'snare', 40), D: mk('D', 'snare', 40) }).over, 'más de 196,6 s');
+  // el constructor llena 64 y respeta los 196,6 s
+  const pool = [];
+  for (let i = 0; i < 30; i++) pool.push(mk('k' + i, 'kick', 0.5 + i / 100, i % 5), mk('s' + i, 'snare', 0.4, i % 3), mk('h' + i, 'hat', 0.2), mk('p' + i, 'perc', 0.3));
+  pool.push(mk('loop', 'dloop', 4));
+  const r = autoBuild(pool, { layout: packRoles(emptyPack('K', 'tracks', null, 'tracks')), slots: 64, budget: 196.6, secOf: (s) => packSeconds(k, s), fill: false });
+  ok(r.slots.length === 64 && r.slots.filter(Boolean).length === 64 && !r.slots.includes('loop'), 'llena los 64 con lo suyo');
+  ok(r.slots.slice(0, 16).every((id) => id.startsWith('k')) && r.slots.slice(32, 48).every((id) => id.startsWith('h')), 'cada página con su pista');
+  const tight = autoBuild(pool, { layout: packRoles(k), slots: 64, budget: 5, secOf: (s) => packSeconds(k, s) });
+  ok(tight.report.total <= 5 && tight.report.emptyBudget > 0, 'respeta el tiempo');
+  ok(relayout(r.slots, packRoles(k), () => ({ cat: 'kick' })).slots.length === 64, 'recolocar en 64');
+  ok(blockEstimate(LAYOUT_BLOCKS.tracks, pool, { slots: 64, budget: 196.6 }).rows.reduce((t, x) => t + x.n, 0) === 64, 'estimación en 64');
+  // archivos: WAV numerados y .circuittrackspack solo con samples
+  ok(tracksWavName(0, 'Kick Ruido') === '01 Kick Ruido.wav' && tracksWavName(63, 'Hat') === '64 Hat.wav', 'el número es el slot');
+  const w = encodeWav16(quantize16(new Float32Array(4800)), 48000);
+  const kk = emptyPack('Mi Kit Ñu', 'tracks', null, 'tracks'); kk.slots[0] = 'x'; kk.names[0] = 'Kick'; kk.slots[5] = 'y'; kk.names[5] = 'Clap';
+  const { files, index } = tracksPackFiles(kk, { 0: w, 5: w });
+  ok(index.product === 'circuit-tracks' && index.version === '2.0' && index.name === 'Mi Kit Nu', 'index de la Tracks');
+  ok(index.samples.length === 64 && index.samples[5].name === 'Clap' && index.samples[1].name === '' && index.patches.length === 128 && index.patches.every((x) => x.name === 'Initial Patch') && index.projects.length === 64, 'listas completas');
+  ok(files.at(-1).name === 'index.json' && files.filter((f) => f.name.startsWith('samples/sample_')).length === 2 && !files.some((f) => /patch_|project_/.test(f.name)), 'solo los samples llevan archivo');
+  const z = zipEntries(await zipWrite(files));
+  ok(z.entries.some((e) => e.name === 'patches/') && JSON.parse(new TextDecoder().decode(await zipRead(z, z.entries.find((e) => e.name === 'index.json')))).samples[0].url === 'samples/sample_0.wav', 'ZIP como los de Components');
+  const ti = tracksPackIndex(index);
+  ok(ti.samples.length === 64 && ti.samples[5].name === 'Clap' && tracksPackIndex({ product: 'circuit-rhythm', samples: [] }) === null, 'leer el index de un pack de la Tracks');
+});
+
 console.log(results.join('\n'));
 console.log(`\n${pass} correctas, ${fail} con fallo`);
 process.exit(fail ? 1 : 0);

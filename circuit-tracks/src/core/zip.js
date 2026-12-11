@@ -18,14 +18,14 @@ export function safeZipPath(name) {
 
 const dv = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
-async function inflateRaw(data, expected) {
+async function inflateRaw(data, expected, max = ZIP_LIMITS.maxEntrySize) {
   const ds = new DecompressionStream('deflate-raw');
   const stream = new Blob([data]).stream().pipeThrough(ds);
   const reader = stream.getReader(); const chunks = []; let total = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     total += value.length;
-    if (total > expected || total > ZIP_LIMITS.maxEntrySize) { await reader.cancel(); throw new Error('tamaño descomprimido mayor que el declarado'); }
+    if (total > expected || total > max) { await reader.cancel(); throw new Error('tamaño descomprimido mayor que el declarado'); }
     chunks.push(value);
   }
   const out = new Uint8Array(total); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
@@ -33,7 +33,10 @@ async function inflateRaw(data, expected) {
 }
 
 // filter(path) → true para extraer. Devuelve { entries:[{path,bytes}], skipped:[{path,why}], errors:[] }.
-export async function readZip(bytes, filter = () => true) {
+// lim.maxEntrySize: tamaño máximo de cada entrada (v3.19: los samples de un pack de Components llegan a 9,4 MB).
+export async function readZip(bytes, filter = () => true, lim = {}) {
+  const maxEntry = lim.maxEntrySize || ZIP_LIMITS.maxEntrySize;
+  const maxRatio = lim.maxRatio || ZIP_LIMITS.maxRatio;
   const res = { entries: [], skipped: [], errors: [] };
   const v = dv(bytes);
   let eocd = -1;
@@ -59,8 +62,8 @@ export async function readZip(bytes, filter = () => true) {
     if (/(^|\/)__MACOSX\//.test(sp.path) || /(^|\/)\._/.test(sp.path) || /(^|\/)\.DS_Store$/.test(sp.path)) continue;
     if (!filter(sp.path)) { res.skipped.push({ path: sp.path, why: 'Tipo de archivo no importable' }); continue; }
     if (flags & 1) { res.skipped.push({ path: sp.path, why: 'Entrada cifrada' }); continue; }
-    if (usize > ZIP_LIMITS.maxEntrySize) { res.skipped.push({ path: sp.path, why: `Demasiado grande (${usize} bytes)` }); continue; }
-    if (csize > 0 && usize / csize > ZIP_LIMITS.maxRatio) { res.skipped.push({ path: sp.path, why: 'Ratio de compresión sospechoso' }); continue; }
+    if (usize > maxEntry) { res.skipped.push({ path: sp.path, why: `Demasiado grande (${usize} bytes)` }); continue; }
+    if (csize > 0 && usize / csize > maxRatio) { res.skipped.push({ path: sp.path, why: 'Ratio de compresión sospechoso' }); continue; }
     total += usize;
     if (total > ZIP_LIMITS.maxTotal) { res.errors.push('Tamaño descomprimido total por encima del límite'); break; }
     if (loff + 30 > bytes.length || v.getUint32(loff, true) !== 0x04034b50) { res.skipped.push({ path: sp.path, why: 'Cabecera local dañada' }); continue; }
@@ -70,7 +73,7 @@ export async function readZip(bytes, filter = () => true) {
     let out;
     try {
       if (method === 0) out = data;
-      else if (method === 8) out = await inflateRaw(data, usize);
+      else if (method === 8) out = await inflateRaw(data, usize, maxEntry);
       else { res.skipped.push({ path: sp.path, why: `Método de compresión ${method} no soportado` }); continue; }
     } catch (e) { res.skipped.push({ path: sp.path, why: 'Error al descomprimir: ' + e.message }); continue; }
     if (out.length !== usize) { res.skipped.push({ path: sp.path, why: 'Tamaño descomprimido incorrecto' }); continue; }
@@ -80,7 +83,7 @@ export async function readZip(bytes, filter = () => true) {
   return res;
 }
 
-// Escritor ZIP (store, UTF-8).
+// Escritor ZIP (store, UTF-8). Una entrada con unsafeRawPath acabado en «/» y sin bytes es una carpeta.
 export function writeZip(files) {
   const enc = new TextEncoder(), locals = [], centrals = []; let offset = 0;
   const d = new Date(), dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();

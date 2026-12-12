@@ -64,7 +64,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + '/21_songs_rec.png', full_page=True)
     pg.reload(); pg.wait_for_selector('.top .brand'); pg.click('.tabs-main button[data-v="songs"]')
     ok('La canción se conserva al recargar', pg.evaluate('window.__ctpl.S.song.strategy') == 'live' and pg.evaluate('window.__ctpl.S.song.locked') == [0])
-    foot = pg.inner_text('#foot'); ok('Pie con aviso de no afiliación, versión y cambio de idioma', ('Novation' in foot) and ('v' + VER) in foot and ('English' in foot or 'Español' in foot or pg.locator('#foot .langsw').count() == 1), foot[:90])
+    foot = pg.inner_text('#foot'); ok('Pie con aviso de no afiliación, versión y cambio de idioma', ('Novation' in foot) and ('v' + VER) in foot and pg.locator('.top .langsw [data-act="langSet"]').count() == 2, foot[:90])
     pg.click('#foot a[data-act="about"]'); pg.wait_for_selector('#bugrep')
     rep = pg.input_value('#bugrep'); ok('Acerca de: informe con versión, navegador y capacidades', VER in rep and 'midi=true' in rep and 'patches=' in rep, rep[:60])
     pg.click('.modal .btn.primary')

@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8772), functools.partial(Q, directory=os.path.join(ROOT, 'dist'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:8772/' + os.environ.get('CT_HTML', 'Circuit_Tracks_Patch_Library_Editor.html')
 # acciones que borran, abren selectores del sistema o cambian de vista (se prueban aparte)
-SKIP = {'orgTab', 'regView', 'regOpen', 'palOpen', 'resetLib', 'wipe', 'chgDrop', 'chgDropAll', 'patDel', 'deleteSel', 'delColl', 'delBank', 'delTpl', 'restore', 'importFiles', 'importDir', 'planWrite', 'toDisk', 'exportDir', 'view', 'pick', 'regFixAll', 'bulkDelete', 'discardVariant', 'rmRule'}
+SKIP = {'langSet', 'orgTab', 'regView', 'regOpen', 'palOpen', 'resetLib', 'wipe', 'chgDrop', 'chgDropAll', 'patDel', 'deleteSel', 'delColl', 'delBank', 'delTpl', 'restore', 'importFiles', 'importDir', 'planWrite', 'toDisk', 'exportDir', 'view', 'pick', 'regFixAll', 'bulkDelete', 'discardVariant', 'rmRule'}
 errors = []; log = []
 def run(folder):
     with sync_playwright() as p:

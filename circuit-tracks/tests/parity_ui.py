@@ -19,16 +19,26 @@ with sync_playwright() as p:
     pg.goto('http://127.0.0.1:8777/' + FILE); pg.wait_for_selector('.top .brand')
     # bienvenida con la biblioteca vacía
     w = pg.locator('.empty.welcome')
-    ok('Bienvenida con los tres pasos y la nota de privacidad', w.count() == 1 and w.locator('.steps li').count() == 3 and w.locator('[data-act="import"]').count() == 1)
+    ok('Bienvenida con los tres pasos', w.count() == 1 and w.locator('.steps li').count() == 3 and w.locator('[data-act="import"]').count() == 1)
     # idioma y apoyo, visibles
     cur, other = ('EN', 'ES') if EN else ('ES', 'EN')
     sw = pg.locator('header.top .langsw.hdr')
-    ok('Selector de idioma en la cabecera', sw.count() == 1 and sw.locator('.on').inner_text() == cur and sw.locator('a').inner_text() == other, f'{cur} marcado')
-    ok('El enlace lleva al otro archivo', sw.locator('a').get_attribute('href').endswith('_EN.html') != EN, sw.locator('a').get_attribute('href'))
+    ok('Selector de idioma en la cabecera', sw.count() == 1 and sw.locator('.on').inner_text() == cur and sw.locator('button:not(.on)').inner_text() == other, f'{cur} marcado')
+    # v3.21: el idioma cambia sin abrir el otro archivo: se recarga en el otro idioma y vuelve a la misma vista
+    pg.click('.tabs-main button[data-v="data"]'); pg.wait_for_timeout(200)
+    tab0 = pg.locator('.tabs-main button[data-v="library"]').inner_text()
+    sw.locator('button:not(.on)').click(); pg.wait_for_timeout(600); pg.wait_for_selector('.top .brand')
+    tab1 = pg.locator('.tabs-main button[data-v="library"]').inner_text()
+    ok('Cambio de idioma sin abrir el otro archivo', pg.evaluate('document.documentElement.lang') == other.lower() and tab1 != tab0 and (('biblioteca' in tab1.lower()) if EN else ('library' in tab1.lower())), f'{tab0.split()[-1]} → {tab1.split()[-1]}')
+    ok('…en la misma vista (Datos)', pg.locator('.tabs-main button[data-v="data"].on').count() == 1)
+    ok('…y el idioma elegido se recuerda', pg.evaluate('localStorage.getItem("circuit-tracks:lang")') == other.lower())
+    pg.click('header.top .langsw button:not(.on)'); pg.wait_for_timeout(600); pg.wait_for_selector('.top .brand')
+    ok('Vuelta al idioma de partida', pg.evaluate('document.documentElement.lang') == cur.lower() and pg.locator('.tabs-main button[data-v="library"]').inner_text() == tab0)
+    pg.click('.tabs-main button[data-v="library"]'); pg.wait_for_timeout(200)
     sup = pg.locator('#foot a.support')
     fs = sup.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize)') if sup.count() else 0
     ok('«Apoyar el proyecto» como botón grande', sup.count() == 1 and fs >= 15 and 'ko-fi.com/falsepositive' in sup.get_attribute('href'), f'{fs:.0f} px')
-    ok('Selector de idioma también en el pie', pg.locator('#foot .langsw').count() == 1)
+    ok('El pie no repite el selector de idioma', pg.locator('#foot .langsw').count() == 0)
     # autoría: © en el pie, huella en Acerca de, cabecera y marca invisible coherentes
     org = pg.evaluate('() => window.__ctpl.origin')
     head = pg.evaluate('() => ([...document.childNodes].find((n) => n.nodeType === 8) || {}).data || ""')

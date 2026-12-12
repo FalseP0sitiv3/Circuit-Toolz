@@ -10,9 +10,9 @@ const SG_STRAT = {
   dj: { name: 'De pista (DJ)', desc: 'Intro y outro solo con ritmo para mezclar, build, drop, break y un segundo drop con el groove B.',
     tips: ['Las intros y outros llevan solo bombo y charles: así se mezcla con otro tema sin choques de bajo.', 'El bajo (Synth 1) entra en la tercera sección: el oído ya está asentado y se nota más.', 'El segundo drop usa el groove B: misma energía, otra figura, el oyente no se cansa.'] },
   hypnotic: { name: 'Hipnótico', desc: 'Suma un elemento cada 8 compases y luego los va quitando. Sin grandes cortes: la tensión sale de la repetición.',
-    tips: ['Mueve despacio una macro de filtro de Synth 1 durante toda una sección: es la variación que pide este estilo.', 'El único break es corto: en este estilo un corte largo rompe el trance.', 'Prueba la probabilidad de los pasos de Drum 3 y 4 en el Circuit: repetición sin monotonía.'] },
+    tips: ['Mueve despacio una macro de filtro de Synth 1 durante toda una sección: es la variación que pide este estilo.', 'El único break es corto: en este estilo un corte largo rompe el trance.', 'Prueba la probabilidad de los pasos de Drum 3 y 4 en la Circuit: repetición sin monotonía.'] },
   peak: { name: 'Peak time', desc: 'Intro corta, drop pronto, break con build y dos drops seguidos. Para el momento álgido de una sesión.',
-    tips: ['El build de 4 compases antes del último drop es un golpe de efecto: no lo alargues.', 'En el build, sube el filtro maestro del Circuit y suéltalo en el primer tiempo del drop.', 'Mete el envío a reverb en el último compás del break: el drop entra más seco y pega más.'] },
+    tips: ['El build de 4 compases antes del último drop es un golpe de efecto: no lo alargues.', 'En el build, sube el filtro maestro de la Circuit y suéltalo en el primer tiempo del drop.', 'Mete el envío a reverb en el último compás del break: el drop entra más seco y pega más.'] },
   melodic: { name: 'Techno melódico', desc: 'Groove largo, break de 32 compases con acordes y pad, build de 16 y drop final.',
     tips: ['En el break, Synth 2 toca acordes largos: elige un patch con ataque lento y cola larga.', 'Si tienes un sinte en MIDI 1, que sostenga el pad del break.', 'Un drop pega más cuanto más vacío y largo es el break que lo precede.'] },
   live: { name: 'Directo (escenas)', desc: 'Ocho escenas de 8 compases para lanzarlas a mano: base, groove, bajo, completo, B, break, build y drop.',
@@ -79,13 +79,13 @@ function viewSongs() {
     return html`<div class="sg-lane ${isOff ? 'off' : ''}"><span class="sg-lh"><button class="sg-lock ${locked ? 'on' : ''}" data-act="sgLock" data-i="${t}" title="Conservar los patrones de esta pista" aria-pressed="${locked}">${raw(locked ? IC.lockOn : IC.lockOff)}</button><b>${tr.label}</b><small>${t === tl.timer ? 'reloj de escenas' : isOff ? 'desactivada' : tr.role}</small></span>
       <div class="sg-cells">${tl.sections.map((x) => { const k = x.tracks[t].key; return html`<i class="sg-c k-${k} ${tr.kind}" style="width:${x.bars * W}%" title="${L[x.id] || x.id} · ${k === 'timer' ? 'patrones vacíos 1–' + (x.tracks[t].to + 1) + ': marcan que la escena dura ' + x.L + ' compases' : k === 'off' ? 'patrón 8 (silencio)' : 'patrones ' + (x.tracks[t].from + 1) + (x.tracks[t].to > x.tracks[t].from ? '–' + (x.tracks[t].to + 1) : '')}"></i>`; })}</div></div>`;
   });
-  const patchSel = (t) => { const list = sgPatchList(t), v = s.patches[t]; return html`<label class="lab">${SONG_TRACKS[t].label}<select class="field" data-act="sgSet" data-k="patch${t}"><option value="">El que tenga el Circuit</option>${list.map((p) => html`<option value="${p.id}" ${v === p.id ? 'selected' : ''}>${p.meta.fav ? '★ ' : ''}${p.name}</option>`)}${v && !list.some((p) => p.id === v) && lib.byId(v) ? html`<option value="${v}" selected>${lib.byId(v).name}</option>` : ''}</select></label>`; };
+  const patchSel = (t) => { const list = sgPatchList(t), v = s.patches[t]; return html`<label class="lab">${SONG_TRACKS[t].label}<select class="field" data-act="sgSet" data-k="patch${t}"><option value="">El que tenga la Circuit</option>${list.map((p) => html`<option value="${p.id}" ${v === p.id ? 'selected' : ''}>${p.meta.fav ? '★ ' : ''}${p.name}</option>`)}${v && !list.some((p) => p.id === v) && lib.byId(v) ? html`<option value="${v}" selected>${lib.byId(v).name}</option>` : ''}</select></label>`; };
   const strat = (id) => {
     const secs = arrange(id, 1), sh = sgShapePath(secs, 120, 22), on = s.strategy === id;
     return html`<button class="sg-strat ${on ? 'on' : ''}" role="radio" aria-checked="${on}" data-act="sgStrat" data-v="${id}"><span class="sg-sn"><kbd>${STRATEGY_IDS.indexOf(id) + 1}</kbd>${SG_STRAT[id].name}</span><svg class="sg-shape" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="${sh.area}"/><path class="l" d="${sh.line}"/></svg><span class="sg-sm">${secs.reduce((a, x) => a + x.bars, 0)} c · ${sgMinutes(secs, s.tempo).toFixed(1)} min</span></button>`;
   };
   const more = S.sgMore;
-  return html`<div class="pad">${sgModeBar()}<div class="ptitle"><h2>Canciones</h2><p>De patrones sueltos a un tema entero: elige una estrategia de arreglo y la herramienta escribe 8 patrones por pista (intro, groove A, A’, B, fill, build, break y silencio), los reparte en escenas y te guía para grabarlos en el Circuit Tracks. También sale el .mid de la canción completa para Ableton.</p></div>
+  return html`<div class="pad">${sgModeBar()}<div class="ptitle"><h2>Canciones</h2><p>De patrones sueltos a un tema entero: elige una estrategia de arreglo y la herramienta escribe 8 patrones por pista (intro, groove A, A’, B, fill, build, break y silencio), los reparte en escenas y te guía para grabarlos en la Circuit Tracks. También sale el .mid de la canción completa para Ableton.</p></div>
   <div class="sg-grid">
     <div class="box sg-ctl">
       <h3>Estrategia</h3>
@@ -111,13 +111,13 @@ function viewSongs() {
     <div>
       <div class="box sg-arr">
         <div class="sg-bar">
-          <button class="btn ${S.sgPlaying ? 'on' : ''}" data-act="${S.sgPlaying ? 'sgStop' : 'sgPlay'}" data-from="0" ${live ? '' : 'disabled'} title="Espacio">${raw(S.sgPlaying ? IC.stop : IC.play)}${S.sgPlaying ? 'Parar' : 'Escuchar en el Circuit'}</button>
+          <button class="btn ${S.sgPlaying ? 'on' : ''}" data-act="${S.sgPlaying ? 'sgStop' : 'sgPlay'}" data-from="0" ${live ? '' : 'disabled'} title="Espacio">${raw(S.sgPlaying ? IC.stop : IC.play)}${S.sgPlaying ? 'Parar' : 'Escuchar en la Circuit'}</button>
           <span class="sg-sep"></span>
           <button class="btn accent" data-act="sgNew" title="N">Otra canción</button><button class="btn" data-act="sgPats" title="P">Otros patrones</button><button class="btn" data-act="sgStruct" title="E">Otra estructura</button>
           <span class="sp"></span><span class="note mono">semilla ${s.seed}</span>
         </div>
-        <h3>Arreglo · ${st.name}<small>${tl.bars} compases · ${tl.scenes.length} escenas · ${sgMinutes(tl.sections, s.tempo).toFixed(1)} min a ${s.tempo} BPM · ${songKeyName(s.root, s.scale)}</small></h3>
-        ${tl.changed.length || tl.cut.length ? html`<p class="note warnc" style="margin:-4px 0 8px">Ajustado para que el Circuit lo toque igual que aquí (16 escenas como mucho): ${[...tl.changed.map((c) => `${L[c.id] || c.id} ${c.from}→${c.to} c.`), ...tl.cut.map((c) => `${L[c] || c} fuera`)].join(' · ')}.</p>` : ''}
+        <h3>Arreglo · ${st.name}<small>${tl.bars} compases · ${tl.scenes.length} escenas · ${nfx(sgMinutes(tl.sections, s.tempo))} min a ${s.tempo} BPM · ${songKeyName(s.root, s.scale)}</small></h3>
+        ${tl.changed.length || tl.cut.length ? html`<p class="note warnc" style="margin:-4px 0 8px">Ajustado para que la Circuit lo toque igual que aquí (16 escenas como mucho): ${[...tl.changed.map((c) => `${L[c.id] || c.id} ${c.from}→${c.to} c.`), ...tl.cut.map((c) => `${L[c] || c} fuera`)].join(' · ')}.</p>` : ''}
         ${tl.timer == null ? html`<p class="note warnc" style="margin:-4px 0 8px">Usas MIDI 1 y MIDI 2: no queda pista libre para marcar la duración de las escenas, así que cada escena dura su cadena más larga y hacen falta más escenas.</p>` : ''}
         <div class="sg-tl" id="sgTl">
           <div class="sg-lane sg-head"><span class="sg-lh"></span><div class="sg-cells">${tl.sections.map((x) => html`<button class="sg-sec" style="width:${x.bars * W}%" data-act="sgPlay" data-from="${x.index}" title="Escuchar desde aquí"><b>${L[x.id] || x.id}</b><small>${sceneRange(tl, x)} · ${x.bars}</small></button>`)}</div></div>
@@ -126,14 +126,14 @@ function viewSongs() {
           <div class="sg-line" id="sgLine" hidden></div>
         </div>
         <div class="sg-foot"><p class="note sg-legend"><i class="sg-c k-light"></i>intro <i class="sg-c k-groove"></i>groove A … A’ · fill <i class="sg-c k-alt"></i>groove B <i class="sg-c k-fillbuild"></i>A’ · fill <i class="sg-c k-break"></i>break <i class="sg-c k-off"></i>silencio</p><span class="note" id="sgPos"></span></div>
-        ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta el Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar y exportar el .mid.</p>`}
+        ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta la Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar y exportar el .mid.</p>`}
         <p class="note sg-keys"><kbd>Espacio</kbd> escuchar / parar · <kbd>N</kbd> otra canción · <kbd>P</kbd> otros patrones · <kbd>E</kbd> otra estructura · <kbd>1</kbd>–<kbd>5</kbd> estrategia · clic en una sección: escuchar desde ahí</p>
       </div>
       <div class="sg-two">
-        <div class="box sg-rec"><h3>Llevarla al Circuit Tracks</h3>
-          <p class="note">El Circuit no recibe patrones por SysEx, así que la herramienta los graba como en «Patrones», pero de uno en uno y en todas las pistas a la vez: tú eliges el patrón 1 en cada pista y pulsas REC, la herramienta lo graba; luego el 2, y así. Son ${used.length} pasadas de ${s.steps} pasos.${s.steps === 32 ? html` <b>Con 32 pasos hay que poner antes cada patrón a 32 pasos en el Circuit</b> (si no, la segunda mitad se graba encima de la primera); con 16 no hace falta preparar nada.` : ''}</p>
+        <div class="box sg-rec"><h3>Llevarla a la Circuit Tracks</h3>
+          <p class="note">La Circuit no recibe patrones por SysEx, así que la herramienta los graba como en «Patrones», pero de uno en uno y en todas las pistas a la vez: tú eliges el patrón 1 en cada pista y pulsas REC, la herramienta lo graba; luego el 2, y así. Son ${used.length} pasadas de ${s.steps} pasos.${s.steps === 32 ? html` <b>Con 32 pasos hay que poner antes cada patrón a 32 pasos en la Circuit</b> (si no, la segunda mitad se graba encima de la primera); con 16 no hace falta preparar nada.` : ''}</p>
           <div class="sg-slots">${used.map((k) => html`<span class="sg-slot ${s.recorded[k] ? 'done' : ''}"><b>${k + 1}</b>${SLOT_ROLES[k]}</span>`)}<span class="sg-slot sg-empty"><b>8</b>${SLOT_ROLES[7]}</span></div>
-          <div class="row2" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn rec" data-act="sgRec" ${live && !S.recording ? '' : 'disabled'}>● Grabar los patrones en el Circuit</button><span class="sp"></span><button class="btn" data-act="sgSheet">Descargar hoja de ruta</button><button class="btn" data-act="sgMidi">Exportar .mid de la canción</button>${sel('drumMap', [['circuit', 'Batería: notas del Circuit'], ['gm', 'Batería: Drum Rack (36/38/42/46)']], s.drumMap)}</div>
+          <div class="row2" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn rec" data-act="sgRec" ${live && !S.recording ? '' : 'disabled'}>● Grabar los patrones en la Circuit</button><span class="sp"></span><button class="btn" data-act="sgSheet">Descargar hoja de ruta</button><button class="btn" data-act="sgMidi">Exportar .mid de la canción</button>${sel('drumMap', [['circuit', 'Batería: notas de la Circuit'], ['gm', 'Batería: Drum Rack (36/38/42/46)']], s.drumMap)}</div>
           <h4 class="mlabel" style="margin-top:14px">Hoja de ruta: ${tl.scenes.length} escenas</h4>
           <ol class="steps note">
             <li>Para cada escena <b>nueva</b>: en Patterns View pon a cada pista su cadena (mantén el primer patrón y pulsa el último; 8 = patrón vacío). Después, en Mixer View, mantén <b>Shift</b> y pulsa el pad de la escena.</li>
@@ -201,10 +201,10 @@ async function sgRecord() {
 async function sgRecordWith(ctx) {
   const ss = S.dev.session; if (!ss || S.recording) return;
   const { fam, tl, off, steps, tempo } = ctx, slots = usedSlots(tl), on = SONG_TRACKS.filter((_, t) => !off.has(t)).map((x) => x.label);
-  const ok = await modal('Grabar la canción en el Circuit Tracks', html`<ol class="steps">
-    <li>Abre un <b>proyecto vacío</b> en el Circuit: la grabación se suma a lo que haya.</li>
+  const ok = await modal('Grabar la canción en la Circuit Tracks', html`<ol class="steps">
+    <li>Abre un <b>proyecto vacío</b> en la Circuit: la grabación se suma a lo que haya.</li>
     <li>Pon la escala del proyecto en <b>${ctx.keyName}</b> (Scale View) o en <b>Chromatic</b>, y el tempo en <b>${tempo} BPM</b>.</li>
-    ${steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, el Circuit lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
+    ${steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, la Circuit lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
     <li>Deja las pistas sin cadenas (un solo patrón elegido en cada una) mientras grabas.</li>
     <li>Comprueba que <b>Clock Rx</b> está activado (Setup View; viene activado de fábrica).</li>
     <li>Después, para cada patrón, la herramienta te pedirá que lo elijas en todas las pistas (${on.join(', ')}) en Patterns View y que pulses <b>REC</b> (sin Play).</li>
@@ -219,9 +219,9 @@ async function sgRecordWith(ctx) {
     const go = await modal(`Patrón ${k + 1} · ${SLOT_ROLES[k]}`, html`<p class="note">Pasada ${i + 1} de ${slots.length}.</p><ol class="steps">
       <li>En Patterns View, elige el <b>patrón ${k + 1}</b> en cada pista: ${on.join(', ')}.</li>
       ${steps === 32 ? html`<li>En cada una de esas pistas (con su patrón ${k + 1} a la vista), mantén <b>Duplicate</b> y pulsa <b>Step Page</b>: el patrón pasa a 32 pasos (está vacío, no copia nada). Si Step Page ya alterna azul y naranja, ya mide 32.</li>` : ''}
-      <li>Pulsa <b>REC</b> en el Circuit (sin Play).</li>
+      <li>Pulsa <b>REC</b> en la Circuit (sin Play).</li>
       <li>Pulsa «Grabar patrón ${k + 1}».</li></ol>
-      ${k === 2 ? html`<p class="note">El patrón 3 es igual que el 2 (así el groove repite A). Puedes grabarlo igual o, más rápido, copiarlo en el Circuit: en Patterns View, mantén <b>Duplicate</b>, pulsa el patrón 2 y después el 3 en cada pista, y salta esta pasada.</p>` : ''}`,
+      ${k === 2 ? html`<p class="note">El patrón 3 es igual que el 2 (así el groove repite A). Puedes grabarlo igual o, más rápido, copiarlo en la Circuit: en Patterns View, mantén <b>Duplicate</b>, pulsa el patrón 2 y después el 3 en cada pista, y salta esta pasada.</p>` : ''}`,
     [{ label: 'Terminar aquí', value: 'stop' }, { label: 'Saltar', value: 'skip' }, { label: `● Grabar patrón ${k + 1}`, primary: true, value: 'rec' }]);
     if (!go || go === 'stop') break;
     if (go === 'skip') continue;

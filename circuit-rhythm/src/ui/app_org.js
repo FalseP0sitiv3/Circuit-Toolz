@@ -125,7 +125,7 @@ async function applyClue(s, clueCat, tok) {
   setCatQuiet(s, u.cat);
   if (u.sub) { if (ensureSub(u.cat, u.sub)) await saveSettings(); s.user.sub = u.sub; }
   invalidateAll(); await saveSample(s); refresh();
-  toast(`«${esc(s.name)}» → ${esc(u.label)}`, 'ok', 2500);
+  toast(t('«{n}» → {l}', { n: esc(s.name), l: esc(u.label) }), 'ok', 2500);
 }
 // auto: vienen de las sugeridas (no son tuyas). Sin auto, las que ya estaban como automáticas pasan a ser tuyas.
 function addTagsTo(s, tags, { auto = false } = {}) {
@@ -233,7 +233,7 @@ function orgFiltersHTML(list) {
 }
 function libModesHTML() {
   const m = S.libMode || 'list';
-  return `<div class="libmodes seg" role="tablist">${[['list', t('Muestras')], ['rean', t('Reanalizar')], ['short', t('Acortar loops')], ['tax', t('Carpetas y etiquetas')], ['trash', t('Papelera') + (trashCount() ? ` (${trashCount()})` : '')]].map(([k, l]) => `<button role="tab" class="${m === k ? 'on' : ''}" data-act="o-mode" data-v="${k}">${l}</button>`).join('')}</div>`;
+  return `<div class="libmodes seg" role="tablist">${[['list', t('Samples')], ['rean', t('Reanalizar')], ['short', t('Acortar loops')], ['tax', t('Carpetas y etiquetas')], ['trash', t('Papelera') + (trashCount() ? ` (${trashCount()})` : '')]].map(([k, l]) => `<button role="tab" class="${m === k ? 'on' : ''}" data-act="o-mode" data-v="${k}">${l}</button>`).join('')}</div>`;
 }
 
 // ---------- Reanalizar ----------
@@ -291,7 +291,7 @@ function reanHTML() {
     <td class="acts"><button class="btn small" data-act="o-kn-ok" data-id="${s.id}" data-v="${x.g.cat}">✓</button><button class="btn small ghost" data-act="o-kn-no" data-id="${s.id}" data-v="${x.g.cat}" title="${t('No volver a proponerlo')}">✕</button></td></tr>`; };
   return `<div class="rean">
   <section class="panel"><h2>${t('Categoría por parecido')}</h2>
-    <p class="note" style="margin-top:0">${t('Compara lo medido de cada sample con los que ya has decidido tú (los 7 más parecidos) y propone su categoría. No necesita escuchar nada ni el nombre: sirve para los que se llaman «sample_07». Cuanto más decides, mejor acierta.')}</p>
+    <p class="note" style="margin-top:0">${t('Compara lo medido de cada sample con los que ya has decidido tú (los 7 más parecidos) y propone su categoría. No hace falta escucharlos ni que el nombre diga nada: sirve también para los que se llaman «sample_07». Cuanto más decidas, mejor acierta.')}</p>
     ${K.labeled < 12 ? `<p class="warnline note">${t('Decide al menos 12 samples en 02 Escucha para tener referencias (llevas {n}).', { n: K.labeled })}</p>` : `
     <div class="row"><span class="muted">${t('{n} propuestas · referencias: {r} decididos por ti', { n: K.guesses.length, r: K.labeled })}</span><span class="grow"></span>
       <label class="inl">${t('Seguridad mínima')} <select id="o-knn-th">${[0.6, 0.7, 0.8, 0.9].map((v) => `<option value="${v}" ${th === v ? 'selected' : ''}>${v * 100} %</option>`).join('')}</select></label>
@@ -307,7 +307,7 @@ function reanHTML() {
   </section>
   <section class="panel"><h2>${t('Etiquetas sugeridas')}</h2>
     <p class="note" style="margin-top:0">${t('Del nombre (reverb, dly, lofi, swing…), de lo medido (cola, estéreo, nota, sub, swing…), de cómo suena frente a los de su tipo en tu colección («más brillante que el 85 % de tus Closed-Hats») y de cómo etiquetas tú los samples parecidos, también con tus etiquetas inventadas. Abre una para ver por qué sale en cada sample.')}</p>
-    <div class="row" style="margin-bottom:10px"><span class="muted">${t('Para toda la biblioteca:')}</span><button class="btn small primary" data-act="sel-sug-all" title="${t('Todas las sugeridas agrupadas por etiqueta, para marcar y aplicar de una vez')}">${t('Aplicar en bloque…')}</button><button class="btn small" data-act="sel-regen-all" title="${t('Volver a medir y a calcular las etiquetas, y quitar las automáticas que ya no se sugieren')}">↻ ${t('Regenerar etiquetas…')}</button><span class="dim">${t('Con una selección, desde el pie de la lista (Muestras).')}</span></div>
+    <div class="row" style="margin-bottom:10px"><span class="muted">${t('Para toda la biblioteca:')}</span><button class="btn small primary" data-act="sel-sug-all" title="${t('Todas las sugeridas agrupadas por etiqueta, para marcar y aplicar de una vez')}">${t('Aplicar en bloque…')}</button><button class="btn small" data-act="sel-regen-all" title="${t('Volver a medir y a calcular las etiquetas, y quitar las automáticas que ya no se sugieren')}">↻ ${t('Regenerar etiquetas…')}</button><span class="dim">${t('Con una selección, desde el pie de la lista (Samples).')}</span></div>
     ${tp.length ? `<div class="chips">${tp.map(([tag, o]) => `<button class="chip2 ${S._tsOpen === tag ? 'on' : ''}" data-act="o-dt-open" data-v="${esc(tag)}">${esc(tagName(tag))} <span class="n">${o.ids.length}</span> <span class="dim">${Object.entries(o.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => SRC_WORD()[k] + ' ' + n).join(' · ')}</span></button>`).join('')}</div>
       ${(() => { const o = tp.find(([x]) => x === S._tsOpen); if (!o) return `<p class="note">${t('Pulsa una etiqueta para revisarla; desde ahí la añades a todos o descartas la de un sample.')}</p>`; const [tag, g] = o; return `<div class="row" style="margin-top:10px"><b>${esc(tagName(tag))}</b><span class="muted">${t('{n} samples', { n: g.ids.length })}</span><span class="grow"></span><button class="btn primary" data-act="o-dt-add" data-v="${esc(tag)}">${t('Añadir a los {n}', { n: g.ids.length })}</button><button class="btn" data-act="o-dt-listen" data-v="${esc(tag)}">${t('Revisarlas escuchando')}</button></div>
         <table class="t otab">${g.items.slice(0, 200).map(({ s: x, x: y }) => `<tr><td><button class="btn small ghost" data-act="o-play" data-id="${x.id}" aria-label="${t('Escuchar')}">▶</button></td><td class="nmc"><button class="lnk" data-act="o-open" data-id="${x.id}">${esc(x.name)}</button></td><td class="dim">${tagWhy(y)}</td><td class="acts"><button class="btn small ghost" data-act="o-tag-no" data-v="${esc(tag)}" data-id="${x.id}" title="${t('No volver a sugerirla para este sample')}">✕</button></td></tr>`).join('')}</table>${g.items.length > 200 ? `<p class="muted">${t('… y {n} más', { n: g.items.length - 200 })}</p>` : ''}`; })()}` : `<p class="muted">${t('Nada nuevo detectado.')}</p>`}
@@ -377,7 +377,7 @@ Object.assign(ACT, {
   'o-sub-accept': async (el) => { const s = sOf(el); const p = s && propsOf(s); if (p?.sub) { await setSub([s], p.sub.id); refresh(); } },
   'o-sub-new': (el) => {
     const s = sOf(el); const cat = catFor(s) || clsOf(s).cat; if (!cat) return;
-    modal(`<h2>${t('Nueva subcarpeta en {c}', { c: catLabel(cat) })}</h2><input type="text" id="o-newsub" maxlength="32" style="width:100%" placeholder="${t('p. ej. Subs, Groovys, Drones…')}"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="o-sub-new-ok" data-id="${s.id}" data-c="${cat}">${t('Crear y asignar')}</button></div>`);
+    modal(`<h2>${t('Nueva subcarpeta en {c}', { c: catLabel(cat) })}</h2><input type="text" id="o-newsub" maxlength="32" style="width:100%" placeholder="${t('p. ej. Subs, Groovy, Drones…')}"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="o-sub-new-ok" data-id="${s.id}" data-c="${cat}">${t('Crear y asignar')}</button></div>`);
     setTimeout(() => document.getElementById('o-newsub')?.focus(), 30);
   },
   'o-sub-new-ok': async (el) => {

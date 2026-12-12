@@ -11,7 +11,8 @@ function paintDock() {
   const show = S.dock && S.view !== 'library' && S.view !== 'listen' && S.samples.length;
   document.body.classList.toggle('docked', !!show);
   if (!show) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('aside'); el.id = 'dock'; el.className = 'dock'; el.setAttribute('aria-label', t('Sample actual')); document.body.appendChild(el); }
+  if (!el) { el = document.createElement('aside'); el.id = 'dock'; el.className = 'dock'; document.body.appendChild(el); }
+  el.setAttribute('aria-label', t('Sample actual'));
   const s = dockSample();
   if (!s) { el.innerHTML = `<div class="row"><b class="grow">${t('Sample actual')}</b><button class="btn small ghost" data-act="dock-close" aria-label="${t('Cerrar')}">✕</button></div><p class="muted">${t('Elige un sample (en el mapa, un slot del pack, Ctrl K…).')}</p>`; return; }
   const c = clsOf(s), u = s.user || {}, a = s.analysis || {};

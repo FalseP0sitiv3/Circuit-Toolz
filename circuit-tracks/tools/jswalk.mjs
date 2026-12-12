@@ -1,14 +1,15 @@
 // Recorre JS y aplica fn() al texto de cada literal (comillas y trozos de plantillas). Mantiene el código intacto.
+// fn(texto, tipo, comilla, inicio): «inicio» es la posición del texto en src (v3.21, para los parches del inglés).
 export function walkLiterals(src, fn) {
   let out = '', i = 0; const n = src.length; let prev = '';// último carácter significativo
   const regexOK = () => !prev || /[(,=:[!&|?{};+\-*%<>~^]/.test(prev) || /\b(return|typeof|case|in|of|else|do)$/.test(out.slice(-8));
   const tpl = () => { // i apunta tras el `
-    let buf = '';
+    let buf = '', bs = i;
     while (i < n) {
       const c = src[i];
       if (c === '\\') { buf += c + src[i + 1]; i += 2; continue; }
-      if (c === '`') { out += fn(buf, 'tpl', '`') + '`'; i++; return; }
-      if (c === '$' && src[i + 1] === '{') { out += fn(buf, 'tpl', '`') + '${'; buf = ''; i += 2; code(1); continue; }
+      if (c === '`') { out += fn(buf, 'tpl', '`', bs) + '`'; i++; return; }
+      if (c === '$' && src[i + 1] === '{') { out += fn(buf, 'tpl', '`', bs) + '${'; buf = ''; i += 2; code(1); bs = i; continue; }
       buf += c; i++;
     }
   };
@@ -26,7 +27,7 @@ export function walkLiterals(src, fn) {
       if (c === '"' || c === "'") {
         let j = i + 1, buf = '';
         while (j < n && src[j] !== c) { if (src[j] === '\\') { buf += src[j] + src[j + 1]; j += 2; continue; } buf += src[j]; j++; }
-        out += c + fn(buf, 'str', c) + c; i = j + 1; prev = 'x'; continue;
+        out += c + fn(buf, 'str', c, i + 1) + c; i = j + 1; prev = 'x'; continue;
       }
       if (c === '`') { out += '`'; i++; tpl(); prev = 'x'; continue; }
       if (c === '{') depth && depth++;

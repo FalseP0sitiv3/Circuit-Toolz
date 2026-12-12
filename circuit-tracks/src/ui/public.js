@@ -1,7 +1,7 @@
 // Circuit Tracks · lo necesario para publicarla en una web (v2.7): pie con aviso de no afiliación y enlaces,
 // cambio de idioma, aviso de compatibilidad del navegador, Acerca de (privacidad, licencias) e informe de fallos.
 // Se empaqueta después de app.js. Los enlaces salen de src/site.json; los vacíos no se muestran.
-const SITE = typeof __SITE__ !== 'undefined' ? __SITE__ : { brand: 'Circuit Tools', license: 'GPL-3.0', langFiles: {} };
+const SITE = typeof __SITE__ !== 'undefined' ? __SITE__ : { brand: 'Circuit Tools', license: 'GPL-3.0' };
 const PUB_LANG = () => (document.documentElement.lang === 'en' ? 'en' : 'es');
 
 // ---------- errores: se guardan para el informe (nunca se envían a ningún sitio) ----------
@@ -10,7 +10,7 @@ let pubErrShown = false;
 function pubLogError(msg) {
   ERRLOG.push({ t: new Date().toISOString(), m: String(msg).slice(0, 400) });
   if (ERRLOG.length > 30) ERRLOG.shift();
-  if (!pubErrShown && document.querySelector('.top')) { pubErrShown = true; toast('Algo ha fallado. Si se repite, copia el informe en Datos → Acerca de y envíamelo.', 8000); }
+  if (!pubErrShown && document.querySelector('.top')) { pubErrShown = true; toast('Algo ha fallado. Si se repite, copia el informe en Datos → Acerca de y pégalo en la página de fallos.', 8000); }
 }
 window.addEventListener('error', (e) => pubLogError((e.message || 'error') + (e.filename ? ` @${String(e.filename).split('/').pop()}:${e.lineno}` : '')));
 window.addEventListener('unhandledrejection', (e) => pubLogError('promesa: ' + (e.reason && (e.reason.message || e.reason))));
@@ -24,9 +24,9 @@ function pubIssues() {
   const c = pubCompat(), out = [];
   if (!c.idb) out.push('Este navegador no guarda datos (¿modo privado?): la biblioteca se perderá al cerrar.');
   if (!c.secure) out.push('La página no es segura (HTTPS): Web MIDI no funcionará. Ábrela por https:// o como archivo descargado.');
-  else if (!c.midi) out.push('Este navegador no tiene Web MIDI: no podrás escuchar en el Circuit, leer sus patches ni grabar patrones. Usa Chrome o Edge de escritorio.');
+  else if (!c.midi) out.push('Este navegador no tiene Web MIDI: no podrás escuchar en la Circuit, leer sus patches ni grabar patrones. Usa Chrome o Edge de escritorio.');
   if (c.secure && !c.folders) out.push('Este navegador no puede escribir en carpetas: «Organizar en disco» saldrá como ZIP.');
-  if (c.touch) out.push('En un móvil o una tableta puedes consultar tu biblioteca, pero el Circuit se conecta por USB a un ordenador.');
+  if (c.touch) out.push('En un móvil o una tableta puedes consultar tu biblioteca, pero la Circuit se conecta por USB a un ordenador.');
   return out;
 }
 function pubCompatHTML() {
@@ -36,29 +36,49 @@ function pubCompatHTML() {
   return html`<div class="compat"><b>Tu navegador</b><ul>${issues.map((x) => html`<li>${x}</li>`)}</ul><button class="btn small" data-act="compatOk">Entendido</button></div>`;
 }
 
-// ---------- pie ----------
-function pubOtherLang() {
-  const to = PUB_LANG() === 'es' ? 'en' : 'es', f = SITE.langFiles?.[to];
-  return f ? { href: f, label: to === 'en' ? 'English' : 'Español' } : null;
-}
-// v3.6: selector de idioma visible (cabecera y pie): el actual marcado, el otro como enlace
+// ---------- idioma (v3.21) ----------
+// Los dos HTML llevan los dos idiomas: al cambiarlo se para lo que suena, se recuerda la vista y se vuelve a abrir la
+// herramienta en el otro idioma (la biblioteca es la misma). El elegido se recuerda en este navegador.
+const PUB_LANG_KEY = 'circuit-tracks:lang', PUB_RESUME_KEY = 'circuit-tracks:resume';
+const PUB_RESUME = ['view', 'sel', 'q', 'sort', 'groupBy', 'tab', 'ctab', 'orgTab', 'reanTab', 'regCat', 'regView', 'bank', 'page', 'chgShow', 'dock'];
 function pubLangSwitch(cls = '') {
-  const lf = SITE.langFiles || {}; if (!lf.es || !lf.en) return '';
   const cur = PUB_LANG();
-  const item = (code) => (code === cur ? html`<span class="on" aria-current="true" lang="${code}">${code.toUpperCase()}</span>`
-    : html`<a href="${lf[code]}" hreflang="${code}" lang="${code}" title="${code === 'en' ? 'English' : 'Español'}">${code.toUpperCase()}</a>`);
+  const item = (code) => html`<button type="button" class="${code === cur ? 'on' : ''}" data-act="langSet" data-v="${code}" lang="${code}" aria-pressed="${code === cur}" title="${code === 'en' ? 'English' : 'Español'}">${code.toUpperCase()}</button>`;
   return html`<span class="langsw ${cls}" role="group" aria-label="Idioma · Language">${item('es')}${item('en')}</span>`;
 }
+function pubStopAll() {
+  for (const f of [() => duoStop(), () => sgStopNow(), () => patStopNow(), () => A.audStop(), () => S.dev.session?.silence()]) { try { f(); } catch {} }
+}
+async function pubSetLang(l) {
+  if ((l !== 'es' && l !== 'en') || l === PUB_LANG()) return;
+  pubStopAll();
+  try { localStorage.setItem(PUB_LANG_KEY, l); } catch {}
+  try { sessionStorage.setItem(PUB_RESUME_KEY, JSON.stringify(Object.fromEntries(PUB_RESUME.filter((k) => S[k] !== undefined).map((k) => [k, S[k]])))); } catch {}
+  await new Promise((r) => setTimeout(r, 150)); // que salgan los note off antes de recargar
+  const u = new URL(location.href); u.searchParams.delete('lang');
+  if (u.href !== location.href) location.replace(u.href); else location.reload();
+}
+// Al abrir: vuelve a la vista que había antes de cambiar de idioma (una sola vez)
+function pubResume() {
+  let r = null;
+  try { r = JSON.parse(sessionStorage.getItem(PUB_RESUME_KEY) || 'null'); sessionStorage.removeItem(PUB_RESUME_KEY); } catch {}
+  if (!r || typeof r !== 'object') return false;
+  for (const k of PUB_RESUME) if (k in r && r[k] !== undefined) S[k] = r[k];
+  if (S.sel && !lib.byId(S.sel)) S.sel = null;
+  if (S.bank && !lib.banks.some((b) => b.id === S.bank)) S.bank = lib.banks[0]?.id;
+  if (S.q && typeof S.q === 'object') S.q = { ...blankQ(), ...S.q };
+  return true;
+}
+
+// ---------- pie ----------
 function pubFooter() {
-  const ol = pubOtherLang();
   const links = [
     SITE.siteUrl && html`<a href="${SITE.siteUrl}" target="_blank" rel="noopener">${SITE.brand}</a>`,
     SITE.kofiUrl && html`<a class="support" href="${SITE.kofiUrl}" target="_blank" rel="noopener">♥ Apoyar el proyecto</a>`,
     SITE.githubUrl && html`<a href="${SITE.githubUrl}" target="_blank" rel="noopener">Código</a>`,
     html`<a href="#" data-act="about">Acerca de</a>`,
-    ol && pubLangSwitch(),
   ].filter(Boolean);
-  return html`<footer class="foot" id="foot"><span>Herramienta independiente, no afiliada a Novation ni a Focusrite. · v${APP_VERSION} · Todo se queda en tu navegador.${__ORIGIN__.author ? html` · © ${__ORIGIN__.year} ${__ORIGIN__.author}${raw(__WM__)}` : ''}</span><span class="foot-links">${links.map((l, i) => html`${i ? ' · ' : ''}${l}`)}</span></footer>`;
+  return html`<footer class="foot" id="foot"><span>Herramienta independiente, no afiliada a Novation ni a Focusrite. · v${APP_VERSION}${__ORIGIN__.author ? html` · © ${__ORIGIN__.year} ${__ORIGIN__.author}${raw(__WM__)}` : ''}</span><span class="foot-links">${links.map((l, i) => html`${i ? ' · ' : ''}${l}`)}</span></footer>`;
 }
 
 // ---------- Acerca de e informe ----------
@@ -104,6 +124,7 @@ async function pubAbout() {
 }
 Object.assign(A, {
   about: () => pubAbout(),
+  langSet: (el) => pubSetLang(el.dataset.v),
   compatOk: async (el) => { el.closest('.compat')?.remove(); lib.settings.compatSeen = S.pubCompatKey; await lib.store.putMany('settings', [{ id: 'compatSeen', value: S.pubCompatKey }]); },
 });
 

@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     # 4. el editor de la distribución, en 64
     page.click('[data-act="pack-layout-edit"]'); time.sleep(0.4)
     m = page.locator('#modal .box')
-    ok(m.locator('.lyp').count() == 4 and L('de 64 samples', 'of 64 samples') in m.text_content() and L('Las 4 páginas del kit', "The kit's 4 pages") in m.text_content(), 'el editor enseña 4 páginas y 64 samples')
+    ok(m.locator('.lyp').count() == 4 and L('de 64 samples', 'of 64 samples') in m.text_content() and L('Las 4 páginas del kit', "The kit’s 4 pages") in m.text_content(), 'el editor enseña 4 páginas y 64 samples')
     ok(m.locator('input[data-lyb="n"]').first.get_attribute('max') == '64', 'cada bloque, como mucho 64')
     page.click('#modal [data-act="modal-close"]'); time.sleep(0.2)
 

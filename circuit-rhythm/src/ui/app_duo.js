@@ -92,7 +92,7 @@ function duoPlay({ fromSection = null, clock = false } = {}) {
   DuoUI.player.play({ outs: { rhythm: o.rhythm, tracks: o.tracks }, mode: clock ? 'clock' : 'notes', tempo: st.tempo, swing: st.swing, from, to, loop: !!loop,
     channels: duoChannels(), events: (a, b) => { const c = duoCur(); return duoMsgs(c.fam, c.plan, a, b); }, onEnd: () => { DuoUI.playing = null; cancelAnimationFrame(DuoUI.raf); if (S.view === 'songs') renderView(); } });
   DuoUI.playing = clock ? 'clock' : 'notes';
-  if (!o.rhythm || !o.tracks) toast(o.rhythm ? t('No veo la Circuit Tracks: suena solo la Rhythm.') : t('No veo la Circuit Rhythm: suena solo la Tracks.'), 'warn', 3500);
+  if (!o.rhythm || !o.tracks) toast(o.rhythm ? t('No aparece la Circuit Tracks: suena solo la Rhythm.') : t('No aparece la Circuit Rhythm: suena solo la Tracks.'), 'warn', 3500);
   renderView(); duoTick();
 }
 function duoStop() {

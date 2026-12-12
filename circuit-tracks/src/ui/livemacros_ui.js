@@ -1,6 +1,6 @@
 // ui/livemacros_ui.js — v3.13 · Macros en vivo.
 // Mientras suena algo (un patrón en bucle, la frase con «repetir», el secuenciador del propio Circuit), giras las
-// macros en el equipo y la herramienta lo ve: el Circuit manda la posición de cada macro al girarla (CC 80–87 en el
+// macros en el equipo y la herramienta lo ve: la Circuit manda la posición de cada macro al girarla (CC 80–87 en el
 // canal de su synth, con CC Tx activo; de fábrica, sí).
 //  · Panel fijo (encima del pie) que se abre solo al girar una macro: los 8 knobs como están en el equipo, la
 //    posición guardada en el patch y qué hace cada uno («Cutoff 40 → 92»).
@@ -15,7 +15,7 @@
 
 const ML = { open: false, dismissed: false, min: false, takes: {}, sel: null, ab: null, quiet: null, raf: 0, tc: null, reading: false, synth: null };
 const mlAutoOpen = () => lib.settings.mlAuto !== false;
-// el synth que se sigue: el de la última macro girada en el equipo (la pista que tienes elegida en el Circuit),
+// el synth que se sigue: el de la última macro girada en el equipo (la pista que tienes elegida en la Circuit),
 // el del patrón en bucle o, si no, el de Equipo
 const mlSynth = () => ML.synth ?? (S.dev.synth || 0);
 
@@ -61,13 +61,13 @@ function mlHTML() {
   const t = mlTarget(), st = mlState(t), takes = mlTakesOf(t), syn = t.synth ?? mlSynth();
   const p = t.p, inf = p ? lib.info(p) : null, dec = inf?.an.decoded;
   const head = html`<div class="mlh"><span class="mlt">Macros en vivo</span>
-    <span class="mls">${t.status === 'ok' ? html`En el Circuit · Synth ${syn + 1}: <b>${p.name}</b>${t.isFace ? '' : html` <span class="note">(suena su original; se guarda en tu versión)</span>`}` : t.status === 'foreign' ? html`En el Circuit · Synth ${syn + 1}: <b>un sonido que no está en tu biblioteca</b>` : t.status === 'pgm' ? html`En el Circuit · Synth ${syn + 1}: <b>el patch n.º ${t.pgm + 1}</b>, elegido en el equipo` : html`Synth ${syn + 1}: escucha un patch desde aquí para empezar`}</span>
-    <span class="sp"></span><label class="note mlauto" title="El panel se abre al girar una macro del Circuit"><input type="checkbox" class="chk" data-act="mlAuto" ${mlAutoOpen() ? 'checked' : ''}> abrir al girar</label>
+    <span class="mls">${t.status === 'ok' ? html`En la Circuit · Synth ${syn + 1}: <b>${p.name}</b>${t.isFace ? '' : html` <span class="note">(suena su original; se guarda en tu versión)</span>`}` : t.status === 'foreign' ? html`En la Circuit · Synth ${syn + 1}: <b>un sonido que no está en tu biblioteca</b>` : t.status === 'pgm' ? html`En la Circuit · Synth ${syn + 1}: <b>el patch n.º ${t.pgm + 1}</b>, elegido en el equipo` : html`Synth ${syn + 1}: escucha un patch desde aquí para empezar`}</span>
+    <span class="sp"></span><label class="note mlauto" title="El panel se abre al girar una macro de la Circuit"><input type="checkbox" class="chk" data-act="mlAuto" ${mlAutoOpen() ? 'checked' : ''}> abrir al girar</label>
     <button class="lk" data-act="mlMin" aria-label="${ML.min ? 'Desplegar' : 'Plegar'}">${ML.min ? '▴' : '▾'}</button><button class="lk" data-act="mlClose" aria-label="Cerrar">×</button></div>`;
   if (ML.min) return html`<div id="mlive" class="mlive min">${head}</div>`.s;
   let body;
-  if (t.status === 'none') body = html`<p class="note">Escucha un patch (Espacio), pon un patrón en bucle en Patrones o la frase con «repetir», y gira las macros del Circuit. Si ya suena un patch en el Circuit: <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Leyendo…' : 'Leer cuál es'}</button></p>`;
-  else if (t.status === 'pgm') body = html`<p class="note">Has elegido otro patch en el Circuit. <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Leyendo…' : 'Leer cuál es'}</button> o escucha uno desde aquí.</p>`;
+  if (t.status === 'none') body = html`<p class="note">Escucha un patch (Espacio), pon un patrón en bucle en Patrones o la frase con «repetir», y gira las macros de la Circuit. Si ya suena un patch en la Circuit: <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Leyendo…' : 'Leer cuál es'}</button></p>`;
+  else if (t.status === 'pgm') body = html`<p class="note">Has elegido otro patch en la Circuit. <button class="btn small" data-act="mlRead" ${ML.reading ? 'disabled' : ''}>${ML.reading ? 'Leyendo…' : 'Leer cuál es'}</button> o escucha uno desde aquí.</p>`;
   else {
     const kn = inf ? inf.macros.knobs : null, src = s.macroSrc[syn];
     const cells = st.live.map((v, k) => {
@@ -78,15 +78,15 @@ function mlHTML() {
     });
     const sel = takes.find((x) => x.id === ML.sel), canSave = t.status === 'ok' && st.moved.length > 0;
     const lanes = (S.patLooping && S.patMacroLanes?.length) ? S.patMacroLanes : [];
-    const hint = !s.macroCCs ? html`Gira una macro del Circuit. Si aquí no se mueve, activa <b>CC Tx</b> en Setup View del equipo (pad 28, naranja) y pulsa Play para salir. <a href="#" data-act="mlRead">Leer las posiciones del equipo</a>`
+    const hint = !s.macroCCs ? html`Gira una macro de la Circuit. Si aquí no se mueve, activa <b>CC Tx</b> en Setup View del equipo (pad 28, naranja) y pulsa Play para salir. <a href="#" data-act="mlRead">Leer las posiciones del equipo</a>`
       : t.status === 'foreign' ? 'Lo que suena no es un patch de tu biblioteca (Laboratorio, una propuesta…): guárdalo allí primero.'
-      : 'Al dejar de girar se guarda una toma. Un clic en una toma devuelve el Circuit a ella sin cortar lo que suena.';
+      : 'Al dejar de girar se guarda una toma. Un clic en una toma devuelve la Circuit a ella sin cortar lo que suena.';
     body = html`<div class="mlbody"><div class="mlknobs">${cells}</div>
       <div class="mlside">
         <div class="mlacts"><button class="btn small" data-act="mlTakeNow" title="Guardar ahora una toma de cómo están las macros">● Tomar</button>
           <button class="btn small ${ML.ab ? 'on' : ''}" data-act="mlAB" ${(sel || st.moved.length) ? '' : 'disabled'} title="Alterna en el equipo entre ${sel ? 'la toma T' + sel.n : 'cómo están ahora'} y lo guardado en el patch">A/B ${ML.ab === 'saved' ? '· suena lo guardado' : ML.ab === 'take' && sel ? '· suena T' + sel.n : ''}</button>
           <button class="btn small" data-act="mlSaved" ${st.moved.length ? '' : 'disabled'} title="Devuelve las macros del equipo a lo guardado en el patch">↺ Lo guardado</button></div>
-        <div class="mltakes">${takes.length ? [...takes].reverse().map((x) => html`<span class="mltk ${x.id === ML.sel ? 'sel' : ''} ${x.auto ? 'auto' : ''}"><button data-act="mlTake" data-id="${x.id}" title="Devolver el Circuit a esta toma: ${describeMove(st.saved, x.pos) || 'como lo guardado'}">${mlBars(x.pos)}<b>T${x.n}</b><small>${x.auto ? 'auto · ' : ''}${mlTime(x.at)}</small></button><button class="lk" data-act="mlTakeDel" data-id="${x.id}" aria-label="Quitar la toma T${x.n}">×</button></span>`) : html`<span class="note">Sin tomas todavía</span>`}</div>
+        <div class="mltakes">${takes.length ? [...takes].reverse().map((x) => html`<span class="mltk ${x.id === ML.sel ? 'sel' : ''} ${x.auto ? 'auto' : ''}"><button data-act="mlTake" data-id="${x.id}" title="Devolver la Circuit a esta toma: ${describeMove(st.saved, x.pos) || 'como lo guardado'}">${mlBars(x.pos)}<b>T${x.n}</b><small>${x.auto ? 'auto · ' : ''}${mlTime(x.at)}</small></button><button class="lk" data-act="mlTakeDel" data-id="${x.id}" aria-label="Quitar la toma T${x.n}">×</button></span>`) : html`<span class="note">Sin tomas todavía</span>`}</div>
         <div class="mlsave"><button class="btn small primary" data-act="mlSave" ${canSave ? '' : 'disabled'} title="${canSave ? describeMove(st.saved, st.live) : ''}">Guardar en «${p ? p.name : '—'}»</button><button class="btn small" data-act="mlSaveNew" ${canSave ? '' : 'disabled'}>Como sonido nuevo…</button>
           ${canSave ? html`<span class="note mono">${describeMove(st.saved, st.live)}</span>` : st && !st.moved.length && t.status === 'ok' ? html`<span class="note">Están como guardadas en el patch</span>` : ''}</div>
         ${lanes.length ? html`<p class="note mlwarn">El patrón en bucle mueve ${lanes.map((k) => 'M' + (k + 1)).join(', ')}: lo que gires ahí lo pisa en cada vuelta.</p>` : ''}

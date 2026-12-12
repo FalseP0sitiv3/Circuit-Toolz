@@ -1,7 +1,7 @@
 // ui/app_public.js — v1.2: lo necesario para publicarla en una web
 // pie con aviso de no afiliación y enlaces, cambio de idioma, compatibilidad del navegador, Acerca de,
 // informe de fallos, confirmación antes de escribir en la tarjeta y espacio ocupado.
-const SITE = typeof __SITE__ !== 'undefined' ? __SITE__ : { brand: 'Circuit Tools', langFiles: {} };
+const SITE = typeof __SITE__ !== 'undefined' ? __SITE__ : { brand: 'Circuit Tools' };
 
 // ---------- errores: se guardan para el informe (nunca se envían a ningún sitio) ----------
 const ERRLOG = [];
@@ -11,7 +11,7 @@ function logError(msg) {
   if (ERRLOG.length > 30) ERRLOG.shift();
   if (!errToastShown && document.getElementById('toast')) {
     errToastShown = true;
-    toast(t('Algo ha fallado. Si se repite, copia el informe en 07 Datos → Acerca de y envíamelo.'), 'warn', 8000);
+    toast(t('Algo ha fallado. Si se repite, copia el informe en 08 Datos → Acerca de y pégalo en la página de fallos.'), 'warn', 8000);
   }
 }
 window.addEventListener('error', (e) => logError((e.message || 'error') + (e.filename ? ` @${String(e.filename).split('/').pop()}:${e.lineno}` : '')));
@@ -36,7 +36,7 @@ function compatIssues() {
     if (!c.folders) out.push(t('Este navegador no puede enlazar carpetas ni escribir en la tarjeta SD: podrás copiar archivos y descargar ZIP. Para todo, usa Chrome o Edge de escritorio.'));
     if (!c.midi) out.push(t('Este navegador no tiene Web MIDI: no podrás escuchar en la Rhythm ni grabar patrones. Usa Chrome o Edge de escritorio.'));
   }
-  if (c.narrow) out.push(t('Está pensada para ordenador: en pantallas pequeñas o táctiles funciona, pero incómoda.'));
+  if (c.narrow) out.push(t('Está pensada para ordenador: en pantallas pequeñas o táctiles funciona, pero es incómoda.'));
   return out;
 }
 async function compatBanner() {
@@ -52,29 +52,20 @@ async function compatBanner() {
 }
 
 // ---------- pie (todas las vistas) ----------
-function otherLang() {
-  const lf = SITE.langFiles || {};
-  const to = LANG === 'es' ? 'en' : 'es';
-  return lf[to] ? { href: lf[to], label: to === 'en' ? 'English' : 'Español' } : null;
-}
-// v2.1: selector de idioma visible (cabecera y pie): el actual marcado, el otro como enlace
+// v2.16: el idioma cambia aquí mismo (los dos HTML llevan los dos idiomas); el elegido se recuerda en este navegador.
 function langSwitchHTML(cls = '') {
-  const lf = SITE.langFiles || {}; if (!lf.es || !lf.en) return '';
-  const item = (code) => (code === LANG ? `<span class="on" aria-current="true" lang="${code}">${code.toUpperCase()}</span>`
-    : `<a href="${esc(lf[code])}" data-act="lang-switch" hreflang="${code}" lang="${code}" title="${code === 'en' ? 'English' : 'Español'}">${code.toUpperCase()}</a>`);
+  const item = (code) => `<button type="button" class="${code === LANG ? 'on' : ''}" data-act="lang-set" data-v="${code}" lang="${code}" aria-pressed="${code === LANG}" title="${code === 'en' ? 'English' : 'Español'}">${code.toUpperCase()}</button>`;
   return `<span class="langsw ${cls}" role="group" aria-label="Idioma · Language">${item('es')}${item('en')}</span>`;
 }
 function renderFooter() {
   const f = document.getElementById('foot'); if (!f) return;
-  const ol = otherLang();
   const links = [
     SITE.siteUrl && `<a href="${esc(SITE.siteUrl)}" target="_blank" rel="noopener">${esc(SITE.brand)}</a>`,
     SITE.kofiUrl && `<a class="support" href="${esc(SITE.kofiUrl)}" target="_blank" rel="noopener">♥ ${t('Apoyar el proyecto')}</a>`,
     SITE.githubUrl && `<a href="${esc(SITE.githubUrl)}" target="_blank" rel="noopener">${t('Código')}</a>`,
     `<a href="#" data-act="about">${t('Acerca de')}</a>`,
   ].filter(Boolean);
-  if (ol) links.push(langSwitchHTML());
-  f.innerHTML = `<span>${t('Herramienta independiente, no afiliada a Novation ni a Focusrite.')} · v${APP_VERSION} · ${t('Todo se queda en tu navegador.')}${__ORIGIN__.author ? ` · © ${__ORIGIN__.year} ${esc(__ORIGIN__.author)}${__WM__}` : ''}</span><span class="foot-links">${links.join(' · ')}</span>`;
+  f.innerHTML = `<span>${t('Herramienta independiente, no afiliada a Novation ni a Focusrite.')} · v${APP_VERSION}${__ORIGIN__.author ? ` · © ${__ORIGIN__.year} ${esc(__ORIGIN__.author)}${__WM__}` : ''}</span><span class="foot-links">${links.join(' · ')}</span>`;
 }
 
 // ---------- Acerca de, privacidad, informe ----------
@@ -146,10 +137,19 @@ Object.assign(ACT, {
     try { await navigator.clipboard.writeText(txt); toast(t('Informe copiado.')); }
     catch { const ta = document.getElementById('bugrep'); ta?.select(); document.execCommand?.('copy'); toast(t('Informe seleccionado: cópialo con Ctrl+C.')); }
   },
-  'lang-switch': (el) => { location.href = el.getAttribute('href'); }, // misma carpeta o misma web: comparten biblioteca
+  'lang-set': (el) => { if (el.dataset.v !== LANG && setLang(el.dataset.v)) relang(); },
   'exp-sd': () => sdConfirm(() => _expSd()),
   'exp-sdzip': () => sdConfirm(() => _expSdZip()),
 });
+
+// v2.16: cambio de idioma en vivo: las cachés con texto se rehacen y se vuelve a pintar todo en el idioma nuevo
+function relang() {
+  const tb = document.getElementById('toast'); if (tb) tb.innerHTML = ''; // los avisos de antes, en el idioma anterior
+  invalidateAll();
+  renderTabs();
+  renderAll();
+  paintDock();
+}
 
 // cada vez que se pinta la cabecera, se pinta también el pie
 const _renderHeader = renderHeader;

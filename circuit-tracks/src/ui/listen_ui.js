@@ -8,12 +8,12 @@
 //    categoría / subcarpeta. Con un patrón adjunto, ◀ ▶ mueven el propio patrón (es lo que se exporta como .mid).
 // v3.11 colocaba sola la octava de la frase según lo habitual del grupo. Se quitó en 3.12: al subir un patch una
 // octava, la frase bajaba otra y el cambio no se oía.
-// v3.12 · cada patch suena como al pulsar el primer pad del Circuit con ese patch cargado (core/organize.js · PAD_NOTE,
+// v3.12 · cada patch suena como al pulsar el primer pad de la Circuit con ese patch cargado (core/organize.js · PAD_NOTE,
 // soundOffset). El primer pad es el Do central (MIDI 60, Do3 / C3 en Ableton) más la octava de teclado del patch.
 //  · −8va / +8va cambian el patch y se oyen siempre. ▼ ▲ (teclas < y Mayús <) suben o bajan lo que tocas para toda
-//    la categoría, como los botones del Circuit; no cambian el patch.
+//    la categoría, como los botones de la Circuit; no cambian el patch.
 //  · Si la mayoría de los patches de su grupo suenan en otra octava con el primer pad, se dice; nada se mueve solo.
-//  · La octava de teclado mueve los pads del Circuit. Si mueve también las notas que llegan por MIDI se comprueba de
+//  · La octava de teclado mueve los pads de la Circuit. Si mueve también las notas que llegan por MIDI se comprueba de
 //    oído (kbdMidi): si sí, se manda el Do central y la octava la pone el equipo; si no o sin comprobar, se manda ya movida.
 //  · Los patrones (adjunto o elegido) y las frases capturadas se tocan con sus notas, como el secuenciador.
 //  · Repetir: la frase vuelve a empezar hasta Esc o hasta pasar a otro patch (el envío justo a tiempo lo corta).
@@ -34,7 +34,7 @@ function phraseGroupOf(p) {
   const sub = (saved ? r.meta.subtype || (inf.cls.category === cat ? inf.cls.subtype : null) : inf.cls.subtype) || null;
   return { cat, sub, key: cat ? cat + (sub ? '/' + sub : '') : '', label: cat ? catName(cat, sub) : 'los patches sin categoría', catLabel: cat ? catName(cat, null) : 'los patches sin categoría' };
 }
-// ▼ ▲: octavas que subes o bajas lo que tocas, para toda la categoría (como los botones del Circuit). v3.12: por
+// ▼ ▲: octavas que subes o bajas lo que tocas, para toda la categoría (como los botones de la Circuit). v3.12: por
 // categoría (antes también por subcarpeta: esas se ignoran, para que todos los bajos se comparen con la misma nota).
 function phraseShiftOf(g) { return (lib.settings.padOct || {})[g.cat || '-'] || 0; }
 async function setPhraseShift(g, v) { const m = { ...(lib.settings.padOct || {}) }; m[g.cat || '-'] = Math.max(-4, Math.min(4, v)); await lib.setSetting('padOct', m); }
@@ -92,9 +92,9 @@ const noteHTML = (n) => (n === null || n === undefined ? '—' : html`${noteName
 //  · pad: la nota del primer pad con este patch (Do central + octava de teclado + ▼ ▲ de su categoría + tónica).
 //  · tonic: la primera nota que se manda (sin la octava de teclado si el equipo la aplica a las notas MIDI).
 //  · heard: la que suena al mandar la tónica.
-// El primer pad con este patch: la nota que toca el Circuit (pad) y la que se manda por MIDI para sonar igual (sent).
+// El primer pad con este patch: la nota que toca la Circuit (pad) y la que se manda por MIDI para sonar igual (sent).
 function padOf(p, load = null, rec = null) {
-  // la tónica: la del proyecto (Equipo), o la elegida para la frase de este sonido (el primer pad del Circuit es la tónica)
+  // la tónica: la del proyecto (Equipo), o la elegida para la frase de este sonido (el primer pad de la Circuit es la tónica)
   const r = lib.rootOf(p), g = phraseGroupOf(r), shift = phraseShiftOf(g), so = soundOff(r, load), fr = rec || phraseRec(r), key = (fr.src === 'gen' && fr.root != null ? fr.root : S.dev.root) || 0;
   const pad = PAD_NOTE + 12 * shift + 12 * so.kbd + key;
   return { pad, sent: pad - (kbdMode() === 'yes' ? 12 * so.kbd : 0), key, shift, so, g };
@@ -137,7 +137,7 @@ async function shiftPhrase(p, d) {
     toast(`Patrón «${tp.pat.name}»: ${noteLbl(tp.tonic + d)}${tp.src === 'att' ? ' (también su .mid)' : ''}`);
   } else {
     const n = tp.shift + d / 12; await setPhraseShift(tp.group, n);
-    toast(`${tp.group.catLabel}: tocas ${noteLbl(tp.pad + d)}${n ? ` (${fmtSemis(n)} oct, como ${n > 0 ? '▲' : '▼'} en el Circuit)` : ' (el primer pad)'}`, 2600);
+    toast(`${tp.group.catLabel}: tocas ${noteLbl(tp.pad + d)}${n ? ` (${fmtSemis(n)} oct, como ${n > 0 ? '▲' : '▼'} en la Circuit)` : ' (el primer pad)'}`, 2600);
   }
   rerender(); if (S.dev.session) audPlay(p);
 }
@@ -175,7 +175,7 @@ function phOptsHTML(p, tp, where) {
     ${sel('density', [['', `Del estilo · ${pctL(st.density)}`], [0.25, 'Pocas · 25 %'], [0.5, 'Medias · 50 %'], [0.75, 'Muchas · 75 %'], [1, 'Todas · 100 %']], o.density ?? '', 'Notas')}
     ${sel('gate', [['', `Del estilo · ${pctL(st.gate)}`], [0.3, 'Cortas'], [0.6, 'Medias'], [0.95, 'Largas']], o.gate ?? '', 'Duración')}
     ${sel('swing', [[0, '0 %'], [0.1, '10 %'], [0.2, '20 %'], [0.3, '30 %']], o.swing, 'Swing')}</div>
-    ${o.scale !== 'minor' || o.root != null ? html`<p class="note">El Circuit lleva a la escala de su proyecto las notas que le llegan: para oír <b>${NOTE_NAMES_ES[o.root ?? (S.dev.root || 0)]} ${SCALES[o.scale].label.toLowerCase()}</b> tal cual, ponla en Scale View (pad ${SCALES[o.scale].pad}).</p>` : ''}` : '';
+    ${o.scale !== 'minor' || o.root != null ? html`<p class="note">La Circuit lleva a la escala de su proyecto las notas que le llegan: para oír <b>${NOTE_NAMES_ES[o.root ?? (S.dev.root || 0)]} ${SCALES[o.scale].label.toLowerCase()}</b> tal cual, ponla en Scale View (pad ${SCALES[o.scale].pad}).</p>` : ''}` : '';
   const whose = own ? html`<b>Solo para este patch</b> · se recuerda` : sc === 'cat' ? html`La de <b>todos tus ${g.catLabel}</b>` : sc === 'att' ? html`<b>Patrón adjunto</b> · suena siempre con este patch` : sc === 'sel' ? '' : html`Automática: el estilo de ${g.cat ? g.label : 'un patch sin categoría'}`;
   const btn = (act, label, title = '', extra = '') => html`<button class="btn small ${extra}" data-act="${act}" data-id="${p.id}" title="${title}">${label}</button>`;
   return html`${where === 'aud' ? '' : html`<div class="row2 phsel">${phraseSelHTML(p)}</div>`}
@@ -196,16 +196,16 @@ function testBox(p, where = 'aud') {
   const roll = { steps: tp.steps, notes: tp.ph.notes.map((x) => ({ ...x, n: x.n + (tp.ph.base || 0) + tp.root })) };
   const why = tp.src === 'att' ? (lib.rootOf(p).meta.patternId ? 'patrón adjunto' : 'patrón del original') : tp.src === 'gen' ? (tp.rec.scope === 'own' ? 'generada · elegida para este patch' : tp.rec.scope === 'cat' ? `generada · la de tus ${tp.group.catLabel}` : `generada para ${tp.group.cat ? tp.group.label : 'un patch sin categoría'}`) : tp.src === 'pat' ? 'tu patrón' : tp.src === 'cap' ? 'frase capturada' : 'frase fija';
   const att = tp.src === 'att', kb = tp.so.kbd, o = tp.src === 'gen' ? genOpts(p, tp.rec) : null;
-  const playTitle = tp.fromPad ? `El primer pad del Circuit con este patch (MIDI ${tp.pad})${kb ? `: el patch pone el teclado ${fmtSemis(kb)} oct` : ''}${tp.shift ? ` y ${fmtSemis(tp.shift)} oct con ▼ ▲` : ''}` : `MIDI ${tp.tonic}`;
+  const playTitle = tp.fromPad ? `El primer pad de la Circuit con este patch (MIDI ${tp.pad})${kb ? `: el patch pone el teclado ${fmtSemis(kb)} oct` : ''}${tp.shift ? ` y ${fmtSemis(tp.shift)} oct con ▼ ▲` : ''}` : `MIDI ${tp.tonic}`;
   return html`<div class="tbox"><div class="mlabel"><span>Frase de prueba</span><span>${why}</span></div>
     <button class="mroll-w ${att ? 'att' : ''}" data-act="${att ? 'patOpenFor' : tp.src === 'gen' ? 'autoOpen' : 'noop'}" data-id="${p.id}" title="${tp.src === 'gen' || att ? 'Abrir en Patrones para editarlo' : ''}">${miniRoll(roll)}</button>
     <p class="note tlabel"><b>${o ? STYLES[o.style]?.label || tp.label : tp.label}</b>${o ? html` · ${NOTE_NAMES_ES[tp.pat.root]} ${(SCALES[o.scale] || SCALES.minor).label.toLowerCase()} · ${tp.pat.steps} pasos${o.var ? ` · variación ${o.var + 1}` : ''}` : ''}</p>
     <div class="tnotes"><span class="tn" title="${playTitle}"><i>${tp.fromPad ? 'Tocas (primer pad)' : 'Empieza en'}</i><b class="mono">${noteHTML(tp.play)}</b>${tp.fromPad && (kb || tp.shift) ? html`<small>${[kb ? `teclado del patch ${fmtSemis(kb)} oct` : '', tp.shift ? `${fmtSemis(tp.shift)} oct ▼▲` : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>
-      ${tp.src === 'cap' ? '' : html`<span class="octq" title="${tp.fromPad ? `Como ▼ ▲ en el Circuit: lo que tocas, una octava abajo o arriba, para todos tus ${tp.group.catLabel}. No cambia el patch. (teclas ${LT} y Mayús ${LT})` : `Mueve el patrón una octava (teclas ${LT} y Mayús ${LT})`}"><button class="btn small" data-act="phOct" data-d="-12" data-id="${p.id}" aria-label="Tocar una octava más abajo">▼</button><button class="btn small" data-act="phOct" data-d="12" data-id="${p.id}" aria-label="Tocar una octava más arriba">▲</button></span>`}
+      ${tp.src === 'cap' ? '' : html`<span class="octq" title="${tp.fromPad ? `Como ▼ ▲ en la Circuit: lo que tocas, una octava abajo o arriba, para todos tus ${tp.group.catLabel}. No cambia el patch. (teclas ${LT} y Mayús ${LT})` : `Mueve el patrón una octava (teclas ${LT} y Mayús ${LT})`}"><button class="btn small" data-act="phOct" data-d="-12" data-id="${p.id}" aria-label="Tocar una octava más abajo">▼</button><button class="btn small" data-act="phOct" data-d="12" data-id="${p.id}" aria-label="Tocar una octava más arriba">▲</button></span>`}
       <span class="tn ${tp.dev ? 'moved' : ''}" title="${tp.so.source === 'medido' ? 'Lo que suena, medido con tu equipo' : 'Lo que suena: la nota que tocas más los semitonos de los osciladores del patch'}"><i>Suena</i><b class="mono">${noteHTML(tp.heard)}</b>${tp.so.source === 'medido' ? html`<small>medido</small>` : ''}</span>
       <span class="tn pocta"><i>El patch</i>${octBtnsHTML(p)}</span></div>
     ${phraseVs(tp)}
-    ${kb && kbdMode() === 'unknown' && tp.fromPad ? html`<p class="note">¿Suena distinto que el primer pad del Circuit? <a href="#" data-act="kbdEar">Comprobar de oído la octava de teclado</a></p>` : ''}
+    ${kb && kbdMode() === 'unknown' && tp.fromPad ? html`<p class="note">¿Suena distinto que el primer pad de la Circuit? <a href="#" data-act="kbdEar">Comprobar de oído la octava de teclado</a></p>` : ''}
     ${phOptsHTML(p, tp, where)}</div>`;
 }
 
@@ -225,13 +225,13 @@ async function kbdEarModal() {
   if (!p) { toast('Elige un patch con un tono claro'); return; }
   for (;;) {
     kbdEarPlay(p);
-    const r = await modal('Octava de teclado y notas MIDI', html`<p>Suenan dos notas iguales mandadas desde aquí, con «${p.name}»: la primera con la octava de teclado del patch a 0 y la segunda a +1.</p><p class="note">En los pads del Circuit la octava de teclado siempre cuenta. Esto dice si cuenta también para lo que manda la herramienta, para que lo que oyes aquí sea lo mismo que el primer pad.</p>`,
+    const r = await modal('Octava de teclado y notas MIDI', html`<p>Suenan dos notas iguales mandadas desde aquí, con «${p.name}»: la primera con la octava de teclado del patch a 0 y la segunda a +1.</p><p class="note">En los pads de la Circuit la octava de teclado siempre cuenta. Esto dice si cuenta también para lo que manda la herramienta, para que lo que oyes aquí sea lo mismo que el primer pad.</p>`,
       [{ label: 'Cancelar', value: null }, { label: 'Otra vez', value: 'again' }, { label: 'Sonaron igual', value: 'no' }, { label: 'La segunda, una octava más aguda', value: 'yes', primary: true }]);
     if (r === 'again') continue;
     S.dev.session?.stopAll();
     if (r === 'yes' || r === 'no') {
       await lib.setSetting('kbdMidi', r); if (r === 'no') S.regMethod = 'osc';
-      toast(r === 'yes' ? 'Anotado: el Circuit aplica la octava de teclado también a las notas MIDI' : 'Anotado: la octava de teclado solo mueve los pads; la herramienta la suma a lo que manda', 5000);
+      toast(r === 'yes' ? 'Anotado: la Circuit aplica la octava de teclado también a las notas MIDI' : 'Anotado: la octava de teclado solo mueve los pads; la herramienta la suma a lo que manda', 5000);
       rerender();
     }
     return;

@@ -413,7 +413,7 @@ export const CAT_TAGS = {
 };
 const FX_WORDS = { delay: 'Delay', dly: 'Delay', echo: 'Delay', echoes: 'Delay', dub: 'Delay', reverb: 'Reverb', verb: 'Reverb', rev: 'Reverb', hall: 'Reverb', room: 'Reverb', space: 'Reverb', spacey: 'Reverb', spacy: 'Reverb', plate: 'Reverb', chorus: 'Chorus', phaser: 'Phaser', phase: 'Phaser', flanger: 'Phaser', dist: 'Distortion', distortion: 'Distortion', distorted: 'Distortion', fuzz: 'Distortion', crush: 'Distortion', bitcrush: 'Distortion', eq: 'EQ' };
 // Efectos que se pueden leer en el nombre (delay, reverb…) o en el patch (chorus, phaser, distorsión, EQ).
-// Delay y reverb son efectos del proyecto en el Circuit Tracks: en un patch solo pueden venir del nombre.
+// Delay y reverb son efectos del proyecto en la Circuit Tracks: en un patch solo pueden venir del nombre.
 export function fxTags(texts, an) {
   const out = new Map();
   for (const t of texts) for (const w of tokenize(t)) if (FX_WORDS[w] && !out.has(FX_WORDS[w])) out.set(FX_WORDS[w], { t: FX_WORDS[w], k: 'name', why: `«${w}» en el nombre` });

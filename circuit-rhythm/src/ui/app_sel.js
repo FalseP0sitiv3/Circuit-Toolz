@@ -281,7 +281,7 @@ function regenModal(ids) {
   const opt = (id, on, title, note) => `<label class="rgopt"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span><b>${title}</b><span class="muted">${note}</span></span></label>`;
   modal(`<h2>${t('Regenerar las etiquetas · {s}', { s: nSmp(l.length) })}</h2>
     <p class="note">${t('Vuelve a calcular las sugeridas con lo medido y con lo que ya has decidido, y te enseña qué añadiría y qué quitaría antes de tocar nada. Las etiquetas que pusiste tú no se quitan nunca.')}</p>
-    ${opt('rg-measure', old > 0, t('Volver a medir el audio'), old ? t('Con una medición anterior a la 2.12: {n}. Sin volver a medirlos no tienen las etiquetas nuevas (envolvente, tono, ritmo y compases).', { n: old }) : t('Todos tienen la medición al día; vuelve a medir si han cambiado los archivos.'))}
+    ${opt('rg-measure', old > 0, t('Volver a medir el audio'), old ? t('Medidos con una versión anterior: {n}. Sin volver a medirlos no tienen las etiquetas nuevas (envolvente, tono, ritmo y compases).', { n: old }) : t('Todos tienen la medición al día; vuelve a medir si han cambiado los archivos.'))}
     ${opt('rg-drop', true, t('Quitar las automáticas que ya no se sugieren'), t('Samples con etiquetas puestas desde las sugeridas: {n}.', { n: withAuto }))}
     ${withOld ? opt('rg-old', true, t('Revisar las de antes de la 2.12'), t('Samples con etiquetas que pudo poner la herramienta (al decidir la categoría se añadían todas las sugeridas): {n}. Las que ya no se sugieren salen sin marcar, para que elijas.', { n: withOld })) : ''}
     ${opt('rg-no', false, t('Volver a sugerir las que descartaste con ✕'), t('Samples con sugeridas descartadas: {n}.', { n: withNo }))}

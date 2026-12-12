@@ -227,7 +227,7 @@ const ACT = {
   'recipe-reset': () => { const s = current(); s.recipe = {}; saveSample(s).then(() => renderDetail()); },
   'add-to-pack': () => addToPack([S.sel]),
   'goto-slot': (el) => { const p = S.packs.find((q) => q.id === el.dataset.p); if (p) { S.pack = p; S.packSel = +el.dataset.i; go('packs'); } },
-  'dev-play-sample': () => { const i = S.pack?.slots.indexOf(S.sel); if (i == null || i < 0) { toast(t('Este sample no está en el pack actual: no sé en qué slot de la Rhythm está.'), 'warn'); return; } try { S.midi.audition(S.set.track, i); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
+  'dev-play-sample': () => { const i = S.pack?.slots.indexOf(S.sel); if (i == null || i < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de la Rhythm está.'), 'warn'); return; } try { S.midi.audition(S.set.track, i); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
   lrebuild: () => { buildQueue(); renderView(); },
   // packs
   'pack-new': async () => { await newPack(); renderAll(); },
@@ -264,7 +264,7 @@ const ACT = {
       await S.midi.connect(); S.midiOn = true; S.midiErr = null;
       S.midi.onState = () => { S.midi.autoPick(); renderHeader(); if (S.view === 'device') renderView(); };
       S.midi.onClock = () => { if (S.view === 'device') renderView(); };
-      toast(S.midi.out ? t('Conectado a {n}', { n: esc(S.midi.out.name) }) : t('MIDI activo, pero no veo la Circuit Rhythm. Elige la salida a mano.'), S.midi.out ? 'ok' : 'warn');
+      toast(S.midi.out ? t('Conectado a {n}', { n: esc(S.midi.out.name) }) : t('MIDI activo, pero no aparece la Circuit Rhythm. Elige la salida a mano.'), S.midi.out ? 'ok' : 'warn');
     } catch (e) { S.midiErr = String(e.message || e); }
     renderAll();
   },
@@ -462,9 +462,12 @@ function onKey(ev) {
   if (c) { ev.preventDefault(); decide(s, c.id); }
 }
 
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = TABS().map(([v, n, l]) => `<button class="tab ${S.view === v ? 'on' : ''}" data-view="${v}"><b>${n}</b>${l}</button>`).join('');
+}
 async function init() {
   document.documentElement.lang = LANG;
-  document.getElementById('tabs').innerHTML = TABS().map(([v, n, l]) => `<button class="tab" data-view="${v}"><b>${n}</b>${l}</button>`).join('');
+  renderTabs();
   document.addEventListener('click', onClick);
   document.addEventListener('dblclick', onDblClick);
   document.addEventListener('change', onChange);

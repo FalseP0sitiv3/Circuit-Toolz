@@ -48,7 +48,7 @@ export function splitMessages(bytes) {
 
 // Reconoce mensajes de Novation que no son patches de Circuit, para explicarlos en vez de darlos por erróneos.
 export const FOREIGN = {
-  components: 'Transferencia de Novation Components (samples, sesiones o pack del Circuit original). El formato no está publicado: no contiene patches legibles',
+  components: 'Transferencia de Novation Components (samples, sesiones o pack de la Circuit original). El formato no está publicado: no contiene patches legibles',
   mininova: 'Patch de MiniNova / UltraNova: es otro sintetizador y su formato no es compatible con Circuit',
   controller: 'Plantilla de un controlador Novation (Launch Control, Remote SL…): no es un patch',
   midiTemplate: 'Plantilla MIDI de Circuit Tracks (para las pistas MIDI): no es un patch de synth',

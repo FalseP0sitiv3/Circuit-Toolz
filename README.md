@@ -14,7 +14,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.15 · Tracks 3.20 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.16 · Tracks 3.21 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
@@ -183,7 +183,7 @@ More: [circuit-tracks/README.md](circuit-tracks/README.md)
 
 ## Getting started
 
-1. Download the HTML file of the tool in your language (links at the top). On the file's page, use the download button (*Download raw file*).
+1. Download the HTML file of the tool in your language (links at the top; *ES | EN* in the header switches language later). On the file's page, use the download button (*Download raw file*).
 2. Open it in **desktop Chrome or Edge** (Web MIDI and folder access).
 3. Link the folder with your samples or patches. Your library lives in your browser; back it up from *Data*.
 4. To hear sounds on the unit, connect it by USB.
@@ -243,6 +243,6 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 
-**Cómo empezar:** descarga el HTML en tu idioma (en la página del archivo, botón *Download raw file*), ábrelo en Chrome o Edge de escritorio, enlaza la carpeta de tus samples o patches y conecta el equipo por USB para escuchar. Tu biblioteca se guarda en tu navegador.
+**Cómo empezar:** descarga el HTML en tu idioma (en la página del archivo, botón *Download raw file*; dentro, *ES | EN* cambia el idioma), ábrelo en Chrome o Edge de escritorio, enlaza la carpeta de tus samples o patches y conecta el equipo por USB para escuchar. Tu biblioteca se guarda en tu navegador.
 
 </details>

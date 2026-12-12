@@ -5,9 +5,5 @@
   "kofiUrl": "https://ko-fi.com/falsepositive",
   "githubUrl": "https://github.com/FalseP0sitiv3/Circuit-Toolz",
   "issuesUrl": "https://github.com/FalseP0sitiv3/Circuit-Toolz/issues",
-  "license": "GPL-3.0",
-  "langFiles": {
-    "es": "Circuit_Rhythm_Sample_Library.html",
-    "en": "Circuit_Rhythm_Sample_Library_EN.html"
-  }
+  "license": "GPL-3.0"
 }

@@ -61,7 +61,7 @@ function calibrationHTML() {
   const c = calibration();
   if (!c.tot) return `<p class="muted">${t('Todavía no has decidido ninguno: decide en 02 Escucha y aquí verás cuánto aciertan las propuestas.')}</p>`;
   const cl = CERT_LABEL();
-  return `<p>${t('Las propuestas coinciden con tu decisión en {p} % de {n} samples.', { p: Math.round((c.hit / c.tot) * 100), n: c.tot })}</p>
+  return `<p>${t('Las propuestas coinciden con tu decisión en el {p} % de {n} samples.', { p: Math.round((c.hit / c.tot) * 100), n: c.tot })}</p>
     <table class="t"><tr><th>${t('Certeza de la propuesta')}</th><th>${t('Decididos')}</th><th>${t('Acierto')}</th></tr>${['confirmed', 'onehint', 'sound', 'doubt', 'none'].filter((k) => c.rows[k]).map((k) => `<tr><td>${cl[k]}</td><td class="mono">${c.rows[k].n}</td><td class="mono ${c.rows[k].h / c.rows[k].n >= 0.8 ? 'ok' : 'warn'}">${Math.round((c.rows[k].h / c.rows[k].n) * 100)} %</td></tr>`).join('')}</table>
     <p class="note">${t('Si «Por el sonido» acierta poco con tu colección, sube la certeza mínima del constructor de packs.')}</p>`;
 }
@@ -73,10 +73,9 @@ function abHTML(s) {
 }
 
 // ---------- barrido de macro en el equipo (Mayús+1…8, como en Tracks) ----------
-let sweepTimer = 0;
 function sweepMacro(i, slot) {
-  if (!S.midiOn || !S.midi.out) { toast(t('Conecta la Rhythm en 06 Equipo para barrer macros.'), 'warn'); return; }
-  if (slot == null || slot < 0) { toast(t('Este sample no está en el pack actual: no sé en qué slot de la Rhythm está.'), 'warn'); return; }
+  if (!S.midiOn || !S.midi.out) { toast(t('Conecta la Rhythm en 07 Equipo para barrer macros.'), 'warn'); return; }
+  if (slot == null || slot < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de la Rhythm está.'), 'warn'); return; }
   const tr = S.set.track, bpm = S.pack?.bpm || S.set.bpm, step = 60000 / bpm / 2; // corcheas
   const dur = 3000, now = performance.now() + 40;
   try {
@@ -399,7 +398,7 @@ async function readSdCard() {
 function sdHTML() {
   if (!S.sdPacks) return `<p class="note">${t('Elige la raíz de la microSD: verás cada pack de la tarjeta, cuántos samples tiene y cuánto tiempo ocupa, y podrás importarlo para editarlo.')}</p><button class="btn" data-act="sd-read">${t('Leer la tarjeta')}</button>`;
   if (!S.sdPacks.length) return `<p class="muted">${t('La carpeta Rhythm está vacía.')}</p><button class="btn" data-act="sd-read">${t('Leer otra vez')}</button>`;
-  return `<table class="t"><tr><th>${t('Carpeta')}</th><th>${t('Samples')}</th><th>${t('Tiempo')}</th><th>${t('Proyectos')}</th><th></th></tr>${S.sdPacks.map((p, i) => `<tr><td class="mono">Rhythm/${esc(p.name)}</td><td class="mono">${p.files.length}</td><td class="mono ${p.sec > 228 ? 'bad' : ''}">${nf(p.sec)} s</td><td class="mono">${p.sessions}</td><td><button class="btn small" data-act="sd-import" data-i="${i}" ${p.files.length ? '' : 'disabled'}>${t('Importar')}</button></td></tr>`).join('')}</table>
+  return `<table class="t"><tr><th>${t('Carpeta')}</th><th>${t('Samples')}</th><th>${t('Tiempo')}</th><th>${t('Proyectos')}</th><th></th></tr>${S.sdPacks.map((p, i) => `<tr><td class="mono">Rhythm/${esc(p.name)}</td><td class="mono">${p.files.length}</td><td class="mono ${p.sec > MAX_TOTAL_S ? 'bad' : ''}">${nf(p.sec)} s</td><td class="mono">${p.sessions}</td><td><button class="btn small" data-act="sd-import" data-i="${i}" ${p.files.length ? '' : 'disabled'}>${t('Importar')}</button></td></tr>`).join('')}</table>
     <p class="note">${t('El tiempo se calcula por el tamaño de cada WAV (48 kHz · 16 bit · mono). La posición en el equipo es el número de la carpeta + 2.')}</p><button class="btn small" data-act="sd-read">${t('Leer otra vez')}</button>`;
 }
 async function importSdPack(p) {
@@ -498,12 +497,12 @@ Object.assign(ACT, {
   'pt-rec': () => {
     const p = curPat(), n = p.lanes[0].steps.length;
     modal(`<h2>${t('Grabar en la Rhythm')}</h2>
-      <ol class="note" style="color:var(--ink)"><li>${t('El pack de esta herramienta tiene que estar cargado en la Rhythm (los slots del kit tienen que coincidir).')}</li>
+      <ol class="note" style="color:var(--ink)"><li>${t('Carga en la Rhythm el pack de esta herramienta: los slots del kit tienen que coincidir.')}</li>
       <li>${t('Abre un proyecto vacío, o patrones vacíos en las pistas que vas a grabar.')}</li>
-      ${n === 32 ? `<li>${t('Pon en 32 pasos cada pista que vayas a grabar (botón Step Page, 17-32).')}</li>` : ''}
+      ${n === 32 ? `<li>${t('Pon en 32 pasos cada pista que vayas a grabar (botón Step Page, 17–32).')}</li>` : ''}
       <li>${t('Pulsa Record en la Rhythm, sin Play.')}</li>
       <li>${t('Clock Rx activado en Setup View (de fábrica lo está).')}</li>
-      ${p.swing > 50 ? `<li>${t('Graba recto. Después pon el swing de la Rhythm en {s} (Tempo/Swing).', { s: p.swing })}</li>` : ''}</ol>
+      ${p.swing > 50 ? `<li>${t('Graba sin swing. Después pon el swing de la Rhythm en {s} (Tempo/Swing).', { s: p.swing })}</li>` : ''}</ol>
       <p class="note">${t('La herramienta elige el sample de cada pista (CC 8), hace de reloj maestro (Stop, posición 0, Start y 24 pulsos por negra), toca las notas en el canal de cada pista y para al acabar. La Rhythm graba encima de lo que haya.')}</p>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="pt-rec-go">● ${t('Grabar ahora')}</button></div>`);
   },

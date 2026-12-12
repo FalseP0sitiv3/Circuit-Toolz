@@ -8,7 +8,7 @@
 export const EVIDENCE = {
   official: 'Documentación oficial (Programmer’s Reference Guide v3)',
   verified: 'Verificado con archivos o pruebas',
-  community: 'Documentación comunitaria, sin confirmación oficial',
+  community: 'Documentación de la comunidad',
   inferred: 'Inferencia técnica',
   unknown: 'Desconocido'
 };

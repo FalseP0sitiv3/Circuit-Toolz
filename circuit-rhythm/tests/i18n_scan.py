@@ -1,9 +1,10 @@
-"""Recorre la versión inglesa y busca texto visible en español."""
+"""Recorre la versión inglesa y busca texto visible en español.
+Con --live (v2.16) abre el HTML que se le dé y cambia a inglés desde la cabecera, sin recargar."""
 import base64, os, re, sys, time
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(__file__))
 from browser_test import MOCK, wait_idle
-HTML = os.path.abspath(sys.argv[1]); FIX = sys.argv[2]
+HTML = os.path.abspath(sys.argv[1]); FIX = sys.argv[2]; LIVE = '--live' in sys.argv
 files = {}
 root = os.path.join(FIX, 'Samples')
 for d, _, fs in os.walk(root):
@@ -21,11 +22,13 @@ with sync_playwright() as pw:
         for line in txt.split('\n'):
             l = IGNORE.sub('', line)
             if SPANISH.search(l): hits.append(f'{where}: {line.strip()[:120]}')
-    scan('vacía')
+    if not LIVE: scan('vacía')
     page.evaluate('([f]) => window.__pickQueue.push(window.__mkFS("Samples", f))', [files])
     page.click('[data-act="link"] >> nth=0'); time.sleep(0.5); wait_idle(page, 120)
     page.click('.tab[data-view="packs"]'); page.click('[data-act="pack-new"]'); page.select_option('#ab-cert', 'any'); page.click('[data-act="autobuild"]'); time.sleep(0.4)
     page.click('.pad[data-i="0"]')
+    # en vivo: con la biblioteca, el pack y las cachés ya hechos en español
+    if LIVE and page.evaluate('() => document.documentElement.lang') != 'en': page.click('#status .langsw [data-v="en"]'); time.sleep(0.5)
     for v in ['library', 'listen', 'map', 'packs', 'patterns', 'songs', 'device', 'data']:
         page.click(f'.tab[data-view="{v}"]'); time.sleep(0.3)
         if v == 'device': page.click('[data-act="midi-connect"]'); time.sleep(0.3)

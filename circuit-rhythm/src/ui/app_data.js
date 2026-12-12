@@ -9,7 +9,7 @@ import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, s
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '2.15.0';
+const APP_VERSION = '2.16.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -25,7 +25,6 @@ const S = {
 };
 
 // ---------- utilidades ----------
-const catInfo = (id) => CATS.find((c) => c.id === id);
 const CAT_LABEL = { kick: 'Kick', snare: 'Snare', clap: 'Clap', hat: 'Closed hat', ohat: 'Open hat', cymbal: 'Cymbal', tom: 'Tom', perc: 'Perc', bass: 'Bass', synth: 'Synth', atmos: 'Atmos', fx: 'FX', vox: 'Vox', dloop: 'Drum loop', mloop: 'Melodic loop' };
 const catLabel = (id) => (id ? CAT_LABEL[id] || id : t('Sin categoría'));
 const catVar = (id) => `var(--c-${id || 'none'})`;
@@ -35,7 +34,6 @@ const BASIS_LABEL = () => ({
   namesound: t('Nombre + sonido'), foldersound: t('Carpeta + sonido'), namefoldersound: t('Nombre, carpeta y sonido'),
   sound: t('Por el sonido'), weak: t('Pistas débiles'), none: t('Sin pistas'),
 });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const yieldUI = () => new Promise((r) => setTimeout(r, 0));
 const fmtDur = (s) => (s == null ? '—' : s < 10 ? nf(s, 2) + ' s' : nf(s, 1) + ' s');
 const folderOf = (p) => String(p || '').split('/').slice(0, -1).join('/');
@@ -101,7 +99,7 @@ async function bytesOf(s) {
       return new Uint8Array(await f.arrayBuffer());
     } catch (e) {
       if (!s.missing) { s.missing = true; saveSample(s); }
-      throw new Error(t('No encuentro «{p}» en tu disco (¿se movió?)', { p: s.src.rel }));
+      throw new Error(t('No se encuentra «{p}» en tu disco (¿lo has movido?)', { p: s.src.rel }));
     }
   }
   const b = await S.lib.get('blobs', s.sha);
@@ -243,11 +241,12 @@ async function reconnectRoots() {
 }
 
 function reportImport(r, extra = {}) {
-  const parts = [t('<b>{n}</b> samples nuevos', { n: r.added.length })];
-  if (r.dup.length) parts.push(t('{n} copias exactas de otros (no se duplican)', { n: r.dup.length }));
-  if (extra.skipped) parts.push(t('{n} ya estaban', { n: extra.skipped }));
-  if (extra.gone) parts.push(t('{n} ya no están en la carpeta', { n: extra.gone }));
-  if (r.failed.length) parts.push(`<span class="warn">${t('{n} no se pudieron leer', { n: r.failed.length })}</span>`);
+  const one = (n, a, b, p) => t(n === 1 ? a : b, { n, ...p }); // singular y plural
+  const parts = [one(r.added.length, '<b>1</b> sample nuevo', '<b>{n}</b> samples nuevos')];
+  if (r.dup.length) parts.push(one(r.dup.length, '1 copia exacta de otro (no se duplica)', '{n} copias exactas de otros (no se duplican)'));
+  if (extra.skipped) parts.push(one(extra.skipped, '1 ya estaba', '{n} ya estaban'));
+  if (extra.gone) parts.push(one(extra.gone, '1 ya no está en la carpeta', '{n} ya no están en la carpeta'));
+  if (r.failed.length) parts.push(`<span class="warn">${one(r.failed.length, '1 no se pudo leer', '{n} no se pudieron leer')}</span>`);
   if (r.cancelled) parts.push(t('importación detenida'));
   toast(parts.join(' · ') + (r.added.length ? '<br>' + t('Siguiente paso: 02 Escucha para revisar los dudosos.') : ''), r.failed.length ? 'warn' : 'ok', 8000);
   if (r.failed.length) console.warn('No leídos', r.failed);

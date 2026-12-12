@@ -64,12 +64,6 @@ const cleanBlocks = (blocks, slots = SLOTS) => {
 };
 const sameBlocks = (a, b) => JSON.stringify(cleanBlocks(a)) === JSON.stringify(cleanBlocks(b));
 const BUILTIN_LABEL = () => ({ instrument: t('Una página por instrumento'), novation: t('Como el pack de fábrica'), free: t('Libre'), tracks: t('Una página por pista Drum') });
-// El nombre de la distribución de un pack, para el selector y la cabecera
-function layoutName(p) {
-  if (p.layout !== 'custom') return BUILTIN_LABEL()[p.layout] || p.layout;
-  const u = p.tpl && userLayout(p.tpl);
-  return u && sameBlocks(u.blocks, p.blocks) ? u.name : t('A tu medida');
-}
 function layoutSelectHTML(p) {
   const us = userLayouts(), cur = p.layout === 'custom' ? (p.tpl && userLayout(p.tpl) && sameBlocks(userLayout(p.tpl).blocks, p.blocks) ? p.tpl : 'custom') : p.layout;
   return `<select id="packlayout">${layoutIdsOf(p).map((k) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${BUILTIN_LABEL()[k]}</option>`).join('')}

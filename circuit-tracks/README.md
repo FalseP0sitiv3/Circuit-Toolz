@@ -2,12 +2,12 @@
 
 Free browser tool for the **Novation Circuit Tracks**: understand how each patch is built, listen to it and measure it on the device, edit macros with templates, sort your synth collection into your own folders and subfolders (Bass → Subs, Drones, Groovy…, with proposals read from each patch's name and settings), build packs and save them as a single **.circuittrackspack for Components**, generate patterns and record them into the sequencer, turn them into **full songs** (arrangement strategies, 8 patterns per track, guided recording, scene road map and song .mid) and make **one song for the Circuit Tracks and the Circuit Rhythm together**.
 
-*Herramienta gratuita para el Circuit Tracks. Interfaz en español e inglés.*
+*Herramienta gratuita para la Circuit Tracks. Interfaz en español e inglés.*
 
 > Independent project, not affiliated with Novation or Focusrite. Novation, Circuit Tracks, Circuit Rhythm and Components are trademarks of Focusrite Audio Engineering Ltd.
 
 ## Use it
-- Open `dist/Circuit_Tracks_Patch_Library_Editor_EN.html` (English) or `dist/Circuit_Tracks_Patch_Library_Editor.html` (Spanish) in **desktop Chrome or Edge**. Web MIDI (with SysEx) and folder access need a secure context (HTTPS or a local file).
+- Open `dist/Circuit_Tracks_Patch_Library_Editor_EN.html` (starts in English) or `dist/Circuit_Tracks_Patch_Library_Editor.html` (starts in Spanish) in **desktop Chrome or Edge**; ES | EN in the header switches the language. Web MIDI (with SysEx) and folder access need a secure context (HTTPS or a local file).
 - Import .syx, .zip, folders or a JSON backup, connect the Circuit Tracks by USB in *Device*.
 - While listening, **Del** deletes a patch (to a bin, **Ctrl Z** undoes), **Alt 1–9** toggles quick tags and **?** lists every shortcut.
 - One sound, one version: whatever you edit (octave, macros, parameters…) adds up in a single version per sound, the one that plays and gets exported; the original is always kept. Bulk corrections the tool isn't sure about wait as proposals.
@@ -28,7 +28,7 @@ Free browser tool for the **Novation Circuit Tracks**: understand how each patch
 
 ## Build and test
 - `npm test` — core tests (Node 20+)
-- `npm run build` — writes both HTML files to `dist/` and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
+- `npm run build` — writes both HTML files to `dist/` (each with both languages) and checks that every Spanish string has an English translation (`tools/i18n/en.json`)
 - `node tests/make-fixtures.mjs` — synthetic fixtures in `tests/out`
 - `python3 tests/browser_test.py` and `python3 tests/<name>_ui.py [file]` for the rest (`duo`, `ctpack`, `song`, `listen`, `phrase`, `phrasepick`, `livemacros`, `tagsuggest`, `review_voice`, `bulk`, `rating`, `attach`, `dock_palette`, `lab`, `mapsel`, `octave_tags`, `parity`, `quick`, `trash_keys`); `python3 tests/flows_ui.py tests/out` and `python3 tests/monkey_ui.py tests/out` — browser tests with a simulated Circuit Tracks (Playwright + Chrome)
 

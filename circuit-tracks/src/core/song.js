@@ -1,13 +1,13 @@
-// Canciones completas para el Circuit Tracks.
+// Canciones completas para la Circuit Tracks.
 // Cada pista recibe 8 patrones con un papel fijo, como en la herramienta de la Rhythm. v3.4: más repetición, como en
 // la pista: 1 intro/break · 2 A · 3 A (igual) · 4 A' (A con un remate sutil en el último tiempo de la batería; synths
 // iguales) · 5 fill · 6 B · 7 build · 8 silencio. El groove encadena A A A' fill (2–5); con pista reloj, las escenas
-// del medio de una sección tocan solo A (2–3) y el remate y el fill quedan para la última. Una estrategia de arreglo encadena secciones; cada sección es una escena del Circuit
+// del medio de una sección tocan solo A (2–3) y el remate y el fill quedan para la última. Una estrategia de arreglo encadena secciones; cada sección es una escena de la Circuit
 // con la cadena de patrones de cada pista. Sale como escucha en el equipo, grabación guiada por patrones,
-// .mid de la canción (una pista por pista del Circuit) y hoja de ruta para montar las escenas.
+// .mid de la canción (una pista por pista de la Circuit) y hoja de ruta para montar las escenas.
 import { generatePattern, generateDrums, varyPattern, rng, SCALES, DRUM_NOTES, GM_DRUM_NOTES, NOTE_NAMES_ES } from './patterns.js';
 
-// Orden del Circuit Tracks (Patterns View y Mixer): Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1–4
+// Orden de la Circuit Tracks (Patterns View y Mixer): Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1–4
 export const SONG_TRACKS = [
   { id: 'synth1', label: 'Synth 1', role: 'Bajo', kind: 'synth', dest: 'synth1' },
   { id: 'synth2', label: 'Synth 2', role: 'Lead / stabs', kind: 'synth', dest: 'synth2' },
@@ -19,7 +19,7 @@ export const SONG_TRACKS = [
   { id: 'drum4', label: 'Drum 4', role: 'Percusión', kind: 'drum', lane: 3 },
 ];
 export const SLOT_ROLES = ['Intro / break', 'Groove A', 'Groove A (copia)', "Groove A'", 'Fill', 'Groove B', 'Build', 'Silencio'];
-// cadenas que puede tocar una pista en una escena (patrones 1–8 del Circuit = índices 0–7)
+// cadenas que puede tocar una pista en una escena (patrones 1–8 de la Circuit = índices 0–7)
 // groove = A A A' fill · groove2 = A A · fillbuild = A' fill · intro y break comparten el patrón 1
 export const SONG_RANGES = { light: [0, 0], groove: [1, 4], groove2: [1, 2], alt: [5, 5], fillbuild: [3, 4], build: [6, 6], break: [0, 0], off: [7, 7] };
 export const MID_RANGE = [1, 2]; // escenas del medio de una sección: solo A
@@ -131,7 +131,7 @@ const sgSec = (id, bars, mix, energy) => ({ id, bars, mix, energy });
 // Convierte una mezcla escrita para la Rhythm (KCHOPBSF) al orden del Tracks
 const fromRhythm = (m) => m[5] + m[6] + m[7] + (m[7] === 'l' ? '-' : m[7]) + m[0] + m[1] + m[2] + m[4];
 const RS = (id, bars, mix, e) => sgSec(id, bars, fromRhythm(mix), e);
-// Cada estrategia cabe en las 16 escenas del Circuit: secciones en múltiplos de 8 compases (o 4 para un build corto)
+// Cada estrategia cabe en las 16 escenas de la Circuit: secciones en múltiplos de 8 compases (o 4 para un build corto)
 // y como mucho 128 compases. Una sección de 16 o 32 compases se toca con 2 o 4 escenas iguales seguidas.
 export const STRATEGIES = {
   dj: [RS('intro', 16, 'g-l-----', 0.3), RS('intro2', 8, 'g-glh---', 0.45), RS('bassin', 16, 'g-ggggh-', 0.6), RS('build', 8, 'ffbbbb-b', 0.7), RS('drop', 32, 'gggggggl', 1),
@@ -162,8 +162,8 @@ export function arrange(strategyId, seed = 1, { reshuffle = 0 } = {}) {
 export const songRangeOf = (sec, t) => SG_MIX[sec.mix[t]] || 'off';
 export const songPassBars = (key, steps) => { const r = SONG_RANGES[key]; return ((r[1] - r[0] + 1) * steps) / 16; };
 
-// ---------- Plan de escenas: lo que el Circuit tocará de verdad ----------
-// En el Circuit Tracks una escena dura lo que su cadena de patrones más larga y, dentro de una cadena de escenas, cada
+// ---------- Plan de escenas: lo que la Circuit tocará de verdad ----------
+// En la Circuit Tracks una escena dura lo que su cadena de patrones más larga y, dentro de una cadena de escenas, cada
 // escena suena UNA vez (las pistas con cadenas más cortas dan vueltas dentro de ella). Las cadenas son de patrones
 // consecutivos. Por eso:
 //  · una sección larga se toca con varias escenas iguales seguidas (copias), como mucho 16 escenas en total;
@@ -212,7 +212,7 @@ export function scenePlan(sections, { steps = 16, off = new Set(), maxScenes = M
 // Compatibilidad: la línea de tiempo ES el plan de escenas
 export function songTimeline(sections, { off = new Set(), steps = 16 } = {}) { return scenePlan(sections, { off, steps }); }
 
-// Notas de toda la canción tal como las tocará el Circuit: escena a escena, cada pista da vueltas a su cadena desde el
+// Notas de toda la canción tal como las tocará la Circuit: escena a escena, cada pista da vueltas a su cadena desde el
 // principio de la escena. [{ t, n, d, v, track }]
 export function songNotes(fam, tl, { onlyTrack = null, fromBar = 0 } = {}) {
   const ev = [], N = fam.steps;
@@ -234,7 +234,7 @@ export function songNotes(fam, tl, { onlyTrack = null, fromBar = 0 } = {}) {
   return ev.filter((e) => e.t >= fromBar * 16).sort((a, b) => a.t - b.t || a.track - b.track || a.n - b.n);
 }
 
-// Eventos de un patrón (1–8) de todas las pistas activas, para grabarlo en el Circuit de una pasada
+// Eventos de un patrón (1–8) de todas las pistas activas, para grabarlo en la Circuit de una pasada
 export function slotEvents(fam, slot, { channels, drumChannel = 9, off = new Set(), drumNotes = DRUM_NOTES } = {}) {
   const ev = [];
   fam.tracks.forEach((slots, t) => {
@@ -251,7 +251,7 @@ export function usedSlots(tl) {
   return [...s].sort((a, b) => a - b);
 }
 
-// ---------- .mid de la canción: SMF tipo 1, una pista por pista del Circuit ----------
+// ---------- .mid de la canción: SMF tipo 1, una pista por pista de la Circuit ----------
 const sgVlq = (n) => { const b = [n & 0x7f]; while ((n >>= 7)) b.unshift((n & 0x7f) | 0x80); return b; };
 const sgStr = (s) => [...new TextEncoder().encode(s)];
 const sgU32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
@@ -286,7 +286,7 @@ export function songToMidi(fam, tl, { tempo = 128, channels = [0, 1, 2, 3], drum
   return new Uint8Array(out);
 }
 
-// ---------- hoja de ruta para montar las escenas en el Circuit ----------
+// ---------- hoja de ruta para montar las escenas en la Circuit ----------
 export function songRoadmap(fam, tl, bpm) {
   return tl.scenes.map((sc) => ({ scene: sc.n, id: sc.id, copy: sc.copy, of: sc.of, bars: sc.bars, sec: Math.round((sc.bars * 4 * 60) / bpm), same: sc.same ?? null, end: !!sc.end,
     chains: sc.tracks.map((x) => (x.key === 'off' ? '' : x.key === 'timer' ? `1–${x.to + 1}⏱` : x.from === x.to ? String(x.from + 1) : `${x.from + 1}–${x.to + 1}`)) }));

@@ -63,7 +63,7 @@ function hitsPaint() {
       <label class="inl"><input type="checkbox" id="hits-group" ${HT.group ? 'checked' : ''}> ${t('Agrupar los parecidos')}</label>
       <span class="grow"></span><span class="muted">${t('{n} golpes · {g} grupos', { n: D.hits.length, g: D.groups.length })}</span>
     </div>
-    ${D.hits.length ? `<div class="hitlist">${rows}</div>` : `<p class="warn">${t('No he encontrado golpes. Prueba con más sensibilidad.')}</p>`}
+    ${D.hits.length ? `<div class="hitlist">${rows}</div>` : `<p class="warn">${t('No se han encontrado golpes. Prueba con más sensibilidad.')}</p>`}
     <p class="note">${t('Cada golpe va de su ataque al siguiente, sin la cola que queda por debajo de −50 dB. De cada grupo de golpes parecidos se queda el más completo; pulsa los números para escuchar los demás y elegir otro. Entran en la biblioteca como one-shots, con la categoría que ves (puedes cambiarla aquí o después) y con la frecuencia, los canales y los bits del original.')}</p>
     <div class="row" style="justify-content:space-between;margin-top:10px"><span class="muted">${t('Carpeta: «{f}»', { f: esc(t('Extraídos') + '/' + base) })}</span>
       <span class="row"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="hits-add" ${on ? '' : 'disabled'}>${t('Añadir {n} a la biblioteca', { n: on })}</button></span></div></div>`);

@@ -12,7 +12,7 @@ import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '3.20.0';
+export const APP_VERSION = '3.21.0';
 // v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
 const ALL_STORES = [...STORES, 'kitdata'];
@@ -348,7 +348,7 @@ export class Library {
           for (const e of ents) await handleSyx(e.path.split('/').pop(), [inp.path, pack.name].filter(Boolean).join('/'), e.bytes, inp.name, pack);
           report.packs.push({ name: inp.name, pack: pack.name, product: pack.product, patches: report.patches - before, entries: ents.length });
         } else if (/\.circuitpack$/i.test(inp.name)) {
-          report.foreign.push({ name: (inp.path ? inp.path + '/' : '') + inp.name, kind: 'components', why: 'Pack del Circuit original (.circuitpack): formato propio de Components. Para usar sus patches, ábrelo en Components y exporta cada patch como .syx', count: 1, names: [] });
+          report.foreign.push({ name: (inp.path ? inp.path + '/' : '') + inp.name, kind: 'components', why: 'Pack de la Circuit original (.circuitpack): formato propio de Components. Para usar sus patches, ábrelo en Components y exporta cada patch como .syx', count: 1, names: [] });
         } else if (/\.zip$/i.test(inp.name)) {
           const z = await readZip(inp.bytes, (p) => /\.(syx|sysex)$/i.test(p) && !/(^|\/)(__MACOSX|\._)/.test(p));
           report.errors.push(...z.errors.map((e) => `${inp.name}: ${e}`));
@@ -851,7 +851,7 @@ export class Library {
     });
     const csv = '﻿' + map.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
     files.push({ path: `${safe(b.name)}/_mapa_posiciones.csv`, bytes: new TextEncoder().encode(csv) });
-    files.push({ path: `${safe(b.name)}/LEEME.txt`, bytes: new TextEncoder().encode('Mapa virtual de 128 posiciones generado por Circuit Tracks Patch Library / Editor ' + APP_VERSION + '.\r\nCada .syx es un mensaje "Replace Current Patch" (Synth 1) documentado por Novation.\r\nEste ZIP NO es un Pack nativo (.circuittrackspack). Para montar el Pack, abre Novation Components,\r\narrastra cada .syx a la posición indicada en _mapa_posiciones.csv y guarda/envía el Pack desde Components.\r\n') });
+    files.push({ path: `${safe(b.name)}/LEEME.txt`, bytes: new TextEncoder().encode('Mapa virtual de 128 posiciones generado por Circuit Tracks Patch Library / Editor ' + APP_VERSION + '.\r\nCada .syx es un mensaje «Replace Current Patch» (Synth 1) documentado por Novation.\r\nPara tener el pack en un solo archivo, usa en la herramienta Packs → «⤓ Para Components» (.circuittrackspack).\r\nPara montarlo a mano: abre Novation Components, arrastra cada .syx a la posición indicada en _mapa_posiciones.csv y guarda o envía el pack desde Components.\r\n') });
     return writeZip(files);
   }
 
@@ -1072,7 +1072,7 @@ export class Library {
       if (known.has(fp.payload)) { idMap.set(old.id, known.get(fp.payload).id); rep.skipped++; continue; }
       const product = old.originalHeader === 0x60 ? 0x60 : 0x64;
       const msg = buildReplaceCurrent(pl, 0, product);
-      const f = { id: uid(), sha256: await sha256(msg), name: old.fileName || (old.name + '.syx'), path: old.folderPath || '', size: msg.length, bytes: msg, importedAt: now(), source: 'migrated-v5', reconstructed: true, anomalies: ['Archivo reconstruido desde la copia v5: los bytes de cabecera originales no se conservaron'], patchIds: [] };
+      const f = { id: uid(), sha256: await sha256(msg), name: old.fileName || (old.name + '.syx'), path: old.folderPath || '', size: msg.length, bytes: msg, importedAt: now(), source: 'migrated-v5', reconstructed: true, anomalies: ['Archivo reconstruido desde una copia antigua: los bytes de cabecera originales no se conservaron'], patchIds: [] };
       const [cat, sub] = CAT[old.category] || [null, null];
       const meta = { ...newMeta(), category: cat, subtype: sub || null, descriptors: old.character && old.character !== 'Sin clasificar' ? [old.character] : [], tags: String(old.tags || '').split(/[,;]/).map((s) => s.trim()).filter(Boolean), fav: !!old.fav, rating: Number(old.rating) || 0, notes: [old.notes, old.use && old.use !== 'Sin asignar' ? 'Uso v5: ' + old.use : '', old.key ? 'Tonalidad: ' + old.key : ''].filter(Boolean).join('\n'), review: old.listened ? 'listened' : 'pending', classStatus: cat ? 'manual' : 'proposed' };
       const p = { id: uid(), kind: old.parentId ? 'variant' : 'original', fileId: f.id, msgIndex: 0, payload: pl, header: { product, command: 0, location: 0 }, fp, name: old.name || readName(pl).name, fileName: f.name, folderPath: old.folderPath || '', bankName: '', importedAt: old.created || now(), modifiedAt: now(), parentId: null, v5ParentId: old.parentId || null, alsoFoundIn: [], meta, migratedFrom: 'v5' };

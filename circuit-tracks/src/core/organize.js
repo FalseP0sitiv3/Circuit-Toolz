@@ -104,7 +104,7 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
     }
     const reliableMeasure = measured && (measured.clarity ?? 1) > 0.6;
     // v3.12: todo respecto al primer pad (octava de teclado incluida). Lo medido es lo que el motor suma a la nota
-    // que le llega por MIDI: se le suma la octava de teclado salvo que el Circuit ya la aplique a esas notas.
+    // que le llega por MIDI: se le suma la octava de teclado salvo que la Circuit ya la aplique a esas notas.
     const calc = r.effective;
     const effective = reliableMeasure ? measured.semis + (opts.kbdMidi === 'yes' ? 0 : 12 * r.keyboardOctave) : calc;
     return { id: p.id, effective, calc, source: reliableMeasure ? 'medido' : 'parámetros', confidence: reliableMeasure ? 'medida' : r.confidence, reasons: r.reasons, keyboardOctave: r.keyboardOctave, osc: r.osc, root: r.root, interval: r.interval, centsRoot: r.centsRoot, macroPitch: r.macroPitch, measured };
@@ -125,7 +125,7 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
 }
 
 // ---------- v3.12 · Dónde suena cada sonido con el primer pad ----------
-// El primer pad del Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
+// El primer pad de la Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
 // (Do3 / C3 en Ableton). Cada patch guarda su octava de teclado (byte 35): «el teclado vuelve a la octava por defecto
 // del patch» (guía de Novation). Con un bajo en −2, el primer pad toca Do1.
 // Lo que suena con el primer pad = 60 + octava de teclado × 12 + semitonos del oscilador que manda.
@@ -237,8 +237,8 @@ export function diskPlan(lib, patches, opts = {}) {
   let counter = 0;
   for (const p of patches) {
     const st = state(p);
-    if (st === 'superseded') { entries.push({ id: p.id, action: 'skip', reason: 'sustituido por su variante aceptada' }); continue; }
-    if (st === 'draft' && o.drafts === 'skip') { entries.push({ id: p.id, action: 'skip', reason: 'variante en borrador (acéptala para incluirla)' }); continue; }
+    if (st === 'superseded') { entries.push({ id: p.id, action: 'skip', reason: 'sustituido por su versión' }); continue; }
+    if (st === 'draft' && o.drafts === 'skip') { entries.push({ id: p.id, action: 'skip', reason: 'propuesta sin aplicar (aplícala para incluirla)' }); continue; }
     const cat = p.meta.category || lib.info(p).cls.category, sub = p.meta.subtype || (p.meta.category ? null : lib.info(p).cls.subtype);
     const catLabel = cat ? CAT_LABEL[cat] : 'Sin clasificar', subLabel = sub && subLabelOf(tax, cat, sub);
     const f = fam.get(p.id), me = f?.members.find((m) => m.id === p.id), isDup = me?.rel && (me.rel.level === 'payload' || me.rel.level === 'synth');

@@ -42,7 +42,7 @@ function renderHeader() {
     ${doubts ? `<button class="chip warn" data-act="goto-listen">● ${t('{n} por escuchar', { n: doubts })}</button>` : n ? `<span class="chip ok">✓ ${t('todo revisado')}</span>` : ''}
     ${lock ? `<button class="chip warn" data-act="reconnect">⟳ ${t('Reconectar {n} carpetas', { n: lock })}</button>` : ''}
     <button class="chip ${S.midiOn && S.midi.out ? 'ok' : ''}" data-act="goto-device">${S.midiOn && S.midi.out ? '● ' + esc(S.midi.out.name) : t('Sin equipo')}</button>
-    ${noBackup ? `<button class="chip warn" data-act="backup">${t('Sin copia reciente')}</button>` : ''}
+    ${noBackup ? `<button class="chip warn" data-act="backup" title="${t('Descargar una copia de seguridad')}">${S.lastBackup ? t('Copia: {d} d', { d: Math.floor((Date.now() - S.lastBackup) / 864e5) }) : t('Sin copia')}</button>` : ''}
     <button class="chip kbtn" data-act="palette" title="${t('Paleta de órdenes: ir a, hacer o buscar un sample')}">Ctrl K</button><button class="chip kbtn" data-act="keys-help" title="${t('Atajos de teclado')} (?)">?</button>${langSwitchHTML('hdr')}`;
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.view === S.view));
 }
@@ -168,7 +168,6 @@ function emptyLibrary() {
   const issues = compatIssues();
   return `<div class="panel empty welcome"><h2>${t('Tu biblioteca de samples está vacía')}</h2>
     <ol class="steps"><li><b>${t('Enlaza tu carpeta de samples')}</b> ${t('— se miden y se clasifican sin copiarlos.')}</li><li><b>${t('Escucha y decide')}</b> ${t('— una tecla por categoría en 02 Escucha.')}</li><li><b>${t('Monta un pack de 128')}</b> ${t('— y llévalo a la Rhythm con Components o la microSD.')}</li></ol>
-    <p class="note">${t('Nada sale de tu ordenador: no hay cuentas ni servidores.')}</p>
     ${issues.length ? `<ul class="warnlist" style="text-align:left;display:inline-block">${issues.map((i) => `<li class="warn">${i}</li>`).join('')}</ul>` : ''}
     <div class="row" style="justify-content:center;margin-top:14px">
       <button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button>
@@ -580,7 +579,7 @@ function renderPacks(v) {
       <div class="prep"><span class="lbl">${t('Certeza mínima')}</span><select id="ab-cert">${[['user', t('Decidido por ti')], ['confirmed', t('Confirmado o más')], ['onehint', t('Una pista o más')], ['any', t('Cualquiera')]].map(([k, l]) => `<option value="${k}" ${S.set.minCert === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="lbl">${t('Loops de hasta')}</span><span><input type="number" id="ab-loop" value="${S.set.loopMax}" min="1" max="30" style="width:60px"> s</span>
         <span class="lbl">${t('Slots ocupados')}</span><label class="inl"><input type="checkbox" id="ab-keep" checked> ${t('conservar')}</label></div>
-      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final para no agotar los {t} s.', { t: nf(lim.total) })}</p>
+      <p class="note">${t('Elige por valoración, favoritos y certeza; evita copias y sonidos casi idénticos; prioriza baterías (cortas) y deja los loops para el final, así no se agotan los {t} s.', { t: nf(lim.total) })}</p>
       <button class="btn primary" data-act="autobuild">${t('Rellenar el pack')}</button> ${S.history.length ? `<button class="btn small" data-act="pack-undo">${t('Deshacer')} <span class="kbd">Ctrl+Z</span></button>` : ''}
     </div>
     <div class="panel"><h2>${t('Exportar')}</h2>

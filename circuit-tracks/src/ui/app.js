@@ -61,6 +61,8 @@ const S = {
   dev: { access: null, session: null, outId: '', inId: '', synth: 0, tempo: 124, root: 0, audioId: '', measureNote: 48, stream: null, ctx: null, level: 0, channels: [0, 1], chMidi: [2, 3], chDrum: 9, patchDelay: 80 },
   mapColor: 'category', mapHidden: new Set(), mapHover: null, strip: true, customPhrases: {}, followClock: true, capturing: false, groupBy: 'family', ctab: 'anatomy', block: null, hoverRoute: null, orgTab: 'rean', openGroups: new Set(), regCat: 'bass', regFixMode: 'full', regTune: false, regShow: 'off', archLevel: 'engine-fx', verifying: false, regMethod: 'osc', regTarget: '', plan: { layout: 'category', naming: '{cat} - {name}', duplicates: 'folder', variants: 'family', scope: 'all' }, tplSel: '', tplMode: 'replace', live: false, templates: [], gsearch: ''
 };
+// v3.21: decimales con coma en español y con punto en inglés
+const nfx = (n, d = 1) => { const x = Number(n).toFixed(d); return document.documentElement.lang === 'en' ? x : x.replace('.', ','); };
 const toast = (msg, ms = 3200) => { document.querySelectorAll('.toast').forEach((x) => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); };
 // Aviso con un botón (Deshacer): dura más y no se lleva el foco
 const toastAct = (msg, label, fn, ms = 8000) => { document.querySelectorAll('.toast').forEach((x) => x.remove()); const t = document.createElement('div'); t.className = 'toast act'; const sp = document.createElement('span'); sp.textContent = msg; const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', () => { t.remove(); fn(); }); t.append(sp, b); document.body.append(t); setTimeout(() => t.remove(), ms); };
@@ -140,7 +142,6 @@ const findPattern = (id) => (lib.settings.patterns || []).find((x) => x.id === i
 // Patrón de un patch: el de su sonido (lo comparten el original y su versión).
 function patternOf(p) { for (let q = p, i = 0; q && i < 8; q = q.parentId && lib.byId(q.parentId), i++) { const x = q.meta.patternId && findPattern(q.meta.patternId); if (x) return x; } return null; }
 // Frases fijas, capturadas o patrones guardados, por clave (el selector de frase de Escucha).
-const phraseObj = (k) => (k && k.startsWith?.('pat:') ? (findPattern(k.slice(4)) ? patternToPhrase(findPattern(k.slice(4))) : PHRASES.test) : PHRASES[k] || S.customPhrases[k] || PHRASES.test);
 // ---------- Patrón generado para cada sonido (se puede adjuntar si funciona) ----------
 // v3.10: es la frase de prueba de toda la herramienta (ver ui/listen_ui.js). Estilo según la subcarpeta o la categoría
 // (testStyle); semilla del sonido (su original), así sus versiones suenan con lo mismo; «Otra variación» la cambia.
@@ -206,11 +207,12 @@ async function init() {
     await store.putMany('settings', [{ id: 'seeded', value: true }]); lib.settings.seeded = true;
   }
   S.bank = lib.banks[0]?.id;
-  if (!lib.patches.length || S.view === 'audition' && !S.dev.outId) S.view = 'library';
+  const resumed = pubResume(); // v3.21: tras cambiar de idioma, la misma vista
+  if ((!resumed && !lib.patches.length) || S.view === 'audition' && !S.dev.outId) S.view = 'library';
   buildQueue();
   if (navigator.storage?.persisted) navigator.storage.persisted().then((p) => { S.persisted = p; });
   bindGlobal(); render();
-  if (storeKind === 'memory') toast('IndexedDB no disponible: la biblioteca es temporal. Exporta una copia JSON.', 7000);
+  if (storeKind === 'memory') toast('Este navegador no deja guardar la biblioteca: se perderá al cerrar. Exporta una copia JSON.', 7000);
   if (S.dev.outId && navigator.requestMIDIAccess) connectMidi(true);
 }
 
@@ -255,7 +257,7 @@ function render() {
     <div class="brand" aria-label="Circuit Tracks · Patch Library"><b class="wm"><span class="wm1">Circuit${raw(__WM__)}</span><span class="wm2">Tracks</span></b><span>Patch Library</span></div>
     <label class="gsearch">${raw(IC.search)}<input id="gsearch" type="search" placeholder="Buscar en la biblioteca: nombre, carpeta, etiqueta…" value="${S.q.text}" aria-label="Buscar"><kbd>/</kbd><button type="button" class="kbtn" data-act="palOpen" title="Acciones (Ctrl K)">Ctrl K</button><button type="button" class="kbtn" data-act="keysHelp" title="Atajos de teclado (?)">?</button></label>
     ${cur() ? html`<button class="curpill ${S.dock && !lib3 ? 'on' : ''}" data-act="dockToggle" title="Patch actual: ábrelo desde cualquier sección (tecla . · Ctrl K para buscar acciones)"><i></i><span>${cur().name}</span></button>` : ''}
-    ${d ? html`<button class="mlpill ${ML.open ? 'on' : ''}" data-act="mlToggle" title="Macros en vivo: gira las macros del Circuit y guárdalas en el patch">Macros</button>` : ''}
+    ${d ? html`<button class="mlpill ${ML.open ? 'on' : ''}" data-act="mlToggle" title="Macros en vivo: gira las macros de la Circuit y guárdalas en el patch">Macros</button>` : ''}
     <button class="devpill ${d ? 'on' : ''}" data-act="view" data-v="device" title="Equipo">${raw('<i></i>')}${d ? d.name + (tempoNow() ? ' · ' + tempoNow() + ' BPM' : '') : 'Sin equipo'}</button>
     ${pubLangSwitch('hdr')}
   </header>
@@ -271,31 +273,13 @@ function render() {
   afterRender();
 }
 function rerender() { if (S.looping && lib.rootOf(cur() || {})?.id !== S.looping) A.audStop(); const y = $('#vlist')?.scrollTop, cy = $('.center .pane-b')?.scrollTop, iy = $('.insp .pane-b')?.scrollTop, fy = $('#full')?.scrollTop, ql = $('.ql')?.scrollTop, dy = $('.dock')?.scrollTop, wy = window.scrollY; render(); if ($('.dock') && dy) $('.dock').scrollTop = dy; if (wy) window.scrollTo(0, wy); if ($('#vlist') && y) { $('#vlist').scrollTop = y; renderRows(); } if ($('.center .pane-b') && cy) $('.center .pane-b').scrollTop = cy; if ($('.insp .pane-b') && iy) $('.insp .pane-b').scrollTop = iy; if ($('#full') && fy) $('#full').scrollTop = fy; if ($('.ql') && ql) $('.ql').scrollTop = ql; }
-function renderNav() {
-  const items = [['audition', 'Escucha', IC.aud], ['library', 'Library', IC.lib], ['analyze', 'Analyze', IC.search], ['audit', 'Audit', IC.audit], ['macros', 'Macros', IC.macros], ['banks', 'Packs', IC.banks], ['device', 'Equipo', IC.dev], ['data', 'Datos', IC.data]];
-  return html`<nav class="panel nav" aria-label="Secciones">${items.map(([id, label, ic]) => html`<button class="${S.view === id ? 'on' : ''}" data-act="view" data-v="${id}">${raw(ic)}<span>${label}</span></button>`)}
-    <div class="sect">Colecciones</div>
-    ${lib.collections.map((c) => html`<button class="col ${S.q.collection === c.id && S.view === 'library' ? 'on' : ''}" data-act="collection" data-id="${c.id}">${c.kind === 'smart' ? '◇ ' : '▪ '}${c.name}<small>${c.kind === 'manual' ? c.ids.length : ''}</small></button>`)}
-    <button class="col" data-act="newCollection">+ Guardar filtro actual</button>
-    <div class="foot">Circuit Tracks<br>Patch Library<br>/ Analyzer</div><div class="navbc" aria-hidden="true"></div></nav>`;
-}
-function renderActions() {
-  const p = S.sel && lib.byId(S.sel), any = !!(p || S.multi.size);
-  return html`<div class="bc" aria-hidden="true"></div>
-   <button class="btn" data-act="normalizeModal" ${any ? '' : 'disabled'} title="Proponer macros ordenadas según un perfil (quedan como propuesta en cada sonido)">${raw(IC.norm)}Normalizar macros</button>
-   <button class="btn" data-act="autoTagModal" ${lib.patches.length ? '' : 'disabled'} title="Aceptar propuestas en bloque">${raw(IC.tag)}Auto tag</button>
-   <button class="btn" data-act="detectDups" ${lib.patches.length ? '' : 'disabled'}>${raw(IC.dup)}Duplicados</button>
-   <button class="btn" data-act="buildPackModal" ${lib.patches.length ? '' : 'disabled'}>${raw(IC.banks)}Construir pack</button>
-   <button class="btn" data-act="expOpen" ${p ? '' : 'disabled'}>${raw(IC.data)}Exportar…</button>
-   <button class="btn" data-act="backup">${raw(IC.cloud)}Backup JSON</button>`;
-}
 // ---------- biblioteca: lista ----------
 function kpis() {
   const F = lib.faces(), la = LA(), issues = F.filter((p) => { const a = lib.info(p).macros; return a.integrity.length || a.shared.length; }).length, untagged = F.filter((p) => !p.meta.category).length;
   const legacy = F.filter((p) => compatOf(p).status === 'legacy').length;
   const k = (label, n, ic, act, extra = '') => html`<button class="kpi ${extra}" data-act="kpi" data-k="${act}"><span>${label}</span><b>${raw(ic)}${n}</b><i></i></button>`;
-  return html`<div class="kpis"><div class="kpititle hf">Analysis<br>summary</div>
-    ${k('Total patches', la.N, IC.banks, 'all', S.q.compat || S.q.macroIssues || S.q.uncategorized ? '' : 'on')}${k('Tracks nativos', la.tracks, IC.grid, 'native', S.q.compat === 'native' ? 'on' : '')}${k('Circuit original', legacy, IC.grid2, 'legacy', S.q.compat === 'legacy' ? 'on' : '')}
+  return html`<div class="kpis"><div class="kpititle hf">Tu colección<br>en cifras</div>
+    ${k('Patches en total', la.N, IC.banks, 'all', S.q.compat || S.q.macroIssues || S.q.uncategorized ? '' : 'on')}${k('Tracks nativos', la.tracks, IC.grid, 'native', S.q.compat === 'native' ? 'on' : '')}${k('Circuit original', legacy, IC.grid2, 'legacy', S.q.compat === 'legacy' ? 'on' : '')}
     ${k('Duplicados', la.dup, IC.dup, 'duplicate', S.q.compat === 'duplicate' ? 'on' : '')}${k('Macros con incidencias', issues, IC.warnS, 'macro', S.q.macroIssues ? 'on' : '')}${k('Sin categoría', untagged, IC.tag, 'untagged', S.q.uncategorized ? 'on' : '')}</div>`;
 }
 function renderListPane() {
@@ -311,8 +295,7 @@ function renderListPane() {
       ${S.showWords || q.words?.length || q.tags?.length ? wordsBar() : ''}
       <div class="row2"><button class="btn small accent" data-act="import">${raw(IC.imp)}Importar</button><button class="btn small" data-act="importDir">Carpeta</button><span class="sp"></span><select class="sel" data-act="sortSel" style="height:27px;font-size:12px" aria-label="Ordenar">${[['name', 'Nombre'], ['category', 'Tipo'], ['rating', 'Valoración'], ['imported', 'Importación'], ['source', 'Carpeta']].map(([k, l]) => html`<option value="${k}" ${S.sort.by === k ? 'selected' : ''}>↕ ${l}</option>`)}</select></div></div>
     <div class="vlist" id="vlist" tabindex="0" aria-label="Lista de patches">${lib.patches.length ? html`<div class="vinner" id="vinner" style="height:${rows.length * 46}px"></div>` : html`<div class="empty welcome"><h3>Tu biblioteca de patches está vacía</h3>
-      <ol class="steps"><li><b>Importa tus patches</b> — archivos .syx, un .zip, una carpeta entera o una copia .json (también la de la v5). O arrástralos aquí.</li><li><b>Escucha y decide</b> — cada patch suena en el Circuit Tracks (solo en la RAM) y una tecla lo clasifica.</li><li><b>Ordénalos y monta packs</b> — carpetas y subcarpetas tuyas, packs de 128 y canciones enteras.</li></ol>
-      <p class="note">Nada sale de tu ordenador: no hay cuentas ni servidores.</p>
+      <ol class="steps"><li><b>Importa tus patches</b> — archivos .syx, un .zip, una carpeta entera o una copia .json. O arrástralos aquí.</li><li><b>Escucha y decide</b> — cada patch suena en la Circuit Tracks (solo en la RAM) y una tecla lo clasifica.</li><li><b>Ordénalos y monta packs</b> — carpetas y subcarpetas tuyas, packs de 128 y canciones enteras.</li></ol>
       <div class="row2" style="justify-content:center"><button class="btn primary" data-act="import">${raw(IC.imp)}Importar archivos</button><button class="btn" data-act="importDir">Carpeta</button></div></div>`}</div>
     ${libFootHTML(n, selCount)}</section>`;
 }
@@ -385,19 +368,6 @@ function sparkBars(vals, ids, act, grad = false) {
   const max = Math.max(1, ...vals);
   return html`<div class="spark">${vals.map((v, i) => html`<span data-act="${act}" data-i="${i}" title="${v}" style="height:${Math.max(4, (v / max) * 100)}%" class="${grad ? 'g' : ''}"></span>`)}</div>`;
 }
-function analysisStrip() {
-  const la = LA(), pct = (x) => (x * 100).toFixed(1).replace('.', ',') + ' %';
-  const envMax = Math.max(1, ...la.envBins), pts = la.envBins.map((v, i) => `${i * 25},${40 - (v / envMax) * 36}`).join(' ');
-  return html`<div class="strip"><div class="striptitle hf">Library<br>analysis<small>${la.N} patches</small></div>
-    <button class="sc" data-act="kpi" data-k="duplicate"><b>Duplicados</b><strong>${la.dup}</strong><small>(${pct(la.dupPct)})</small><div class="bar acc"><i style="width:${la.dupPct * 100}%"></i></div></button>
-    <button class="sc" data-act="kpi" data-k="native"><b>Origen</b><strong>${la.tracks} / ${la.legacy}</strong><small>Tracks / Circuit</small></button>
-    <div class="sc"><b>Clusters de parámetros</b>${sparkBars(la.clusters.map((c) => c.size), null, 'stripCluster', true)}<small>${la.clusters.length} grupos · pulsa una barra</small></div>
-    <div class="sc"><b>Duración amp env</b><svg viewBox="0 0 100 42" preserveAspectRatio="none" class="envspark" data-act="noop"><defs><linearGradient id="sgl" x1="0" x2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ff2e86"/></linearGradient></defs><polygon points="0,40 ${pts} 100,40" fill="rgba(255,46,134,.16)"/><polyline points="0,40 ${pts} 100,40" fill="none" stroke="url(#sgl)" stroke-width="1.4"/></svg><div class="binbtns">${la.envLabels.map((l, i) => html`<button data-act="stripEnv" data-i="${i}" title="${la.envBins[i]} patches">${l}</button>`)}</div></div>
-    <div class="sc"><b>Brillo estimado</b>${sparkBars(la.briBins, null, 'stripBri', true)}<small>${la.measuredBri ? la.measuredBri + ' medidos, resto por parámetros' : 'por parámetros (estimación)'}</small></div>
-    <button class="sc" data-act="kpi" data-k="mono"><b>Voz</b><div class="vbars"><span>Mono</span><div class="bar"><i style="width:${la.N ? la.mono / la.N * 100 : 0}%"></i></div><span>Poly</span><div class="bar"><i style="width:${la.N ? la.poly / la.N * 100 : 0}%"></i></div></div><small>${la.mono} / ${la.poly}</small></button>
-    <button class="sc" data-act="view" data-v="macros"><b>Coherencia macros</b><strong>${Math.round(la.consistentPct * 100)} %</strong><small>≥ 6/8 con «${PROFILES[S.profile].title}»</small><div class="bar acc"><i style="width:${la.consistentPct * 100}%"></i></div></button></div>`;
-}
-const COMPAT_IC = () => ({ native: IC.grid, legacy: IC.grid2, converted: IC.norm, duplicate: IC.dup });
 function macroMap(p) {
   const kn = lib.info(p).macros.knobs, fit = profileFit(p.payload, S.profile);
   return html`<span class="mmap" title="Macros con efecto (naranja = coincide con tu perfil)">${kn.map((k, i) => html`<i class="${k.activeCount ? 'a' : ''} ${fit[i].status === 'match' ? 'm' : ''} ${k.slots.some((s) => s.dest > 70) ? 'x' : ''}"></i>`)}</span>`;
@@ -418,22 +388,6 @@ function renderRows() {
       <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px">${rowStarsHTML(m)}<span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
   }
   inner.innerHTML = out;
-}
-// ---------- ficha ----------
-function renderDetail() {
-  const p = S.sel && lib.byId(S.sel);
-  if (!p) return html`<div class="empty" style="margin:auto"><h3>Ningún patch seleccionado</h3><p>Selecciona un patch para ver su identidad, síntesis, macros, compatibilidad, etiquetas y auditoría.</p></div>`;
-  const inf = lib.info(p), m = p.meta, c = inf.cls, cat = m.category || c.category, md = mood(p, lib);
-  const tabs = [['identity', 'Identidad'], ['synth', 'Síntesis'], ['macros', 'Macros'], ['compat', 'Compat.'], ['tags', 'Etiquetas'], ['audit', 'Audit'], ['compare', 'Comparar']];
-  if (!tabs.some(([k]) => k === S.tab)) S.tab = 'identity';
-  return html`<div class="dhead"><div>
-      <button class="btn small mobile-back" data-act="closeDetail">${raw(IC.back)}Lista</button>
-      <div class="lbl">PATCH ${lib.changeState(p) === 'adopted' ? '· EDITADO' : p.copyOf ? '· COPIA' : ''}</div><h2>${p.name || '(sin nombre)'}</h2>
-      <div class="chips">${cat ? html`<span class="badge ${m.category ? '' : 'prop'}">${catName(cat, m.category ? m.subtype : c.subtype)}</span>` : ''}${md ? html`<span class="badge ${md.source === 'measured' || md.source === 'user' ? '' : 'prop'}" title="${MOOD_SOURCE[md.source]}">${md.label}</span>` : ''}<span class="badge">${COMPAT_LABEL[compatOf(p).status]}</span><span class="badge">${['Mono', 'Mono AG', 'Poly'][p.payload[32]] || '?'}</span></div></div>
-    <div><div class="dacts">${revBtnHTML(p, { kbd: false })}<span class="stars" role="group" aria-label="Puntuación">${[1, 2, 3, 4, 5].map((n) => html`<span class="${n <= (m.rating || 0) ? 'on' : ''}" data-act="rate" data-n="${n}">★</span>`)}</span>
-      <button class="iconbtn ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${raw(IC.heart)}</button><button class="iconbtn" data-act="listenSel" title="Escuchar en el equipo (Espacio)" aria-label="Escuchar">${raw(IC.play)}</button></div></div></div>
-    <div class="tabs t7" role="tablist">${tabs.map(([k, l]) => html`<button role="tab" class="${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}">${l}</button>`)}</div>
-    <div class="dbody">${{ identity: tabIdentity, synth: tabSynth, macros: tabMacros, compat: tabCompat, tags: tabClass, audit: tabAudit, compare: tabCompare }[S.tab](p, inf)}</div>`;
 }
 const pbar = (label, v, min = 0, max = 127, opts = {}) => {
   const center = opts.center !== undefined, pct = ((v - min) / Math.max(1, max - min)) * 100;
@@ -679,7 +633,7 @@ function measuredMini(p) {
   if (!measOn() && !p.acoustic) return '';
   const a = p.acoustic; if (!a) return html`<p class="note" style="margin-top:8px">Sin medición acústica.${S.dev.session && S.dev.audioId ? html` <a href="#" data-act="measureSel">Medir ahora</a>` : ''}</p>`;
   const d = a.desc; if (d.silent) return html`<p class="note" style="margin-top:8px">Medición sin señal.</p>`;
-  return html`<div class="mfeat" style="margin-top:8px">${a.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div><p class="note" style="margin-top:4px">f0 ${d.f0 ? d.f0.toFixed(1) + ' Hz' : '—'} · ataque ${d.attackMs.toFixed(0)} ms · cola ${d.releaseMs.toFixed(0)} ms</p>`;
+  return html`<div class="mfeat" style="margin-top:8px">${a.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div><p class="note" style="margin-top:4px">f0 ${d.f0 ? nfx(d.f0) + ' Hz' : '—'} · ataque ${d.attackMs.toFixed(0)} ms · cola ${d.releaseMs.toFixed(0)} ms</p>`;
 }
 function kpiTiles(small) {
   const la = LA(), issues = lib.faces().filter((p) => { const a = lib.info(p).macros; return a.integrity.length || a.shared.length; }).length;
@@ -726,12 +680,6 @@ function paramEditor(p) {
   return html`<div class="row2"><b class="hf">Edición de parámetros</b><span style="flex:1"></span><button class="btn small" data-act="listenSel">▶ Probar</button><button class="btn small" data-act="editParams">Volver</button></div>
   <p class="note">Cada cambio se guarda en su versión (el original se guarda). Rangos de la guía oficial.</p>
   ${Object.entries(groups).map(([g, list]) => html`<div class="box"><h3>${GROUP_LABELS[g]}</h3>${list.map((d) => html`<div class="prm"><span class="n">${d.label} <span class="ev">${d.off}</span></span>${d.enum ? html`<select data-act="pedit" data-off="${d.off}">${d.enum.map((n, i) => html`<option value="${i}" ${p.payload[d.off] === i ? 'selected' : ''}>${n}</option>`)}</select>` : html`<input type="number" min="${d.min}" max="${d.max}" value="${p.payload[d.off]}" data-act="pedit" data-off="${d.off}">`}<span class="v">${formatValue(d, p.payload[d.off])}</span></div>`)}</div>`)}`;
-}
-function knobSvg(pos, active) {
-  const a0 = -135, ang = a0 + (pos / 127) * 270, rad = (x) => (x - 90) * Math.PI / 180, R = 15, c = 20;
-  const ptk = (deg, r = R) => [c + r * Math.cos(rad(deg)), c + r * Math.sin(rad(deg))];
-  const [sx, sy] = ptk(a0), [ex, ey] = ptk(ang), [fx, fy] = ptk(135), [nx, ny] = ptk(ang, 9), large = ang - a0 > 180 ? 1 : 0;
-  return raw(`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M${sx} ${sy} A${R} ${R} 0 1 1 ${fx} ${fy}" fill="none" stroke="#4a4e54" stroke-width="2.4" stroke-linecap="round"/>${pos > 0 ? `<path d="M${sx} ${sy} A${R} ${R} 0 ${large} 1 ${ex} ${ey}" fill="none" stroke="${active ? '#ff6a2b' : '#8a8c8f'}" stroke-width="2.4" stroke-linecap="round"/>` : ''}<line x1="20" y1="20" x2="${nx}" y2="${ny}" stroke="#ecebe7" stroke-width="2" stroke-linecap="round"/></svg>`);
 }
 // ===== MESA DE MACROS =====
 // Los 8 knobs se giran (arrastrar, rueda o flechas). Girar NO guarda nada: es una posición de prueba que
@@ -799,7 +747,7 @@ function macroBoard(p, inf) {
   const destOptions = (cur) => MGROUP_ORDER.filter((g) => g !== 'unknown').map((g) => html`<optgroup label="${MGROUP_TITLE[g]}">${MACRO_DESTS.map((d, i) => d.group === g ? html`<option value="${i}" ${i === cur ? 'selected' : ''}>${macroDestName(i, dec).t}${d.group === 'matrix' && dec.matrix[i - 50]?.active ? ' · ' + macroDestName(i, dec).sub : ''}</option>` : '')}</optgroup>`);
   const savebar = html`<div class="msave ${dirty ? 'dirty' : ''}">${dirty ? html`<span>Posición de prueba <b>${pos}</b> · guardada en el patch: <b>${k.position}</b></span><button class="btn small primary" data-act="mSavePos">Guardar ${pos} como posición inicial</button><button class="btn small" data-act="mResetPos">Volver a ${k.position}</button>`
     : html`<span>Gira el knob para ver (y oír, con el equipo conectado) cómo cambia cada destino. <b>Girar no guarda nada.</b></span>`}<span class="sp"></span>
-    <button class="btn small" data-act="mlOpen" ${live ? '' : 'disabled'} title="Gira las macros en el propio Circuit: esta mesa las sigue y las puedes guardar en el patch">Desde el Circuit</button><button class="btn small" data-act="sweep" data-k="${S.knob}" ${live ? '' : 'disabled'} title="Mantiene una nota y mueve la macro 0→127→0 (CC ${80 + S.knob})">${raw(IC.play)}Barrer</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="-1" ${S.knob ? '' : 'disabled'} title="Intercambiar con la macro de la izquierda">◀</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="1" ${S.knob < 7 ? '' : 'disabled'} title="Intercambiar con la macro de la derecha">▶</button></div>`;
+    <button class="btn small" data-act="mlOpen" ${live ? '' : 'disabled'} title="Gira las macros en el propio Circuit: esta mesa las sigue y las puedes guardar en el patch">Desde la Circuit</button><button class="btn small" data-act="sweep" data-k="${S.knob}" ${live ? '' : 'disabled'} title="Mantiene una nota y mueve la macro 0→127→0 (CC ${80 + S.knob})">${raw(IC.play)}Barrer</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="-1" ${S.knob ? '' : 'disabled'} title="Intercambiar con la macro de la izquierda">◀</button><button class="btn small" data-act="knobMove" data-k="${S.knob}" data-d="1" ${S.knob < 7 ? '' : 'disabled'} title="Intercambiar con la macro de la derecha">▶</button></div>`;
   const routes = used.map((sl) => { const n = macroDestName(sl.dest, dec), open = S.mOpen === `${p.id}:${S.knob}:${sl.slot}`;
     return html`<div class="mroute ${sl.state === 'active' ? '' : 'inert'}" data-s="${sl.slot}"><div class="mhead"><span class="ab">${'ABCD'[sl.slot]}</span><b>${n.t}</b>${n.sub ? html`<span class="note">${n.sub}</span>` : ''}<span class="sp"></span><span class="amt ${sl.depthSigned < 0 ? 'neg' : ''}">${sgnN(sl.depthSigned)}</span><button class="btn small" data-act="mOpen" data-v="${S.knob}:${sl.slot}">${open ? 'Cerrar' : 'Editar'}</button></div>
       ${meterHtml(sl, p, pos)}<p class="say">${routeSentence(sl, othersOf(sl.dest))}</p>
@@ -865,8 +813,8 @@ function measuredBox(p) {
   const a = p.acoustic, d = a?.desc;
   if (!a) return html`<div class="box"><h3>Medición acústica <small>no medido</small></h3><p class="note">Con el equipo conectado por USB y su salida de audio entrando en una interfaz, «Medir» graba la nota de prueba y calcula ataque, cola, registro y brillo reales.</p><div class="row2"><button class="btn small" data-act="measureSel" ${S.dev.session && S.dev.audioId ? '' : 'disabled'}>${raw(IC.mic)}Medir</button></div></div>`;
   return html`<div class="box"><h3>Medición acústica <small>${a.at.slice(0, 16).replace('T', ' ')} · nota ${a.protocol?.note ?? '?'}</small></h3>
-    ${d.silent ? html`<p class="note">Sin señal (pico ${d.peakDb.toFixed(1)} dBFS). Revisa la entrada de audio.</p>` : html`<div class="mfeat">${a.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>
-    <dl class="kv" style="margin-top:8px"><dt>f0</dt><dd>${d.f0 ? d.f0.toFixed(1) + ' Hz' + (d.octaveOffset ? ` (${d.octaveOffset > 0 ? '+' : ''}${d.octaveOffset} oct. respecto a la nota)` : '') : 'sin altura clara'}</dd><dt>Ataque</dt><dd>${d.attackMs.toFixed(0)} ms</dd><dt>Sustain</dt><dd>${(d.sustainRatio * 100).toFixed(0)} % del pico</dd><dt>Cola</dt><dd>${d.releaseMs.toFixed(0)} ms${d.releaseCapped ? '+' : ''}</dd><dt>Centroide</dt><dd>${d.centroid?.toFixed(0)} Hz${d.f0 ? ` (${(d.centroid / d.f0).toFixed(1)}× f0)` : ''}</dd><dt>Planitud</dt><dd>${d.flatness?.toFixed(2)}</dd><dt>Pico</dt><dd>${d.peakDb.toFixed(1)} dBFS · latencia ${d.latencyMs?.toFixed(0)} ms</dd></dl>`}
+    ${d.silent ? html`<p class="note">Sin señal (pico ${nfx(d.peakDb)} dBFS). Revisa la entrada de audio.</p>` : html`<div class="mfeat">${a.features.map((f) => html`<span class="badge" title="${f.basis}">${f.label}</span>`)}</div>
+    <dl class="kv" style="margin-top:8px"><dt>f0</dt><dd>${d.f0 ? nfx(d.f0) + ' Hz' + (d.octaveOffset ? ` (${d.octaveOffset > 0 ? '+' : ''}${d.octaveOffset} oct. respecto a la nota)` : '') : 'sin altura clara'}</dd><dt>Ataque</dt><dd>${d.attackMs.toFixed(0)} ms</dd><dt>Sustain</dt><dd>${(d.sustainRatio * 100).toFixed(0)} % del pico</dd><dt>Cola</dt><dd>${d.releaseMs.toFixed(0)} ms${d.releaseCapped ? '+' : ''}</dd><dt>Centroide</dt><dd>${d.centroid?.toFixed(0)} Hz${d.f0 ? ` (${nfx(d.centroid / d.f0)}× f0)` : ''}</dd><dt>Planitud</dt><dd>${d.flatness?.toFixed(2)}</dd><dt>Pico</dt><dd>${nfx(d.peakDb)} dBFS · latencia ${d.latencyMs?.toFixed(0)} ms</dd></dl>`}
     <p class="note">Medido con la cadena de audio actual, macros en posición guardada y la nota de prueba. Compara entre patches medidos igual.</p>
     <div class="row2"><button class="btn small" data-act="measureSel" ${S.dev.session && S.dev.audioId ? '' : 'disabled'}>Volver a medir</button><button class="btn small" data-act="clearMeasure">Borrar medición</button></div></div>`;
 }
@@ -910,7 +858,7 @@ function tabIdentity(p, inf) {
   const packs = lib.banks.filter((b) => b.slots.includes(p.id)).map((b) => `${b.name} #${b.slots.indexOf(p.id) + 1}`);
   return html`<div class="box"><h3>Identidad</h3><div class="grid2"><dl class="kv">
       <dt>Nombre</dt><dd>${p.name}</dd><dt>Tipo</dt><dd>${m.category ? catName(m.category, m.subtype) : c.category ? catName(c.category, c.subtype) + ' (propuesta)' : '—'}</dd>
-      <dt>Mood</dt><dd>${md ? `${md.label} · ${MOOD_SOURCE[md.source]}` : '—'}</dd><dt>Origen</dt><dd>${COMPAT_LABEL[compatOf(p).status]} · ${p.folderPath || p.bankName || '—'}</dd></dl>
+      <dt>Carácter</dt><dd>${md ? `${md.label} · ${MOOD_SOURCE[md.source]}` : '—'}</dd><dt>Origen</dt><dd>${COMPAT_LABEL[compatOf(p).status]} · ${p.folderPath || p.bankName || '—'}</dd></dl>
     <dl class="kv"><dt>Pack</dt><dd>${packs.join(', ') || '—'}</dd><dt>Importado</dt><dd>${p.importedAt.slice(0, 10)}</dd><dt>Modificado</dt><dd>${(p.modifiedAt || p.importedAt).slice(0, 10)}</dd><dt>Favorito</dt><dd>${m.fav ? '★ Sí' : 'No'}</dd></dl></div>
     ${!m.category && c.category ? html`<div class="row2" style="margin-top:8px"><button class="btn small primary" data-act="accept">Aceptar «${catName(c.category, c.subtype)}»</button><button class="btn small" data-act="tab" data-t="tags">Ver evidencias</button></div>` : ''}</div>
   <div class="box"><h3>Ficha</h3>
@@ -929,7 +877,7 @@ function tabIdentity(p, inf) {
 function tabCompat(p) {
   const c = compatOf(p), lv = { ok: ['o', IC.okc], info: ['i', IC.inf], warn: ['w', IC.warn] };
   return html`<div class="box"><h3>Compatibilidad <small>${COMPAT_LABEL[c.status]}</small></h3><div class="status">${c.checks.map((x) => html`<div class="${lv[x.level][0]}">${raw(lv[x.level][1])}<b>${x.level === 'ok' ? 'OK' : x.level === 'warn' ? 'Revisar' : 'Nota'}</b><span>${x.text}</span></div>`)}</div></div>
-  <div class="box"><h3>Qué significa</h3><dl class="kv"><dt>Tracks</dt><dd>Mensaje con cabecera de Circuit Tracks (producto 0x64).</dd><dt>Circuit</dt><dd>Patch del Circuit original (0x60). Novation Components acepta SysEx de ambos modelos.</dd><dt>Convertido</dt><dd>Variante de un patch del Circuit original: se exporta con cabecera de Circuit Tracks.</dd><dt>Duplicado</dt><dd>Misma síntesis que otro patch de la biblioteca (puede cambiar solo el nombre).</dd></dl>
+  <div class="box"><h3>Qué significa</h3><dl class="kv"><dt>Tracks</dt><dd>Mensaje con cabecera de Circuit Tracks (producto 0x64).</dd><dt>Circuit</dt><dd>Patch de la Circuit original (0x60). Novation Components acepta SysEx de ambos modelos.</dd><dt>Convertido</dt><dd>Variante de un patch de la Circuit original: se exporta con cabecera de Circuit Tracks.</dd><dt>Duplicado</dt><dd>Misma síntesis que otro patch de la biblioteca (puede cambiar solo el nombre).</dd></dl>
     ${c.dupOf ? html`<div class="row2" style="margin-top:8px"><button class="btn small" data-act="cmpWith" data-id="${c.dupOf}">Comparar con el original</button></div>` : ''}</div>`;
 }
 function tabAudit(p, inf) {
@@ -968,7 +916,7 @@ function patGrid(pt) {
   const lane = pt.cc?.length ? html`<div class="pg-row pg-lane"><span class="pg-lab">M${pt.cc[0].num - 79}</span>${Array.from({ length: N }, (_, t) => { const c = pt.cc.find((x) => x.t === t); return html`<span class="pg-c ${t % 4 === 0 ? 'pg-beat' : ''}"><i style="height:${c ? (c.v / 127) * 100 : 0}%"></i></span>`; })}</div>` : '';
   return html`<div class="pgrid" style="--n:${N}">${head}${body}${lane}</div>`;
 }
-// Destino → canal (según Equipo / Setup View del Circuit)
+// Destino → canal (según Equipo / Setup View de la Circuit)
 function destChannel(d) { const D = S.dev; return d === 'synth1' ? D.channels[0] : d === 'synth2' ? D.channels[1] : d === 'midi1' ? (D.chMidi?.[0] ?? 2) : d === 'midi2' ? (D.chMidi?.[1] ?? 3) : (D.chDrum ?? 9); }
 const isDrumMode = () => S.patMode === 'drum';
 const recLanes = () => S.recLanes || [true, true, true, true];
@@ -989,33 +937,33 @@ function drumGrid(pt) {
     return html`<span class="pg-c ${t % 4 === 0 ? 'pg-beat' : ''} ${t % 16 === 0 ? 'pg-bar' : ''}" data-act="patDrum" data-lane="${lane}" data-t="${t}" title="Drum ${lane + 1} · paso ${t + 1}${e ? ' · velocidad ' + e.v : ''}">${e ? html`<i class="pg-hit l${lane} ${e.v >= 120 ? 'acc' : e.v <= 60 ? 'gh' : ''}"></i>` : ''}</span>`; })}</div>`);
   return html`<div class="pgrid drums" style="--n:${N}">${head}${rows}</div>`;
 }
-// Avisos de lo que el Circuit hace con lo que recibe (guía de usuario de Novation): escala del proyecto y swing.
+// Avisos de lo que la Circuit hace con lo que recibe (guía de usuario de Novation): escala del proyecto y swing.
 function circuitHints(pt) {
   const out = [];
   if (pt.kind !== 'drum') {
     const sc = SCALES[pt.scale] || SCALES.minor, off = outOfScale(pt);
-    out.push(html`<li>Escala del proyecto en el Circuit: <b>${NOTE_NAMES_ES[pt.root]} ${sc.ct}</b> (Scale View, pad ${sc.pad}; tónica en la fila de abajo). Si el proyecto está en otra escala, el Circuit mueve cada nota que no encaje a la más cercana; con <b>Chromatic</b> (pad 32) se graba tal cual.${off.length ? html` <span class="warnc">${off.length} nota(s) del patrón están fuera de ${sc.label.toLowerCase()}: usa Chromatic en el Circuit.</span>` : ''}</li>`);
+    out.push(html`<li>Escala del proyecto en la Circuit: <b>${NOTE_NAMES_ES[pt.root]} ${sc.ct}</b> (Scale View, pad ${sc.pad}; tónica en la fila de abajo). Si el proyecto está en otra escala, la Circuit mueve cada nota que no encaje a la más cercana; con <b>Chromatic</b> (pad 32) se graba tal cual.${off.length ? html` <span class="warnc">${off.length} nota(s) del patrón están fuera de ${sc.label.toLowerCase()}: usa Chromatic en la Circuit.</span>` : ''}</li>`);
   }
-  if (pt.swing > 0) out.push(html`<li>Swing ${Math.round(pt.swing * 100)} %: ${S.recSwing === 'micro' ? html`se graba desplazado; desactiva <b>Rec Quantise</b> (Mayús + Record, en rojo) o el Circuit lo alinea al paso.` : html`se graba recto. Para oírlo igual, pon el swing del Circuit en <b>${circuitSwing(pt.swing)}</b> (Tempo View, macro 2; aproximado).`}</li>`);
+  if (pt.swing > 0) out.push(html`<li>Swing ${Math.round(pt.swing * 100)} %: ${S.recSwing === 'micro' ? html`se graba desplazado; desactiva <b>Rec Quantise</b> (Mayús + Record, en rojo) o la Circuit lo alinea al paso.` : html`se graba sin swing. Para oírlo igual, pon el swing de la Circuit en <b>${circuitSwing(pt.swing)}</b> (Tempo View, macro 2; aproximado).`}</li>`);
   return out;
 }
 function sendBox(pt, p) {
   const live = !!S.dev.session, d = patDest(), drum = isDrumMode(), N = S.recSteps || 16, ch = destChannel(d) + 1, lanes = recLanes();
   const synthIdx = d === 'synth1' ? 0 : d === 'synth2' ? 1 : -1, hints = circuitHints(pt), kit = S.dev.drumKit || [0, 0, 0, 0];
-  return html`<div class="box sendbox"><h3>Enviar al Circuit Tracks</h3>
+  return html`<div class="box sendbox"><h3>Enviar a la Circuit Tracks</h3>
     <div class="row2" style="flex-wrap:wrap;gap:8px">${drum ? html`<span class="note">Pistas:</span>${[0, 1, 2, 3].map((l) => html`<label class="dchk ${lanes[l] ? 'on' : ''}"><input type="checkbox" class="chk" data-act="patLane" data-lane="${l}" ${lanes[l] ? 'checked' : ''}> Drum ${l + 1}</label>`)}`
       : html`<span class="note">Destino:</span>${[['synth1', 'Synth 1'], ['synth2', 'Synth 2'], ['midi1', 'MIDI 1'], ['midi2', 'MIDI 2']].map(([k, l]) => html`<button class="btn small ${d === k ? 'on' : ''}" data-act="patDest" data-v="${k}">${l}</button>`)}`}
-      <span class="sp"></span><span class="note">Pasos en el Circuit:</span>${[16, 32].map((n) => html`<button class="btn small ${N === n ? 'on' : ''}" data-act="recSteps" data-v="${n}">${n}</button>`)}</div>
-    <p class="note" style="margin:6px 0">${drum ? html`Canal ${ch}: ${lanes.map((on, l) => (on ? `Drum ${l + 1} = nota ${DRUM_NOTES[l]}` : null)).filter(Boolean).join(' · ')}.` : html`Canal ${ch}.`} ${pt.steps !== N ? html`El patrón tiene ${pt.steps} pasos: se ${pt.steps > N ? `enviarán los ${N} primeros` : `repetirá hasta llenar ${N}`}.` : ''} ${N === 32 ? html`<b>En el Circuit, pon antes el patrón en 32 pasos</b> (botón Step Page): si no, la segunda mitad se graba encima de la primera.` : ''}</p>
+      <span class="sp"></span><span class="note">Pasos en la Circuit:</span>${[16, 32].map((n) => html`<button class="btn small ${N === n ? 'on' : ''}" data-act="recSteps" data-v="${n}">${n}</button>`)}</div>
+    <p class="note" style="margin:6px 0">${drum ? html`Canal ${ch}: ${lanes.map((on, l) => (on ? `Drum ${l + 1} = nota ${DRUM_NOTES[l]}` : null)).filter(Boolean).join(' · ')}.` : html`Canal ${ch}.`} ${pt.steps !== N ? html`El patrón tiene ${pt.steps} pasos: se ${pt.steps > N ? `enviarán los ${N} primeros` : `repetirá hasta llenar ${N}`}.` : ''} ${N === 32 ? html`<b>En la Circuit, pon antes el patrón en 32 pasos</b> (botón Step Page): si no, la segunda mitad se graba encima de la primera.` : ''}</p>
     ${hints.length ? html`<ul class="hints">${hints}</ul>` : ''}
-    ${pt.swing > 0 ? html`<div class="row2" style="gap:6px;margin:4px 0"><span class="note">Swing al grabar:</span><button class="btn small ${S.recSwing === 'micro' ? '' : 'on'}" data-act="recSwing" data-v="straight">Recto + swing del Circuit</button><button class="btn small ${S.recSwing === 'micro' ? 'on' : ''}" data-act="recSwing" data-v="micro">Desplazado (sin Rec Quantise)</button></div>` : ''}
-    ${synthIdx >= 0 && p ? html`<label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="recPatch" ${S.recPatch !== false ? 'checked' : ''}> Cargar también «${p.name}» en ${DESTS[d].label} (solo RAM; para conservarlo, guarda el proyecto en el Circuit)</label>` : ''}
-    ${d.startsWith('midi') ? html`<p class="note">MIDI 1/2 sacan las notas por su salida hacia otro equipo. Que el Circuit grabe en esas pistas las notas que le llegan por USB no está documentado: compruébalo con un patrón corto.</p>` : ''}
-    ${drum ? html`<details class="kit" ${kit.some(Boolean) ? 'open' : ''}><summary>Sonido de cada Drum (opcional)</summary><p class="note">Elige uno de los 64 samples del Circuit para cada pista. Se envía por CC en el canal ${destChannel('drums') + 1} antes de escuchar o grabar (CC 8, 18, 44 y 50, según la guía de Novation). Cambia el proyecto abierto en el Circuit: guárdalo con Save si te gusta.</p>
+    ${pt.swing > 0 ? html`<div class="row2" style="gap:6px;margin:4px 0"><span class="note">Swing al grabar:</span><button class="btn small ${S.recSwing === 'micro' ? '' : 'on'}" data-act="recSwing" data-v="straight">Recto + swing de la Circuit</button><button class="btn small ${S.recSwing === 'micro' ? 'on' : ''}" data-act="recSwing" data-v="micro">Desplazado (sin Rec Quantise)</button></div>` : ''}
+    ${synthIdx >= 0 && p ? html`<label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="recPatch" ${S.recPatch !== false ? 'checked' : ''}> Cargar también «${p.name}» en ${DESTS[d].label} (solo RAM; para conservarlo, guarda el proyecto en la Circuit)</label>` : ''}
+    ${d.startsWith('midi') ? html`<p class="note">MIDI 1/2 sacan las notas por su salida hacia otro equipo. Antes de grabar algo largo en esas pistas, comprueba con un patrón corto que la Circuit graba las notas que le llegan por USB.</p>` : ''}
+    ${drum ? html`<details class="kit" ${kit.some(Boolean) ? 'open' : ''}><summary>Sonido de cada Drum (opcional)</summary><p class="note">Elige uno de los 64 samples de la Circuit para cada pista. Se envía por CC en el canal ${destChannel('drums') + 1} antes de escuchar o grabar (CC 8, 18, 44 y 50, según la guía de Novation). Cambia el proyecto abierto en la Circuit: guárdalo con Save si te gusta.</p>
       <div class="kitrow">${[0, 1, 2, 3].map((l) => html`<label class="lab">Drum ${l + 1}<select class="field" data-act="drumKit" data-lane="${l}"><option value="0" ${kit[l] ? '' : 'selected'}>Sin cambiar</option>${Array.from({ length: 64 }, (_, k) => html`<option value="${k + 1}" ${kit[l] === k + 1 ? 'selected' : ''}>Sample ${k + 1} · página ${Math.floor(k / 16) + 1}, pad ${(k % 16) + 1}</option>`)}</select></label>`)}</div></details>` : ''}
-    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar en ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Bucle</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Parar</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="Con el bucle sonando, gira las macros en el Circuit y guárdalas en el patch">Macros en vivo</button>
-      <span class="sp"></span><button class="btn rec" data-act="patRec" ${live && !S.recording ? '' : 'disabled'}>● ${S.recording ? 'Grabando…' : 'Grabar en el Circuit'}</button></div>
-    ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta el Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar, editar y exportar a .mid.</p>`}</div>`;
+    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar en ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Bucle</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Parar</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="Con el bucle sonando, gira las macros en la Circuit y guárdalas en el patch">Macros en vivo</button>
+      <span class="sp"></span><button class="btn rec" data-act="patRec" ${live && !S.recording ? '' : 'disabled'}>● ${S.recording ? 'Grabando…' : 'Grabar en la Circuit'}</button></div>
+    ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta la Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar, editar y exportar a .mid.</p>`}</div>`;
 }
 // ---- Grabar varias pistas de una pasada: un patrón por destino, con el mismo reloj ----
 const MT_DESTS = [['synth1', 'Synth 1', 'synth'], ['synth2', 'Synth 2', 'synth'], ['midi1', 'MIDI 1', 'synth'], ['midi2', 'MIDI 2', 'synth'], ['drums', 'Drum 1–4', 'drum']];
@@ -1038,7 +986,7 @@ function multiBox() {
     <p class="note">Elige un patrón para cada pista y la herramienta las graba a la vez con el mismo reloj: por ejemplo, el bajo en Synth 1, el arpegio en Synth 2 y la batería en Drum 1–4. Usa el tempo del patrón en pantalla (${S.pat.tempo} BPM) y ${N} pasos.${(S.dev.channels[0] === S.dev.channels[1]) ? ' ⚠ Synth 1 y Synth 2 tienen el mismo canal: revísalo en Equipo.' : ''}</p>
     <table class="t">${rows}</table>
     <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="mtPatch" ${S.mtPatch !== false ? 'checked' : ''}> En Synth 1 y 2, cargar antes el patch que tenga adjunto cada patrón (solo RAM)</label>
-    <div class="row2" style="margin-top:8px"><button class="btn" data-act="mtPlay" ${live && n ? '' : 'disabled'}>${raw(IC.play)}Escuchar juntas</button><span class="sp"></span><button class="btn rec" data-act="mtRec" ${live && n && !S.recording ? '' : 'disabled'}>● Grabar ${n} pista${n === 1 ? '' : 's'} en el Circuit</button></div></div>`;
+    <div class="row2" style="margin-top:8px"><button class="btn" data-act="mtPlay" ${live && n ? '' : 'disabled'}>${raw(IC.play)}Escuchar juntas</button><span class="sp"></span><button class="btn rec" data-act="mtRec" ${live && n && !S.recording ? '' : 'disabled'}>● Grabar ${n} pista${n === 1 ? '' : 's'} en la Circuit</button></div></div>`;
 }
 function mtBuild(N) {
   const mt = S.mtSel || {}, events = [], ccs = [], patches = [];
@@ -1065,7 +1013,7 @@ function viewPatterns() {
   const rng = (k, v, min, max, step, fmt) => html`<label class="lab">${fmt}<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-act="patSet" data-k="${k}"></label>`;
   const attached = (id) => lib.faces().filter((x) => x.meta.patternId === id).length;
   const steps = sel('steps', [[16, '16 (1 compás)'], [32, '32 (2 compases)'], [64, '64 (4 compases, solo .mid)']], o.steps);
-  const seed = html`<label class="lab">Semilla<span class="row2" style="gap:4px"><input class="field" type="number" min="1" max="99999" value="${o.seed}" data-act="patSet" data-k="seed" style="width:90px"><button class="btn small" data-act="patSeed" title="Otra variación con los mismos ajustes">🎲</button><button class="btn small" data-act="patVary" title="Variación del patrón actual: misma idea con algunos cambios, para el patrón siguiente en el Circuit">Variar</button></span></label>`;
+  const seed = html`<label class="lab">Semilla<span class="row2" style="gap:4px"><input class="field" type="number" min="1" max="99999" value="${o.seed}" data-act="patSet" data-k="seed" style="width:90px"><button class="btn small" data-act="patSeed" title="Otra variación con los mismos ajustes">🎲</button><button class="btn small" data-act="patVary" title="Variación del patrón actual: misma idea con algunos cambios, para el patrón siguiente en la Circuit">Variar</button></span></label>`;
   let ctl;
   if (drum) {
     const st = DRUM_STYLES[o.style];
@@ -1075,7 +1023,7 @@ function viewPatterns() {
       ${rng('density', o.density, 0, 1, 0.05, html`Densidad <b>${Math.round(o.density * 100)} %</b>`)}
       ${rng('humanize', o.humanize, 0, 0.5, 0.05, html`Variación de velocidad <b>${Math.round(o.humanize * 100)} %</b>`)}
       ${rng('swing', o.swing, 0, 0.5, 0.02, html`Swing <b>${Math.round(o.swing * 100)} %</b>`)}
-      <p class="note" style="margin-top:8px">Cada carril es una pista de batería del Circuit. En el kit de fábrica: Drum 1 bombo, Drum 2 caja, Drum 3 charles cerrado y Drum 4 percusión; si usas otros samples, el patrón suena con los tuyos.</p></div>`;
+      <p class="note" style="margin-top:8px">Cada carril es una pista de batería de la Circuit. En el kit de fábrica: Drum 1 bombo, Drum 2 caja, Drum 3 charles cerrado y Drum 4 percusión; si usas otros samples, el patrón suena con los tuyos.</p></div>`;
   } else {
     const st = STYLES[o.style];
     ctl = html`<div class="box patctl"><h3>Generador de sintetizador</h3>
@@ -1093,9 +1041,9 @@ function viewPatterns() {
       <label class="lab">Desde<input class="field" type="number" min="0" max="127" value="${o.macro.lo}" data-act="patSet" data-k="mlo"></label><label class="lab">Hasta<input class="field" type="number" min="0" max="127" value="${o.macro.hi}" data-act="patSet" data-k="mhi"></label></div></div>`;
   }
   const list = saved.filter((x) => (x.kind === 'drum') === drum);
-  return html`<div class="pad"><div class="ptitle"><h2>Patrones</h2><p>Genera patrones mientras eliges patch, escúchalos en el Circuit Tracks y grábalos directamente en su secuenciador: Synth 1, Synth 2, MIDI 1, MIDI 2 o las cuatro baterías. También se exportan a .mid para Ableton.</p></div>
+  return html`<div class="pad"><div class="ptitle"><h2>Patrones</h2><p>Genera patrones mientras eliges patch, escúchalos en la Circuit Tracks y grábalos directamente en su secuenciador: Synth 1, Synth 2, MIDI 1, MIDI 2 o las cuatro baterías. También se exportan a .mid para Ableton.</p></div>
   <div class="modetabs"><button class="${drum ? '' : 'on'}" data-act="patMode" data-v="synth">Sintetizador</button><button class="${drum ? 'on' : ''}" data-act="patMode" data-v="drum">Batería</button></div>
-  ${howTo([['Genera', drum ? 'elige estilo y densidad; «🎲» da otra variación con los mismos ajustes.' : 'elige estilo, tonalidad y escala; «🎲» da otra variación con los mismos ajustes.'], ['Edita', drum ? 'clic pone o quita un golpe · Mayús+clic: acento · Alt+clic: golpe fantasma.' : 'clic añade o quita una nota · Mayús+clic: acento · Alt+clic: ligado.'], ['Escucha', 'lo toca el Circuit en la pista de destino, una vez o en bucle, sin grabar nada.'], ['Graba', 'con REC activado en el Circuit, «Grabar en el Circuit» lo arranca desde el paso 1 con su reloj, toca el patrón exacto y lo para. Después, Save en el equipo.']])}
+  ${howTo([['Genera', drum ? 'elige estilo y densidad; «🎲» da otra variación con los mismos ajustes.' : 'elige estilo, tonalidad y escala; «🎲» da otra variación con los mismos ajustes.'], ['Edita', drum ? 'clic pone o quita un golpe · Mayús+clic: acento · Alt+clic: golpe fantasma.' : 'clic añade o quita una nota · Mayús+clic: acento · Alt+clic: ligado.'], ['Escucha', 'lo toca la Circuit en la pista de destino, una vez o en bucle, sin grabar nada.'], ['Graba', 'con REC activado en la Circuit, «Grabar en la Circuit» lo arranca desde el paso 1 con su reloj, toca el patrón exacto y lo para. Después, Save en el equipo.']])}
   <div class="patgrid">${ctl}
     <div><div class="box patmain"><h3>${pt.name}${pt.edited ? html` <small>editado a mano</small>` : ''}${S.patId ? html` <small>guardado</small>` : ''}</h3>
       <div class="transport"><span class="note">${drum ? html`${pt.notes.length} golpes` : html`Patch: <b>${p ? p.name : 'ninguno'}</b> ${p ? html`<span class="note">(${p.meta.category ? CAT_LABEL[p.meta.category] : 'elige otro en Biblioteca'})</span>` : ''}`}</span><span class="sp"></span>${S.patPrev ? html`<button class="btn small" data-act="patUndo" title="Volver al patrón anterior">Deshacer</button>` : ''}</div>
@@ -1108,7 +1056,7 @@ function viewPatterns() {
   </div>
   ${multiBox()}
   <div class="box"><h3>Tus patrones de ${drum ? 'batería' : 'sintetizador'} <small>${list.length}</small></h3>${list.length ? html`<table class="t"><tr><th>Nombre</th><th>Estilo</th><th>${drum ? 'Pasos' : 'Tonalidad'}</th>${drum ? '' : html`<th>Adjunto a</th>`}<th></th></tr>${list.map((x) => html`<tr class="${S.patId === x.id ? 'curow' : ''}"><td>${x.name}</td><td>${(drum ? DRUM_STYLES : STYLES)[x.style]?.label || x.style}${x.edited ? ' · editado' : ''}</td><td>${drum ? x.steps + ' pasos' : `${NOTE_NAMES_ES[x.root]} ${(SCALES[x.scale] || SCALES.minor).label.toLowerCase()} · ${x.steps} pasos`}</td>${drum ? '' : html`<td>${attached(x.id)} patch(es)</td>`}<td class="acts"><button class="btn small" data-act="patLoad" data-id="${x.id}">Abrir</button><button class="btn small" data-act="patMidi" data-id="${x.id}">.mid</button><button class="btn small danger" data-act="patDel" data-id="${x.id}" aria-label="Borrar">✕</button></td></tr>`)}</table>` : html`<p class="note">Aún no has guardado patrones de ${drum ? 'batería' : 'sintetizador'}.${drum ? '' : ' Los guardados aparecen también en Escucha (selector de frase).'}</p>`}
-    <p class="note" style="margin-top:8px">El Circuit Tracks no recibe patrones por SysEx; por eso la herramienta graba como lo harías tú, pero exacto: hace de reloj maestro (Start + reloj MIDI), toca el patrón y lo para justo al acabar. El equipo debe tener <b>Clock Rx</b> activado en Setup (viene así de fábrica). Se graba encima de lo que haya en el patrón: usa uno vacío.</p></div></div>`;
+    <p class="note" style="margin-top:8px">La Circuit Tracks no recibe patrones por SysEx; por eso la herramienta graba como lo harías tú, pero exacto: hace de reloj maestro (Start + reloj MIDI), toca el patrón y lo para justo al acabar. El equipo debe tener <b>Clock Rx</b> activado en Setup (viene así de fábrica). Se graba encima de lo que haya en el patrón: usa uno vacío.</p></div></div>`;
 }
 let patTimer = null;
 async function patPlay(loop) {
@@ -1128,13 +1076,13 @@ async function patPlay(loop) {
 // Lista de comprobación antes de grabar (se puede ocultar).
 async function recChecklist(what, N, tempo, extra = '') {
   if (S.recNoHelp) return true;
-  const go = await modal('Grabar en el Circuit Tracks', html`<ol class="steps">
-      <li>En el Circuit, abre el proyecto y elige un <b>patrón vacío</b> en ${what}: la grabación se suma a lo que haya.</li>
+  const go = await modal('Grabar en la Circuit Tracks', html`<ol class="steps">
+      <li>En la Circuit, abre el proyecto y elige un <b>patrón vacío</b> en ${what}: la grabación se suma a lo que haya.</li>
       ${N === 32 ? html`<li>Pon ese patrón en <b>32 pasos</b> (botón Step Page).</li>` : ''}
       ${extra}
       <li>Comprueba que <b>Clock Rx</b> está activado (Setup View; viene activado de fábrica).</li>
-      <li>Pulsa <b>REC</b> en el Circuit (sin Play).</li>
-      <li>Pulsa «Grabar ahora». La herramienta arranca el Circuit desde el paso 1, toca ${N} pasos a ${tempo} BPM y lo para.</li>
+      <li>Pulsa <b>REC</b> en la Circuit (sin Play).</li>
+      <li>Pulsa «Grabar ahora». La herramienta arranca la Circuit desde el paso 1, toca ${N} pasos a ${tempo} BPM y lo para.</li>
       <li>Después, Play para oírlo y <b>Save</b> para guardar el proyecto.</li></ol>
       <label class="note"><input type="checkbox" class="chk" id="recNoHelp"> No volver a mostrar estos pasos</label>`,
     [{ label: 'Cancelar', value: null }, { label: '● Grabar ahora', primary: true, value: (m) => ({ skip: $('#recNoHelp', m).checked }) }]);
@@ -1148,14 +1096,14 @@ async function runRecord(events, ccs, N, tempo, label, count, unit) {
   toast(`● Grabando ${N} pasos en ${label}…`, Math.max(1500, r.end - performance.now()));
   await waitMs(Math.max(0, r.end - performance.now() + 150));
   S.recording = false; rerender();
-  toast(`Grabado en ${label}: ${count} ${unit}. Pulsa Play en el Circuit para oírlo y Save para guardar el proyecto.`, 8000);
+  toast(`Grabado en ${label}: ${count} ${unit}. Pulsa Play en la Circuit para oírlo y Save para guardar el proyecto.`, 8000);
 }
 // La herramienta es el reloj maestro durante exactamente N pasos.
 async function patRecord() {
   const s = S.dev.session, p = cur(); if (!s || S.recording) return;
   const d = patDest(), N = S.recSteps || 16, synthIdx = d === 'synth1' ? 0 : d === 'synth2' ? 1 : -1, drum = isDrumMode();
   const pt = fitSteps(S.pat, N), sc = SCALES[pt.scale] || SCALES.minor;
-  const extra = drum ? '' : html`<li>Pon la escala del proyecto en <b>${NOTE_NAMES_ES[pt.root]} ${sc.ct}</b> o en <b>Chromatic</b>: si no, el Circuit mueve las notas que no encajen.</li>`;
+  const extra = drum ? '' : html`<li>Pon la escala del proyecto en <b>${NOTE_NAMES_ES[pt.root]} ${sc.ct}</b> o en <b>Chromatic</b>: si no, la Circuit mueve las notas que no encajen.</li>`;
   if (!(await recChecklist(drum ? 'las pistas Drum' : DESTS[d].label, N, pt.tempo, extra))) return;
   patStopNow();
   const sw = S.recSwing === 'micro' && pt.swing ? (t) => (t % 2 === 1 ? t + pt.swing : t) : (t) => t;
@@ -1195,7 +1143,7 @@ const CHG_STEPS = [
   ['Original', 'El archivo que importaste. Nunca se modifica, ni aquí ni en tu disco: siempre puedes volver a él.'],
   ['Una versión', 'Lo que editas (octava, macros, parámetros…) se suma en una sola versión por sonido: es la que suena, la que ves en la lista y la que se exporta. Nada de copias sueltas.'],
   ['Propuestas', 'Lo que la herramienta corrige en bloque y no tiene claro queda como propuesta: escúchala (A/B) y aplícala (se suma a la versión) o descártala.'],
-  ['Exportar', 'Organizar → Ordenar en disco, Packs o .syx: va la versión de cada sonido, con el nombre y el sitio del original. Al Circuit, solo a la RAM para escuchar.']
+  ['Exportar', 'Organizar → Ordenar en disco, Packs o .syx: va la versión de cada sonido, con el nombre y el sitio del original. A la Circuit, solo a la RAM para escuchar.']
 ];
 // Cómo quedaría el sonido si se aplica la propuesta: su versión actual + lo que cambia la propuesta.
 function proposalApplied(v) { const f = faceOf(v), pl = new Uint8Array(f.payload); for (const [o, x] of lib.proposalDiff(v)) pl[o] = x; return pl; }
@@ -1271,7 +1219,7 @@ async function afterChanges(n, adopted, what) { // adopted: true (todas), false 
   const nA = adopted === true ? n : adopted || 0, nP = n - nA;
   const go = await modal(`${n} ${n === 1 ? 'sonido corregido' : 'sonidos corregidos'}`, html`<p>${what}</p>
     <p>${nA ? html`<b>${nA} ya forman parte de la versión de su sonido</b>: suenan y se exportan así (cada sonido sigue teniendo una sola versión). ` : ''}${nP ? html`<b>${nP} quedan como propuesta</b>: escúchalas y aplícalas o descártalas en <b>Cambios</b> (o en la ficha de cada sonido).` : ''}</p>
-    <p class="note">Tus archivos originales no se han tocado y nada se ha enviado al Circuit Tracks. Todo está guardado en la biblioteca de este navegador; haz una copia de seguridad en Datos.</p>`,
+    <p class="note">Tus archivos originales no se han tocado y nada se ha enviado a la Circuit Tracks. Todo está guardado en la biblioteca de este navegador; haz una copia de seguridad en Datos.</p>`,
     [S.view === 'organize' && S.orgTab === 'register' && nP ? { label: 'Revisión rápida', value: 'review', primary: true } : { label: 'Ver en Cambios', value: 'changes', primary: !!nP }, { label: 'Ordenar en disco', value: 'disk', primary: !nP }, { label: 'Seguir aquí', value: null }]);
   if (go === 'changes') { S.view = 'changes'; S.chgShow = nP ? 'draft' : 'adopted'; rerender(); }
   if (go === 'disk') { S.view = 'organize'; S.orgTab = 'disk'; rerender(); }
@@ -1303,7 +1251,7 @@ function viewOrganize() {
 }
 function orgTrash() {
   const list = lib.trash(), n = lib.trashCount();
-  const when = (at) => new Date(at).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const when = (at) => new Date(at).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return html`<div class="box"><h3>Papelera <small>${n} patch(es) · se vacía sola a los 30 días</small></h3>
     <p class="note">Lo que eliminas (tecla Supr en Escucha o en la biblioteca) viene aquí: deja de aparecer en la biblioteca, en los packs y en las colecciones, pero se puede recuperar con su sitio en los packs. Vaciar la papelera lo borra de esta herramienta para siempre; <b>tus archivos del disco no se tocan nunca</b>.</p>
     ${list.length ? html`<table class="t"><tr><th>Cuándo</th><th>Qué</th><th></th></tr>${list.map((h) => { const ps = h.before.patches; return html`<tr><td class="num">${when(h.at)}</td><td>${ps.slice(0, 6).map((p) => p.name).join(' · ')}${ps.length > 6 ? html` <span class="note">y ${ps.length - 6} más</span>` : ''}</td><td class="acts"><button class="btn small" data-act="trashRestore" data-h="${h.id}">Recuperar</button><button class="btn small danger" data-act="trashPurge" data-h="${h.id}">Eliminar definitivamente</button></td></tr>`; })}</table>
@@ -1392,7 +1340,7 @@ function orgFolders() {
   <div class="box" style="margin-top:12px"><h3>Etiquetas rápidas <small>aparecen como botones en la ficha de cada patch</small></h3>
     <div class="palrows">${lib.tagPalette.map((g, i) => html`<div class="palrow"><input class="field" data-act="palName" data-i="${i}" value="${g.name}" aria-label="Nombre del grupo"><input class="field" data-act="palTags" data-i="${i}" value="${g.tags.join(', ')}" aria-label="Etiquetas del grupo" placeholder="Separadas por comas"><button class="lk" data-act="palDel" data-i="${i}">Quitar</button></div>`)}</div>
     <div class="row2" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn small" data-act="palAdd">+ Grupo</button>${Array.isArray(lib.settings.tagPalette) ? html`<button class="btn small" data-act="palReset">Volver a las de la herramienta</button>` : ''}<span class="sp"></span><button class="btn small accent" data-act="fxAutoTag">Etiquetar efectos detectados</button></div>
-    <p class="note" style="margin-top:6px">Delay y reverb son efectos del proyecto en el Circuit Tracks, no del patch: la herramienta solo los detecta en el nombre (delay, dly, echo, verb, hall, space…). Chorus, phaser, distorsión y EQ se leen también en el propio patch.</p></div>
+    <p class="note" style="margin-top:6px">Delay y reverb son efectos del proyecto en la Circuit Tracks, no del patch: la herramienta solo los detecta en el nombre (delay, dly, echo, verb, hall, space…). Chorus, phaser, distorsión y EQ se leen también en el propio patch.</p></div>
   <div class="box" style="margin-top:12px"><h3>Etiquetas por tipo de patch <small>salen primero en la ficha y en Escucha, según la categoría del patch</small></h3>
     <div class="palrows">${CATEGORIES.filter((c) => CAT_TAGS[c.id] || lib.settings.catTags?.[c.id]).map((c) => html`<div class="palrow"><span class="pallab">${c.label}</span><input class="field" data-act="catTagsIn" data-c="${c.id}" value="${lib.catTags(c.id).join(', ')}" aria-label="Etiquetas para ${c.label}" placeholder="Separadas por comas"></div>`)}</div>
     <div class="row2" style="margin-top:8px;flex-wrap:wrap;gap:6px">${lib.settings.catTags ? html`<button class="btn small" data-act="catTagsReset">Volver a las de la herramienta</button>` : ''}</div>
@@ -1430,10 +1378,6 @@ const regShift = (x, mode = regModeOf(S.regCat)) => (mode === 'octave' ? x.octDe
 function regFixPayload(p, x, mode) {
   return transposeSemitones(p.payload, regShift(x, mode), regMethod(), { tune: S.regTune });
 }
-function kbdShare(rep) {
-  const n = rep.items.length, k = rep.items.filter((x) => x.keyboardOctave).length;
-  return n ? `En ${Math.round((k / n) * 100)} % de estos patches (${k} de ${n}) la transposición viene de este byte.` : '';
-}
 function regTargetOpts(rep, cur) {
   const v = cur === undefined || cur === null ? '' : String(cur);
   return html`<option value="" ${v === '' ? 'selected' : ''}>Lo habitual (${describePitch(rep.mode)})</option>${[-48, -36, -24, -12, 0, 12].map((t) => html`<option value="${t}" ${v === String(t) ? 'selected' : ''}>${describePitch(t)}</option>`)}<option value="skip" ${v === 'skip' ? 'selected' : ''}>No corregir este grupo</option>`;
@@ -1461,7 +1405,7 @@ function orgRegister() {
       <select class="sel" data-act="regPlanSel" data-g="${r.k}" data-f="mode" ${r.skip ? 'disabled' : ''}><option value="full" ${r.mode === 'full' ? 'selected' : ''}>Octava y tono</option><option value="octave" ${r.mode === 'octave' ? 'selected' : ''}>Solo octava</option></select>
       <span class="regacts">${r.fix.length ? html`<button class="btn small" data-act="regFixGroup" data-g="${r.k}">Corregir ${r.fix.length}</button>` : ''}<button class="lk" data-act="regOpen" data-g="${r.k}">detalle</button></span></div>`)}</div>
     <div class="actbox" style="margin-top:12px"><div><b>${total ? `Corregir todo el plan: ${total} patches en ${rows.filter((r) => r.fix.length).length} grupos` : 'Nada que corregir con este plan'}</b><p class="note">Cada sonido sigue con una sola versión; se puede deshacer (Ctrl Z, Cambios). ${nDrafts ? html`Hay <a href="#" data-act="regView" data-v="review">${nDrafts} dudosa(s) por revisar</a>.` : ''}</p></div>
-      <label class="lab">Al crearlas<select class="field" data-act="regSet" data-k="regAdopt"><option value="smart" ${adoptMode === 'smart' ? 'selected' : ''}>Aceptar las claras; dudosas en borrador</option><option value="all" ${adoptMode === 'all' ? 'selected' : ''}>Aceptarlas todas ya</option><option value="none" ${adoptMode === 'none' ? 'selected' : ''}>Todas en borrador</option></select></label>
+      <label class="lab">Al corregir<select class="field" data-act="regSet" data-k="regAdopt"><option value="smart" ${adoptMode === 'smart' ? 'selected' : ''}>Sumar las claras; las dudosas, como propuesta</option><option value="all" ${adoptMode === 'all' ? 'selected' : ''}>Sumarlas todas ya</option><option value="none" ${adoptMode === 'none' ? 'selected' : ''}>Todas como propuesta</option></select></label>
       <button class="btn accent" data-act="regFixPlan" ${total ? '' : 'disabled'}>Corregir todo</button>${nDrafts ? html`<button class="btn" data-act="regView" data-v="review">Revisión rápida (${nDrafts})</button>` : ''}</div>
   </div>`;
 }
@@ -1492,8 +1436,8 @@ function orgRegisterDetail() {
   const fixable = rep.off.filter((x) => regShift(x) !== 0 && !drafts.has(x.id)), keepN = lib.faces().filter((p) => p.meta.regKeep && regKeyOf(p) === S.regCat).length;
   const adoptMode = S.regAdopt || 'smart';
   const sm = rep.summary, live = !!S.dev.session, canVerify = live && S.dev.audioId && measOn();
-  return html`${regCrumbs(regLabel(S.regCat))}${howTo([['Elige', 'categoría y objetivo (por defecto, lo habitual en tu colección).'], ['Escucha', '«▶ corregido» lo toca en el Circuit sin guardar nada (solo RAM).'], ['Corrige', 'cada patch en su versión (las dudosas, como propuesta), en la biblioteca de este navegador. El original se guarda.'], ['Exporta', 'en Ordenar en disco, la versión de cada sonido ocupa el sitio y el nombre del original. Tus archivos no se tocan.']])}
-  <p class="note">Dónde suena cada patch <b>con el primer pad del Circuit</b> (Do central, Do3 / C3 en Ableton): <b>octava de teclado × 12 + semitonos del oscilador que manda</b> (el más fuerte; si suenan parecido, el más grave). Así una quinta añadida no cuenta como «otro tono». Si un patch está medido con la entrada de audio, manda la medición. El objetivo por defecto es lo más habitual en <b>tu</b> colección.</p>
+  return html`${regCrumbs(regLabel(S.regCat))}${howTo([['Elige', 'categoría y objetivo (por defecto, lo habitual en tu colección).'], ['Escucha', '«▶ corregido» lo toca en la Circuit sin guardar nada (solo RAM).'], ['Corrige', 'cada patch en su versión (las dudosas, como propuesta), en la biblioteca de este navegador. El original se guarda.'], ['Exporta', 'en Ordenar en disco, la versión de cada sonido ocupa el sitio y el nombre del original. Tus archivos no se tocan.']])}
+  <p class="note">Dónde suena cada patch <b>con el primer pad de la Circuit</b> (Do central, Do3 / C3 en Ableton): <b>octava de teclado × 12 + semitonos del oscilador que manda</b> (el más fuerte; si suenan parecido, el más grave). Así una quinta añadida no cuenta como «otro tono». Si un patch está medido con la entrada de audio, manda la medición. El objetivo por defecto es lo más habitual en <b>tu</b> colección.</p>
   <div class="verify ${km !== 'unknown' ? 'ok' : ''}"><div style="flex:1;min-width:260px"><span class="mlabel">Octava de teclado (byte 35) y notas MIDI</span><div class="note" style="margin-top:3px">${km === 'yes' ? html`<b>Comprobado:</b> la octava de teclado del patch mueve los pads y también las notas que llegan por MIDI. La herramienta manda el Do central y el equipo la aplica.` : km === 'no' ? html`<b>Comprobado:</b> la octava de teclado solo mueve los pads. La herramienta la suma a lo que manda, para que suene como el primer pad. Para las notas que ya tienes en patrones no cuenta: las correcciones usan los osciladores.` : html`<b>Sin comprobar.</b> En los pads siempre cuenta («el teclado vuelve a la octava por defecto del patch», guía de Novation). La herramienta la suma a lo que manda para que suene como el primer pad. Compruébalo de oído en un momento: si el equipo también la aplicara a las notas MIDI, sonaría el doble de movido.`}</div></div>
     <button class="btn ${km === 'unknown' ? 'accent' : 'small'}" data-act="kbdEar" ${live ? '' : 'disabled'} title="${live ? 'Dos notas iguales, con la octava de teclado a 0 y a +1' : 'Conecta el equipo en Equipo'}">${km === 'unknown' ? 'Comprobar de oído' : 'Repetir de oído'}</button>
     ${measOn() ? html`<button class="btn small" data-act="regVerify" ${canVerify && !S.verifying ? '' : 'disabled'} title="${canVerify ? 'Lo mide con la entrada de audio' : 'Conecta el equipo y elige una entrada de audio en Equipo'}">${S.verifying ? 'Midiendo…' : 'Medir con la entrada de audio'}</button>` : ''}
@@ -1508,9 +1452,9 @@ function orgRegisterDetail() {
   <div class="box"><h3>Dónde suena cada ${regLabel(S.regCat)} <small>${rep.items.length} patches · tocando un Do</small></h3><div class="dist">${rep.distribution.map(([e, n]) => html`<div class="${e === rep.mode ? 'mode' : ''} ${e === rep.goal ? 'goal' : ''}" title="${describePitch(e)}: ${n}"><span>${n}</span><i style="height:${(n / maxN) * 60}px"></i><span>${NOTE_NAMES[((e % 12) + 12) % 12]}${Math.floor(e / 12)}</span></div>`)}</div><p class="note">Nota y octava relativas (Do0 = sin transponer). Verde = objetivo; gris claro = lo más habitual en tu colección.</p></div>
   <div class="box"><h3>${S.regShow === 'all' ? 'Todos' : 'Fuera del objetivo'} <small>${list.length} patches</small></h3>${list.length ? html`<div style="overflow:auto;max-height:640px"><table class="t"><tr><th>Patch</th><th>Problema</th><th>Suena en</th><th>Raíz</th><th>Confianza</th><th>Corrección</th><th></th></tr>${list.slice(0, 400).map((x) => { const p = lib.byId(x.id), sh = regShift(x); return html`<tr><td><a href="#" data-act="pick" data-id="${p.id}">${p.name}</a> <span class="note">${p.folderPath || ''}</span></td><td>${x.problem ? html`<span class="prob ${probCls[x.problem]}">${x.problem}</span>` : html`<span class="dot ok"></span>`}</td><td>${pc(x.effective)}${x.source === 'medido' ? html` <span class="note">${x.measured.f0.toFixed(0)} Hz</span>` : ''}</td><td class="num">OSC ${x.root + 1} ${fmtSemis(x.osc[x.root])} st · tecl. ${fmtSemis(x.keyboardOctave)}${x.interval !== null ? html` <span class="note">(+OSC ${2 - x.root} a ${fmtSemis(x.interval)})</span>` : ''}${x.centsRoot ? html` <span class="note">${fmtSemis(x.centsRoot)} ct</span>` : ''}</td><td class="conf-${x.confidence}" title="${x.reasons.join('; ')}">${x.confidence}${x.macroPitch.length ? html` <span class="note">· macro de afinación</span>` : ''}</td><td class="num">${x.off && sh ? fmtSemis(sh) + ' st' : '—'}</td><td class="num"><button class="btn small" data-act="regListen" data-id="${p.id}" ${live ? '' : 'disabled'} title="Escuchar original">▶</button> ${drafts.has(p.id) ? html`<span class="badge chg draft">borrador creado</span> <button class="btn small" data-act="chgAB" data-id="${drafts.get(p.id).id}" ${live ? '' : 'disabled'}>A/B</button> <button class="btn small primary" data-act="chgAdopt" data-id="${drafts.get(p.id).id}" data-on="1">✓ Aceptar</button>` : x.off && sh ? html`<button class="btn small" data-act="regTry" data-id="${p.id}" ${live ? '' : 'disabled'} title="Escuchar corregido (solo RAM)">▶ corregido</button> <button class="btn small" data-act="regFix" data-id="${p.id}">Crear variante</button>` : p.kind === 'variant' ? html`<span class="badge chg ok">corregido</span>` : ''} ${canVerify ? html`<button class="btn small" data-act="regMeasure" data-id="${p.id}" title="Medir la nota real con la entrada de audio">Medir</button>` : ''} ${x.off ? html`<button class="btn small" data-act="regKeep" data-id="${p.id}" title="Está bien como está: no volver a proponerlo">Está bien</button>` : ''}</td></tr>`; })}</table></div>${list.length > 400 ? html`<p class="note">Se muestran 400 de ${list.length}.</p>` : ''}
     ${fixable.length ? html`<div class="actbox"><div><b>Corregir ${fixable.length} patches</b><p class="note">Cada uno se lleva a ${describePitch(rep.goal)} en su versión. Los originales se guardan.</p></div>
-      <label class="lab">Al crearlas<select class="field" data-act="regSet" data-k="regAdopt"><option value="smart" ${adoptMode === 'smart' ? 'selected' : ''}>Aceptar las de confianza clara; las dudosas, en borrador</option><option value="all" ${adoptMode === 'all' ? 'selected' : ''}>Aceptarlas todas ya</option><option value="none" ${adoptMode === 'none' ? 'selected' : ''}>Dejarlas todas en borrador para revisarlas</option></select></label>
+      <label class="lab">Al corregir<select class="field" data-act="regSet" data-k="regAdopt"><option value="smart" ${adoptMode === 'smart' ? 'selected' : ''}>Sumar las de confianza clara; las dudosas, como propuesta</option><option value="all" ${adoptMode === 'all' ? 'selected' : ''}>Sumarlas todas ya</option><option value="none" ${adoptMode === 'none' ? 'selected' : ''}>Dejarlas todas como propuesta para revisarlas</option></select></label>
       <button class="btn accent" data-act="regFixAll">Corregir</button></div>` : ''}
-    ${drafts.size ? html`<p class="note" style="margin-top:8px">${drafts.size} borrador(es) de octava esperando revisión: <a href="#" data-act="regView" data-v="review">revisión rápida</a>.</p>` : ''}
+    ${drafts.size ? html`<p class="note" style="margin-top:8px">${drafts.size} propuesta(s) de octava por revisar: <a href="#" data-act="regView" data-v="review">revisión rápida</a>.</p>` : ''}
     ${keepN ? html`<p class="note">${keepN} patch(es) de este grupo marcados como «está bien»: no se analizan. <a href="#" data-act="regUnkeep" data-g="${S.regCat}">Volver a analizarlos</a></p>` : ''}` : html`<p class="note"><span class="dot ok"></span>Todos los patches de esta categoría suenan en ${describePitch(rep.goal)}.</p>`}</div>`;
 }
 async function measureF0(payload) {
@@ -1565,18 +1509,16 @@ function tplLibrary(tpls, tsel, p) {
 // ===== ANÁLISIS =====
 function viewAnalyze() {
   if (lib.patches.length < 3) return html`<div class="empty"><h3>Análisis</h3><p>Hacen falta al menos 3 patches.</p></div>`;
-  const la = LA(), pctf = (x) => (x * 100).toFixed(1).replace('.', ',') + ' %';
-  return html`<div class="ptitle"><h2>Análisis de la colección</h2><p>Qué tienes, cómo se reparte y dónde conviene escuchar. Todo es clicable y filtra la biblioteca.</p><span class="sp"></span><div class="row2"><button class="btn" data-act="autoTagModal">${raw(IC.tag)}Auto tag</button><button class="btn" data-act="detectDups">${raw(IC.dup)}Duplicados</button><button class="btn" data-act="buildPackModal">${raw(IC.banks)}Construir pack</button><button class="btn" data-act="normalizeModal" ${S.sel || S.multi.size ? '' : 'disabled'}>${raw(IC.norm)}Normalizar macros</button></div></div>
+  const la = LA();
+  return html`<div class="ptitle"><h2>Análisis de la colección</h2><p>Qué tienes, cómo se reparte y dónde conviene escuchar. Todo es clicable y filtra la biblioteca.</p><span class="sp"></span><div class="row2"><button class="btn" data-act="autoTagModal">${raw(IC.tag)}Aceptar propuestas</button><button class="btn" data-act="detectDups">${raw(IC.dup)}Duplicados</button><button class="btn" data-act="buildPackModal">${raw(IC.banks)}Construir pack</button><button class="btn" data-act="normalizeModal" ${S.sel || S.multi.size ? '' : 'disabled'}>${raw(IC.norm)}Normalizar macros</button></div></div>
   <div class="statgrid">${kpiTiles()}</div>
-  <div class="astrip"><button class="sc" data-act="kpi" data-k="duplicate"><b>Duplicados</b><strong>${la.dup}</strong><small>${pctf(la.dupPct)} de la colección</small></button>
-    <button class="sc" data-act="kpi" data-k="native"><b>Origen</b><strong>${la.tracks} / ${la.legacy}</strong><small>Circuit Tracks / Circuit original</small></button>
-    <div class="sc"><b>Grupos de parámetros</b>${sparkBars(la.clusters.map((c) => c.size), null, 'stripCluster', true)}<small>${la.clusters.length} grupos</small></div>
-    <div class="sc"><b>Duración (amp env)</b>${sparkBars(la.envBins, null, 'stripEnv')}<div class="binbtns">${la.envLabels.map((l, i) => html`<button data-act="stripEnv" data-i="${i}">${l}</button>`)}</div></div>
+  <div class="astrip"><div class="sc"><b>Grupos de parámetros</b>${sparkBars(la.clusters.map((c) => c.size), null, 'stripCluster', true)}<small>${la.clusters.length} grupos</small></div>
+    <div class="sc"><b>Duración (amp env)</b>${sparkBars(la.envBins, null, 'stripEnv')}<div class="binbtns">${la.envLabels.map((l, i) => html`<button data-act="stripEnv" data-i="${i}" title="${la.envTitles[i]}">${document.documentElement.lang === 'en' ? l : l.replace('.', ',')}</button>`)}</div></div>
     <div class="sc"><b>Brillo estimado</b>${sparkBars(la.briBins, null, 'stripBri', true)}<small>${la.measuredBri ? la.measuredBri + ' medidos' : 'por parámetros'}</small></div>
     <button class="sc" data-act="kpi" data-k="mono"><b>Voz</b><div class="vbars"><span>Mono</span><div class="bar"><i style="width:${la.mono / la.N * 100}%"></i></div><span>Poly</span><div class="bar"><i style="width:${la.poly / la.N * 100}%"></i></div></div><small>${la.mono} mono · ${la.poly} poly</small></button>
     <button class="sc" data-act="view" data-v="macros"><b>Coherencia de macros</b><strong>${Math.round(la.consistentPct * 100)} %</strong><small>≥ 6/8 con «${PROFILES[S.profile].title}»</small></button></div>
   ${viewMap()}
-  ${viewAudit().s.includes('Preguntas') ? raw(viewAudit().s.replace(/<h2>[^<]*<\/h2>/, '').replace(/<div class="statgrid">[\s\S]*?<\/div><\/div>\s*<div class="box"><h3>Preguntas/, '<div class="box"><h3>Preguntas')) : ''}`;
+  ${(() => { const au = viewAudit().s; return au.includes('Preguntas') ? raw(au.replace(/<h2>[^<]*<\/h2>/, '').replace(/<div class="statgrid">[\s\S]*?<\/div><\/div>\s*<div class="box"><h3>Preguntas/, '<div class="box"><h3>Preguntas')) : ''; })()}`;
 }
 // ===== ESCUCHA =====
 function buildQueue(src = S.qsrc) {
@@ -1597,7 +1539,7 @@ function buildQueue(src = S.qsrc) {
   S.queue = [...new Set(list.map((p) => lib.rootOf(p).id))]; S.qi = Math.max(0, cur ? S.queue.indexOf(cur) : 0);
 }
 function viewAudition() {
-  if (!lib.patches.length) return html`<div class="empty"><h3>Nada que escuchar</h3><p>Importa patches en Library o léelos desde Equipo.</p></div>`;
+  if (!lib.patches.length) return html`<div class="empty"><h3>Nada que escuchar</h3><p>Importa patches en Biblioteca o léelos desde Equipo.</p></div>`;
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
   const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['fav', '★ Favoritos'], ['stars:5', '★★★★★'], ['stars:4+', '★★★★ o más'], ['stars:3+', '★★★ o más'], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
   const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
@@ -1607,7 +1549,7 @@ function viewAudition() {
   const v = inf.an.decoded.v, saved = !!m.category, cat = m.category || c.category, subs = cat ? lib.tax[cat] : [];
   const propSub = c.category === cat && c.subtype && c.subtype !== (saved ? m.subtype : null) ? c.subtype : null;
   return html`<h2>Escucha y decisión</h2>
-  ${live ? html`<div class="banner ok">${raw(IC.okc)}<span>Conectado a <b>${S.dev.session.name}</b> · Synth ${S.dev.synth + 1} (canal ${S.dev.channels[S.dev.synth] + 1}) · ${tempoNow()} BPM${S.followClock && S.dev.session.clockTempo() ? ' (reloj del equipo)' : ''}${S.dev.audioId ? ' · medición activa' : ''}</span><span style="flex:1"></span><button class="btn small" data-act="view" data-v="device">Ajustes</button></div>` : html`<div class="banner">${raw(IC.warn)}<span>Sin equipo conectado: puedes decidir igualmente, pero escuchar en el Circuit Tracks es la forma fiable de clasificar.</span><button class="btn small primary" data-act="midiConnect">Conectar Circuit Tracks</button></div>`}
+  ${live ? html`<div class="banner ok">${raw(IC.okc)}<span>Conectado a <b>${S.dev.session.name}</b> · Synth ${S.dev.synth + 1} (canal ${S.dev.channels[S.dev.synth] + 1}) · ${tempoNow()} BPM${S.followClock && S.dev.session.clockTempo() ? ' (reloj del equipo)' : ''}${S.dev.audioId ? ' · medición activa' : ''}</span><span style="flex:1"></span><button class="btn small" data-act="view" data-v="device">Ajustes</button></div>` : html`<div class="banner">${raw(IC.warn)}<span>Sin equipo conectado: puedes decidir igualmente, pero escuchar en la Circuit Tracks es la forma fiable de clasificar.</span><button class="btn small primary" data-act="midiConnect">Conectar Circuit Tracks</button></div>`}
   <div class="aud">${queueHtml}
   <div class="stage">
     <div class="hero"><div class="mlabel"><span>${S.qi + 1} / ${S.queue.length} · ${p.folderPath || p.fileName || ''}</span><button class="btn small" data-act="expOpen" data-id="${p.id}" title="El .syx de este patch (y su .mid si tiene patrón)">⤓ Exportar…</button></div><h2>${p.name}${chgBadge(p)}</h2>
@@ -1623,7 +1565,7 @@ function viewAudition() {
       ${phraseSelHTML(p, "phtool")}
       <label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoPlay" ${S.autoPlay ? 'checked' : ''}> auto-escuchar</label><label class="note" title="La frase vuelve a empezar hasta que pulses Esc o pases a otro patch"><input type="checkbox" class="chk" data-act="opt" data-k="loopPhrase" ${S.loopPhrase ? 'checked' : ''}> repetir</label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="autoNext" ${S.autoNext ? 'checked' : ''}> avanzar al decidir</label></div>
     <div class="box">${testBox(p, 'aud')}</div>
-    <div class="box"><h3>Macros en el equipo <small>mantiene una nota y barre 0→127→0 · Mayús+1…8 · <a href="#" data-act="mlOpen">o gíralas en el Circuit y guárdalas</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'sin efecto'}</small></button>`)}</div></div>
+    <div class="box"><h3>Macros en el equipo <small>mantiene una nota y barre 0→127→0 · Mayús+1…8 · <a href="#" data-act="mlOpen">o gíralas en la Circuit y guárdalas</a></small></h3><div class="sweeps">${inf.macros.knobs.map((k) => html`<button class="btn" data-act="sweep" data-k="${k.index}" ${live ? '' : 'disabled'}>M${k.index + 1}<small>${k.activeCount ? k.slots.find((s) => s.state === 'active').info.label : 'sin efecto'}</small></button>`)}</div></div>
     <div class="box"><h3>Decidir <small>tecla = categoría y siguiente · Intro = revisado (acepta la carpeta propuesta o la tuya) y siguiente · Mayús Intro = pendiente · 1–5 valoración · F favorito · Supr eliminar · ← → navegar · ? todos los atajos</small></h3>
       <div class="keys">${CATEGORIES.filter((x) => KEY_OF[x.id]).map((x) => html`<button class="btn ${m.category === x.id ? 'cur' : c.category === x.id ? 'prop' : ''}" data-act="audCat" data-c="${x.id}">${x.label}<kbd>${KEY_OF[x.id]}</kbd></button>`)}</div>
       <div class="row2" style="margin-top:8px">${revBtnHTML(p, { big: true })}<button class="btn" data-act="audReview" data-r="keep">Conservar</button><button class="btn" data-act="audReview" data-r="discard" title="Se queda en la biblioteca, pero no se exporta">Descartar <span class="kbd">MAYÚS SUPR</span></button><button class="btn danger" data-act="audDelete" title="Fuera de la biblioteca (a la papelera; Ctrl+Z deshace)">Eliminar <span class="kbd">SUPR</span></button><button class="btn" data-act="audFav">${m.fav ? '♥ Favorito' : '♡ Favorito'} <span class="kbd">F</span></button><span style="flex:1"></span><button class="btn" data-act="qstep" data-d="-1">◀</button><button class="btn" data-act="qstep" data-d="1">Siguiente ▶</button><button class="btn" data-act="openSel">Abrir ficha</button></div>
@@ -1687,7 +1629,7 @@ function viewMap() {
   const cats = [...new Set(lib.faces().map((p) => effCat(p) || 'none'))];
   const la = LA();
   return html`<h3 class="sec-h">Grupos y mapa técnico</h3>
-  <div class="box"><h3>Clusters de parámetros <small>k-means sobre los parámetros de síntesis · etiqueta = categoría dominante</small></h3><div class="clusters">${la.clusters.map((c) => html`<button class="clus" data-act="clusterGo" data-id="${c.id}"><b>${c.label}</b><span>${c.size} patches · ${Math.round(c.purity * 100)} % ${c.label}</span><div class="bar acc"><i style="width:${c.purity * 100}%"></i></div></button>`)}</div><p class="note">Grupos técnicos, no sonoros. Un grupo mezclado indica patches parecidos en parámetros pero clasificados distinto: buen sitio para escuchar y corregir.</p></div>
+  <div class="box"><h3>Grupos por ajustes <small>agrupados por sus ajustes de síntesis · cada grupo lleva el nombre de su categoría más habitual</small></h3><div class="clusters">${la.clusters.map((c) => html`<button class="clus" data-act="clusterGo" data-id="${c.id}"><b>${c.label}</b><span>${c.size} patches · ${Math.round(c.purity * 100)} % ${c.label}</span><div class="bar acc"><i style="width:${c.purity * 100}%"></i></div></button>`)}</div><p class="note">Grupos técnicos, no sonoros. Un grupo mezclado indica patches parecidos en parámetros pero clasificados distinto: buen sitio para escuchar y corregir.</p></div>
   <p class="note">Cada punto es un patch, colocado por proyección (PCA) de sus parámetros de síntesis: los puntos cercanos tienen configuraciones parecidas. Es un mapa técnico, no auditivo. Pulsa un punto para elegirlo; arrastra para seleccionar una zona.</p>
   <div class="row2"><span class="mlabel">Color</span>${[['category', 'Categoría'], ['certainty', 'Certeza'], ['review', 'Revisión'], ...(measOn() ? [['measured', 'Medidos']] : [])].map(([k, l]) => html`<button class="btn small ${S.mapColor === k ? 'on' : ''}" data-act="mapColor" data-k="${k}">${l}</button>`)}</div>
   <div class="legend">${S.mapColor === 'category' ? cats.map((c) => html`<span class="${S.mapHidden.has(c) ? 'off' : ''}" data-act="mapToggle" data-c="${c}"><i style="background:${MAP_COLORS[c] || '#888'}"></i>${c === 'none' ? 'Sin categoría' : CAT_LABEL[c]}</span>`) : ''}</div>
@@ -1769,15 +1711,6 @@ function viewAudit() {
     <div class="row2" style="margin-top:8px"><select class="sel" id="rType"><option value="token">Palabra</option><option value="folder">Carpeta</option><option value="nvcat">Código Novation</option></select><input class="field" id="rPat" placeholder="patrón" style="width:160px"><select class="sel" id="rCat">${CATEGORIES.map((c) => html`<option value="${c.id}">${c.label}</option>`)}</select><button class="btn small" data-act="ruleAdd">Añadir</button></div>
     ${topTok.length ? html`<p class="mlabel" style="margin-top:10px">Palabras frecuentes sin interpretar</p><div class="chips">${topTok.map(([t, n]) => html`<span class="badge prop">${t} · ${n}</span>`)}</div>` : ''}</div>`;
 }
-// ===== MACROS =====
-function viewMacros() {
-  const rows = lib.faces().map((p) => ({ p, a: lib.info(p).macros })).filter((x) => x.a.integrity.length || x.a.shared.length || x.a.knobs.some((k) => !k.activeCount));
-  return html`<h2>Macros</h2>
-  <div class="box"><h3>Observaciones en la colección <small>${rows.length} patches</small></h3><p class="note"><b>Integridad</b> = códigos fuera de rango. <b>Observaciones</b> = macros sin efecto o destinos compartidos: no son errores.</p>
-    <table class="t"><tr><th>Patch</th><th>Activas</th><th>Inactivas</th><th>Compartidos</th><th>Integridad</th></tr>${rows.slice(0, 300).map(({ p, a }) => html`<tr><td><a href="#" data-act="pickMacros" data-id="${p.id}">${p.name}</a></td><td>${a.knobs.filter((k) => k.activeCount).map((k) => 'M' + (k.index + 1)).join(' ')}</td><td>${a.knobs.filter((k) => !k.activeCount).map((k) => 'M' + (k.index + 1)).join(' ')}</td><td>${a.shared.map((s) => s.label + ' (' + s.knobs.map((k) => 'M' + (k + 1)).join('/') + ')').join('; ')}</td><td>${a.integrity.length ? '⚠ ' + a.integrity.length : '—'}</td></tr>`)}</table></div>
-  <div class="box"><h3>24 perfiles <small>distribuciones opcionales</small></h3><div class="grid2">${Object.entries(PROFILES).map(([, pr]) => html`<div class="box" style="background:var(--surf)"><h3>${pr.title}</h3><div class="fgroups">${pr.knobs.map((k, i) => html`<div class="fgroup"><span>M${i + 1}</span>${k.label}</div>`)}</div></div>`)}</div></div>
-  <div class="box"><h3>Macros en bloque <small>${S.multi.size} seleccionados en Library</small></h3><div class="row2"><select class="sel" data-act="profile" style="max-width:none">${Object.entries(PROFILES).map(([id, pr]) => html`<option value="${id}" ${S.profile === id ? 'selected' : ''}>${pr.title}</option>`)}</select><button class="btn small" data-act="bulkProfile" data-m="reorder" ${S.multi.size ? '' : 'disabled'}>Reordenar</button><button class="btn small" data-act="bulkProfile" data-m="fill" ${S.multi.size ? '' : 'disabled'}>Rellenar vacías</button></div><p class="note">Quedan como propuesta en cada sonido (solo si cambia algo): escúchalas y aplícalas en Cambios.</p></div>`;
-}
 // ===== PACKS =====
 function viewBanks() {
   const b = lib.banks.find((x) => x.id === S.bank) || lib.banks[0]; if (!b) return ''; S.bank = b.id;
@@ -1805,17 +1738,17 @@ function viewDevice() {
     ${acc ? html`<div class="grid2"><label class="lab">Salida<select class="field" data-act="devSet" data-k="outId">${ports.outputs.map((o) => html`<option value="${o.id}" ${d.outId === o.id ? 'selected' : ''}>${o.name}</option>`)}</select></label><label class="lab">Entrada (respuestas, notas, CC y reloj)<select class="field" data-act="devSet" data-k="inId">${ports.inputs.map((o) => html`<option value="${o.id}" ${d.inId === o.id ? 'selected' : ''}>${o.name}</option>`)}</select></label></div>
       <div class="grid3" style="margin-top:8px"><label class="lab">Pista de escucha<select class="field" data-act="devSet" data-k="synth"><option value="0" ${d.synth === 0 ? 'selected' : ''}>Synth 1</option><option value="1" ${d.synth === 1 ? 'selected' : ''}>Synth 2</option></select></label><label class="lab">Canal Synth 1${chSel(0)}</label><label class="lab">Canal Synth 2${chSel(1)}</label></div>
       <div class="grid3" style="margin-top:8px"><label class="lab">Canal MIDI 1${chSel2('m0', d.chMidi?.[0] ?? 2)}</label><label class="lab">Canal MIDI 2${chSel2('m1', d.chMidi?.[1] ?? 3)}</label><label class="lab">Canal baterías (Drum 1–4)${chSel2('dr', d.chDrum ?? 9)}</label></div>
-      <p class="note">Valores de fábrica: Synth 1 = 1, Synth 2 = 2, MIDI 1 = 3, MIDI 2 = 4 y las cuatro baterías = 10 (notas 60, 62, 64 y 65). Si los cambiaste en Setup View del equipo, ajústalos aquí: los usan las frases de prueba y «Grabar en el Circuit».</p>
+      <p class="note">Valores de fábrica: Synth 1 = 1, Synth 2 = 2, MIDI 1 = 3, MIDI 2 = 4 y las cuatro baterías = 10 (notas 60, 62, 64 y 65). Si los cambiaste en Setup View del equipo, ajústalos aquí: los usan las frases de prueba y «Grabar en la Circuit».</p>
       <div class="banner ${s ? 'ok' : ''}" style="margin-top:8px">${s ? html`${raw(IC.okc)} Sesión activa con ${s.name}` : html`${raw(IC.warn)} Elige la salida de Circuit Tracks`}</div>` : html`<p class="note">Pide permiso MIDI con SysEx. Nada se envía sin una acción tuya; escuchar usa «Replace Current Patch» (RAM de la pista) y <b>nunca escribe en la memoria</b>.</p><button class="btn primary" data-act="midiConnect">Conectar</button>`}</div>
     <div class="box"><h3>Tempo y frases</h3>
       <div class="row2"><label class="lab">Tempo propio<input class="field" type="number" min="40" max="240" value="${d.tempo}" data-act="devSet" data-k="tempo" style="width:80px"></label><label class="lab">Transponer frases<input class="field" type="number" min="-12" max="12" value="${d.root}" data-act="devSet" data-k="root" style="width:80px"></label><label class="lab" title="Tiempo entre enviar el patch y tocar la primera nota. Súbelo si la primera nota suena con el patch anterior.">Espera tras enviar (ms)<input class="field" type="number" min="20" max="500" value="${d.patchDelay ?? 80}" data-act="devSet" data-k="patchDelay" style="width:90px"></label><label class="note"><input type="checkbox" class="chk" data-act="opt" data-k="followClock" ${S.followClock ? 'checked' : ''}> seguir el reloj del equipo</label></div>
       <p class="note">Reloj recibido: <b id="clockBpm">${ct ? ct + ' BPM' : 'no llega (activa Clock Tx en Setup View o pon el equipo en marcha)'}</b></p>
       <div class="row2" style="margin-top:6px"><button class="btn small ${S.capturing ? 'primary' : ''}" data-act="capture" ${s && d.inId ? '' : 'disabled'}>${S.capturing ? '■ Parar y guardar frase' : '● Capturar frase de los pads'}</button><span class="note">Toca en Note View del equipo (Note Tx activo). Se cuantiza a semicorcheas.</span></div>
       ${Object.keys(S.customPhrases).length ? html`<table class="t" style="margin-top:6px">${Object.entries(S.customPhrases).map(([k, ph]) => html`<tr><td>${ph.label}</td><td>${ph.notes.length} notas</td><td><button class="btn small" data-act="phraseTry" data-k="${k}" ${s ? '' : 'disabled'}>▶</button> <button class="btn small danger" data-act="phraseDel" data-k="${k}">✕</button></td></tr>`)}</table>` : ''}</div></div>
-  <div class="grid2"><div class="box"><h3>Macros en vivo</h3><p class="note">Con algo sonando (un patrón en bucle, la frase con «repetir» o el secuenciador del Circuit), gira las macros en el equipo: la herramienta ve dónde las dejas (CC 80–87, con <b>CC Tx</b> activo en Setup View: pad 28, naranja; de fábrica, sí). Guarda tomas y pasa la que quieras al patch como posición inicial.</p>
+  <div class="grid2"><div class="box"><h3>Macros en vivo</h3><p class="note">Con algo sonando (un patrón en bucle, la frase con «repetir» o el secuenciador de la Circuit), gira las macros en el equipo: la herramienta ve dónde las dejas (CC 80–87, con <b>CC Tx</b> activo en Setup View: pad 28, naranja; de fábrica, sí). Guarda tomas y pasa la que quieras al patch como posición inicial.</p>
       <div class="row2" style="margin-top:8px"><button class="btn small" data-act="mlOpen" ${s ? '' : 'disabled'}>Abrir Macros en vivo</button><span class="note">${s ? (s.macroCCs ? `${s.macroCCs} giros recibidos` : 'Aún no ha llegado ningún giro') : ''}</span></div></div>
     <div class="box"><h3>Medición acústica <small>opcional</small></h3><label class="note"><input type="checkbox" class="chk" data-act="measOn" ${measOn() ? 'checked' : ''}> Medir con una interfaz de audio</label>
-      <p class="note">No hace falta para escuchar ni para clasificar: la herramienta se vale de los ajustes de cada patch, de su nombre y de lo que decides tú. Sirve para comprobar con números lo que suena (la nota exacta, si es oscuro o brillante, cuánto dura) y para contrastar el nombre. Necesita la salida de audio del Circuit Tracks entrando en una interfaz de audio y esa entrada elegida aquí.</p>
+      <p class="note">No hace falta para escuchar ni para clasificar: la herramienta se vale de los ajustes de cada patch, de su nombre y de lo que decides tú. Sirve para comprobar con números lo que suena (la nota exacta, si es oscuro o brillante, cuánto dura) y para contrastar el nombre. Necesita la salida de audio de la Circuit Tracks entrando en una interfaz de audio y esa entrada elegida aquí.</p>
       ${measOn() ? html`<p class="note">Se graba una nota de prueba con el procesado del navegador desactivado.</p>
       <div class="row2"><button class="btn small" data-act="audioList">Elegir entrada</button>${S.audioInputs ? html`<select class="sel" data-act="devSet" data-k="audioId" style="max-width:none">${[html`<option value="">— ninguna —</option>`, ...S.audioInputs.map((a) => html`<option value="${a.deviceId}" ${d.audioId === a.deviceId ? 'selected' : ''}>${a.label || 'Entrada ' + a.deviceId.slice(0, 6)}</option>`)]}</select>` : d.audioId ? html`<span class="note">Entrada guardada</span>` : ''}</div>
       <div style="margin-top:8px"><div class="mlabel">Nivel</div><div class="meter"><i id="lvl"></i></div><div class="row2" style="margin-top:6px"><button class="btn small" data-act="audioTest" ${d.audioId ? '' : 'disabled'}>Probar nivel 3 s</button><label class="lab">Nota de medición<input class="field" type="number" min="24" max="84" value="${d.measureNote}" data-act="devSet" data-k="measureNote" style="width:80px"></label></div></div>
@@ -1847,11 +1780,11 @@ function viewData() {
     <div class="row2" style="flex-wrap:wrap;gap:14px;margin:8px 0">${[['templates', 'Conservar plantillas de macros'], ['patterns', 'Conservar patrones y frases'], ['rules', 'Conservar reglas de clasificación aprendidas'], ['device', 'Conservar ajustes del equipo']].map(([k, l]) => html`<label class="note"><input type="checkbox" class="chk" data-act="resetOpt" data-k="${k}" ${R[k] ? 'checked' : ''}> ${l}</label>`)}</div>
     <div class="row2"><button class="btn" data-act="backup">Descargar copia antes</button><button class="btn danger" data-act="resetLib" ${lib.patches.length || lib.banks.length ? '' : 'disabled'}>Empezar de cero…</button></div></div>`;
   return html`<h2>Datos</h2>${newLib}
-  <div class="grid2"><div class="box"><h3>Copia de seguridad <small>${(() => { const b = lib.backupStatus(); return b.last ? 'última: ' + b.last.slice(0, 16).replace('T', ' ') + (b.pending ? ' · hay cambios sin copiar' : ' · al día') : 'nunca'; })()}</small></h3><p class="note">JSON con archivos originales, fichas, variantes, mediciones, colecciones, packs, reglas, plantillas, frases e historial. La biblioteca vive solo en este navegador: si borras sus datos o cambias de ordenador, esta copia es lo que te queda.</p><div class="row2"><button class="btn primary" data-act="backup">Descargar copia</button><button class="btn" data-act="import">Restaurar / migrar v5…</button></div></div>
+  <div class="grid2"><div class="box"><h3>Copia de seguridad <small>${(() => { const b = lib.backupStatus(); return b.last ? 'última: ' + b.last.slice(0, 16).replace('T', ' ') + (b.pending ? ' · hay cambios sin copiar' : ' · al día') : 'nunca'; })()}</small></h3><p class="note">JSON con archivos originales, fichas, variantes, mediciones, colecciones, packs, reglas, plantillas, frases e historial. La biblioteca vive solo en este navegador: si borras sus datos o cambias de ordenador, esta copia es lo que te queda.</p><div class="row2"><button class="btn primary" data-act="backup">Descargar copia</button><button class="btn" data-act="import">Restaurar copia…</button></div></div>
     <div class="box"><h3>Organizar en disco</h3><p class="note">Escribe tu colección ordenada en una carpeta que elijas (o en un ZIP): por categoría, arquitectura o carpeta de origen, con la versión vigente de cada patch y sus patrones .mid. Vista previa antes de escribir.</p><div class="row2"><button class="btn" data-act="goDisk">Ir a Ordenar en disco</button></div></div>
-    <div class="box"><h3>Informes</h3><div class="row2"><button class="btn" data-act="csvAll">CSV · todo</button><button class="btn" data-act="csvFiltered">CSV · filtro</button><button class="btn" data-act="jsonReport">JSON · análisis</button></div><p class="note">CSV con «;» y BOM; celdas que empiezan por = + - @ neutralizadas.</p></div>
+    <div class="box"><h3>Informes</h3><div class="row2"><button class="btn" data-act="csvAll">CSV · todo</button><button class="btn" data-act="csvFiltered">CSV · filtro</button><button class="btn" data-act="jsonReport">JSON · análisis</button></div><p class="note">Los CSV se abren en cualquier hoja de cálculo (separados por «;»).</p></div>
     <div class="box"><h3>ZIP</h3><div class="row2"><button class="btn" data-act="zipFiltered">.syx del filtro</button><button class="btn" data-act="zipOriginals">Archivos originales</button></div></div>
-    <div class="box"><h3>Almacenamiento</h3><p class="note">${storeKind === 'indexeddb' ? 'IndexedDB de este navegador' : 'Memoria temporal'} · persistencia: ${S.persisted ? 'garantizada' : 'no solicitada'}.</p><div class="row2"><button class="btn small" data-act="persist">Solicitar persistencia</button></div></div></div>`;
+    <div class="box"><h3>Almacenamiento</h3><p class="note">${storeKind === 'indexeddb' ? 'Guardada en este navegador' : 'Memoria temporal'} · persistencia: ${S.persisted ? 'garantizada' : 'no solicitada'}.</p><div class="row2"><button class="btn small" data-act="persist">Solicitar persistencia</button></div></div></div>`;
 }
 
 // ---------- MIDI y audio ----------
@@ -2218,7 +2151,7 @@ const A = {
   patLane: (el) => { const l = [...recLanes()]; l[+el.dataset.lane] = !l[+el.dataset.lane]; if (!l.some(Boolean)) { toast('Deja al menos una pista de batería'); rerender(); return; } S.recLanes = l; rerender(); },
   patDrum: (el, e) => { S.patPrev = S.pat; S.pat = toggleDrum(S.pat, +el.dataset.lane, +el.dataset.t, { accent: e?.shiftKey, ghost: e?.altKey }); patSaveDraft(); rerender(); },
   patRec: () => patRecord(),
-  patVary: () => { S.patVary = (S.patVary || 0) + 1; S.patPrev = S.pat; S.pat = varyPattern(S.pat, { amount: 0.25, seed: S.patVary }); S.patId = null; patSaveDraft(); toast('Variación creada: guárdala como nuevo patrón para grabarla en el patrón siguiente del Circuit', 5000); rerender(); },
+  patVary: () => { S.patVary = (S.patVary || 0) + 1; S.patPrev = S.pat; S.pat = varyPattern(S.pat, { amount: 0.25, seed: S.patVary }); S.patId = null; patSaveDraft(); toast('Variación creada: guárdala como nuevo patrón para grabarla en el patrón siguiente de la Circuit', 5000); rerender(); },
   recSwing: (el) => { S.recSwing = el.dataset.v; rerender(); },
   mtPlay: () => mtRecord(true),
   mtRec: () => mtRecord(false),
@@ -2371,7 +2304,7 @@ const A = {
     const scope = S.multi.size ? listOf([...S.multi]) : filteredPatches();
     const pend = scope.filter((p) => !p.meta.category && lib.info(p).cls.category);
     const by = (lvl) => pend.filter((p) => CERTAINTY[lib.info(p).cls.certainty].rank >= CERTAINTY[lvl].rank).length;
-    const r = await modal('Auto tag', html`<p>${S.multi.size ? 'Selección' : 'Filtro actual'}: ${scope.length} patches · ${pend.length} con propuesta y sin categoría guardada.</p>
+    const r = await modal('Aceptar propuestas en bloque', html`<p>${S.multi.size ? 'Selección' : 'Filtro actual'}: ${scope.length} patches · ${pend.length} con propuesta y sin categoría guardada.</p>
       <label class="lab">Aplicar propuestas con certeza mínima<select class="field" id="atL"><option value="corroborated">Corroborada (${by('corroborated')})</option><option value="textual" selected>Una fuente o más (${by('textual')})</option><option value="technical">Incluir hipótesis técnicas (${by('technical')})</option></select></label>
       <p class="note">Solo cambia tus fichas (categoría, uso, descriptores). Nunca el SysEx. Se registra como decisión y se puede revertir desde el historial.</p>`,
       [{ label: 'Cancelar', value: null }, { label: 'Aplicar', primary: true, value: (m) => $('#atL', m).value }]);
@@ -2454,7 +2387,7 @@ async function importDump(res) {
 }
 async function zipOf(list, label) { const files = list.map((p, i) => ({ path: `${String(i + 1).padStart(4, '0')} - ${safeFile(p.name)}.syx`, bytes: lib.exportSyx(p) })); if (!files.length) return toast('Nada que exportar'); download(`circuit_tracks_${label}.zip`, writeZip(files), 'application/zip'); }
 async function suggestRulesModal(sug) {
-  const chosen = await modal('¿Aprender de esta corrección?', html`<p class="note">Se aplicarían a futuras importaciones; puedes desactivarlas en Audit.</p>${sug.map((s, i) => html`<label class="row2" style="margin:6px 0"><input type="checkbox" class="chk" data-r="${i}"> ${s.type === 'token' ? 'Palabra' : 'Carpeta'} «${s.pattern}» → ${CAT_LABEL[s.category]} <span class="note">${s.why}</span></label>`)}`, [{ label: 'No', value: null }, { label: 'Guardar', primary: true, value: (m) => $$('[data-r]', m).filter((x) => x.checked).map((x) => sug[+x.dataset.r]) }]);
+  const chosen = await modal('¿Aprender de esta corrección?', html`<p class="note">Se aplicarían a futuras importaciones; puedes desactivarlas en Análisis.</p>${sug.map((s, i) => html`<label class="row2" style="margin:6px 0"><input type="checkbox" class="chk" data-r="${i}"> ${s.type === 'token' ? 'Palabra' : 'Carpeta'} «${s.pattern}» → ${CAT_LABEL[s.category]} <span class="note">${s.why}</span></label>`)}`, [{ label: 'No', value: null }, { label: 'Guardar', primary: true, value: (m) => $$('[data-r]', m).filter((x) => x.checked).map((x) => sug[+x.dataset.r]) }]);
   for (const s of chosen || []) await lib.addRule({ type: s.type, pattern: s.pattern, category: s.category });
   if (chosen?.length) { toast(chosen.length + ' regla(s) guardadas'); rerender(); }
 }

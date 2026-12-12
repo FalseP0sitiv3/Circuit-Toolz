@@ -7,7 +7,7 @@ export const NOTE_NAMES_ES = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol'
 // Convención de Ableton: 60 = Do3.
 export const noteName = (n) => `${NOTE_NAMES_ES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 2}`;
 
-// Las 16 escalas del Circuit Tracks, en el orden de Scale View (pads 17–32). Fuente: guía de usuario de Novation.
+// Las 16 escalas de la Circuit Tracks, en el orden de Scale View (pads 17–32). Fuente: guía de usuario de Novation.
 // Las notas que llegan por MIDI fuera de la escala del proyecto se ajustan a la más cercana, así que conviene que coincidan.
 export const SCALES = {
   minor: { label: 'Menor natural', ct: 'Natural Minor', pad: 17, iv: [0, 2, 3, 5, 7, 8, 10] },
@@ -250,7 +250,7 @@ export function readMidiNotes(bytes) {
 }
 
 // =====================================================================
-// Destinos en el Circuit Tracks y batería
+// Destinos en la Circuit Tracks y batería
 // Canales por defecto: Synth 1 → 1, Synth 2 → 2, MIDI 1 → 3, MIDI 2 → 4, las cuatro baterías → 10
 // (se cambian en Setup View). Notas de batería según la guía de programación: Drum 1–4 = 60, 62, 64, 65.
 // =====================================================================
@@ -370,7 +370,7 @@ export function patternEvents(pat, { channel = 0, drumChannel = 9, drumNotes = D
   if (pat.kind === 'drum') return { events: pat.notes.filter((e) => lanes[e.lane] !== false && e.t < N).map((e) => ({ ...e, n: drumNotes[e.lane], ch: drumChannel })), ccs: [] };
   return { events: pat.notes.filter((e) => e.t < N).map((e) => ({ ...e, ch: channel })), ccs: (pat.cc || []).filter((c) => c.t < N).map((c) => ({ ...c, ch: channel })) };
 }
-// Recorta o repite un patrón para que ocupe exactamente N pasos (16 o 32 en el Circuit).
+// Recorta o repite un patrón para que ocupe exactamente N pasos (16 o 32 en la Circuit).
 export function fitSteps(pat, N) {
   if (pat.steps === N) return pat;
   if (pat.steps > N) return { ...pat, steps: N, notes: pat.notes.filter((e) => e.t < N).map((e) => ({ ...e, d: Math.min(e.d, N - e.t) })), cc: (pat.cc || []).filter((c) => c.t < N) };
@@ -379,16 +379,16 @@ export function fitSteps(pat, N) {
   return { ...pat, steps: N, notes, cc };
 }
 
-// Notas del patrón que el Circuit movería si su proyecto está en esta escala y tónica.
+// Notas del patrón que la Circuit movería si su proyecto está en esta escala y tónica.
 export function outOfScale(pat, scale = pat.scale, root = pat.root) {
   if (pat.kind === 'drum') return [];
   const iv = (SCALES[scale] || SCALES.minor).iv;
   return pat.notes.filter((e) => !iv.includes((((e.n - root) % 12) + 12) % 12));
 }
-// Swing del Circuit (Tempo View, Macro 2: 20–80, 50 = recto). Aproximación: la semicorchea par se retrasa
+// Swing de la Circuit (Tempo View, Macro 2: 20–80, 50 = recto). Aproximación: la semicorchea par se retrasa
 // s pasos, así que cae en (1 + s) / 2 de la corchea.
 export const circuitSwing = (s) => Math.max(20, Math.min(80, Math.round(50 + 50 * (s || 0))));
-// Gate máximo que guarda un paso del Circuit: 16 pasos (96 sextos de paso).
+// Gate máximo que guarda un paso de la Circuit: 16 pasos (96 sextos de paso).
 export const MAX_GATE = 16;
 // Variación de un patrón: mismo carácter, algunos cambios. Para rellenar los 8 patrones de una pista.
 export function varyPattern(pat, { amount = 0.25, seed = 1 } = {}) {

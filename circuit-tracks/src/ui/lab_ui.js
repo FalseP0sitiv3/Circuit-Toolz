@@ -92,7 +92,7 @@ function centerLab(p) {
     <div class="row2" style="gap:8px;align-items:center;flex-wrap:wrap"><div class="ctabs" style="border:0;padding:0">${modes.map(([k, l]) => html`<button class="${LB.mode === k ? 'on' : ''}" data-act="labMode" data-v="${k}">${l}</button>`)}</div>
       <span class="sp"></span>${LB.mode !== 'morph' ? html`<button class="btn small primary" data-act="labGen" ${LB.mode === 'cross' && !b && !LB.multi ? 'disabled' : ''}>${LB.cands ? 'Otros 8' : 'Generar 8'}</button>` : ''}</div>
     ${born ? html`<p class="note">Nació en el Laboratorio: ${born.text}${born.from?.length ? html` · ${born.from.map((id) => lib.byId(id)).filter(Boolean).map((q) => html`<button class="lk" data-act="labGo" data-id="${q.id}">${q.name}</button>`)}` : ''}</p>` : ''}
-    ${!dev ? html`<p class="note">Conecta el Circuit Tracks en Equipo para escuchar los resultados. Sin equipo se pueden generar y guardar igual.</p>` : ''}
+    ${!dev ? html`<p class="note">Conecta la Circuit Tracks en Equipo para escuchar los resultados. Sin equipo se pueden generar y guardar igual.</p>` : ''}
     ${body}${cards}
     ${kids.length ? html`<div class="labkids"><span class="mlabel">Nacidos de este patch (${kids.length})</span>${kids.slice(-12).map((q) => html`<button class="lk" data-act="labGo" data-id="${q.id}">${q.name}</button>`)}</div>` : ''}
   </div>`;

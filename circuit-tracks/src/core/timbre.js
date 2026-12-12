@@ -5,7 +5,7 @@
 // Con ellos, una etiqueta como «Dark» se propone cuando el sonido es oscuro de verdad y, además, más oscuro que la
 // mayoría de los de su tipo: así no acaba en todos los bajos de una colección que ya es oscura.
 
-// Riqueza armónica de cada forma de onda del Circuit Tracks (0 = seno, 1 = muy rica)
+// Riqueza armónica de cada forma de onda de la Circuit Tracks (0 = seno, 1 = muy rica)
 const RICH = [0.05, 0.15, 0.85, 0.8, 0.8, 0.8, 0.8, 0.75, 0.8, 0.8, 0.8, 0.8, 0.7, 0.65, 0.4, 0.7, 0.9, 0.5, 0.95, 0.95, 0.9, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.85, 0.85, 0.85];
 const NASTY = new Set([18, 19, 20]), VOCAL = new Set([21, 22, 23, 24, 25, 26]);
 const c01 = (x) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0));

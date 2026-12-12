@@ -74,10 +74,11 @@ const tpl = rd('src/ui/index.html');
 const site = JSON.parse(rd('src/site.json'));
 // icono propio (8 pads con el degradado de la Rhythm), nada del logotipo de Novation
 const ICON = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#121214'/>${['#5b25a6', '#5b4bc4', '#5b6fd8', '#4f8fe4', '#4aa3e8', '#40c2e8', '#38dbe6', '#34f0e6'].map((c, i) => `<rect x='${8 + (i % 4) * 12.5}' y='${18 + Math.floor(i / 4) * 16}' width='10' height='12' rx='2.5' fill='${c}'/>`).join('')}</svg>`);
-const DESC = { es: 'Herramienta gratuita para Circuit Rhythm: mide y clasifica tus samples, monta packs de 128 y llévalos al equipo. Todo en tu navegador.', en: 'Free tool for Circuit Rhythm: measure and sort your samples, build 128-slot packs and load them onto your unit. All in your browser.' };
+const DESC = { es: 'Herramienta gratuita para Circuit Rhythm: mide y clasifica tus samples, monta packs de 128 y llévalos al equipo.', en: 'Free tool for Circuit Rhythm: measure and sort your samples, build 128-slot packs and load them onto your unit.' };
 // v2.2: lo publicado no lleva comentarios de CSS (notas internas de diseño)
 const css = rd('src/ui/styles.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n{3,}/g, '\n\n');
-mkdirSync(join(root, 'dist'), { recursive: true });
+const OUT = process.env.CRSL_DIST || join(root, 'dist'); // otra carpeta para probar sin tocar dist/
+mkdirSync(OUT, { recursive: true });
 
 // ---------- v2.2: autoría, huella y marca invisible ----------
 // La huella es el SHA-256 del código y del CSS de esta versión (igual en ES y EN). La marca son caracteres de ancho
@@ -92,10 +93,10 @@ const zw = (txt) => '\u2060' + [...Buffer.from(txt, 'utf8')].map((b) => b.toStri
 const WM = zw(`CT1|${FP}|${ORIGIN.author}|${ORIGIN.tool}`);
 const HEAD = `<!-- ${ORIGIN.tool} ${VERSION} · © ${ORIGIN.year} ${ORIGIN.author} · ${ORIGIN.license} · ${ORIGIN.url} · fingerprint ${FP} -->`.replace(/--(?!>)/g, '—').replace('<!—', '<!--');
 function emit(lang, file) {
-  const pre = `const __LANG__ = ${JSON.stringify(lang)};\nconst __DICT__ = ${lang === 'es' ? '{}' : JSON.stringify(en)};\nconst __SITE__ = ${JSON.stringify(site)};\nconst __NCS_TPL__ = ${JSON.stringify(NCS_TPL)};\nconst __ORIGIN__ = ${JSON.stringify(ORIGIN)};\nconst __WM__ = ${JSON.stringify(WM)};\n`;
+  const pre = `const __LANG__ = ${JSON.stringify(lang)};\nconst __DICT__ = ${JSON.stringify(en)};\nconst __SITE__ = ${JSON.stringify(site)};\nconst __NCS_TPL__ = ${JSON.stringify(NCS_TPL)};\nconst __ORIGIN__ = ${JSON.stringify(ORIGIN)};\nconst __WM__ = ${JSON.stringify(WM)};\n`;
   const html = tpl.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n' + HEAD).replace('{{WM}}', WM).replace('{{LANG}}', lang).replaceAll('{{DESC}}', DESC[lang]).replace('{{ICON}}', ICON).replace('{{OGURL}}', site.siteUrl ? `<meta property="og:url" content="${site.siteUrl}">\n` : '').replace('{{FONTS}}', () => faces.join('\n')).replace('{{CSS}}', () => css)
     .replace('{{JS}}', () => `(function(){'use strict';\n${pre}${js}\n})();`);
-  writeFileSync(join(root, 'dist', file), html);
+  writeFileSync(join(OUT, file), html);
   return html.length;
 }
 const a = emit('es', 'Circuit_Rhythm_Sample_Library.html');

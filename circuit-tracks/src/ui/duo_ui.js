@@ -94,7 +94,7 @@ async function duoPlay({ fromSection = null, clock = false } = {}) {
     channels: { rhythm: ms.rch.map((c) => c - 1), tracks: [...new Set(ms.tch.map((c) => c - 1))] }, events: (a, b) => { const c = duoCur(); return duoMsgs(c.fam, c.plan, a, b); },
     onEnd: () => { DuoT.playing = null; cancelAnimationFrame(DuoT.raf); if (S.view === 'songs') rerender(); } });
   DuoT.playing = clock ? 'clock' : 'notes';
-  if (!o.rhythm || !o.tracks) toast(o.tracks ? 'No veo la Circuit Rhythm: suena solo la Tracks.' : 'No veo la Circuit Tracks: suena solo la Rhythm.', 3500);
+  if (!o.rhythm || !o.tracks) toast(o.tracks ? 'No aparece la Circuit Rhythm: suena solo la Tracks.' : 'No aparece la Circuit Tracks: suena solo la Rhythm.', 3500);
   rerender(); duoTick();
 }
 function duoStop() { if (DuoT.player) DuoT.player.stop(); DuoT.playing = null; cancelAnimationFrame(DuoT.raf); }
@@ -177,7 +177,7 @@ function viewDuo() {
           <span class="sp"></span><span class="note mono">semilla ${st.seed}</span>
         </div>
         ${S.dev.access ? '' : html`<p class="note">Conecta las dos Circuits por USB y pulsa Conectar en <a href="#" data-act="view" data-v="device">Equipo</a> para escucharla en ellas.</p>`}
-        <h3>Arreglo · ${stName}<small>${plan.bars} compases · ${plan.scenes.length} escenas · ${sgMinutes(plan.sections, st.tempo).toFixed(1)} min a ${st.tempo} BPM · ${NOTE_NAMES_ES[st.root]} ${SCALES[st.scale]?.ct || st.scale}</small></h3>
+        <h3>Arreglo · ${stName}<small>${plan.bars} compases · ${plan.scenes.length} escenas · ${nfx(sgMinutes(plan.sections, st.tempo))} min a ${st.tempo} BPM · ${NOTE_NAMES_ES[st.root]} ${SCALES[st.scale]?.ct || st.scale}</small></h3>
         ${plan.changed.length || plan.cut.length ? html`<p class="note warnc" style="margin:-4px 0 8px">Ajustado para que las dos Circuits lo toquen igual que aquí (16 escenas como mucho): ${[...plan.changed.map((c) => `${L[c.id] || c.id} ${c.from}→${c.to} c.`), ...plan.cut.map((c) => `${L[c] || c} fuera`)].join(' · ')}.</p>` : ''}
         <div class="sg-tl duo-tl" id="duoTl">
           <div class="sg-lane sg-head"><span class="sg-lh"></span><div class="sg-cells">${plan.sections.map((x) => html`<button class="sg-sec ${DuoT.loop && DuoT.loopSec === x.index ? 'loopon' : ''}" style="width:${x.bars * W}%" data-act="duoSec" data-i="${x.index}" title="${DuoT.loop ? 'Escuchar esta sección en bucle' : 'Escuchar desde aquí'}"><b>${L[x.id] || x.id}</b><small>${sceneRange(plan, x)} · ${x.bars}</small></button>`)}</div></div>

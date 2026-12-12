@@ -405,9 +405,10 @@ table.shopts td.acts .btn + .btn, .shtab td.acts .btn + .btn { margin-left: 4px;
 .foot a.support { font-size: 15px; font-weight: 600; color: var(--o, #ff7a1a); border: 1px solid currentColor; border-radius: 999px; padding: 5px 14px; }
 .foot a.support:hover { color: var(--ink); background: #ff7a1a22; }
 .langsw { display: inline-flex; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; font: 600 13px var(--f-mono, monospace); }
-.langsw > * { padding: 4px 9px; color: var(--muted); text-decoration: none; }
+.langsw > * { padding: 4px 9px; color: var(--muted); text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; }
 .langsw > .on { background: var(--line2); color: var(--ink); }
-.langsw > a:hover, .langsw > a:focus-visible { color: var(--ink); background: #ffffff14; outline: none; }
+.langsw > .on { cursor: default; }
+.langsw > :not(.on):hover, .langsw > :not(.on):focus-visible { color: var(--ink); background: #ffffff14; outline: none; }
 .langsw.hdr { margin-left: 4px; }
 
 /* v2.3 · golpes, afinar e igualar volumen */
@@ -565,3 +566,9 @@ select.prole{padding:2px 6px;font-size:13px}
 .duo-code{width:100%;min-height:90px;font:12px var(--f-mono);background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:8px;box-sizing:border-box}
 .duo-steps{margin:4px 0 8px;padding-left:18px}
 .duo-conn{margin:-4px 0 10px}
+
+/* v2.16: la cabecera cabe en una fila a 1440 px también en español; si no cabe, las pestañas pasan enteras a una segunda fila */
+.brand { white-space: nowrap; min-width: 0; flex: none; }
+.status { flex-wrap: nowrap; }
+@media (max-width: 1640px) { #status #cnt { display: none; } }
+@media (max-width: 1380px) { .top { flex-wrap: wrap; row-gap: 6px; } .tabs { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; } .strip { top: 93px; } }

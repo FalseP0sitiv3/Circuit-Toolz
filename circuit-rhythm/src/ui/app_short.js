@@ -114,7 +114,7 @@ function shortHTML(s) {
 function shortInner(s) {
   const k = keepOf(s), rep = s.rep && s.rep.key === repKey(s) ? s.rep : null;
   const now = secNoKeep(s);
-  const head = `<h2>${t('Acortar')} <span class="dim" style="font-weight:400">${t('para que ocupe menos de los 228 s del pack')}</span></h2>`;
+  const head = `<h2>${t('Acortar')} <span class="dim" style="font-weight:400">${t('para que ocupe menos de los {t} s del pack', { t: MAX_TOTAL_S })}</span></h2>`;
   let cur = '';
   if (k) {
     const d = sampleSeconds(s);
@@ -212,7 +212,7 @@ function shortModeHTML() {
   };
   const shown = rows.slice().sort((a, b) => (b.rep?.options.length ? 1 : 0) - (a.rep?.options.length ? 1 : 0) || a.s.name.localeCompare(b.s.name)).slice(0, 300);
   return `<div class="rean shortmode"><section class="panel"><h2>${t('Acortar loops')}</h2>
-    <p class="note" style="margin-top:0">${t('Busca loops que se repiten (las dos mitades, o los cuatro compases, suenan igual) y propone quedarse con una parte: suenan igual en la Rhythm y ocupan la mitad o menos de los 228 s del pack. Si el último compás trae un remate, se conserva. Nada se aplica sin que lo elijas, y el original no se toca.')}</p>
+    <p class="note" style="margin-top:0">${t('Busca loops que se repiten (las dos mitades, o los cuatro compases, suenan igual) y propone quedarse con una parte: suenan igual en la Rhythm y ocupan la mitad o menos de los {t} s del pack. Si el último compás trae un remate, se conserva. Nada se aplica sin que lo elijas, y el original no se toca.', { t: MAX_TOTAL_S })}</p>
     <div class="row"><span class="seg">${scopes.map(([k, l]) => `<button class="${sc === k ? 'on' : ''}" data-act="sh-scope" data-v="${k}">${l}</button>`).join('')}</span><span class="grow"></span>
       ${R ? `<span class="muted">${t('Analizando {i} de {n}…', { i: R.i, n: R.n })}</span> <button class="btn small" data-act="sh-cancel">${t('Parar')}</button>` : `<button class="btn" data-act="sh-scan" ${list.length && done.length < list.length ? '' : 'disabled'}>${done.length && done.length < list.length ? t('Analizar los {n} que faltan', { n: list.length - done.length }) : t('Analizar {n} loops', { n: list.length })}</button>`}</div>
     <div class="row" style="margin-top:8px"><span class="muted">${t('{n} loops · {a} analizados · {r} se pueden acortar', { n: list.length, a: done.length, r: withOpt.length })}</span><span class="grow"></span>${packLine}

@@ -9,7 +9,7 @@
 //    que usa un proyecto, se avisa (el proyecto tocaría lo nuevo).
 
 const ctpBank = () => lib.banks.find((x) => x.id === S.bank) || lib.banks[0];
-const ctpSec = (s) => (s < 10 ? s.toFixed(2) : s.toFixed(1)).replace('.', ',');
+const ctpSec = (s) => nfx(s, s < 10 ? 2 : 1);
 const ctpList = (arr) => arr.join(', ');
 // El navegador pasa cualquier audio que sepa leer a 48 kHz · 16 bit · mono (suma de los canales, dither TPDF).
 async function ctpConvert(bytes) {

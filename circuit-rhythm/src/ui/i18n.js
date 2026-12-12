@@ -1,12 +1,30 @@
-// ui/i18n.js — el texto se escribe en español; la versión inglesa sustituye por diccionario al generar.
-const LANG = typeof __LANG__ !== 'undefined' ? __LANG__ : 'es';
+// ui/i18n.js — el texto se escribe en español y el inglés sale del diccionario (tools/i18n/en.json).
+// v2.16: los dos HTML llevan los dos idiomas. El de cada archivo es el de partida; si se elige otro en la
+// cabecera, se recuerda en este navegador y la interfaz cambia sin recargar. ?lang=es|en lo fuerza al abrir.
+const LANG_KEY = 'circuit-rhythm:lang';
+const LANG_DEFAULT = typeof __LANG__ !== 'undefined' ? __LANG__ : 'es';
 const DICT = typeof __DICT__ !== 'undefined' ? __DICT__ : {};
+const langOk = (l) => l === 'es' || l === 'en';
+function langPick() {
+  let l = null;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch {}
+  if (!langOk(l)) { try { l = localStorage.getItem(LANG_KEY); } catch {} }
+  return langOk(l) ? l : LANG_DEFAULT;
+}
+let LANG = langPick();
+let LOCALE = LANG === 'es' ? 'es-ES' : 'en-GB';
+function setLang(l) {
+  if (!langOk(l)) return false;
+  LANG = l; LOCALE = l === 'es' ? 'es-ES' : 'en-GB';
+  try { localStorage.setItem(LANG_KEY, l); } catch {}
+  document.documentElement.lang = l;
+  return true;
+}
 function t(s, p) {
   let r = LANG === 'es' ? s : (DICT[s] != null ? DICT[s] : s);
   if (p) r = r.replace(/\{(\w+)\}/g, (_, k) => (p[k] != null ? p[k] : ''));
   return r;
 }
-const LOCALE = LANG === 'es' ? 'es-ES' : 'en-GB';
 function nf(n, d = 1) {
   if (n == null || !Number.isFinite(n)) return '—';
   return n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });

@@ -7,7 +7,7 @@ Free browser tool for the **Novation Circuit Rhythm**: measure and sort your sam
 > Independent project, not affiliated with Novation or Focusrite. Novation, Circuit Rhythm, Circuit Tracks and Components are trademarks of Focusrite Audio Engineering Ltd.
 
 ## Use it
-- Open `dist/Circuit_Rhythm_Sample_Library_EN.html` (English) or `dist/Circuit_Rhythm_Sample_Library.html` (Spanish) in **desktop Chrome or Edge**. Web MIDI and folder access need a secure context (HTTPS or a local file).
+- Open `dist/Circuit_Rhythm_Sample_Library_EN.html` (starts in English) or `dist/Circuit_Rhythm_Sample_Library.html` (starts in Spanish) in **desktop Chrome or Edge**; ES | EN in the header switches the language. Web MIDI and folder access need a secure context (HTTPS or a local file).
 - While listening, **Del** deletes a sample (to a bin, **Ctrl Z** undoes; deleted files are ignored when the folder is rescanned, and emptying the bin can also delete them from disk), **Alt 1–9** toggles quick tags and **?** lists every shortcut.
 - **One sample, one folder**: the key for what plays plus the type (loop or one-shot, **W**) decide where a sample is sorted. A hi-hat loop is always *Drum Loops / Closed-Hats*, whether you press **H**, pick the subfolder or switch the type.
 - **Batch export** (*08 Data*, or **⤓ Export…** under the library list): the whole library, the filtered list or a selection, sorted into folders — as is, like the original with your cuts (trim, fit to bar, shortened loops; same sample rate, channels and bit depth) or for the Rhythm. Loops can come out in 2–16 slices.

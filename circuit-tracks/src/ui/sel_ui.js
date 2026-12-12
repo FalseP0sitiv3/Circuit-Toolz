@@ -9,7 +9,6 @@
 const starTxt = (n) => '★'.repeat(n);
 const STAR_OPTS = () => [['5', '★★★★★'], ['4+', '★★★★ o más'], ['3+', '★★★ o más'], ['2+', '★★ o más'], ['1+', 'Con valoración']];
 const STAR_ONLY = () => [['4', 'Solo ★★★★'], ['3', 'Solo ★★★'], ['2', 'Solo ★★'], ['1', 'Solo ★']];
-const starLabel = (v) => [...STAR_OPTS(), ...STAR_ONLY(), ['0', 'Sin valorar']].find((x) => x[0] === v)?.[1] || '';
 // Filtro de la Biblioteca, junto a «★ Favoritos»
 function starsFilterHTML(q) {
   const o = ([v, l]) => html`<option value="${v}" ${q.stars === v ? 'selected' : ''}>${l}</option>`;

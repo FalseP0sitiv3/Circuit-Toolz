@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.16 · 12 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.16](media/rhythm-whats-new-2.16.jpg)
+
+- **Both languages in each file.** *ES | EN* in the header switches the whole interface on the spot, without opening the other file or reloading; the choice is remembered in your browser. The file you open only sets the starting language.
+- **Every screen reviewed.** Wording fixed and made consistent: correct section numbers, no messages in the first person, singular and plural in the import summary, “Sort on disk” as in the Circuit Tracks tool, and no repeated notes in the footer or on the welcome screen.
+- **The header fits on one row.** At 1440 px wide, in English and Spanish. On narrower screens the tabs move to a row of their own instead of breaking up.
+
 ### 2.15 · 11 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.15](media/rhythm-whats-new-2.15.jpg)
@@ -81,6 +89,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.21 · 12 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.21](media/tracks-whats-new-3.21.jpg)
+
+- **Both languages in each file.** *ES | EN* in the header reopens the tool in the other language on the same screen, with the same library; whatever is playing stops first. The choice is remembered in your browser.
+- **Every screen reviewed.** Consistent wording, Spanish labels where English ones were left (Library, Audit, Auto tag, Mood…), octave correction talks about proposals like the rest of the tool, and the README inside the 128-.syx ZIP now points to the one-file pack for Components.
+- **Clearer header and Analysis.** The header stays on one row. *Analysis* drops two cards that repeated the numbers above, the duration labels are readable, and decimals follow the language.
 
 ### 3.20 · 11 Dec 2026
 

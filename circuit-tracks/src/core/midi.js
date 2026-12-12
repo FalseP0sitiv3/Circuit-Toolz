@@ -136,7 +136,7 @@ export class CircuitSession {
     this.silence();
   }
 
-  // --- grabar un patrón en el secuenciador del Circuit Tracks (la herramienta hace de reloj maestro) ---
+  // --- grabar un patrón en el secuenciador de la Circuit Tracks (la herramienta hace de reloj maestro) ---
   // No hay forma documentada de enviar patrones por SysEx; lo que sí está documentado es que el equipo sigue
   // Start/Stop/Clock/Song Position externos (con Clock Rx activo) y graba las notas que recibe con REC activado.
   // Secuencia: Stop → posición 0 → Start + 6 pulsos de reloj por paso → notas en el canal de destino → Stop exacto.
@@ -151,7 +151,7 @@ export class CircuitSession {
     const sorted = [...events].filter((e) => e.t >= 0 && e.t < steps).sort((a, b) => a.t - b.t);
     sorted.forEach((e, i) => {
       const on = at(e.t) + 2; // justo después del pulso: el equipo lo coloca en su paso
-      let off = Math.min(on + Math.max(15, Math.min(e.d, 16) * step - noteGap), end - 4); // el Circuit guarda gates de hasta 16 pasos
+      let off = Math.min(on + Math.max(15, Math.min(e.d, 16) * step - noteGap), end - 4); // la Circuit guarda gates de hasta 16 pasos
       const nx = sorted.slice(i + 1).find((x) => x.n === e.n && x.ch === e.ch); if (nx) off = Math.min(off, at(nx.t) - 1);
       this.raw([0x90 | e.ch, e.n & 127, Math.max(1, Math.min(127, e.v ?? 100))], on);
       this.raw([0x80 | e.ch, e.n & 127, 0], Math.max(on + 5, off));

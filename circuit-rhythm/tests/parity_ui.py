@@ -27,13 +27,19 @@ with sync_playwright() as pw:
     # 1. idioma y apoyo, visibles
     cur, other = ('EN', 'ES') if EN else ('ES', 'EN')
     sw = page.locator('#status .langsw.hdr')
-    ok(sw.count() == 1 and sw.locator('.on').inner_text() == cur and sw.locator('a').inner_text() == other, f'selector de idioma en la cabecera ({cur} marcado, {other} enlace)')
-    href = sw.locator('a').get_attribute('href')
-    ok(href.endswith('_EN.html') != EN and sw.locator('a').get_attribute('hreflang') == other.lower(), f'el enlace lleva al otro archivo ({href})')
+    ok(sw.count() == 1 and sw.locator('.on').inner_text() == cur and sw.locator('button:not(.on)').inner_text() == other, f'selector de idioma en la cabecera ({cur} marcado, {other} para cambiar)')
+    # v2.16: el idioma cambia aquí mismo, sin abrir el otro archivo, y vuelve
+    tab0 = page.locator('.tab[data-view="library"]').inner_text()
+    sw.locator('button:not(.on)').click(); time.sleep(0.3)
+    tab1 = page.locator('.tab[data-view="library"]').inner_text()
+    ok(J('() => document.documentElement.lang') == other.lower() and tab1 != tab0 and ('library' in tab1.lower() if not EN else 'biblioteca' in tab1.lower()) and page.locator('#status .langsw .on').inner_text() == other, f'cambio de idioma en vivo ({tab0.split()[-1]} → {tab1.split()[-1]})')
+    ok(J('() => localStorage.getItem("circuit-rhythm:lang")') == other.lower(), 'el idioma elegido se recuerda en este navegador')
+    page.locator('#status .langsw button:not(.on)').click(); time.sleep(0.3)
+    ok(J('() => document.documentElement.lang') == cur.lower() and page.locator('.tab[data-view="library"]').inner_text() == tab0, 'y vuelve al idioma de partida')
     sup = page.locator('#foot a.support')
     fs = float(sup.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize)')) if sup.count() else 0
     ok(sup.count() == 1 and fs >= 15 and 'ko-fi.com/falsepositive' in sup.get_attribute('href'), f'«Apoyar el proyecto» como botón de {fs:.0f} px')
-    ok(page.locator('#foot .langsw').count() == 1, 'y el selector de idioma también en el pie')
+    ok(page.locator('#foot .langsw').count() == 0, 'el pie no repite el selector de idioma')
     # autoría: © en el pie, huella en Acerca de, cabecera y marca invisible coherentes
     org = J('() => window.__crsl.origin')
     head = J('() => ([...document.childNodes].find((n) => n.nodeType === 8) || {}).data || ""')

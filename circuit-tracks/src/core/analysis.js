@@ -18,7 +18,7 @@ export function compatibility(p, lib) {
   const warn = inf.integrity.filter((x) => x.level !== 'info'), reserved = inf.integrity.filter((x) => /reservado/i.test(x.text));
   const macroBad = inf.macros.integrity, unknown70 = inf.macros.knobs.some((k) => k.slots.some((s) => s.state === 'active' && s.dest === 70));
   const checks = [
-    p.header.product === 0x64 ? { level: 'ok', text: 'Cabecera Circuit Tracks (0x64)' } : { level: 'info', text: 'Cabecera del Circuit original (0x60): Components la acepta; se exporta con cabecera de Circuit Tracks.' },
+    p.header.product === 0x64 ? { level: 'ok', text: 'Cabecera Circuit Tracks (0x64)' } : { level: 'info', text: 'Cabecera de la Circuit original (0x60): Components la acepta; se exporta con cabecera de Circuit Tracks.' },
     warn.length ? { level: 'warn', text: `${warn.length} valor(es) fuera del rango documentado` } : { level: 'ok', text: 'Parámetros dentro del rango documentado' },
     reserved.length ? { level: 'info', text: `${reserved.length} byte(s) reservados distintos de 0` } : { level: 'ok', text: 'Bytes reservados a 0' },
     macroBad.length ? { level: 'warn', text: `${macroBad.length} destino(s) de macro fuera de 0–70` } : { level: 'ok', text: 'Destinos de macro dentro de 0–70' },
@@ -127,5 +127,5 @@ export function libraryAnalysis(lib, profileId = 'techno', k = 8) {
       return { id: c, ids: members.map((p) => p.id), size: members.length, label: top[0] === 'none' ? 'Sin categoría' : CAT_LABEL[top[0]], purity: top[1] / members.length };
     }).sort((a, b) => b.size - a.size);
   }
-  return { dupIds: dupIdsTmp, envIds, briIds, N, dup, dupPct: N ? dup / N : 0, tracks, legacy: N - tracks, envBins, envLabels: ['<0,1 s', '0,1–0,3', '0,3–1', '1–3', '>3 s'], briBins, measuredBri, mono, poly: N - mono, consistent, consistentPct: N ? consistent / N : 0, clusters };
+  return { dupIds: dupIdsTmp, envIds, briIds, N, dup, dupPct: N ? dup / N : 0, tracks, legacy: N - tracks, envBins, envLabels: ['≤0.1', '≤0.3', '≤1', '≤3', '>3'], envTitles: ['menos de 0,1 s', '0,1–0,3 s', '0,3–1 s', '1–3 s', 'más de 3 s'], briBins, measuredBri, mono, poly: N - mono, consistent, consistentPct: N ? consistent / N : 0, clusters };
 }

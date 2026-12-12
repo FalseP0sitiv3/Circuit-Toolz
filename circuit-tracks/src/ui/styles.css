@@ -992,9 +992,9 @@ button.stat.w strong{color:var(--warn)}
 .foot a.support{text-decoration:none;font:600 15px var(--fc);letter-spacing:.02em;color:var(--o);border:1px solid currentColor;border-radius:999px;padding:1px 12px;line-height:1.35}
 .foot a.support:hover{color:var(--tx);background:rgba(255,106,43,.14)}
 .langsw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;font:600 13px var(--fm,monospace);flex:none}
-.langsw>*{padding:3px 9px;color:var(--dim);text-decoration:none}
-.langsw>.on{background:var(--line);color:var(--tx)}
-.langsw>a:hover,.langsw>a:focus-visible{color:var(--tx);background:rgba(255,255,255,.08);outline:none}
+.langsw>*{padding:3px 9px;color:var(--dim);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
+.langsw>.on{background:var(--line);color:var(--tx);cursor:default}
+.langsw>:not(.on):hover,.langsw>:not(.on):focus-visible{color:var(--tx);background:rgba(255,255,255,.08);outline:none}
 .top .langsw.hdr{margin-left:6px}
 
 /* v3.6: bienvenida con la biblioteca vacía */
@@ -1224,3 +1224,9 @@ button.stat.w strong{color:var(--warn)}
 .duo-two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media (min-width:1700px){.duo-two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
 .duo-two .sg-rmw{overflow-x:auto}
+
+/* v3.21: la cabecera en una sola fila, tenga los botones que tenga (la rejilla pasaba el equipo y el idioma a una segunda fila) */
+.top{display:flex;flex-wrap:nowrap;align-items:center}
+.top>.brand{flex:none}
+.top>.gsearch{flex:1 1 auto;margin:0 auto;min-width:160px}
+.top>.curpill,.top>.mlpill,.top>.devpill,.top>.langsw{flex:none}

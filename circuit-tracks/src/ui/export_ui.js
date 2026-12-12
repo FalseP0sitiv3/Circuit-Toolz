@@ -4,7 +4,7 @@
 //    uno adjunto; nombre del archivo (uno) o cómo nombrarlos (varios).
 //  · Un patch: un .syx (o un .zip con el .syx y el .mid). Varios: un .zip.
 //  · El .syx es el de «Exportar .syx», Packs y «Ordenar en disco»: Components lo carga y la herramienta lo vuelve a
-//    leer. Al equipo se lleva con Components (la herramienta solo escribe en la RAM, nunca en la memoria del Circuit).
+//    leer. Al equipo se lleva con Components (la herramienta solo escribe en la RAM, nunca en la memoria de la Circuit).
 
 function expState() {
   const x = lib.settings.exp || {};
@@ -30,7 +30,7 @@ function exportModal(ids) {
     <div>${one ? html`<input class="field" id="exname" value="${expBase(p, x.naming)}" maxlength="60" aria-label="Nombre del archivo"><div class="note mono" style="margin-top:4px">.syx${anyPat ? ' (con el .mid, en un .zip)' : ''}</div>`
       : html`${opt('exnaming', '{name}', x.naming === '{name}', 'Nombre del patch', `${expBase(p, '{name}')}.syx`)}${opt('exnaming', '{cat} - {name}', x.naming === '{cat} - {name}', 'Categoría - nombre', `${expBase(p, '{cat} - {name}')}.syx`)}<div class="note" style="margin-top:4px">${list.length} patches en un .zip</div>`}</div>
   </div>
-  <p class="note" style="margin-top:10px">Un .syx por patch, el mismo formato que Packs y «Ordenar en disco»: Components lo carga en cualquier slot y esta herramienta lo vuelve a leer. Para guardarlo en el Circuit, pásalo con Components (aquí solo se envía a la RAM).</p>`;
+  <p class="note" style="margin-top:10px">Un .syx por patch, el mismo formato que Packs y «Ordenar en disco»: Components lo carga en cualquier slot y esta herramienta lo vuelve a leer. Para guardarlo en la Circuit, pásalo con Components (aquí solo se envía a la RAM).</p>`;
   return modal(one ? `Exportar «${p.name}»` : `Exportar ${list.length} patches`, body, [{ label: 'Cancelar', value: null }, { label: '⤓ Exportar', primary: true, value: (m) => ({
     which: m.querySelector('input[name="exwhich"]:checked')?.value === 'orig' ? 'orig' : 'cur',
     mid: m.querySelector('#exmid') ? m.querySelector('#exmid').checked : x.mid,

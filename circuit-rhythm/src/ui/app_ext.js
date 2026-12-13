@@ -188,7 +188,7 @@ function regen() {
   savePat();
 }
 let patTimer = 0;
-function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => S.lib.kvSet('pat', S.pat), 300); }
+function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => { S.lib.kvSet('pat', S.pat); linkPublish(); }, 300); } // v2.18: y se comparte con la herramienta de Circuit Tracks
 const noteLabel = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const ROLE_NAME = () => ({ kick: 'Kick', clap: 'Clap/Snare', hat: 'Closed hat', ohat: 'Open hat', perc: 'Perc', bass: 'Bass', synth: 'Synth', fx: 'FX' });
 function renderPatterns(v) {
@@ -222,6 +222,7 @@ function renderPatterns(v) {
       <div class="plh ${p.mute.includes(t2) ? 'muted-lane' : ''}"><button class="btn small ghost" data-act="pt-mute" data-i="${t2}" title="${t('Incluir o no en la escucha y la grabación')}">${p.mute.includes(t2) ? '○' : '●'}</button><span style="color:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])}">${t('Pista {n}', { n: t2 + 1 })}</span> <span class="muted">${rn[ln.role]}</span></div>
       <div class="prow">${ln.steps.map((s, k) => `<button class="pc ${s ? 'on' : ''} ${k % 4 === 0 ? 'beat' : ''}" data-act="pt-cell" data-l="${t2}" data-k="${k}" style="--c:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])};${s ? `opacity:${0.45 + (s.v / 127) * 0.55}` : ''}" title="${s ? `vel ${s.v}${ln.melodic ? ' · ' + noteLabel(p.root + (s.n || 0)) : ''}` : ''}">${s && ln.melodic ? `<i>${noteLabel(p.root + (s.n || 0)).replace(/-?\\d+$/, '')}</i>` : ''}</button>`).join('')}</div>`).join('')}</div>
     <p class="note">${t('Clic: poner o quitar · Mayús+clic: acento · Alt+clic en Bass o Synth: sube un grado de la escala. Las pistas son monofónicas, como en Circuit Rhythm.')}</p>
+    ${linkBox()}
     <div class="row"><button class="btn primary" data-act="pt-preview">${S.patPlaying ? '■ ' + t('Parar') : '▶ ' + t('Escuchar aquí')}</button>
       <button class="btn" data-act="pt-dev" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Escuchar en Circuit Rhythm')}</button>
       <button class="btn" data-act="pt-rec" ${S.midiOn && S.midi.out ? '' : 'disabled'}>● ${t('Grabar en Circuit Rhythm')}</button>
@@ -234,6 +235,7 @@ function renderPatterns(v) {
     <div class="row" style="margin-top:8px"><button class="btn small" data-act="kit-default">${t('Kit por defecto (página = pista)')}</button><button class="btn small" data-act="kit-send" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Enviar kit a Circuit Rhythm')}</button></div>
     <p class="note">${t('Escuchar aquí usa los samples preparados del kit (48 kHz · mono), sin el equipo. Bass y Synth se transponen según su tono medido.')}</p>
   </aside></div>`;
+  linkPublish();
 }
 
 // escucha local del patrón con los samples del kit (Web Audio)
@@ -251,6 +253,7 @@ async function patBuffers() {
 }
 async function patPreview() {
   if (S.patPlaying) { patStop(); renderView(); return; }
+  stopSong(); duoStop(); // v2.18: la canción no sigue sonando por debajo
   const ctx = Player.ensure();
   Pat.bufs = await patBuffers();
   if (!Pat.bufs.some(Boolean)) { toast(t('El kit no tiene samples: elige uno por pista o crea un pack.'), 'warn'); return; }
@@ -274,17 +277,18 @@ async function patPreview() {
     }
   };
   tick(); Pat.timer = setInterval(tick, 40);
+  // v2.18: Circuit Tracks a la vez, desde el primer paso (el reloj de Web Audio pasado al de MIDI)
+  linkStart({ start: performance.now() + (Pat.next - ctx.currentTime + (ctx.outputLatency || ctx.baseLatency || 0)) * 1000, tempo: S.pack?.bpm || S.set.bpm });
   renderView();
 }
-function patStop() { clearInterval(Pat.timer); Pat.timer = 0; S.patPlaying = false; for (const s of Pat.last) try { s && s.stop(); } catch {} Pat.last = []; }
+function patStop() { clearInterval(Pat.timer); Pat.timer = 0; S.patPlaying = false; for (const s of Pat.last) try { s && s.stop(); } catch {} Pat.last = []; linkStop(); }
 
 function patEvents(transport) {
   const p = curPat(); const kit = packKit();
   const tracks = new Set([...Array(8).keys()].filter((i) => !p.mute.includes(i)));
   return recordEvents(p, { bpm: S.pack?.bpm || S.set.bpm, channels: S.set.channels, kit: kit.map((x) => (x == null ? null : x)), sampleMidi: kit.map(sampleMidiOf), tracks, transport, swing: p.swing, loops: transport ? 1 : 2 });
 }
-function sendEvents(ev) {
-  const base = performance.now() + 120;
+function sendEvents(ev, base = performance.now() + 120) {
   for (const e of ev) S.midi.send(e.bytes, base + e.t);
   return base + (ev.length ? ev[ev.length - 1].t : 0) - performance.now();
 }
@@ -493,7 +497,14 @@ Object.assign(ACT, {
   'pt-load': (el) => { S.pat = JSON.parse(JSON.stringify(S.patterns[+el.dataset.i])); savePat(); renderView(); },
   'pt-del': async (el) => { S.patterns.splice(+el.dataset.i, 1); await S.lib.kvSet('patterns', S.patterns); renderView(); },
   'pt-preview': () => patPreview(),
-  'pt-dev': () => { try { const ms = sendEvents(patEvents(false)); toast(t('Sonando en Circuit Rhythm (dos vueltas, sin transporte: no graba nada).'), 'ok', Math.min(8000, ms)); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
+  'pt-dev': () => {
+    try {
+      stopSong(); duoStop(); if (S.patPlaying) patStop();
+      const base = performance.now() + 120, n = curPat().lanes[0].steps.length, ms = sendEvents(patEvents(false), base);
+      linkStart({ start: base + 63, tempo: S.pack?.bpm || S.set.bpm, length: n * 2 }); // v2.18: y Circuit Tracks a la vez (las mismas dos vueltas)
+      toast(t('Sonando en Circuit Rhythm (dos vueltas, sin transporte: no graba nada).'), 'ok', Math.min(8000, ms));
+    } catch (e) { toast(esc(errT(e.message)), 'bad'); }
+  },
   'pt-rec': () => {
     const p = curPat(), n = p.lanes[0].steps.length;
     modal(`<h2>${t('Grabar en Circuit Rhythm')}</h2>

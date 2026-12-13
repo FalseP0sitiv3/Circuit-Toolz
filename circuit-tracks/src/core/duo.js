@@ -523,6 +523,7 @@ export class DuoPlayer {
             if (e.p != null && e.p < 7 && this.rnd() >= (e.p + 1) / 8) continue;
             const out = o.outs[e.dev]; if (!out) continue;
             const on = this.timeOf(e.s), off = Math.max(on + 8, on + e.d * this.stepMs - 3), k = `${e.dev}:${e.ch}:${e.n}`;
+            if (e.pre) for (const m of e.pre) out.send(m, on - 2); // p. ej. CC 8: el sample de ese golpe (sample flip)
             out.send([0x90 | e.ch, e.n & 127, duoV(e.v)], on); out.send([0x80 | e.ch, e.n & 127, 0], off);
             this.sounding.set(k, { dev: e.dev, ch: e.ch, n: e.n, until: off });
           }
@@ -606,13 +607,14 @@ export function duoBlocks(fam, plan) {
 // Un clip es lo que suena en bucle: un trozo de la canción { kind: 'song', from, to } (pasos) o un loop guardado
 // { kind: 'loop', loop }. duoClipLen: cuántos pasos dura una vuelta.
 export const duoClipLen = (c) => (!c ? 0 : c.kind === 'song' ? c.to - c.from : c.loop?.len || 0);
-function duoClipRel(c, fam, plan, a, b, mutes) {
-  if (c.kind === 'song') return duoEvents(fam, plan, { from: c.from + a, to: c.from + b, mutes }).map((e) => ({ ...e, s: e.s - c.from }));
+function duoClipRel(c, fam, plan, a, b, mutes, songEv) {
+  if (c.kind === 'song') return (songEv ? songEv(c.from + a, c.from + b, mutes) : duoEvents(fam, plan, { from: c.from + a, to: c.from + b, mutes })).map((e) => ({ ...e, s: e.s - c.from }));
   return (c.loop.ev || []).filter((e) => e.s >= a && e.s < b && !(mutes && mutes.has(e.l))).map((e) => ({ ...e }));
 }
 // segs: [{ clip, at, once? }] en orden: cada uno suena desde `at` (paso absoluto de la escucha) hasta el siguiente,
 // repitiendo su vuelta (once: una sola vez). Las notas no pasan del final de su vuelta (así no cortan la siguiente).
-export function duoSegEvents(segs, fam, plan, a, b, mutes = null) {
+// songEv(from, to, mutes) (v2.18 / 3.23): los eventos de otra canción (la de una sola Circuit) en lugar de la de las dos.
+export function duoSegEvents(segs, fam, plan, a, b, mutes = null, songEv = null) {
   const ev = [];
   segs.forEach((sg, i) => {
     const len = duoClipLen(sg.clip); if (!(len > 0)) return;
@@ -620,7 +622,7 @@ export function duoSegEvents(segs, fam, plan, a, b, mutes = null) {
     const lo = Math.max(a, sg.at), hi = Math.min(b, end); if (lo >= hi) return;
     for (let k = Math.floor((lo - sg.at) / len); sg.at + k * len < hi; k++) {
       const base = sg.at + k * len, ra = Math.max(0, lo - base), rb = Math.min(len, hi - base, end - base);
-      for (const e of duoClipRel(sg.clip, fam, plan, ra, rb, mutes)) ev.push({ ...e, s: e.s + base, ...(e.n != null ? { d: Math.min(e.d, len - e.s, end - base - e.s) } : {}) });
+      for (const e of duoClipRel(sg.clip, fam, plan, ra, rb, mutes, songEv)) ev.push({ ...e, s: e.s + base, ...(e.n != null ? { d: Math.min(e.d, len - e.s, end - base - e.s) } : {}) });
     }
   });
   return ev.sort((x, y) => x.s - y.s || x.l - y.l || (x.n ?? 0) - (y.n ?? 0));
@@ -657,9 +659,35 @@ export function duoLoopsClean(x) {
   const arr = Array.isArray(x) ? x : [];
   return arr.filter((o) => o && typeof o === 'object' && o.id && Number.isFinite(+o.len) && +o.len > 0 && Array.isArray(o.ev)).slice(0, DUO_MAX_LOOPS).map((o) => ({
     id: String(o.id), name: String(o.name || 'Loop').slice(0, 60), len: Math.min(16 * 64, Math.round(+o.len)), at: +o.at || 0, tempo: Math.max(40, Math.min(240, +o.tempo || 130)),
-    ev: o.ev.filter((e) => e && Number.isFinite(+e.s) && DUO_LANES[e.l] && +e.s >= 0 && +e.s < +o.len).map((e) => ({ s: +e.s, l: +e.l, v: duoV(+e.v || 100), ...(e.n != null ? { n: Math.max(0, Math.min(127, Math.round(+e.n))), d: Math.max(0.1, +e.d || 0.5) } : { d: 0.5 }), ...(e.p != null ? { p: Math.max(0, Math.min(7, Math.round(+e.p))) } : {}), ...(e.slide ? { slide: true } : {}) })),
+    ev: o.ev.filter((e) => e && Number.isFinite(+e.s) && DUO_LANES[e.l] && +e.s >= 0 && +e.s < +o.len).map((e) => ({ s: +e.s, l: +e.l, v: duoV(+e.v || 100), ...(e.n != null ? { n: Math.max(0, Math.min(127, Math.round(+e.n))), d: Math.max(0.1, +e.d || 0.5) } : { d: 0.5 }), ...(e.p != null ? { p: Math.max(0, Math.min(7, Math.round(+e.p))) } : {}), ...(e.sl != null ? { sl: Math.max(0, Math.min(127, Math.round(+e.sl))) } : {}), ...(e.slide ? { slide: true } : {}) })),
   }));
 }
+// ---------- v2.18 / 3.23 · con la otra Circuit: el patrón que tienes en una herramienta, tocado desde la otra ----------
+// Cada herramienta deja en el almacén común su patrón de Patrones ya pasado a MIDI para su Circuit (canal, nota,
+// velocidad, duración en pasos) y los mensajes previos (CC del sample de cada pista). La otra lo toca en bucle, a su
+// tempo y en sincronía, mientras escuchas un patrón o una canción.
+export const LINK_KEY = (dev) => 'circuit-tools:pattern:' + (dev === 'rhythm' ? 'rhythm' : 'tracks');
+export const LINK_MODES = ['off', 'clock', 'pattern'];
+export function linkClean(x) {
+  if (!x || typeof x !== 'object' || !Array.isArray(x.ev)) return null;
+  const steps = Math.max(1, Math.min(256, Math.round(+x.steps) || 16));
+  const ch = (c) => Math.max(0, Math.min(15, Math.round(+c) || 0)), b7 = (v) => Math.max(0, Math.min(127, Math.round(+v) || 0));
+  return {
+    from: x.from === 'rhythm' ? 'rhythm' : 'tracks', at: +x.at || 0, name: String(x.name || '').slice(0, 60), steps,
+    tempo: Math.max(40, Math.min(240, +x.tempo || 120)), swing: Math.max(50, Math.min(75, +x.swing || 50)),
+    ev: x.ev.filter((e) => e && Number.isFinite(+e.s) && +e.s >= 0 && +e.s < steps).map((e) => ({ s: +e.s, ch: ch(e.ch), n: b7(e.n), v: duoV(+e.v || 100), d: Math.max(0.1, Math.min(steps, +e.d || 0.5)) })),
+    pre: (Array.isArray(x.pre) ? x.pre : []).filter((m) => Array.isArray(m) && m.length === 3 && (m[0] & 0xf0) === 0xb0).map((m) => [0xb0 | (m[0] & 15), b7(m[1]), b7(m[2])]),
+  };
+}
+// Lo que suena del patrón compartido entre los pasos a y b (absolutos, desde que empezó), para el reproductor
+export function linkTile(data, a, b, dev) {
+  if (!data || !data.ev.length) return [];
+  const by = data._by || (data._by = data.ev.reduce((m, e) => { (m[e.s] || (m[e.s] = [])).push(e); return m; }, {}));
+  const out = [];
+  for (let k = Math.max(0, a); k < b; k++) for (const e of by[k % data.steps] || []) out.push({ s: k, dev, ch: e.ch, n: e.n, v: e.v, d: Math.min(e.d, data.steps) });
+  return out;
+}
+
 // Puerto de salida de cada Circuit: el que lleva su nombre, nunca el de la otra, y mejor el principal que el segundo
 // puerto que algunos sistemas añaden (MIDIOUT2 (…), … 2, DIN, Thru).
 export function duoPickPort(ports, dev) {

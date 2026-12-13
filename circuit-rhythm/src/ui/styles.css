@@ -634,3 +634,18 @@ select.prole{padding:2px 6px;font-size:13px}
 .duo-dev[open] summary{margin-bottom:10px}
 .duo-dev3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}
 @media (max-width:1300px){.duo-dev3{grid-template-columns:1fr}}
+
+/* v2.18 · el sample de cada pista en su carril, Circuit Tracks a la vez y la canción de Circuit Rhythm con trozos */
+.duo-hd .snd{grid-column:1 / 4;display:flex;align-items:center;gap:1px;min-width:0;margin-top:1px}
+.snd-sel{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--muted);font:10.5px var(--f-text);padding:0 2px;height:18px;cursor:pointer;text-overflow:ellipsis}
+.snd-sel:hover,.snd-sel:focus{border-color:var(--line2);color:var(--ink);background:var(--panel2)}
+.snd-sel option,.snd-sel optgroup{background:var(--panel);color:var(--ink)}
+.snd-b{border:0;background:none;color:var(--dim);cursor:pointer;font:600 13px/1 var(--f-mono);padding:0 4px;height:18px;border-radius:3px}
+.snd-b:hover{color:var(--ink);background:var(--panel2)}
+.link-ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px}
+.link-ctl .lbl{font:600 12px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.link-ctl .seg button{padding:3px 9px;font-size:13px}
+.link-ctl .note{margin:0}
+.patw .link-ctl{margin:10px 0 8px}
+.duo-outs .seg button[disabled]{opacity:.4;cursor:default}
+.duo-l:has(.snd){padding:1px 0 3px}

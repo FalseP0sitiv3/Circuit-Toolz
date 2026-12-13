@@ -900,7 +900,7 @@ function patInit() {
   S.patOpts = { ...DEFAULTS, style: STYLE_FOR_CAT[cat] || 'offbeat', seed: 1 + Math.floor(Math.random() * 9999) };
   S.pat = generatePattern(S.patOpts); S.patId = null;
 }
-function patSaveDraft() { clearTimeout(S.patDraftT); S.patDraftT = setTimeout(() => { lib.settings.patternDraft = { opts: S.patOpts, pat: S.pat, id: S.patId, mode: S.patMode || 'synth' }; lib.store.putMany('settings', [{ id: 'patternDraft', value: lib.settings.patternDraft }]); }, 400); } // sin emit: no invalida cachés de la biblioteca
+function patSaveDraft() { clearTimeout(S.patDraftT); S.patDraftT = setTimeout(() => { linkPublish(); lib.settings.patternDraft = { opts: S.patOpts, pat: S.pat, id: S.patId, mode: S.patMode || 'synth' }; lib.store.putMany('settings', [{ id: 'patternDraft', value: lib.settings.patternDraft }]); }, 400); } // sin emit: no invalida cachés de la biblioteca
 function patRegen() { S.patPrev = S.pat; S.pat = isDrumMode() ? generateDrums(S.patOpts) : generatePattern(S.patOpts); if (S.patId) S.pat.name = findPattern(S.patId)?.name || S.pat.name; patSaveDraft(); }
 function patRows(pt) {
   const iv = (SCALES[pt.scale] || SCALES.minor).iv, base = pt.octave + pt.root, ns = pt.notes.map((e) => e.n);
@@ -961,6 +961,7 @@ function sendBox(pt, p) {
     ${d.startsWith('midi') ? html`<p class="note">MIDI 1/2 sacan las notas por su salida hacia otro equipo. Antes de grabar algo largo en esas pistas, comprueba con un patrón corto que Circuit Tracks graba las notas que le llegan por USB.</p>` : ''}
     ${drum ? html`<details class="kit" ${kit.some(Boolean) ? 'open' : ''}><summary>Sonido de cada Drum (opcional)</summary><p class="note">Elige uno de los 64 samples de Circuit Tracks para cada pista. Se envía por CC en el canal ${destChannel('drums') + 1} antes de escuchar o grabar (CC 8, 18, 44 y 50, según la guía de Novation). Cambia el proyecto abierto en Circuit Tracks: guárdalo con Save si te gusta.</p>
       <div class="kitrow">${[0, 1, 2, 3].map((l) => html`<label class="lab">Drum ${l + 1}<select class="field" data-act="drumKit" data-lane="${l}"><option value="0" ${kit[l] ? '' : 'selected'}>Sin cambiar</option>${Array.from({ length: 64 }, (_, k) => html`<option value="${k + 1}" ${kit[l] === k + 1 ? 'selected' : ''}>Sample ${k + 1} · página ${Math.floor(k / 16) + 1}, pad ${(k % 16) + 1}</option>`)}</select></label>`)}</div></details>` : ''}
+    ${live ? linkBox() : ''}
     <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar en ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Bucle</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Parar</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="Con el bucle sonando, gira las macros en Circuit Tracks y guárdalas en el patch">Macros en vivo</button>
       <span class="sp"></span><button class="btn rec" data-act="patRec" ${live && !S.recording ? '' : 'disabled'}>● ${S.recording ? 'Grabando…' : 'Grabar en Circuit Tracks'}</button></div>
     ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar, editar y exportar a .mid.</p>`}</div>`;
@@ -1007,7 +1008,7 @@ async function sendDrumKit() {
   await waitMs(60); return 60;
 }
 function viewPatterns() {
-  patInit();
+  patInit(); linkPublish();
   const drum = isDrumMode(), o = S.patOpts, pt = S.pat, p = cur(), saved = lib.settings.patterns || [];
   const sel = (k, opts, v) => html`<select class="field" data-act="patSet" data-k="${k}">${opts.map(([val, l]) => html`<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`)}</select>`;
   const rng = (k, v, min, max, step, fmt) => html`<label class="lab">${fmt}<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-act="patSet" data-k="${k}"></label>`;
@@ -1061,7 +1062,7 @@ function viewPatterns() {
 let patTimer = null;
 async function patPlay(loop) {
   const s = S.dev.session, p = cur(); if (!s) return;
-  patStopNow(); S.patLooping = !!loop;
+  patStopNow(); sgStopNow(); DUO_DECK.stop(); S.patLooping = !!loop; // v3.23: la canción no sigue sonando por debajo
   const d = patDest(), synthIdx = d === 'synth1' ? 0 : d === 'synth2' ? 1 : -1;
   if (isDrumMode()) await sendDrumKit();
   const pt = S.pat, { events, ccs } = patternEvents(pt, { channel: destChannel(d), drumChannel: destChannel('drums'), lanes: recLanes() });
@@ -1071,6 +1072,7 @@ async function patPlay(loop) {
   if (synthIdx >= 0 && p && S.recPatch !== false) { t0 = s.sendPatch(p.payload, synthIdx) + (S.dev.patchDelay ?? 80); ML.synth = synthIdx; }
   // v3.11: la vuelta siguiente la pide la cola del envío (sigue en su sitio con la pestaña oculta; Esc la cancela)
   const go = (start) => { const r = s.playEvents(events, { tempo: pt.tempo, steps: pt.steps, swing: pt.swing, start, ccs }); if (S.patLooping) s.after(r.loopEnd, () => { if (S.patLooping && S.dev.session === s) go(r.loopEnd); }); };
+  linkStart({ start: t0, tempo: pt.tempo, length: loop ? Infinity : pt.steps }); // v3.23: y Circuit Rhythm a la vez, si se pide
   go(t0);
 }
 // Lista de comprobación antes de grabar (se puede ocultar).
@@ -1123,10 +1125,10 @@ async function mtRecord(listenOnly) {
   if ((S.mtSel || {}).drums) await sendDrumKit();
   for (const [v, idx] of b.patches) { s.sendPatch(v.payload, idx); await waitMs(30); }
   if (b.patches.length) await waitMs((S.dev.patchDelay ?? 80) + 60);
-  if (listenOnly) { s.playEvents(b.events, { tempo, steps: N, swing: 0, ccs: b.ccs }); return; }
+  if (listenOnly) { const start = s.clock() + 60; linkStart({ start, tempo, length: N }); s.playEvents(b.events, { tempo, steps: N, swing: 0, ccs: b.ccs, start }); return; }
   await runRecord(b.events, b.ccs, N, tempo, names, b.events.length, 'notas y golpes');
 }
-function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; S.patMacroLanes = []; const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
+function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; S.patMacroLanes = []; linkStop(); const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
 async function patNameBox(def) { return modal('Nombre del patrón', html`<input class="field" id="patNm" value="${def}" maxlength="60" style="width:100%">`, [{ label: 'Cancelar', value: null }, { label: 'Guardar', primary: true, value: (m) => $('#patNm', m).value.trim() || def }]); }
 async function patStore(asNew) {
   const list = [...(lib.settings.patterns || [])];

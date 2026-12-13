@@ -4,7 +4,7 @@ solo, ★ guardar loops y lanzarlos (teclas 1–9), un puerto por Circuit con «
 común, proyecto de Circuit Rhythm en el pack, .mid, código y la canción y los loops compartidos con la herramienta de
 Circuit Tracks abierta en el mismo navegador. Datos SINTÉTICOS.
 Uso: python3 tests/duo_ui.py dist/Circuit_Rhythm_Sample_Library.html (sirve la raíz del repositorio)"""
-import os, re, struct, sys, threading, http.server, functools
+import os, re, json, struct, sys, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 
 HTML = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'dist/Circuit_Rhythm_Sample_Library.html')
@@ -158,12 +158,58 @@ with sync_playwright() as p:
         tst = tp.evaluate("window.__ctpl.duo.st()")
         ok(tst['seed'] == E(f"{D}.st().seed") and '2' in tst['frozen'] and tst['proj'] == 3 and tp.evaluate("JSON.stringify(window.__ctpl.duo.cur().fam)") == E(f"JSON.stringify({D}.cur().fam)"), 'La herramienta de Circuit Tracks abre la misma canción, con los mismos patrones y el proyecto')
         ok(tp.evaluate("window.__ctpl.duo.loops().map(x => x.name)") == E(f"{D}.loops().map(x => x.name)"), '…y los mismos loops')
-        tp.click('.tabs-main button[data-v="songs"]'); tp.click('[data-act="sgMode"][data-v="duo"]'); tp.wait_for_selector('.duo-tl')
+        tp.click('.tabs-main button[data-v="songs"]'); tp.click('[data-act="sgMode"][data-v="duo"]'); tp.wait_for_selector('#duoTl')
         tp.click('[data-act="duoStruct"]'); pg.wait_for_timeout(500)
         ok(E(f"{D}.st().reshuffle") == tp.evaluate("window.__ctpl.duo.st().reshuffle") >= 1 and E(f"{D}.cur().plan.scenes.map(s => s.bars).join()") == tp.evaluate("window.__ctpl.duo.cur().plan.scenes.map(s => s.bars).join()"), 'Lo que cambias en Circuit Tracks aparece aquí')
         tp.locator('.duo-pad').first.hover(); tp.click('.duo-pad >> nth=0 >> [data-act="duoLoopDel"]'); pg.wait_for_timeout(500)
         ok(len(E(f"{D}.loops()")) == 1 and pg.locator('.duo-pad').count() == 1, '…también los loops que quitas allí')
         tp.close()
+
+    # v2.18 · la otra Circuit a la vez: en 05 Patrones y en la canción de Circuit Rhythm
+    if E(f"{D}.T.playing"): pg.keyboard.press('Space'); pg.wait_for_timeout(100)
+    pg.click('.tab[data-view="patterns"]'); pg.wait_for_selector('.link-ctl')
+    pub = E("JSON.parse(localStorage.getItem('circuit-tools:pattern:rhythm') || 'null')")
+    pat = E("(() => { const p = window.__crsl.curPat(); return p.lanes.reduce((a, ln, t) => a + (p.mute.includes(t) ? 0 : ln.steps.filter(Boolean).length), 0); })()")
+    ok(pub and pub['from'] == 'rhythm' and len(pub['ev']) == pat and pub['steps'] == E("window.__crsl.curPat().lanes[0].steps.length") and all(0 <= e['ch'] < 16 for e in pub['ev']), 'El patrón de 05 Patrones queda para la herramienta de Circuit Tracks', (len(pub['ev']) if pub else None, pat))
+    ok(pg.locator('.link-ctl [data-act="link-set"]').count() == 3, '«Con Circuit Tracks»: No · Su patrón (reloj) · Patrón de su herramienta')
+    def firsts():
+        rh = E("window.__rhSent"); tr = E("window.__trSent")
+        return rh, tr, next((at for m, at in rh if (m[0] & 0xF0) == 0x90), None)
+    pg.click('[data-act="link-set"][data-v="clock"]'); pg.wait_for_timeout(100)
+    E("window.__rhSent.length = 0; window.__trSent.length = 0")
+    pg.click('[data-act="pt-dev"]'); pg.wait_for_timeout(700)
+    rh, tr, r0 = firsts(); fa = next((at for m, at in tr if m[0] == 0xFA), None)
+    ok(fa is not None and r0 is not None and abs(fa - r0) < 6 and any(m[0] == 0xF8 for m, _ in tr), 'Su patrón (reloj): Start y reloj a Circuit Tracks, a la vez que el patrón en Circuit Rhythm', None if fa is None or r0 is None else round(fa - r0, 1))
+    ok(not [m for m, _ in tr if (m[0] & 0xF0) == 0x90], '…sin notas: Circuit Tracks toca lo suyo')
+    pg.wait_for_timeout(int(E("60000 / (window.__crsl.S.pack?.bpm || window.__crsl.S.set.bpm) / 4 * window.__crsl.curPat().lanes[0].steps.length * 2")) + 300)
+    other = {'from': 'tracks', 'name': 'Bajo de prueba', 'steps': 16, 'tempo': 124, 'swing': 50, 'pre': [[0xB9, 8, 5]], 'ev': [{'s': 0, 'ch': 0, 'n': 45, 'v': 100, 'd': 0.5}, {'s': 6, 'ch': 0, 'n': 48, 'v': 90, 'd': 0.5}, {'s': 12, 'ch': 9, 'n': 60, 'v': 80, 'd': 0.25}]}
+    E(f"localStorage.setItem('circuit-tools:pattern:tracks', JSON.stringify({json.dumps(other)})); window.__crsl.solo.link.data = null")
+    pg.click('[data-act="link-set"][data-v="pattern"]'); pg.wait_for_timeout(100)
+    ok('Bajo de prueba' in pg.locator('#link-info').inner_text(), 'Patrón de su herramienta: se ve cuál', pg.locator('#link-info').inner_text())
+    E("window.__rhSent.length = 0; window.__trSent.length = 0")
+    pg.click('[data-act="pt-dev"]'); pg.wait_for_timeout(700)
+    rh, tr, r0 = firsts(); tn = [(m, at) for m, at in tr if (m[0] & 0xF0) == 0x90]
+    ok(tn and tn[0][0] == [0x90, 45, 100] and r0 is not None and abs(tn[0][1] - r0) < 6, 'Circuit Tracks toca, nota a nota y a la vez, el patrón de su herramienta', None if not tn or r0 is None else (tn[0][0], round(tn[0][1] - r0, 1)))
+    ok([0xB9, 8, 5] in [m for m, _ in tr] and not any(m[0] in (0xFA, 0xF8) for m, _ in tr), '…con el sample de sus Drums (CC 8) y sin transporte')
+    pg.wait_for_timeout(int(E("60000 / (window.__crsl.S.pack?.bpm || window.__crsl.S.set.bpm) / 4 * window.__crsl.curPat().lanes[0].steps.length * 2")) + 300)
+    # en la canción de Circuit Rhythm (con un trozo en bucle), y para a la vez
+    pg.click('.tab[data-view="songs"]'); pg.click('[data-act="song-mode"][data-v="solo"]'); pg.wait_for_selector('[data-act="sg-play"]')
+    ok(pg.locator('.link-ctl [data-act="link-set"][data-v="pattern"].on').count() == 1, 'En Canciones, el mismo «Con Circuit Tracks»')
+    E("window.__rhSent.length = 0; window.__trSent.length = 0")
+    pg.click('.duo-b >> nth=12'); pg.wait_for_timeout(800)
+    rh, tr, r0 = firsts()
+    ok(E("window.__crsl.solo.T.playing") == 'notes' and r0 is not None and [m for m, _ in tr if (m[0] & 0xF0) == 0x90], 'Un trozo de la canción en bucle: Circuit Tracks suena con él')
+    pg.keyboard.press('Space'); pg.wait_for_timeout(150)
+    ok(not E("window.__crsl.solo.link.player.playing") and any(m[0] == 0xB0 and m[1] == 123 for m, _ in E("window.__trSent")), 'Parar: se paran las dos')
+    pg.click('[data-act="link-set"][data-v="off"]'); pg.wait_for_timeout(100)
+    if HAS_TRACKS:
+        tp = ctx.new_page(); tp.on('pageerror', lambda e: errors.append('Tracks: ' + str(e)))
+        tp.goto(BASE + 'circuit-tracks/dist/' + TFILE); tp.wait_for_function('window.__ctpl && window.__ctpl.solo'); tp.wait_for_selector('.top .brand')
+        tp.click('.tabs-main button[data-v="patterns"]'); tp.wait_for_timeout(500)
+        got = E("JSON.parse(localStorage.getItem('circuit-tools:pattern:tracks') || 'null')")
+        ok(got and got['from'] == 'tracks' and got['name'] != 'Bajo de prueba' and got['ev'], 'La herramienta de Circuit Tracks deja aquí su patrón al abrir Patrones', got and got['name'])
+        tp.close()
+    pg.click('[data-act="song-mode"][data-v="duo"]'); pg.wait_for_selector('.duo-grp')
 
     # teclado y volver
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
@@ -173,7 +219,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'/tmp/duo_rhythm_{"en" if EN else "es"}.png')
     pg.keyboard.press('Space'); pg.wait_for_timeout(100)
     pg.click('[data-act="song-mode"][data-v="solo"]'); pg.wait_for_timeout(200)
-    ok(pg.locator('.duo-grid').count() == 0 and pg.locator('.arrgrid').count() == 1, 'Volver a «Circuit Rhythm»: la canción de siempre')
+    ok(pg.locator('.duo-grp').count() == 0 and pg.locator('.arrgrid .duo-l').count() == 8 and pg.locator('[data-act="sg-play"]').count() == 1, 'Volver a «Circuit Rhythm»: su canción, también por trozos')
     if EN:
         pg.click('[data-act="song-mode"][data-v="duo"]'); pg.wait_for_selector('.duo-grid')
         txt = pg.locator('#view').inner_text()

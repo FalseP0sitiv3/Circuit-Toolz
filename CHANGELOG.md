@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.18 · 13 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.18](media/rhythm-whats-new-2.18.jpg)
+
+- **The Circuit Rhythm song, pattern by pattern.** *06 Songs → Circuit Rhythm* now works like the song for both Circuits: click a pattern, a bar or a section to loop it, ← → - + to move or resize the part, mute or solo tracks, *★ Save loop* (G) and launch loops with 1–9. It plays on Circuit Rhythm or, with *Plays on: this computer*, with the pack's samples.
+- **Each track's sample on its lane.** A list with the pack's samples under every track name, the same type first; ‹ › jump to the previous or next one of that type. If the song is playing you hear it on the next pass (CC 8 on Circuit Rhythm). The kit is the same as in *05 Patterns*.
+- **Circuit Tracks plays along.** In *05 Patterns* and in the song, *With Circuit Tracks: No · Its own pattern (clock) · Pattern from its tool*. Circuit Tracks starts and stops with what you hear: playing whatever it has programmed, or the pattern open in the Circuit Tracks tool in the same browser, note by note. Your pattern goes to that tool in the same way.
+
 ### 2.17 · 13 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.17](media/rhythm-whats-new-2.17.jpg)
@@ -97,6 +105,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.23 · 13 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.23](media/tracks-whats-new-3.23.jpg)
+
+- **The Circuit Tracks song, pattern by pattern.** *Songs → Circuit Tracks* now works like the song for both Circuits: click a pattern, a bar or a section to loop it on Circuit Tracks, ← → - + to move or resize the part, mute or solo lanes, *★ Save loop* (G) and launch loops with 1–9.
+- **Each lane's sound on the lane.** Synth 1 and 2 pick a patch from the pack (bass for Synth 1; leads, stabs and pads for Synth 2) and Drum 1–4 one of its 64 samples, right under the lane name; ‹ › jump to the next one of the same type. If it is playing you hear it on the next pass: the patch goes to RAM, the sample by CC. Also in the song for both Circuits.
+- **Circuit Rhythm plays along.** In *Patterns* and in the song, *With Circuit Rhythm: No · Its own pattern (clock) · Pattern from its tool*. Circuit Rhythm starts and stops with what you hear: playing whatever it has programmed, or the pattern open in the Circuit Rhythm tool in the same browser, note by note, with its kit. Your pattern goes to that tool in the same way.
 
 ### 3.22 · 13 Dec 2026
 

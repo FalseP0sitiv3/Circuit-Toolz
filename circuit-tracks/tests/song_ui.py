@@ -1,4 +1,5 @@
-# Canciones (v2.7): estrategia, candado, escucha y grabación guiada con un Circuit Tracks SIMULADO, .mid y hoja de ruta.
+# Canciones (v2.7–3.23): estrategia, candado, trozos en bucle, loops, sonido de cada carril, grabación guiada con un
+# Circuit Tracks SIMULADO, .mid y hoja de ruta.
 import sys, os, re, threading, http.server, functools, struct
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -27,7 +28,7 @@ with sync_playwright() as p:
     pg.route('**/fonts.googleapis.com/**', lambda r: r.abort())
     pg.goto('http://127.0.0.1:8772/' + FILE); pg.wait_for_selector('.top .brand')
     pg.click('.tabs-main button[data-v="songs"]'); pg.wait_for_selector('.sg-tl')
-    ok('Canciones: 5 estrategias y 8 carriles + energía', pg.locator('.sg-strat').count() == 5 and pg.locator('.sg-tl .sg-lane').count() == 10)
+    ok('Canciones: 5 estrategias y 8 carriles troceados por patrones, con secciones, regla y energía', pg.locator('.sg-strat').count() == 5 and pg.locator('#sgTl .sg-lane').count() == 11 and pg.locator('#sgTl .duo-b').count() > 60)
     tl = pg.evaluate('window.__ctpl.songTl'); ok('DJ: compases en múltiplos de 8', tl['bars'] % 8 == 0 and tl['bars'] >= 96, tl['bars'])
     ok('MIDI 1 y 2 desactivadas por defecto', pg.locator('.sg-lane.off').count() == 2)
     with pg.expect_download() as d: pg.click('button[data-act="sgMidi"]')
@@ -48,10 +49,31 @@ with sync_playwright() as p:
     # equipo simulado
     pg.click('.tabs-main button[data-v="device"]'); pg.click('button[data-act="midiConnect"]'); pg.wait_for_timeout(300)
     pg.click('.tabs-main button[data-v="songs"]'); pg.evaluate('window.__midiSent.length=0')
-    pg.click('button.sg-sec[data-from="4"]'); pg.wait_for_timeout(900)
+    E = pg.evaluate; Z = 'window.__ctpl.solo'
+    ok('Con el equipo: el sample de cada Drum en su carril (sin patches en la biblioteca, Synth 1 y 2 dicen su estilo)', pg.locator('.snd-sel[data-w="solo"][data-kind="drum"]').count() == 4 and pg.locator('.snd-sel[data-w="solo"][data-kind="patch"]').count() == 0)
+    drop = [x for x in E('window.__ctpl.songTl.sections') if x['id'] == 'drop'][0]
+    pg.click(f'button.sg-sec[data-act="sgdSec"][data-i="{drop["index"]}"]'); pg.wait_for_timeout(900)
     sent = pg.evaluate('window.__midiSent'); chans = sorted({a[0] & 15 for a in sent if (a[0] & 0xF0) == 0x90})
-    ok('Escuchar en el Circuit desde el drop: notas en sus canales, sin transporte', 9 in chans and 0 in chans and not any(a[0] in (0xFA, 0xF8) for a in sent), chans)
-    pg.click('button[data-act="sgStop"]'); ok('Parar', not pg.evaluate('window.__ctpl.S.sgPlaying'))
+    ok('Clic en una sección: el drop en bucle en Circuit Tracks, con notas en sus canales y sin transporte', E(f'{Z}.T.sel') == {'from': drop['start'] * 16, 'to': (drop['start'] + drop['bars']) * 16} and 9 in chans and 0 in chans and not any(a[0] in (0xFA, 0xF8) for a in sent), chans)
+    blk = E(f"(() => {{ const b = {Z}.cur().blocks.find(x => x.l === 0 && x.s >= {drop['start'] * 16}); return [b.s, b.s + b.len]; }})()")
+    pg.click(f'#sgTl .duo-b[data-a="{blk[0]}"][data-b="{blk[1]}"] >> nth=0'); pg.wait_for_timeout(150)
+    segs = E(f'{Z}.T.segs')
+    ok('Clic en un patrón mientras suena: entra al acabar la vuelta', E(f'{Z}.T.sel') == {'from': blk[0], 'to': blk[1]} and len(segs) == 2 and segs[1]['clip'] == {'kind': 'song', 'from': blk[0], 'to': blk[1]}, segs)
+    pg.keyboard.press('g'); pg.wait_for_timeout(150)
+    lp = E(f'{Z}.loops()')
+    ok('★ (G): el trozo como loop, con sus notas', len(lp) == 1 and lp[0]['len'] == blk[1] - blk[0] and lp[0]['ev'] and pg.locator('.duo-pad').count() == 1)
+    pg.click('[data-act="sgdMute"][data-i="4"]', modifiers=['Shift']); pg.evaluate('window.__midiSent.length=0'); pg.wait_for_timeout(700)
+    sent = pg.evaluate('window.__midiSent'); notes = [a for a in sent if (a[0] & 0xF0) == 0x90]
+    ok('Mayús+clic: solo Drum 1', E(f'{Z}.T.solo') == 4 and notes and all(a[0] == 0x99 and a[1] == 60 for a in notes), notes[:3])
+    pg.click('[data-act="sgdMute"][data-i="4"]', modifiers=['Shift'])
+    pg.evaluate('window.__midiSent.length=0')
+    pg.click('.snd-b[data-w="solo"][data-kind="drum"][data-k="0"][data-d="1"]'); pg.wait_for_timeout(150)
+    ok('› en Drum 1: otro sample, y se oye al momento (CC 8 en el canal 10)', E('window.__ctpl.S.song.drums[0]') is not None and any(a[0] == 0xB9 and a[1] == 8 for a in pg.evaluate('window.__midiSent')))
+    pg.keyboard.press('Space'); pg.wait_for_timeout(150); ok('Espacio para', not pg.evaluate('window.__ctpl.S.sgPlaying') and E(f'{Z}.T.playing') is None)
+    pg.evaluate('window.__midiSent.length=0'); pg.keyboard.press('1'); pg.wait_for_timeout(700)
+    ok('1: el loop guardado suena en bucle', E(f'{Z}.T.segs[0].clip.kind') == 'loop' and any((a[0] & 0xF0) == 0x90 for a in pg.evaluate('window.__midiSent')))
+    pg.keyboard.press('Space'); pg.wait_for_timeout(100)
+    pg.screenshot(path=SHOTS + '/20_songs_loops.png')
     pg.click('button[data-act="sgStrat"][data-v="live"]'); pg.evaluate('window.__midiSent.length=0')
     pg.click('button[data-act="sgRec"]'); pg.click('.modal .btn.primary')
     pg.wait_for_selector('.modal h3:has-text("1")'); pg.click('.modal .btn.primary'); pg.wait_for_timeout(250)

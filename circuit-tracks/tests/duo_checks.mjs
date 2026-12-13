@@ -167,4 +167,25 @@ export const DUO_CHECKS = [
     ok(D.duoState({ proj: 70 }).proj === 64 && D.duoState({ proj: 0 }).proj === 1 && D.duoState({}).proj === 1, 'proyecto 1–64');
     ok(D.duoDecode(D.duoEncode({ proj: 12 })).proj === 12, 'el número viaja con la canción');
   }],
+  ['v2.18 / 3.23 · otra canción por segmentos, mensajes previos a una nota y el patrón compartido con la otra herramienta', (D, ok) => {
+    const song = (a, b) => { const out = []; for (let k = a; k < b; k++) if (k % 4 === 0) out.push({ s: k, l: k % 8 === 0 ? 0 : 1, v: 100, d: 0.5 }); return out; };
+    const ev = D.duoSegEvents([{ clip: { kind: 'song', from: 32, to: 48 }, at: 0 }], null, null, 0, 32, null, song);
+    ok(ev.length === 8 && ev[0].s === 0 && ev[4].s === 16 && ev.every((e) => e.s % 4 === 0), 'un trozo de otra canción en bucle');
+    ok(!D.duoSegEvents([{ clip: { kind: 'song', from: 32, to: 48 }, at: 0 }], null, null, 0, 16, new Set([0]), (a, b, m) => song(a, b).filter((e) => !m.has(e.l))).some((e) => e.l === 0), 'con sus silencios');
+    let now = 0; const log = [], timers = [];
+    const P = new D.DuoPlayer({ now: () => now, every: (f) => { timers.push(f); return 1; }, cancel: () => {}, ahead: 150 });
+    const out = { send: (m, at) => log.push([m, at]) };
+    P.play({ outs: { rhythm: out }, mode: 'notes', tempo: 120, from: 0, to: 4, events: (a, b) => (a === 0 ? [{ s: 0, dev: 'rhythm', ch: 4, n: 60, v: 100, d: 0.5, pre: [[0xb4, 8, 50]] }] : []), lead: 10 });
+    for (let k = 0; k < 20; k++) { now += 25; P.pump(); }
+    const i = log.findIndex(([m]) => m[0] === 0xb4 && m[1] === 8 && m[2] === 50), j = log.findIndex(([m]) => m[0] === 0x94);
+    ok(i >= 0 && j > i && log[i][1] < log[j][1], 'el CC del sample sale justo antes de la nota');
+    const raw = { from: 'rhythm', name: 'Techno 3', steps: 16, tempo: 130, swing: 56, ev: [{ s: 0, ch: 0, n: 60, v: 120, d: 0.5 }, { s: 4, ch: 1, n: 60, v: 300 }, { s: 20, ch: 0, n: 60, v: 90 }, { s: 8, ch: 22, n: 200, v: 90 }], pre: [[0xb0, 8, 3], [0x90, 60, 100], 'x'] };
+    const L = D.linkClean(raw);
+    ok(L && L.ev.length === 3 && L.ev[1].v === 127 && L.ev[2].ch === 15 && L.ev[2].n === 127 && L.pre.length === 1 && L.swing === 56 && D.linkClean({}) === null, 'patrón compartido saneado (sin notas fuera ni mensajes que no sean CC)');
+    const tile = D.linkTile(L, 14, 34, 'rhythm');
+    ok(tile.map((e) => e.s).join() === '16,20,24,32' && tile.every((e) => e.dev === 'rhythm'), 'en bucle desde cualquier paso');
+    ok(D.LINK_KEY('rhythm') !== D.LINK_KEY('tracks') && D.LINK_MODES.join() === 'off,clock,pattern', 'una clave por herramienta');
+    const loop = D.duoLoopsClean([{ id: 'a', len: 16, ev: [{ s: 0, l: 4, v: 90, sl: 52 }] }])[0];
+    ok(loop.ev[0].sl === 52, 'un loop guarda el sample de cada golpe (sample flip)');
+  }],
 ];

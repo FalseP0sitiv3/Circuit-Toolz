@@ -1,5 +1,5 @@
 // node tools/build.mjs — genera dist/Circuit_Rhythm_Sample_Library.html (ES) y _EN.html (EN)
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -104,4 +104,6 @@ const b = emit('en', 'Circuit_Rhythm_Sample_Library_EN.html');
 console.log(`ES ${(a / 1024).toFixed(0)} KB · EN ${(b / 1024).toFixed(0)} KB · ${strings.size} textos · ${faces.length} fuentes · huella ${FP}`);
 if (missing.length) { console.log(`Sin traducir (${missing.length}):`); mkdirSync(join(root, 'build'), { recursive: true }); writeFileSync(join(root, 'build/missing_en.json'), JSON.stringify(Object.fromEntries(missing.map((s) => [s, ''])), null, 1)); console.log(missing.slice(0, 15).join('\n')); }
 if (unused.length) { console.log(`Sobran en en.json: ${unused.length} (lista en build/unused_en.json)`); mkdirSync(join(root, 'build'), { recursive: true }); writeFileSync(join(root, 'build/unused_en.json'), JSON.stringify(unused, null, 1)); }
+// las listas de una compilación anterior no se quedan si ya no hay nada que listar
+for (const [n, list] of [['missing_en.json', missing], ['unused_en.json', unused]]) if (!list.length) rmSync(join(root, 'build', n), { force: true });
 if (process.argv.includes('--strict') && missing.length) process.exit(1);

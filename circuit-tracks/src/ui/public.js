@@ -24,9 +24,9 @@ function pubIssues() {
   const c = pubCompat(), out = [];
   if (!c.idb) out.push('Este navegador no guarda datos (¿modo privado?): la biblioteca se perderá al cerrar.');
   if (!c.secure) out.push('La página no es segura (HTTPS): Web MIDI no funcionará. Ábrela por https:// o como archivo descargado.');
-  else if (!c.midi) out.push('Este navegador no tiene Web MIDI: no podrás escuchar en la Circuit, leer sus patches ni grabar patrones. Usa Chrome o Edge de escritorio.');
+  else if (!c.midi) out.push('Este navegador no tiene Web MIDI: no podrás escuchar en Circuit Tracks, leer sus patches ni grabar patrones. Usa Chrome o Edge de escritorio.');
   if (c.secure && !c.folders) out.push('Este navegador no puede escribir en carpetas: «Organizar en disco» saldrá como ZIP.');
-  if (c.touch) out.push('En un móvil o una tableta puedes consultar tu biblioteca, pero la Circuit se conecta por USB a un ordenador.');
+  if (c.touch) out.push('En un móvil o una tableta puedes consultar tu biblioteca, pero Circuit Tracks se conecta por USB a un ordenador.');
   return out;
 }
 function pubCompatHTML() {

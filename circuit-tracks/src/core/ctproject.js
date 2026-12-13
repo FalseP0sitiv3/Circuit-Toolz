@@ -1,4 +1,4 @@
-// core/ctproject.js — v3.20 · proyecto .ncs de la Circuit Tracks, escrito sobre un proyecto vacío guardado por el equipo.
+// core/ctproject.js — v3.20 · proyecto .ncs de Circuit Tracks, escrito sobre un proyecto vacío guardado por el equipo.
 // Formato descrito por la comunidad: CircuitGM (hoy en RosettaGM, circuitgm/docs/circuit-tracks-file-formats.md) y
 // circuit-tracks-tools (docs/ncs-format.md). La plantilla (third_party/circuitgm/Empty.ncs, MPL-2.0) va incrustada.
 // Lo usa la canción a dúo: 8 patrones por pista, hasta 16 escenas y su cadena, tempo, swing, escala, el patch de

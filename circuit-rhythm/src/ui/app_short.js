@@ -148,7 +148,7 @@ function shortInner(s) {
     <label class="inl">${t('Orden')} <input type="text" data-sh="txt" value="${esc(E.txt ?? selText(E.sel))}" style="width:120px" placeholder="1-4, 7 8" spellcheck="false"></label>
     ${ed && !ident ? `${loopBtn(s, ed, t('Escuchar'))}<button class="btn small" data-act="sh-apply" data-id="${s.id}" ${sameKeep(k, ed) ? 'disabled' : ''}>${t('Usar estas slices')}</button> <span class="dim">${fmtDur(now * E.sel.length / E.n)}</span>` : `<span class="dim">${valid ? t('todas las slices: queda igual') : t('elige al menos una slice')}</span>`}</div>`;
   return `${head}${cur}${splitHTML(s)}${props}${manual}
-    <p class="note" style="margin-bottom:0">${t('Las slices se cuentan sobre la zona útil del loop, como en la Rhythm. En cada unión y al volver al principio hay un fundido cruzado de 2–3 ms para que no haga clic. El original no se toca: se aplica al exportar.')} ${k && rep?.bpm ? t('En la Rhythm, el Beat Match pasa a {s} pasos.', { s: Math.round((sampleSeconds(s) * rep.bpm) / 15) }) : ''}</p>
+    <p class="note" style="margin-bottom:0">${t('Las slices se cuentan sobre la zona útil del loop, como en Circuit Rhythm. En cada unión y al volver al principio hay un fundido cruzado de 2–3 ms para que no haga clic. El original no se toca: se aplica al exportar.')} ${k && rep?.bpm ? t('En Circuit Rhythm, el Beat Match pasa a {s} pasos.', { s: Math.round((sampleSeconds(s) * rep.bpm) / 15) }) : ''}</p>
     ${loopBtn(s, null, t('Original en bucle'), 'style="margin-top:6px"')}`;
 }
 function paintShort() {
@@ -212,7 +212,7 @@ function shortModeHTML() {
   };
   const shown = rows.slice().sort((a, b) => (b.rep?.options.length ? 1 : 0) - (a.rep?.options.length ? 1 : 0) || a.s.name.localeCompare(b.s.name)).slice(0, 300);
   return `<div class="rean shortmode"><section class="panel"><h2>${t('Acortar loops')}</h2>
-    <p class="note" style="margin-top:0">${t('Busca loops que se repiten (las dos mitades, o los cuatro compases, suenan igual) y propone quedarse con una parte: suenan igual en la Rhythm y ocupan la mitad o menos de los {t} s del pack. Si el último compás trae un remate, se conserva. Nada se aplica sin que lo elijas, y el original no se toca.', { t: MAX_TOTAL_S })}</p>
+    <p class="note" style="margin-top:0">${t('Busca loops que se repiten (las dos mitades, o los cuatro compases, suenan igual) y propone quedarse con una parte: suenan igual en Circuit Rhythm y ocupan la mitad o menos de los {t} s del pack. Si el último compás trae un remate, se conserva. Nada se aplica sin que lo elijas, y el original no se toca.', { t: MAX_TOTAL_S })}</p>
     <div class="row"><span class="seg">${scopes.map(([k, l]) => `<button class="${sc === k ? 'on' : ''}" data-act="sh-scope" data-v="${k}">${l}</button>`).join('')}</span><span class="grow"></span>
       ${R ? `<span class="muted">${t('Analizando {i} de {n}…', { i: R.i, n: R.n })}</span> <button class="btn small" data-act="sh-cancel">${t('Parar')}</button>` : `<button class="btn" data-act="sh-scan" ${list.length && done.length < list.length ? '' : 'disabled'}>${done.length && done.length < list.length ? t('Analizar los {n} que faltan', { n: list.length - done.length }) : t('Analizar {n} loops', { n: list.length })}</button>`}</div>
     <div class="row" style="margin-top:8px"><span class="muted">${t('{n} loops · {a} analizados · {r} se pueden acortar', { n: list.length, a: done.length, r: withOpt.length })}</span><span class="grow"></span>${packLine}

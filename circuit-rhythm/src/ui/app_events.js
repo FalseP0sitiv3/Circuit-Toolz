@@ -151,7 +151,7 @@ async function runAutoBuild() {
   const keep = document.getElementById('ab-keep').checked;
   saveSettings();
   const pool = packPool(), roles = packRoles(p);
-  const lim = packLimits(p); // v2.14: 64 samples y 196,6 s en un kit de la Tracks
+  const lim = packLimits(p); // v2.14: 64 samples y 196,6 s en un kit de Circuit Tracks
   const { slots, report } = autoBuild(pool, { layout: roles, minCert: S.set.minCert, loopMaxSec: S.set.loopMax, bpm: p.bpm || S.set.bpm, keep: keep ? p.slots : null, keepSec: keep ? p.slots.map((id, i) => (id && S.byId[id] ? slotSecondsOf(p, i) : null)) : null, slots: lim.slots, budget: lim.total, secOf: (s) => packSeconds(p, s) });
   pushHist();
   slots.forEach((id, i) => { if (id !== p.slots[i]) { p.slots[i] = id; p.names[i] = id ? slotName(S.byId[id]) : ''; } });
@@ -186,11 +186,11 @@ function pickFiles({ dir = false, accept = '' } = {}) {
 async function chooseSdNumber(used, onPick) {
   const free = [...Array(31).keys()].filter((n) => !used.has(n));
   modal(`<h2>${t('Posición del pack en la tarjeta')}</h2>
-    <p class="note">${t('La Rhythm tiene 1 pack interno y hasta 31 en la tarjeta. La carpeta Rhythm/0 es el segundo pack del equipo, Rhythm/1 el tercero…')}</p>
+    <p class="note">${t('Circuit Rhythm tiene 1 pack interno y hasta 31 en la tarjeta. La carpeta Rhythm/0 es el segundo pack del equipo, Rhythm/1 el tercero…')}</p>
     ${used.size ? `<p class="muted">${t('Ocupadas: {l}', { l: [...used].sort((a, b) => a - b).join(', ') })}</p>` : ''}
     <div class="row"><select id="sdnum">${free.map((n) => `<option value="${n}">${n} · ${t('pack {k} del equipo', { k: n + 2 })}</option>`).join('')}</select>
     <span class="grow"></span><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" id="sdgo">${t('Exportar')}</button></div>
-    <p class="note">${t('Formato: 48 kHz · 16 bit · mono, carpetas meta/ y Sessions/ vacías (la Rhythm crea los proyectos). Tarjeta en FAT32 y firmware al día.')}</p>`);
+    <p class="note">${t('Formato: 48 kHz · 16 bit · mono, carpetas meta/ y Sessions/ vacías (Circuit Rhythm crea los proyectos). Tarjeta en FAT32 y firmware al día.')}</p>`);
   document.getElementById('sdgo').onclick = () => { const n = +document.getElementById('sdnum').value; closeModal(); onPick(n); };
 }
 
@@ -227,7 +227,7 @@ const ACT = {
   'recipe-reset': () => { const s = current(); s.recipe = {}; saveSample(s).then(() => renderDetail()); },
   'add-to-pack': () => addToPack([S.sel]),
   'goto-slot': (el) => { const p = S.packs.find((q) => q.id === el.dataset.p); if (p) { S.pack = p; S.packSel = +el.dataset.i; go('packs'); } },
-  'dev-play-sample': () => { const i = S.pack?.slots.indexOf(S.sel); if (i == null || i < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de la Rhythm está.'), 'warn'); return; } try { S.midi.audition(S.set.track, i); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
+  'dev-play-sample': () => { const i = S.pack?.slots.indexOf(S.sel); if (i == null || i < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de Circuit Rhythm está.'), 'warn'); return; } try { S.midi.audition(S.set.track, i); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
   lrebuild: () => { buildQueue(); renderView(); },
   // packs
   'pack-new': async () => { await newPack(); renderAll(); },
@@ -264,7 +264,7 @@ const ACT = {
       await S.midi.connect(); S.midiOn = true; S.midiErr = null;
       S.midi.onState = () => { S.midi.autoPick(); renderHeader(); if (S.view === 'device') renderView(); };
       S.midi.onClock = () => { if (S.view === 'device') renderView(); };
-      toast(S.midi.out ? t('Conectado a {n}', { n: esc(S.midi.out.name) }) : t('MIDI activo, pero no aparece la Circuit Rhythm. Elige la salida a mano.'), S.midi.out ? 'ok' : 'warn');
+      toast(S.midi.out ? t('Conectado a {n}', { n: esc(S.midi.out.name) }) : t('MIDI activo, pero no aparece Circuit Rhythm. Elige la salida a mano.'), S.midi.out ? 'ok' : 'warn');
     } catch (e) { S.midiErr = String(e.message || e); }
     renderAll();
   },
@@ -457,7 +457,7 @@ function onKey(ev) {
   if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); ACT.discard(); return; }
   if (k.toLowerCase() === 'f') { ACT.fav(); return; }
   if (k.toLowerCase() === 'w') { ev.preventDefault(); ACT['kind-toggle'](); return; }
-  if (k.toLowerCase() === 'r') { S.set.play = S.set.play === 'rhythm' ? 'orig' : 'rhythm'; saveSettings(); Player.stop(); renderView(); toast(S.set.play === 'rhythm' ? t('Escuchando como en la Rhythm (48 kHz · mono · 16 bit, con la preparación)') : t('Escuchando el archivo original'), 'ok', 1800); return; }
+  if (k.toLowerCase() === 'r') { S.set.play = S.set.play === 'rhythm' ? 'orig' : 'rhythm'; saveSettings(); Player.stop(); renderView(); toast(S.set.play === 'rhythm' ? t('Escuchando como en Circuit Rhythm (48 kHz · mono · 16 bit, con la preparación)') : t('Escuchando el archivo original'), 'ok', 1800); return; }
   const c = catByKey(k);
   if (c) { ev.preventDefault(); decide(s, c.id); }
 }
@@ -486,6 +486,6 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, duo: { st: () => duoS(), cur: () => duoCur(), UI: DuoUI }, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, duo: { st: () => duoS(), cur: () => duoCur(), UI: DuoUI, T: DuoUI, loops: () => duoLoops(), outs: () => duoOuts() }, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();

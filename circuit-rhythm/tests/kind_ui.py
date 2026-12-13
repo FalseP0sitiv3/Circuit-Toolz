@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     ok(bpm and bpm > 100, f'Reanalizar vuelve a medir ({bpm} BPM)')
     ok(page.locator('#toast .toast').count() >= 1 and ('Re-analysed' if EN else 'Reanalizado') in page.locator('#toast').inner_text(), 'y lo dice')
 
-    # 4. exportar un sample: entero o en slices, para la Rhythm o como el original (v1.8)
+    # 4. exportar un sample: entero o en slices, para Circuit Rhythm o como el original (v1.8)
     def exp(fmt, n, act='s-exp-go'):
         page.click('#detail [data-act="s-exp"]'); page.wait_for_selector('#modal.on')
         page.check(f'#modal input[name="exfmt"][value="{fmt}"]')
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
     rel = J('() => { const { S } = window.__crsl; return S.byId[S.sel].path; }').split('/', 1)[1]
     src = open(os.path.join(root, rel), 'rb').read(); sw = wave.open(io.BytesIO(src)); sframes = sw.readframes(sw.getnframes())
     dl = exp('rhythm', 1); w = wave.open(io.BytesIO(open(dl.path(), 'rb').read()))
-    ok(dl.suggested_filename.endswith('(48k mono).wav') and w.getframerate() == 48000 and w.getnchannels() == 1 and w.getsampwidth() == 2, f'entero para la Rhythm: {dl.suggested_filename} · {w.getframerate()} Hz · {w.getnchannels()} canal')
+    ok(dl.suggested_filename.endswith('(48k mono).wav') and w.getframerate() == 48000 and w.getnchannels() == 1 and w.getsampwidth() == 2, f'entero para Circuit Rhythm: {dl.suggested_filename} · {w.getframerate()} Hz · {w.getnchannels()} canal')
     dl = exp('rhythm', 1, 's-exp-orig')
     ok(open(dl.path(), 'rb').read() == src, 'el archivo original tal cual, idéntico')
     J('() => { const { S } = window.__crsl; S.byId[S.sel].recipe = { ...(S.byId[S.sel].recipe || {}), autoTrim: false, trimStart: null, trimEnd: null, fitSec: null }; }')
@@ -114,7 +114,7 @@ with sync_playwright() as pw:
     mid = frames[1][fade * bpf: -fade * bpf]; off = len(frames[0]) + fade * bpf
     ok(mid == sframes[off: off + len(mid)], 'y fuera de los fundidos de 2 ms, idénticas al original byte a byte')
     dl = exp('rhythm', 8); z = zipfile.ZipFile(dl.path()); ws = [wave.open(io.BytesIO(z.read(x))) for x in z.namelist()]
-    ok(len(ws) == 8 and all(x.getframerate() == 48000 and x.getnchannels() == 1 for x in ws), f'8 slices para la Rhythm, 48 kHz mono ({dl.suggested_filename})')
+    ok(len(ws) == 8 and all(x.getframerate() == 48000 and x.getnchannels() == 1 for x in ws), f'8 slices para Circuit Rhythm, 48 kHz mono ({dl.suggested_filename})')
     page.click('#detail [data-act="s-exp"]'); page.wait_for_selector('#modal.on')
     ok(page.locator('#modal [data-act="s-exp-n"].on').inner_text() == '8' and page.locator('#modal input[value="rhythm"]').is_checked(), 'recuerda el formato y las partes de la última vez')
     page.click('#modal [data-act="s-exp-n"][data-v="1"]'); time.sleep(0.1)

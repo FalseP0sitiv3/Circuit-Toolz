@@ -12,7 +12,7 @@ import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '3.21.0';
+export const APP_VERSION = '3.22.0';
 // v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
 const ALL_STORES = [...STORES, 'kitdata'];
@@ -912,7 +912,7 @@ export class Library {
     const out = writeCtPack({ name: name || b.ctpName || b.name, patches, samples, projects }, writeZip);
     return { ...out, info, lost };
   }
-  // v3.20 · Pone un proyecto (p. ej. la parte de la Tracks de una canción a dúo) en el slot de proyecto de un pack.
+  // v3.20 · Pone un proyecto (p. ej. la parte de Circuit Tracks de una canción a dúo) en el slot de proyecto de un pack.
   // Los kits no se modifican: se hace uno nuevo con los proyectos que ya tenía el pack y este, y el viejo se borra si ya
   // no lo usa nadie. El proyecto nuevo guarda qué había en los slots de patch y de sample al escribirlo (keys), para
   // avisar si cambian.

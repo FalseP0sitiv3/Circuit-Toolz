@@ -4,7 +4,7 @@ const lanesOf = (fam) => fam.lanes.map((l) => JSON.stringify(l));
 const fakeOut = (log, tag) => ({ send: (bytes, at) => log.push({ tag, bytes: Array.from(bytes), at }) });
 
 export const DUO_CHECKS = [
-  ['dúo · 16 carriles × 8 patrones, deterministas; los relojes y la pista libre de la Rhythm no suenan', (D, ok) => {
+  ['dúo · 16 carriles × 8 patrones, deterministas; los relojes y la pista libre de Circuit Rhythm no suenan', (D, ok) => {
     const st = D.duoState({ seed: 7 }), a = D.duoFamily(st), b = D.duoFamily(st);
     ok(JSON.stringify(a) === JSON.stringify(b), 'mismo estado, misma canción');
     ok(a.lanes.length === 16 && a.lanes.every((l) => l.length === 8), '16 × 8');
@@ -15,7 +15,7 @@ export const DUO_CHECKS = [
     const c = D.duoFamily({ ...st, seed: 8 });
     ok(JSON.stringify(c.lanes[D.DUO_L.hat]) !== JSON.stringify(a.lanes[D.DUO_L.hat]) || JSON.stringify(c.lanes[D.DUO_L.bass]) !== JSON.stringify(a.lanes[D.DUO_L.bass]), 'otra semilla, otra canción');
   }],
-  ['dúo · las partes encajan: el bajo y la percusión extra de la Tracks esquivan el bombo (y la palma) de la Rhythm', (D, ok) => {
+  ['dúo · las partes encajan: el bajo y la percusión extra de Circuit Tracks esquivan el bombo (y la palma) de Circuit Rhythm', (D, ok) => {
     for (const style of D.DUO_STYLE_IDS) for (const seed of [1, 2, 3]) for (const steps of [16, 32]) {
       const st = D.duoState({ style, seed, steps, strategy: 'dj' }), fam = D.duoFamily(st), plan = D.duoPlan(st), ev = D.duoEvents(fam, plan);
       const at = (l) => new Set(ev.filter((e) => e.l === l).map((e) => e.s));
@@ -96,7 +96,7 @@ export const DUO_CHECKS = [
     P.play({ outs, mode: 'notes', tempo: 120, from: drop, to: drop + 16, loop: true, events, channels: { rhythm: [0, 1], tracks: [0, 1, 9] }, lead: 0 });
     for (let k = 0; k < 120; k++) { now += 25; P.pump(); }
     const on = log.filter((x) => (x.bytes[0] & 0xf0) === 0x90);
-    ok(on.some((x) => x.tag === 'r' && x.bytes[1] === 60) && on.some((x) => x.tag === 't' && x.bytes[0] === 0x99) && on.some((x) => x.tag === 't' && (x.bytes[0] & 15) === 0), 'notas a la Rhythm (60) y a la Tracks (drums canal 10, bajo canal 1)');
+    ok(on.some((x) => x.tag === 'r' && x.bytes[1] === 60) && on.some((x) => x.tag === 't' && x.bytes[0] === 0x99) && on.some((x) => x.tag === 't' && (x.bytes[0] & 15) === 0), 'notas a Circuit Rhythm (60) y a Circuit Tracks (drums canal 10, bajo canal 1)');
     ok(on.every((x) => x.at <= now + 200), 'nada más allá de la ventana');
     const kicks = on.filter((x) => x.tag === 'r' && (x.bytes[0] & 15) === 0).map((x) => x.at);
     ok(kicks.length >= 5 && Math.abs(kicks[4] - kicks[0] - 2000) < 1, 'un compás de 2 s a 120 BPM y vuelve a empezar (bucle)');
@@ -117,5 +117,54 @@ export const DUO_CHECKS = [
     const used = new Set(D.duoEvents(fam, plan).map((e) => e.l));
     ok(ntr === 1 + used.size && txt.includes('rhythm kick') && txt.includes('tracks bass') && txt.includes('tracks ext') && !txt.includes('rclock'), 'pistas ' + ntr);
     const g = D.duoToMidi(fam, plan, st, { names, drumRack: true }); ok(g.length > 100 && g.some((x, i) => x === 0x99 && g[i + 1] === 36), 'Drum Rack: bombo 36 en el canal 10');
+  }],
+  ['dúo v2 · la canción troceada por patrones: cada nota cae en un trozo de su carril, sin solaparse', (D, ok) => {
+    for (const steps of [16, 32]) for (const strategy of D.DUO_STRATEGY_IDS) {
+      const st = D.duoState({ steps, strategy, ext: 'pad', seed: 4 }), fam = D.duoFamily(st), plan = D.duoPlan(st), bl = D.duoBlocks(fam, plan), ev = D.duoEvents(fam, plan);
+      ok(bl.every((b) => b.len > 0 && b.len <= steps && b.slot >= 0 && b.slot < 7 && D.DUO_SLOT_TAG[b.slot] && !['rclock', 'tclock', 'rfree'].includes(D.DUO_LANES[b.l].id)), `trozos válidos (${strategy} ${steps})`);
+      const by = new Map(); for (const b of bl) (by.get(b.l) || by.set(b.l, []).get(b.l)).push(b);
+      for (const [l, arr] of by) { arr.sort((x, y) => x.s - y.s); ok(arr.every((b, i) => !i || arr[i - 1].s + arr[i - 1].len <= b.s), `sin solaparse (carril ${l})`); }
+      ok(ev.every((e) => (by.get(e.l) || []).some((b) => e.s >= b.s && e.s < b.s + b.len && fam.lanes[e.l][b.slot].some((x) => x.t === e.s - b.s))), `cada nota en su trozo (${strategy} ${steps})`);
+    }
+  }],
+  ['dúo v2 · bucle de un trozo y cambio al acabar la vuelta o en el compás', (D, ok) => {
+    const st = D.duoState({ seed: 5, ext: 'pad' }), fam = D.duoFamily(st), plan = D.duoPlan(st);
+    const drop = plan.sections.find((x) => x.id === 'drop').start * 16, A = { kind: 'song', from: drop, to: drop + 32 };
+    const one = D.duoEvents(fam, plan, { from: drop, to: drop + 32 }).map((e) => [e.s - drop, e.l, e.n ?? -1, e.v]);
+    const seg = D.duoSegEvents([{ clip: A, at: 0 }], fam, plan, 0, 96);
+    for (const k of [0, 1, 2]) ok(JSON.stringify(seg.filter((e) => e.s >= k * 32 && e.s < (k + 1) * 32).map((e) => [e.s - k * 32, e.l, e.n ?? -1, e.v])) === JSON.stringify(one), 'vuelta ' + (k + 1) + ' igual a la canción');
+    ok(seg.filter((e) => e.n != null).every((e) => e.s % 32 + e.d <= 32 + 1e-9), 'ninguna nota pasa del final de la vuelta');
+    ok(D.duoSegEvents([{ clip: A, at: 0, once: true }], fam, plan, 0, 96).every((e) => e.s < 32), 'una sola vez');
+    const B = { kind: 'song', from: drop + 32, to: drop + 48 };
+    ok(D.duoNextBoundary({ clip: A, at: 0 }, 5) === 32 && D.duoNextBoundary({ clip: A, at: 0 }, 32) === 32 && D.duoNextBoundary({ clip: A, at: 0 }, 33) === 64, 'al acabar la vuelta');
+    ok(D.duoNextBoundary({ clip: A, at: 0 }, 5, 'bar') === 16 && D.duoNextBoundary({ clip: A, at: 8 }, 9, 'bar') === 24, 'en el compás siguiente (desde que empezó)');
+    let segs = D.duoQueue([], A, 0); ok(segs.length === 1 && segs[0].at === 0, 'primero, ya');
+    segs = D.duoQueue(segs, B, 40); ok(segs.length === 2 && segs[1].at === 64 && segs[1].clip === B, 'en cola hasta el final de la vuelta');
+    segs = D.duoQueue(segs, A, 41, 'bar'); ok(segs.length === 2 && segs[1].at === 48 && segs[1].clip === A, 'lo que estaba en cola se sustituye');
+    const mix = D.duoSegEvents(segs, fam, plan, 0, 80);
+    ok(JSON.stringify(mix.filter((e) => e.s >= 48 && e.s < 80).map((e) => [e.s - 48, e.l, e.n ?? -1])) === JSON.stringify(one.filter((x) => x[0] < 32).map((x) => [x[0], x[1], x[2]])), 'tras el cambio suena el otro desde su principio');
+    const at = D.duoSegAt(segs, 50); ok(at.i === 1 && at.rel === 2 && at.round === 0, 'dónde está la línea');
+    const mutes = new Set([D.DUO_L.kick]); ok(!D.duoSegEvents([{ clip: A, at: 0 }], fam, plan, 0, 64, mutes).some((e) => e.l === D.DUO_L.kick), 'los silenciados no suenan');
+  }],
+  ['dúo v2 · un loop guardado suena igual que el trozo de donde sale (sin los carriles silenciados)', (D, ok) => {
+    const st = D.duoState({ seed: 9, ext: 'acid' }), fam = D.duoFamily(st), plan = D.duoPlan(st);
+    const a = plan.sections.find((x) => x.id === 'drop').start * 16, mutes = new Set([D.DUO_L.hat]);
+    const snap = D.duoSnapshot(fam, plan, a, a + 32, mutes), loop = { id: 'x', name: 'Drop', len: snap.len, ev: snap.ev, at: 1, tempo: 130 };
+    ok(snap.len === 32 && snap.ev.length > 10 && !snap.ev.some((e) => e.l === D.DUO_L.hat), 'foto sin hats');
+    const fromSong = D.duoSegEvents([{ clip: { kind: 'song', from: a, to: a + 32 }, at: 0 }], fam, plan, 0, 64, mutes).map((e) => [e.s, e.l, e.n ?? -1, e.v, e.d]);
+    const fromLoop = D.duoSegEvents([{ clip: { kind: 'loop', loop }, at: 0 }], fam, plan, 0, 64).map((e) => [e.s, e.l, e.n ?? -1, e.v, e.d]);
+    ok(JSON.stringify(fromSong) === JSON.stringify(fromLoop), 'mismos eventos en dos vueltas');
+    const clean = D.duoLoopsClean([loop, { id: 'y', len: 16, ev: [{ s: 3, l: 0, v: 300 }, { s: 99, l: 0, v: 90 }, { s: 1, l: 77, v: 90 }] }, null, { name: 'sin id' }]);
+    ok(clean.length === 2 && clean[1].ev.length === 1 && clean[1].ev[0].v === 127 && clean[1].name === 'Loop' && JSON.stringify(clean[0].ev) === JSON.stringify(loop.ev), 'almacén saneado');
+    ok(D.duoLoopsClean(Array.from({ length: 40 }, (_, i) => ({ id: 'k' + i, len: 16, ev: [] }))).length === D.DUO_MAX_LOOPS, 'como mucho ' + D.DUO_MAX_LOOPS);
+  }],
+  ['dúo v2 · el puerto de cada Circuit: nunca el de la otra y mejor el principal; número de proyecto común', (D, ok) => {
+    const P = (name, state = 'connected') => ({ name, state });
+    const win = [P('MIDIOUT2 (Circuit Rhythm)'), P('Circuit Rhythm'), P('MIDIOUT2 (Circuit Tracks)'), P('Circuit Tracks'), P('Microsoft GS Wavetable Synth')];
+    ok(D.duoPickPort(win, 'rhythm').name === 'Circuit Rhythm' && D.duoPickPort(win, 'tracks').name === 'Circuit Tracks', 'Windows: el principal');
+    ok(D.duoPickPort([P('Circuit Tracks MIDI'), P('Circuit Rhythm MIDI')], 'rhythm').name === 'Circuit Rhythm MIDI', 'macOS');
+    ok(D.duoPickPort([P('Circuit Tracks')], 'rhythm') === null && D.duoPickPort([P('Circuit Rhythm', 'disconnected')], 'rhythm') === null, 'nunca la otra ni una desconectada');
+    ok(D.duoState({ proj: 70 }).proj === 64 && D.duoState({ proj: 0 }).proj === 1 && D.duoState({}).proj === 1, 'proyecto 1–64');
+    ok(D.duoDecode(D.duoEncode({ proj: 12 })).proj === 12, 'el número viaja con la canción');
   }],
 ];

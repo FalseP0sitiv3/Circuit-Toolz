@@ -172,7 +172,7 @@ export function quantize16(x, dither = true) {
   return out;
 }
 
-// WAV PCM 16 bit mono limpio (solo fmt + data), como lo espera la Rhythm.
+// WAV PCM 16 bit mono limpio (solo fmt + data), como lo espera Circuit Rhythm.
 export function encodeWav16(pcm16, rate = RHYTHM_RATE) {
   const n = pcm16.length;
   const buf = new ArrayBuffer(44 + n * 2);

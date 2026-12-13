@@ -19,7 +19,7 @@ const Player = {
     for (let i = 0; i < ab.numberOfChannels; i++) channels.push(ab.getChannelData(i).slice());
     return { sampleRate: ab.sampleRate, channels, bits: 0, format: kind || '?', container: kind || '?', meta: {} };
   },
-  // channels: [Float32Array]; quant16 simula la cuantización a 16 bit de la Rhythm
+  // channels: [Float32Array]; quant16 simula la cuantización a 16 bit de Circuit Rhythm
   play(channels, sampleRate, { playbackRate = 1, onEnd = null, key = null, quant16 = false, offset = 0, duration = null, loop = false } = {}) {
     this.stop();
     const ctx = this.ensure();

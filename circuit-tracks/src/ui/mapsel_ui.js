@@ -1,4 +1,4 @@
-// ui/mapsel_ui.js — v3.5: seleccionar en el mapa, como en la herramienta de la Rhythm. La selección es la misma que
+// ui/mapsel_ui.js — v3.5: seleccionar en el mapa, como en la herramienta de Circuit Rhythm. La selección es la misma que
 // la de la biblioteca (S.multi): se escucha, se etiqueta o se lleva a la biblioteca con las acciones de siempre.
 //  · arrastrar en el mapa: elegir una zona (Mayús añade, Alt quita)
 //  · resaltar por carácter (ajustes y nombre), categoría, tus etiquetas, efectos o una palabra del nombre

@@ -1,5 +1,5 @@
-// core/patterns.js — patrones para las 8 pistas de la Circuit Rhythm: generador, grabación por reloj y .mid
-// Determinista por semilla. Una pista de la Rhythm es monofónica: un carril por pista.
+// core/patterns.js — patrones para las 8 pistas de Circuit Rhythm: generador, grabación por reloj y .mid
+// Determinista por semilla. Una pista de Circuit Rhythm es monofónica: un carril por pista.
 
 export const LANE_ROLES = ['kick', 'clap', 'hat', 'ohat', 'perc', 'bass', 'synth', 'fx'];
 // slot por defecto de cada pista en la distribución «una página por instrumento» (página = pista)
@@ -154,21 +154,21 @@ export function vary(pat, seed) {
 }
 
 // Nota MIDI que hay que enviar a la pista para que el sample suene en la altura deseada.
-// La Rhythm toca el sample a su altura original con la nota 60.
+// Circuit Rhythm toca el sample a su altura original con la nota 60.
 export function noteFor(semiFromRoot, root, sampleMidi) {
   if (sampleMidi == null || !Number.isFinite(sampleMidi)) return 60 + semiFromRoot;
   let target = root + semiFromRoot;
   let n = 60 + Math.round(target - sampleMidi);
-  // dentro del teclado de la Rhythm (±3 octavas): se mueve por octavas
+  // dentro del teclado de Circuit Rhythm (±3 octavas): se mueve por octavas
   while (n > 96) n -= 12;
   while (n < 24) n += 12;
   return n;
 }
 
-// Swing de la Rhythm: 50 = recto; los pasos impares se retrasan (swing − 50) / 50 de paso
+// Swing de Circuit Rhythm: 50 = recto; los pasos impares se retrasan (swing − 50) / 50 de paso
 export function swingOffset(step, swing) { return step % 2 === 1 ? Math.max(0, Math.min(25, swing - 50)) / 50 : 0; }
 
-// Eventos con tiempo absoluto (ms) para grabar en la Rhythm haciendo de reloj maestro.
+// Eventos con tiempo absoluto (ms) para grabar en Circuit Rhythm haciendo de reloj maestro.
 // opts: { bpm, channels[8], kit[8]|null, sampleMidi[8], tracks:Set, gate (fracción de paso), loops, delay }
 export function recordEvents(pat, opts = {}) {
   const o = { bpm: 128, channels: [1, 2, 3, 4, 5, 6, 7, 8], kit: null, sampleMidi: [], tracks: null, gate: 0.5, loops: 1, delay: 2, transport: true, swing: 50, lead: 60, ...opts };
@@ -192,7 +192,7 @@ export function recordEvents(pat, opts = {}) {
     for (let k = 0; k < n; k++) {
       const s = ln.steps[k % L];
       if (!s) continue;
-      const sw = o.transport ? 0 : swingOffset(k, o.swing) * stepMs; // grabando: recto (el swing se pone en la Rhythm)
+      const sw = o.transport ? 0 : swingOffset(k, o.swing) * stepMs; // grabando: recto (el swing se pone en Circuit Rhythm)
       const at = start + k * stepMs + o.delay + sw;
       const note = ln.melodic ? noteFor(s.n || 0, pat.root, o.sampleMidi[t]) : 60;
       ev.push({ t: at, bytes: [0x90 | ch(t), note, Math.max(1, Math.min(127, s.v))] });

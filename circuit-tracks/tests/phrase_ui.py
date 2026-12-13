@@ -1,7 +1,7 @@
 # v3.11–3.12: envío justo a tiempo (Esc y el patch siguiente cortan de verdad, repetir, A/B cancelable); v3.12: cada
 # patch suena como el primer pad del Circuit (octava de teclado incluida), −8va / +8va se oyen siempre, ▼ ▲ por
 # categoría, comparación con su grupo, prueba de oído de la octava de teclado, etiquetas por tipo de patch y exportar;
-# y lo traído de la Rhythm (portapapeles con carpeta, «Se guarda en», ordenar en disco solo la selección). Equipo SIMULADO.
+# y lo traído de Circuit Rhythm (portapapeles con carpeta, «Se guarda en», ordenar en disco solo la selección). Equipo SIMULADO.
 # Uso: python3 tests/phrase_ui.py [html de dist/]
 import sys, os, re, threading, http.server, functools, json
 from playwright.sync_api import sync_playwright

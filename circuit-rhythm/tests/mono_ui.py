@@ -1,4 +1,4 @@
-"""v2.8: mono reparado para la Rhythm (contrafase, retardo entre canales, cancelación parcial) sin tocar el estéreo.
+"""v2.8: mono reparado para Circuit Rhythm (contrafase, retardo entre canales, cancelación parcial) sin tocar el estéreo.
 Uso: python3 tests/mono_ui.py dist/Circuit_Rhythm_Sample_Library.html /tmp/crsl_fixture"""
 import base64, io, math, os, random, struct, sys, time, wave
 from playwright.sync_api import sync_playwright
@@ -51,13 +51,13 @@ with sync_playwright() as pw:
     ok(page.locator('#detail .monostereo').count() == 1, 'y que tu archivo sigue en estéreo')
     ok(page.locator('#detail [data-act="mono-ab"]').count() == 4, 'botones para comparar: Suma, Reparado, L y R')
     page.click('#detail [data-act="mono-ab"][data-v="sum"]'); time.sleep(0.3)
-    ok(J('() => window.__crsl.Player.playing') and J('() => window.__crsl.Player.key').endswith('|mono|sum'), '▶ Suma suena (como en la Rhythm)')
+    ok(J('() => window.__crsl.Player.playing') and J('() => window.__crsl.Player.key').endswith('|mono|sum'), '▶ Suma suena (como en Circuit Rhythm)')
     page.click('#detail [data-act="mono-ab"][data-v="repair"]'); time.sleep(0.3)
     ok(J('() => window.__crsl.Player.key').endswith('|mono|repair'), '▶ Reparado suena')
     J('() => window.__crsl.Player.stop()')
-    # lo que va a la Rhythm: mono y con el nivel; el original sigue con 2 canales
+    # lo que va a Circuit Rhythm: mono y con el nivel; el original sigue con 2 canales
     lv = J('''async (n) => { const c = window.__crsl, s = c.S.samples.find((x) => x.name === n); const r = await c.renderedOf(s); let e = 0; for (const v of r.data) e += v * v; return [r.report.monoUsed, Math.sqrt(e / r.data.length), s.analysis.ch]; }''', 'Haas Pad.wav')
-    ok(lv[0] == 'align' and lv[2] == 2, f'para la Rhythm se alinea; el archivo sigue teniendo {lv[2]} canales')
+    ok(lv[0] == 'align' and lv[2] == 2, f'para Circuit Rhythm se alinea; el archivo sigue teniendo {lv[2]} canales')
     # suma a mano: vuelve el aviso
     page.select_option('#detail select[data-rc="mono"]', 'sum'); time.sleep(0.5)
     ok(page.locator('#detail .result.warn').count() == 1, 'con «suma L+R» a mano vuelve el aviso de que se cancela')

@@ -4,7 +4,7 @@
 //  · «Abrir pack de Components…»: un .circuittrackspack pasa a ser un pack de la herramienta: sus patches entran en la
 //    biblioteca, el mapa queda en su orden y sus samples y proyectos se guardan con él para volver a exportarlo.
 //  · Samples: los del pack abierto, los de otro pack, un ZIP o archivos de audio (los que no estén a 48 kHz · 16 bit ·
-//    mono los convierte el navegador). 196,6 s en total y 98,3 s por sample, como la Circuit Tracks.
+//    mono los convierte el navegador). 196,6 s en total y 98,3 s por sample, como Circuit Tracks.
 //  · Proyectos: los del pack abierto o vacíos. Apuntan a patches y samples por su slot: si cambias lo que hay en un slot
 //    que usa un proyecto, se avisa (el proyecto tocaría lo nuevo).
 
@@ -66,7 +66,7 @@ function ctpBodyHTML(b) {
         <div class="row2" style="margin-top:4px"><button class="btn small" data-act="ctpAddKit">+ Añadir samples…</button><span class="note">otro pack, un .zip o archivos de audio; el número de delante del nombre elige el slot</span></div>
         ${x.missing.samples ? html`<p class="note" style="color:var(--warn)">Los samples que elegiste para este pack no están en este navegador (la copia de seguridad no lleva audio): vuelve a añadirlos.</p>` : ''}
         ${x.sk ? html`<div class="ctpbud ${x.totals.over ? 'over' : ''}"><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="mono">${ctpSec(x.totals.total)} s de ${ctpSec(CTP.MAX_TOTAL_S)} s · ${x.totals.n} de 64</span></div>
-          ${x.totals.over ? html`<p class="note" style="color:var(--err)">Pasa de ${ctpSec(CTP.MAX_TOTAL_S)} s: la Circuit Tracks no lo cargaría entero. Quita samples (✕) hasta que quepa.</p>` : ''}
+          ${x.totals.over ? html`<p class="note" style="color:var(--err)">Pasa de ${ctpSec(CTP.MAX_TOTAL_S)} s: Circuit Tracks no lo cargaría entero. Quita samples (✕) hasta que quepa.</p>` : ''}
           <details class="ctpsl" ${x.totals.over ? 'open' : ''}><summary class="note">Ver los samples</summary><table class="t">${kitS.map(([s, i]) => html`<tr class="${drop.has(i) ? 'off' : ''}"><td class="num mono">${i + 1}</td><td>${s.name}${s.conv ? html` <span class="note">convertido</span>` : ''}${s.trimmed ? html` <span class="note">recortado a ${ctpSec(CTP.MAX_SAMPLE_S)} s</span>` : ''}</td><td class="num mono">${ctpSec(s.sec)} s</td><td class="num"><button class="btn small ghost" data-act="ctpPlay" data-k="${i}" aria-label="Escuchar ${s.name}">▶</button><button class="btn small ghost" data-act="ctpDrop" data-k="${i}" title="${drop.has(i) ? 'Volver a ponerlo en este pack' : 'Quitarlo de este pack'}" aria-label="${drop.has(i) ? 'Volver a poner' : 'Quitar'} ${s.name}">${drop.has(i) ? '↺' : '✕'}</button></td></tr>`)}</table></details>` : ''}
       </div>
       <span class="lbl">Proyectos</span><div>
@@ -76,7 +76,7 @@ function ctpBodyHTML(b) {
         ${x.changes.length ? html`<div class="ctpwarn"><p class="note" style="color:var(--warn)">Estos proyectos tocarían otra cosa: usan slots cuyo contenido ya no es el del pack del que vienen.</p><ul class="note">${x.changes.slice(0, 8).map((c) => html`<li>Proyecto ${c.slot + 1}${c.name ? ` «${c.name}»` : ''}: ${c.patches.length ? `patch ${ctpList(c.patches.map((s) => s + 1))}` : ''}${c.patches.length && c.samples.length ? ' · ' : ''}${c.samples.length ? `sample ${ctpList(c.samples.map((s) => s + 1))}` : ''}</li>`)}${x.changes.length > 8 ? html`<li>y ${x.changes.length - 8} más</li>` : ''}</ul></div>` : ''}
       </div>
     </div>
-    <p class="note" style="margin-top:12px">En Components: Packs → Upload Pack, y desde allí envíalo a la Circuit Tracks. Al enviarlo, el pack del equipo pasa a tener estos patches, samples y proyectos.</p>
+    <p class="note" style="margin-top:12px">En Components: Packs → Upload Pack, y desde allí envíalo a Circuit Tracks. Al enviarlo, el pack del equipo pasa a tener estos patches, samples y proyectos.</p>
     <div class="row2" style="justify-content:flex-end;margin-top:6px"><button class="btn primary" data-act="ctpGo" ${x.totals.over ? 'disabled' : ''}>⤓ Descargar .circuittrackspack</button></div>
   </div>`;
 }

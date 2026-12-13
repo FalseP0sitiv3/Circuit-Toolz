@@ -104,7 +104,7 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
     }
     const reliableMeasure = measured && (measured.clarity ?? 1) > 0.6;
     // v3.12: todo respecto al primer pad (octava de teclado incluida). Lo medido es lo que el motor suma a la nota
-    // que le llega por MIDI: se le suma la octava de teclado salvo que la Circuit ya la aplique a esas notas.
+    // que le llega por MIDI: se le suma la octava de teclado salvo que Circuit Tracks ya la aplique a esas notas.
     const calc = r.effective;
     const effective = reliableMeasure ? measured.semis + (opts.kbdMidi === 'yes' ? 0 : 12 * r.keyboardOctave) : calc;
     return { id: p.id, effective, calc, source: reliableMeasure ? 'medido' : 'parámetros', confidence: reliableMeasure ? 'medida' : r.confidence, reasons: r.reasons, keyboardOctave: r.keyboardOctave, osc: r.osc, root: r.root, interval: r.interval, centsRoot: r.centsRoot, macroPitch: r.macroPitch, measured };
@@ -125,7 +125,7 @@ export function registerReport(patches, catOf, category = 'bass', target = null,
 }
 
 // ---------- v3.12 · Dónde suena cada sonido con el primer pad ----------
-// El primer pad de la Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
+// El primer pad de Circuit Tracks (abajo a la izquierda) toca, en la octava por defecto, el Do central: MIDI 60
 // (Do3 / C3 en Ableton). Cada patch guarda su octava de teclado (byte 35): «el teclado vuelve a la octava por defecto
 // del patch» (guía de Novation). Con un bajo en −2, el primer pad toca Do1.
 // Lo que suena con el primer pad = 60 + octava de teclado × 12 + semitonos del oscilador que manda.
@@ -226,7 +226,7 @@ export function transposeOctaves(payload, octaves, method = 'osc') {
 // ---------- Plan de carpetas para el disco ----------
 const safe = (s, n = 48) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ()_\-.]+/g, '_').replace(/\s+/g, ' ').trim().slice(0, n) || 'Sin nombre';
 // opts: { layout: 'category'|'architecture'|'source', naming: '{name}'|'{cat} - {name}'|'{n} {name}', duplicates: 'skip'|'folder', variants: 'family'|'flat' }
-// scope: 'all' (toda la biblioteca), 'filter' (el filtro de la biblioteca) o 'sel' (la selección; v3.11, como en la Rhythm 2.9)
+// scope: 'all' (toda la biblioteca), 'filter' (el filtro de la biblioteca) o 'sel' (la selección; v3.11, como en Circuit Rhythm 2.9)
 export function planScope(lib, filtered, scope, selection = []) { return (scope === 'filter' ? filtered : scope === 'sel' && selection.length ? selection : lib.faces ? lib.faces() : lib.patches).filter((p) => p.meta.review !== 'discard'); }
 export function diskPlan(lib, patches, opts = {}) {
   // drafts: 'skip' (por defecto) | 'family'  ·  las variantes aceptadas ocupan el sitio y el nombre de su original
@@ -261,7 +261,7 @@ export function diskPlan(lib, patches, opts = {}) {
   return { entries, writes: writes.length, skipped: entries.length - writes.length, folders: new Set(writes.map((e) => e.dir.join('/'))).size };
 }
 export function planManifest(plan, lib) {
-  // v3.6 (como en la Rhythm): también subcarpeta, etiquetas, valoración y favorito, para filtrar la colección en una hoja de cálculo
+  // v3.6 (como en Circuit Rhythm): también subcarpeta, etiquetas, valoración y favorito, para filtrar la colección en una hoja de cálculo
   const rows = [['accion', 'origen', 'destino', 'categoria', 'subcarpeta', 'nombre', 'etiquetas', 'valoracion', 'favorito', 'motivo']];
   for (const e of plan.entries) {
     const p = lib.byId(e.id), m = p?.meta || {};

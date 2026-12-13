@@ -1,18 +1,18 @@
-// core/ctpack.js — v3.19: el pack de Components para la Circuit Tracks (.circuittrackspack).
+// core/ctpack.js — v3.19: el pack de Components para Circuit Tracks (.circuittrackspack).
 // Formato (descrito y comprobado con packs reales y en el equipo por el proyecto abierto CircuitGM, hoy en RosettaGM):
 //   ZIP con projects/, samples/ y patches/; projects/project_N.ncs (160 780 bytes, firma «USER»),
 //   samples/sample_N.wav (48 kHz · 16 bit · mono), patches/patch_N.syx (un «Replace Current Patch» de 350 bytes)
 //   e index.json al final: { name, color, product: 'circuit-tracks', version: '2.0', projects[64], samples[64],
 //   patches[128] }, cada entrada { name, url }; la posición en la lista es el slot. Los huecos siguen en la lista
 //   (proyecto «», patch «Initial Patch», sample «») pero sin archivo en el ZIP.
-// Límites de la Tracks (firmware 1.1.5 o posterior): 196,6 s de samples en total y 98,3 s por sample.
+// Límites de Circuit Tracks (firmware 1.1.5 o posterior): 196,6 s de samples en total y 98,3 s por sample.
 // Los proyectos apuntan a patches y samples por su número de slot: si cambias lo que hay en un slot, el proyecto
 // toca lo nuevo. ncsUses() dice qué slots usa cada proyecto para avisarlo.
 
 export const CTP = { PATCHES: 128, SAMPLES: 64, PROJECTS: 64, MAX_TOTAL_S: 196.6, MAX_SAMPLE_S: 98.3, RATE: 48000, NCS_SIZE: 160780, SYX_SIZE: 350 };
 const CTP_TRANSLIT = { 'ß': 'ss', 'æ': 'ae', 'Æ': 'AE', 'ø': 'o', 'Ø': 'O', 'œ': 'oe', 'Œ': 'OE', 'ł': 'l', 'Ł': 'L', 'đ': 'd', 'Đ': 'D' };
 
-// Nombre para index.json: ASCII imprimible, sin extensión de audio, como lo escribe la herramienta de la Rhythm.
+// Nombre para index.json: ASCII imprimible, sin extensión de audio, como lo escribe la herramienta de Circuit Rhythm.
 export function ctpName(s, max = 32, fallback = '') {
   let t = String(s ?? '').replace(/[ßæÆøØœŒłŁđĐ]/g, (c) => CTP_TRANSLIT[c]).normalize('NFD').replace(/[̀-ͯ]/g, '');
   t = t.replace(/\.(wav|aiff?|mp3|flac|ogg|m4a|syx|ncs)$/i, '').replace(/[\\/:*?"<>|\x00-\x1f]/g, ' ').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
@@ -45,7 +45,7 @@ export function wavInfo(u8) {
   const frames = Math.floor(data.size / fmt.block);
   return { ...fmt, frames, sec: frames / fmt.rate, dataOffset: data.offset, dataSize: data.size, pcm: fmt.format === 1, float: fmt.format === 3 };
 }
-// ¿Está ya como la guarda la Tracks? (48 kHz · 16 bit · mono, PCM)
+// ¿Está ya como la guarda Circuit Tracks? (48 kHz · 16 bit · mono, PCM)
 export const ctpWavOk = (info) => !!info && info.pcm && info.channels === 1 && info.rate === CTP.RATE && info.bits === 16;
 
 // Float (−1…1) → 16 bit con dither TPDF determinista (el mismo resultado cada vez que se exporta).
@@ -107,7 +107,7 @@ export function ctpChanges(projects, before, after) {
 }
 
 // ---------- samples sueltos: qué slot le toca a cada uno ----------
-// El número de delante del nombre manda («07 Kick.wav» → slot 7; los WAV numerados de la herramienta de la Rhythm
+// El número de delante del nombre manda («07 Kick.wav» → slot 7; los WAV numerados de la herramienta de Circuit Rhythm
 // salen así); los demás ocupan, por orden de nombre, los slots que quedan libres. −1: ya no cabe (más de 64).
 export function ctpAssign(names) {
   const out = new Array(names.length).fill(-1), used = new Set();
@@ -140,7 +140,7 @@ export function readCtPack(entries, fileName = '') {
   const patches = pick(idx?.patches, CTP.PATCHES, 'patches', 'patch', 'syx');
   const samples = pick(idx?.samples, CTP.SAMPLES, 'samples', 'sample', 'wav').map((s) => (s ? { ...s, info: wavInfo(s.bytes) } : null));
   const projects = pick(idx?.projects, CTP.PROJECTS, 'projects', 'project', 'ncs').map((p) => { if (!p) return null; const u = ncsUses(p.bytes); return { ...p, name: p.name || u?.name || '', uses: u }; });
-  if (idx && idx.product && idx.product !== 'circuit-tracks') warnings.push(`Es un pack de ${idx.product}, no de la Circuit Tracks`);
+  if (idx && idx.product && idx.product !== 'circuit-tracks') warnings.push(`Es un pack de ${idx.product}, no de Circuit Tracks`);
   return { name: String(idx?.name || fileName.replace(/\.[^.]+$/, '') || 'Pack'), color: idx?.color || 'orange', product: idx?.product || null, version: idx?.version || null, patches, samples, projects, warnings };
 }
 

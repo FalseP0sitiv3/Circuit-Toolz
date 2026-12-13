@@ -1,6 +1,6 @@
 import { applyKeep, keepIsIdentity, keepFraction } from './shorten.js';
 import { loudnessMax } from './loud.js';
-// core/dsp.js — conversión al formato de la Circuit Rhythm (48 kHz · mono · 16 bit) y utilidades.
+// core/dsp.js — conversión al formato de Circuit Rhythm (48 kHz · mono · 16 bit) y utilidades.
 // Todo es no destructivo: el original no se toca; la "preparación" es una receta que se aplica al exportar.
 
 export const DEFAULT_RECIPE = Object.freeze({
@@ -15,7 +15,7 @@ export const DEFAULT_RECIPE = Object.freeze({
   targetDb: -0.5,      // pico objetivo (dBFS)
   gainDb: 0,           // solo si normalize = none
   reverse: false,
-  maxSec: 30,          // límite de la Circuit Rhythm por sample
+  maxSec: 30,          // límite de Circuit Rhythm por sample
   fitSec: null,        // loops: duración exacta (compases enteros) → Beat Match sin cambio de tono
   keep: null,          // loops: {n, sel} → solo esas slices, en ese orden (acortar; ver core/shorten.js)
   tune: 0,             // v2.3: semitonos (con decimales). Como un sampler: cambia la velocidad y la duración
@@ -64,7 +64,7 @@ export function stereoInfo(channels) {
 }
 
 // ---------- v2.8: mono que repara en vez de elegir un canal ----------
-// Solo afecta a lo que va a la Rhythm (48 kHz · mono). El archivo original y las exportaciones «como el original»
+// Solo afecta a lo que va a Circuit Rhythm (48 kHz · mono). El archivo original y las exportaciones «como el original»
 // siguen en estéreo: esto vive en la receta.
 // auto (por orden, el primero que resuelve):
 //   iguales → un canal · contrafase → se invierte un canal · retardo entre canales (≤ 30 ms) → se alinea ·

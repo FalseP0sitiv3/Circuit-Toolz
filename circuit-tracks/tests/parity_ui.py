@@ -1,4 +1,4 @@
-# v3.6: lo traído de la herramienta de la Rhythm (bienvenida, manifiesto completo) y el apoyo y el idioma visibles.
+# v3.6: lo traído de la herramienta de Circuit Rhythm (bienvenida, manifiesto completo) y el apoyo y el idioma visibles.
 # Uso: python3 tests/parity_ui.py [Circuit_Tracks_Patch_Library_Editor.html]  (antes: node tests/make-fixtures.mjs)
 import sys, os, re, csv, io, threading, http.server, functools
 from playwright.sync_api import sync_playwright

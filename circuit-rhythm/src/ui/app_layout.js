@@ -5,7 +5,7 @@
 // tienes en la biblioteca para llenarlo y cuánto tiempo ocuparía, y se guarda con nombre para usarla en otros packs.
 // Al aplicarla, los samples que ya hay en el pack pueden ir cada uno a un slot de lo suyo (sin perder ninguno).
 import { PICKS, pickOf, roleFor, roleMatches, blocksOf, blocksTotal, packRoles, relayout, blockEstimate, LAYOUT_BLOCKS, LAYOUT_IDS, TRACKS_LAYOUT_IDS, SLOTS, PAGE, MAX_TOTAL_S, moveCuts, isTracksPack, packLimits, packSeconds } from '../core/pack.js';
-// v2.14: el pack puede ser un kit de 64 para la Circuit Tracks (4 páginas, 196,6 s)
+// v2.14: el pack puede ser un kit de 64 para Circuit Tracks (4 páginas, 196,6 s)
 const lyLim = () => packLimits(S.pack);
 const layoutIdsOf = (p) => (isTracksPack(p) ? TRACKS_LAYOUT_IDS : LAYOUT_IDS);
 import { proposeSub } from '../core/taxonomy.js';
@@ -116,7 +116,7 @@ async function setPackLayout(v) {
   pushHist();
   const u = userLayout(v);
   if (u) { p.layout = 'custom'; p.blocks = cleanBlocks(u.blocks, packLimits(p).slots); p.tpl = u.id; } else { p.layout = v; delete p.blocks; delete p.tpl; }
-  if (!isTracksPack(p)) S.set.layout = v; // la de la Rhythm para los packs nuevos
+  if (!isTracksPack(p)) S.set.layout = v; // la de Circuit Rhythm para los packs nuevos
   await saveSettings(); await savePack(p); renderView();
   const off = offRole(p);
   if (off) toast(t('Distribución cambiada. {n} samples quedan en slots que ya no son de lo suyo.', { n: off }) + ` <button class="btn small" data-act="pack-relayout">${t('Recolocar')}</button>`, 'warn', 9000);

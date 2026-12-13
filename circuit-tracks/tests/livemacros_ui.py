@@ -53,7 +53,7 @@ with sync_playwright() as p:
     m = ML()
     ok('Con Acid Line mandado, el panel sabe que es él', m['t']['status'] == 'ok' and m['t']['name'] == 'Acid Line' and m['t']['isFace'], m['t'])
     ok('Mandar el patch pone las macros del equipo en sus posiciones guardadas', m['st']['live'] == saved and not m['st']['moved'], (m['st'], saved))
-    ok('La cabecera del panel dice qué suena', 'Acid Line' in panel() and ('On the Circuit · Synth 1' if EN else 'En la Circuit · Synth 1') in panel())
+    ok('La cabecera del panel dice qué suena', 'Acid Line' in panel() and ('On Circuit Tracks · Synth 1' if EN else 'En Circuit Tracks · Synth 1') in panel())
     v1, v3 = (63 if saved[0] != 63 else 62), (90 if saved[2] != 90 else 91)
     sweep(0, 0, v1 + 1, 7); cc(0, v1); sweep(2, 30, v3 + 1, 6); cc(2, v3); pg.wait_for_timeout(200)
     m = ML()

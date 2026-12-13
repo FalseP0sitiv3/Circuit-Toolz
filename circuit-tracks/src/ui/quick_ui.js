@@ -30,7 +30,7 @@ async function quickOctave(p0, n) {
 }
 function quickPlay(p, payload) { playTest(p, payload); }
 
-// ---------- portapapeles (v3.11: también la carpeta, como en la herramienta de la Rhythm 2.5) ----------
+// ---------- portapapeles (v3.11: también la carpeta, como en la herramienta de Circuit Rhythm 2.5) ----------
 // Copia la carpeta (categoría y subcarpeta: la tuya o, si no hay, la propuesta que ves en la ficha) y las etiquetas
 // de un patch. Cada parte se puede apagar para pegar solo lo que quieras. Los grupos guardan el conjunto entero.
 // Vive en los ajustes: tagClip (etiquetas, como en 3.9), clipF ({ cat, sub, off: [] }) y tagGroups.

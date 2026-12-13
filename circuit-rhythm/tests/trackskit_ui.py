@@ -1,7 +1,7 @@
-"""v2.14: kit de 64 samples para la Circuit Tracks. Kit nuevo (64 slots, 4 páginas, 196,6 s, una página por pista
-Drum, sin BPM ni Beat Match), rellenarlo, un sample de más de 30 s que en la Tracks no se corta, el editor de la
+"""v2.14: kit de 64 samples para Circuit Tracks. Kit nuevo (64 slots, 4 páginas, 196,6 s, una página por pista
+Drum, sin BPM ni Beat Match), rellenarlo, un sample de más de 30 s que en Circuit Tracks no se corta, el editor de la
 distribución en 64, exportar WAV numerados («01 Kick.wav» + kit.csv) y el .circuittrackspack solo con samples, importar
-un .circuittrackspack (sus samples como kit), Patrones y Canciones con un kit abierto, y que los packs de la Rhythm
+un .circuittrackspack (sus samples como kit), Patrones y Canciones con un kit abierto, y que los packs de Circuit Rhythm
 siguen igual. Uso: python3 tests/trackskit_ui.py dist/Circuit_Rhythm_Sample_Library.html /tmp/crsl_fixture"""
 import base64, io, json, os, struct, sys, time, zipfile, math
 from playwright.sync_api import sync_playwright
@@ -44,19 +44,19 @@ with sync_playwright() as pw:
     page.click('.tab[data-view="packs"]'); time.sleep(0.3)
 
     # 1. kit nuevo
-    ok(page.locator('[data-act="pack-new-tracks"]').count() == 1 and L('196,6', '196.6') in page.locator('.panel.empty').text_content(), 'sin packs: «Nuevo kit para la Tracks» y sus límites')
+    ok(page.locator('[data-act="pack-new-tracks"]').count() == 1 and L('196,6', '196.6') in page.locator('.panel.empty').text_content(), 'sin packs: «Nuevo kit para Circuit Tracks» y sus límites')
     page.click('[data-act="pack-new-tracks"]'); time.sleep(0.4)
     k = J('() => { const p = window.__crsl.S.pack; return { device: p.device, n: p.slots.length, layout: p.layout, name: p.name }; }')
     ok(k['device'] == 'tracks' and k['n'] == 64 and k['layout'] == 'tracks', f'un kit de 64 con una página por pista Drum ({k})')
-    ok('Circuit Tracks' in page.locator('#packsel').text_content() and page.locator('.trnote').count() == 1, 'el selector y la nota dicen que es para la Circuit Tracks')
+    ok('Circuit Tracks' in page.locator('#packsel').text_content() and page.locator('.trnote').count() == 1, 'el selector y la nota dicen que es para Circuit Tracks')
     ok(page.locator('.pages .page').count() == 4 and page.locator('.pad').count() == 64, 'cuatro páginas de 16')
     bt = page.locator('.budget .btext').text_content()
     ok(L('196,6', '196.6') in bt and L('0 de 64 slots', '0 of 64 slots') in bt, f'presupuesto de 196,6 s y 64 slots ({bt.strip()[:60]})')
-    ok(page.locator('#packbpm').count() == 0, 'sin BPM (la Tracks no tiene Beat Match)')
+    ok(page.locator('#packbpm').count() == 0, 'sin BPM (Circuit Tracks no tiene Beat Match)')
     opts = page.locator('#packlayout option').evaluate_all('(o) => o.map((x) => x.value)')
-    ok('tracks' in opts and 'instrument' not in opts and 'novation' not in opts, f'distribuciones de la Tracks ({opts})')
+    ok('tracks' in opts and 'instrument' not in opts and 'novation' not in opts, f'distribuciones de Circuit Tracks ({opts})')
     ok(L('Drum 1 · Kicks', 'Drum 1 · Kicks') in page.locator('.pages .page').first.text_content(), 'cada página dice su pista')
-    ok(page.locator('[data-act="exp-tracks-wav"]').count() == 1 and page.locator('[data-act="exp-tracks-pack"]').count() == 1 and page.locator('[data-act="exp-components"]').count() == 0 and page.locator('[data-act="exp-sd"]').count() == 0, 'exportar: WAV numerados y .circuittrackspack, sin Components ni SD de la Rhythm')
+    ok(page.locator('[data-act="exp-tracks-wav"]').count() == 1 and page.locator('[data-act="exp-tracks-pack"]').count() == 1 and page.locator('[data-act="exp-components"]').count() == 0 and page.locator('[data-act="exp-sd"]').count() == 0, 'exportar: WAV numerados y .circuittrackspack, sin Components ni SD de Circuit Rhythm')
 
     # 2. rellenar
     page.select_option('#ab-cert', 'any'); page.click('[data-act="autobuild"]'); time.sleep(1.0); wait_idle(page, 60)
@@ -65,11 +65,11 @@ with sync_playwright() as pw:
     ok(r['cats'] and all(c == 'kick' for c in r['cats']), f'la página 1, kicks ({r["cats"][:4]})')
     page.screenshot(path=f'{SHOTS}/trackskit_{LG}.png')
 
-    # 3. un sample de más de 30 s: en la Tracks no se corta a 30
+    # 3. un sample de más de 30 s: en Circuit Tracks no se corta a 30
     lng = J('() => window.__crsl.S.samples.find((s) => s.name.startsWith("Field Rec")).id')
     J('async (id) => { await window.__crsl.place(63, id); }', lng); time.sleep(0.3)
     sec = J('() => window.__crsl.pad.slotSecondsOf(window.__crsl.S.pack, 63)')
-    ok(sec > 34, f'cuenta sus {sec:.1f} s (en la Rhythm, 30)')
+    ok(sec > 34, f'cuenta sus {sec:.1f} s (en Circuit Rhythm, 30)')
     ok('30s' not in page.locator('.pad[data-i="63"]').text_content(), 'sin el aviso de 30 s')
     w = J('async () => { const r = await window.__crsl.pad.slotRenderedOf(window.__crsl.S.pack, 63); return r.data.length / 48000; }')
     ok(w > 34, f'lo que se exporta dura {w:.1f} s')
@@ -101,23 +101,23 @@ with sync_playwright() as pw:
     # 6. .circuittrackspack solo con samples
     with page.expect_download() as d2: page.click('[data-act="exp-tracks-pack"]')
     wait_idle(page, 120); z2 = zipfile.ZipFile(io.BytesIO(open(d2.value.path(), 'rb').read())); n2 = z2.namelist(); idx = json.loads(z2.read('index.json'))
-    ok(d2.value.suggested_filename.endswith('.circuittrackspack') and n2[-1] == 'index.json' and idx['product'] == 'circuit-tracks', '.circuittrackspack de la Tracks, index.json al final')
+    ok(d2.value.suggested_filename.endswith('.circuittrackspack') and n2[-1] == 'index.json' and idx['product'] == 'circuit-tracks', '.circuittrackspack de Circuit Tracks, index.json al final')
     ok(len([n for n in n2 if n.startswith('samples/sample_')]) == used and len(idx['patches']) == 128 and all(p['name'] == 'Initial Patch' for p in idx['patches']) and not any(n.startswith('patches/patch_') or n.startswith('projects/project_') for n in n2), 'solo samples; patches y proyectos vacíos')
 
     # 7. Patrones y Canciones con el kit abierto
     page.click('.tab[data-view="patterns"]'); time.sleep(0.3)
-    ok(L('Esto es de la Rhythm', 'This is for the Rhythm') in page.locator('#view').text_content(), 'Patrones: dice que es de la Rhythm')
+    ok(L('Esto es de Circuit Rhythm', 'This is for Circuit Rhythm') in page.locator('#view').text_content(), 'Patrones: dice que es de Circuit Rhythm')
     J('async () => { await window.__crsl.newPack(); }'); J('async (id) => { const { S } = window.__crsl; S.pack = S.packs.find((p) => p.device === "tracks"); window.__crsl.renderAll(); }'); time.sleep(0.3)
     page.click('.tab[data-view="song"]') if page.locator('.tab[data-view="song"]').count() else page.click('.tab[data-view="songs"]'); time.sleep(0.3)
     btn = page.locator('[data-act="pt-to-rhythm"]')
-    ok(btn.count() == 1, 'Canciones: ofrece los packs de la Rhythm')
+    ok(btn.count() == 1, 'Canciones: ofrece los packs de Circuit Rhythm')
     btn.click(); time.sleep(0.4)
     ok(not J('() => !!window.__crsl.S.pack.device') and page.locator('[data-act="pt-to-rhythm"]').count() == 0, '…y al elegir uno, Canciones se abre con él')
 
-    # 8. los packs de la Rhythm siguen igual
+    # 8. los packs de Circuit Rhythm siguen igual
     page.click('.tab[data-view="packs"]'); time.sleep(0.3)
     rp = J('() => { const p = window.__crsl.S.pack; return { n: p.slots.length, dev: p.device || null }; }')
-    ok(rp['n'] == 128 and rp['dev'] is None and page.locator('.pages .page').count() == 8 and '228' in page.locator('.budget .btext').text_content(), 'un pack de la Rhythm: 128, 8 páginas, 228 s')
+    ok(rp['n'] == 128 and rp['dev'] is None and page.locator('.pages .page').count() == 8 and '228' in page.locator('.budget .btext').text_content(), 'un pack de Circuit Rhythm: 128, 8 páginas, 228 s')
     ok(page.locator('[data-act="exp-components"]').count() == 1 and page.locator('#packbpm').count() == 1, '…con Components y BPM')
 
     # 9. importar un .circuittrackspack: sus samples, como kit

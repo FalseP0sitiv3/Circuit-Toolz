@@ -1,4 +1,4 @@
-// core/duo.js — «Dúo»: una canción repartida entre la Circuit Rhythm y la Circuit Tracks, que suenan a la vez.
+// core/duo.js — «Dúo»: una canción repartida entre Circuit Rhythm y Circuit Tracks, que suenan a la vez.
 // ESTE ARCHIVO ES EL MISMO EN LAS DOS HERRAMIENTAS (circuit-rhythm/src/core/duo.js y circuit-tracks/src/core/duo.js):
 // las dos generan exactamente la misma canción a partir del mismo estado. La prueba «duo» de cada una lo comprueba.
 // Sin dependencias y con nombres propios (duo…/DUO_…), porque cada herramienta une sus módulos en un solo ámbito.
@@ -7,11 +7,15 @@
 //  · Rhythm: Kick, Clap, Hat, Open hat, Perc y FX. Su pista 6 no suena: encadena patrones vacíos de 1 compás que
 //    marcan cuánto dura cada escena (reloj). La pista 7 queda libre.
 //  · Tracks: bajo (Synth 1), lead o stabs (Synth 2), un sinte externo opcional (MIDI 1, p. ej. un Model D), reloj
-//    (MIDI 2) y percusión extra (Drum 1–4: grave, rim, shaker, clave/cencerro) que rellena los huecos de la Rhythm y
+//    (MIDI 2) y percusión extra (Drum 1–4: grave, rim, shaker, clave/cencerro) que rellena los huecos de Circuit Rhythm y
 //    entra cuando sube la energía.
 // Plan común: las mismas secciones, escenas y compases en los dos equipos, para que sus proyectos suenen juntos con un
 // reloj común. Determinista: mismo estado → misma canción. Cada carril tiene su semilla (cambiar uno no toca los
 // demás) y un carril con candado guarda sus patrones tal cual.
+// v2 (Rhythm 2.17 · Tracks 3.22): la canción se ve troceada por patrones (duoBlocks), cualquier trozo suena en bucle
+// y se puede guardar como loop (duoSnapshot); los loops guardados se lanzan en directo en las dos Circuits, cambiando
+// al acabar la vuelta o en el compás siguiente (duoSegEvents + duoNextBoundary). duoPickPort elige el puerto de cada
+// Circuit sin confundirlas ni coger su segundo puerto. `proj`: el número de proyecto, el mismo en las dos.
 
 export const DUO_V = 1;
 export const DUO_LANES = [
@@ -33,7 +37,7 @@ export const DUO_LANES = [
   { dev: 'tracks', t: 7, id: 'bell', kind: 'hit', drum: 3 },
 ];
 export const DUO_L = Object.fromEntries(DUO_LANES.map((x, i) => [x.id, i]));
-// Escalas de la Circuit Tracks en el orden de Scale View (tipo 0–15 en su proyecto)
+// Escalas de Circuit Tracks en el orden de Scale View (tipo 0–15 en su proyecto)
 export const DUO_SCALES = {
   minor: [0, 2, 3, 5, 7, 8, 10], major: [0, 2, 4, 5, 7, 9, 11], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10],
   mixolydian: [0, 2, 4, 5, 7, 9, 10], melodic: [0, 2, 3, 5, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11], bebopDorian: [0, 2, 3, 4, 5, 7, 9, 10],
@@ -55,8 +59,8 @@ export const DUO_EXT_STYLES = ['pad', 'drone', 'sub', 'offbeat', 'rolling', 'aci
 export const DUO_AUTO = { techno: ['offbeat', 'stab'], rumble: ['rolling', 'stab'], minimal: ['offbeat', 'perc'], house: ['offbeat', 'chords'], breakbeat: ['acid', 'lead'],
   electro: ['acid', 'arp'], industrial: ['rolling', 'stab'], halftime: ['sub', 'pad'], euclid: ['perc', 'arp'] };
 export const DUO_DEFAULTS = { v: DUO_V, strategy: 'dj', reshuffle: 0, seed: 1, style: 'techno', tempo: 130, root: 9, scale: 'minor', steps: 32, density: 0.5, swing: 50,
-  bass: 'auto', lead: 'auto', ext: '', perc: true, prob: true, laneSeeds: {}, frozen: {}, rch: [1, 2, 3, 4, 5, 6, 7, 8], tch: [1, 2, 3, 4, 10] };
-// notas de batería de la Tracks (Drum 1–4) y, para un Drum Rack de Ableton, las de cada carril
+  bass: 'auto', lead: 'auto', ext: '', perc: true, prob: true, laneSeeds: {}, frozen: {}, rch: [1, 2, 3, 4, 5, 6, 7, 8], tch: [1, 2, 3, 4, 10], proj: 1 };
+// notas de batería de Circuit Tracks (Drum 1–4) y, para un Drum Rack de Ableton, las de cada carril
 export const DUO_TRACKS_DRUM_NOTES = [60, 62, 64, 65];
 export const DUO_GM = { kick: 36, clap: 39, hat: 42, ohat: 46, perc: 37, fx: 49, low: 45, rim: 37, shaker: 70, bell: 56 };
 
@@ -99,6 +103,7 @@ export function duoState(x = {}) {
   s.frozen = Object.fromEntries(Object.entries(s.frozen || {}).filter(([k, v]) => DUO_LANES[+k] && Array.isArray(v) && v.length === 8));
   s.rch = Array.from({ length: 8 }, (_, i) => Math.max(1, Math.min(16, Math.round(+(s.rch || [])[i]) || i + 1)));
   s.tch = [1, 2, 3, 4, 10].map((d, i) => Math.max(1, Math.min(16, Math.round(+(s.tch || [])[i]) || d)));
+  s.proj = Math.max(1, Math.min(64, Math.round(+s.proj) || 1));
   s.v = DUO_V;
   return s;
 }
@@ -107,7 +112,7 @@ export const duoLeadStyle = (s) => (s.lead === 'auto' ? DUO_AUTO[s.style][1] : s
 export const duoExtIsBass = (s) => DUO_BASS_STYLES.includes(s.ext);
 export const duoLaneSeed = (s, l) => (s.laneSeeds[l] != null ? s.laneSeeds[l] : s.seed);
 
-// ---------- batería de la Rhythm: base de 16 pasos por carril y estilo ----------
+// ---------- batería de Circuit Rhythm: base de 16 pasos por carril y estilo ----------
 function duoDrumBase(id, style, R, d) {
   const out = Array(16).fill(null), maybe = (p) => R() < p;
   const put = (i, v) => { out[((i % 16) + 16) % 16] = { v: duoV(v * (0.85 + R() * 0.15)) }; };
@@ -143,7 +148,7 @@ function duoDrumBase(id, style, R, d) {
   return out;
 }
 
-// ---------- los 8 papeles de un carril de golpes (los mismos que en las canciones de la Rhythm) ----------
+// ---------- los 8 papeles de un carril de golpes (los mismos que en las canciones de Circuit Rhythm) ----------
 //   1 ligero (intro; break en FX) · 2 A · 3 A · 4 A' (remate sutil en el último tiempo) · 5 fill · 6 B · 7 build · 8 silencio
 function duoHitSlots(id, main, alt, n, R, prob) {
   const empty = () => Array(n).fill(null), h = (v) => ({ v: duoV(v) });
@@ -180,8 +185,8 @@ function duoHitSlots(id, main, alt, n, R, prob) {
   return slots;
 }
 
-// ---------- percusión extra de la Tracks: rellena los huecos de la batería de la Rhythm ----------
-// occ: pasos (de 16) ocupados por el bombo, la palma, los hats y la percusión de la Rhythm en su groove A
+// ---------- percusión extra de Circuit Tracks: rellena los huecos de la batería de Circuit Rhythm ----------
+// occ: pasos (de 16) ocupados por el bombo, la palma, los hats y la percusión de Circuit Rhythm en su groove A
 function duoPercBase(id, R, d, occ) {
   const out = Array(16).fill(null);
   const put = (i, v) => { out[i] = { v: duoV(v) }; };
@@ -207,7 +212,7 @@ function duoPercBase(id, R, d, occ) {
   return out;
 }
 
-// ---------- synths de la Tracks (mismo generador que «Patrones» en la herramienta de la Tracks) ----------
+// ---------- synths de Circuit Tracks (mismo generador que «Patrones» en la herramienta de Circuit Tracks) ----------
 const DUO_PROGS = [[0], [0, 5], [0, 3], [0, 5, 6, 4], [0, 6, 5, 6], [0, 2, 5, 4], [0, 3, 4, 0], [0, 5, 2, 6], [0, 0, 5, 6]];
 function duoArp(tones, mode, r) {
   const up = [...tones].sort((a, b) => a - b), down = [...up].reverse();
@@ -271,14 +276,14 @@ export function duoSynthPattern({ style = 'offbeat', root = 0, scale = 'minor', 
   }
   return { notes: duoSort(notes), octave: octave ?? st.oct };
 }
-// Los 8 papeles de un synth (como las canciones de la Tracks). role: 'bass' | 'lead' | 'pad'. avoid: pasos con bombo
+// Los 8 papeles de un synth (como las canciones de Circuit Tracks). role: 'bass' | 'lead' | 'pad'. avoid: pasos con bombo
 function duoSynthSlots(role, style, s, seed, avoid) {
   const N = s.steps, R = duoRng(duoMix32(seed, 77)), dens = s.density === 0.5 ? null : s.density;
   const gen = (stl, sd, extra = {}) => duoSynthPattern({ style: stl, root: s.root, scale: s.scale, steps: N, seed: sd, density: dens, ...extra });
   const m0 = gen(style, duoMix32(seed, 1)), oct = m0.octave, iv = DUO_SCALES[s.scale], L = iv.length;
   const deg = (x) => oct + s.root + iv[((x % L) + L) % L] + 12 * Math.floor(x / L);
   const altStyle = style === 'offbeat' ? 'rolling' : style === 'rolling' ? 'offbeat' : style === 'stab' ? 'chords' : style;
-  // el bajo esquiva el bombo de la Rhythm (los subs, notas largas, no: su cola la controla el sidechain)
+  // el bajo esquiva el bombo de Circuit Rhythm (los subs, notas largas, no: su cola la controla el sidechain)
   const dodge = (ns) => (role === 'bass' && style !== 'sub' && avoid ? ns.filter((e) => !avoid.has(Math.round(e.t) % N)) : ns);
   const main = dodge(m0.notes), alt = dodge(gen(role === 'bass' ? altStyle : style, duoMix32(seed, 101)).notes);
   const cp = (ns) => ns.map((e) => ({ ...e }));
@@ -289,7 +294,7 @@ function duoSynthSlots(role, style, s, seed, avoid) {
   else if (!sustained) [0, 1, 2, 3].forEach((k) => fill.push({ t: N - 4 + k, n: deg(k * 2), d: 0.6, v: 90 + k * 10 }));
   else fill.push({ t: N - 4, n: deg(4), d: 4, v: 96 });
   const build = [], ramp = (i) => 40 + (85 * i) / Math.max(1, N - 1);
-  // bajo en el build: notas repetidas que se aceleran, fuera de los bombos de la Rhythm (en el build su bombo toca A' y el fill: cada negra)
+  // bajo en el build: notas repetidas que se aceleran, fuera de los bombos de Circuit Rhythm (en el build su bombo toca A' y el fill: cada negra)
   if (role === 'bass') for (let i = 0; i < N; i += i < N / 2 ? 2 : 1) { if (i % 4 === 0) continue; build.push({ t: i, n: deg(0) + (i >= (3 * N) / 4 && R() < 0.5 ? 12 : 0), d: 0.5, v: duoV(ramp(i)) }); }
   else if (role === 'lead') for (let i = 0; i < N; i += 2) build.push({ t: i, n: deg(Math.floor((i / N) * 7)), d: 0.8, v: duoV(ramp(i)) });
   else build.push({ t: 0, n: deg(0), d: N, v: 100 }, { t: 0, n: deg(4), d: N, v: 90 });
@@ -362,7 +367,7 @@ export function duoNext(state, { keepStructure = false } = {}) {
 }
 
 // ---------- arreglo: las mismas estrategias que las canciones de cada herramienta ----------
-// mix: una letra por pista de la Rhythm (K C H O P B S F) → papel; '-' = en silencio
+// mix: una letra por pista de Circuit Rhythm (K C H O P B S F) → papel; '-' = en silencio
 const duoSec = (id, bars, mix, energy) => ({ id, bars, mix, energy });
 export const DUO_STRATEGIES = {
   dj: [duoSec('intro', 16, 'g-l-----', 0.3), duoSec('intro2', 8, 'g-glh---', 0.45), duoSec('bassin', 16, 'g-ggggh-', 0.6), duoSec('build', 8, 'ffbbbb-b', 0.7), duoSec('drop', 32, 'gggggggl', 1),
@@ -388,7 +393,7 @@ export function duoArrange(strategy, seed = 1, reshuffle = 0) {
     return { ...x, bars, mix: mix.join('') };
   });
 }
-// De las 8 letras de la Rhythm a los 16 carriles del dúo. La percusión extra de la Tracks entra con la energía:
+// De las 8 letras de Circuit Rhythm a los 16 carriles del dúo. La percusión extra de Circuit Tracks entra con la energía:
 // shaker desde 0,45, grave desde 0,6, rim desde 0,75 y clave/cencerro desde 0,9.
 export function duoMix(sec, state) {
   const s = duoState(state), m = sec.mix, e = sec.energy, g = (x) => 'gha'.includes(x);
@@ -398,7 +403,7 @@ export function duoMix(sec, state) {
   const rim = P && e >= 0.75 && g(m[1]) ? m[1] : '-';
   const shaker = P && (m[2] === 'b' ? 'b' : e >= 0.45 && (g(m[2]) || m[2] === 'l') ? m[2] : '-');
   const bell = P && e >= 0.9 && g(m[4]) ? m[4] : '-';
-  // la pista FX de la Rhythm en «ligero» no tiene golpes: calla (como en las canciones de la Rhythm)
+  // la pista FX de Circuit Rhythm en «ligero» no tiene golpes: calla (como en las canciones de Circuit Rhythm)
   return [m[0], m[1], m[2], m[3], m[4], '-', '-', m[7] === 'l' ? '-' : m[7], m[5], m[6], ext, '-', low, rim, shaker || '-', bell].join('');
 }
 
@@ -581,11 +586,95 @@ export function duoToMidi(fam, plan, state, { names, sectionNames = {}, title = 
   return new Uint8Array(bytes);
 }
 
+// ---------- la canción troceada por patrones, bucles y loops guardados (v2) ----------
+// Papel de cada uno de los 8 patrones de un carril, para verlo en la línea de tiempo:
+// L ligero (intro o break) · A · A · A′ (remate sutil) · F fill · B · ↗ build · silencio
+export const DUO_SLOT_TAG = ['L', 'A', 'A', 'A′', 'F', 'B', '↗', ''];
+// Cada vez que suena un patrón: { l (carril), slot (0–7), s (paso de la canción), len (pasos), scene }. Sin los vacíos.
+export function duoBlocks(fam, plan) {
+  const out = [], N = fam.steps;
+  for (const sc of plan.scenes) sc.lanes.forEach((ln, l) => {
+    if (ln.key === 'off' || ln.key === 'timer') return;
+    const a = sc.start * 16, len = sc.bars * 16, n = ln.to - ln.from + 1;
+    for (let o = 0, ci = 0; o < len; o += N, ci++) {
+      const slot = ln.from + (ci % n);
+      if ((fam.lanes[l][slot] || []).length) out.push({ l, slot, s: a + o, len: Math.min(N, len - o), scene: sc.n });
+    }
+  });
+  return out;
+}
+// Un clip es lo que suena en bucle: un trozo de la canción { kind: 'song', from, to } (pasos) o un loop guardado
+// { kind: 'loop', loop }. duoClipLen: cuántos pasos dura una vuelta.
+export const duoClipLen = (c) => (!c ? 0 : c.kind === 'song' ? c.to - c.from : c.loop?.len || 0);
+function duoClipRel(c, fam, plan, a, b, mutes) {
+  if (c.kind === 'song') return duoEvents(fam, plan, { from: c.from + a, to: c.from + b, mutes }).map((e) => ({ ...e, s: e.s - c.from }));
+  return (c.loop.ev || []).filter((e) => e.s >= a && e.s < b && !(mutes && mutes.has(e.l))).map((e) => ({ ...e }));
+}
+// segs: [{ clip, at, once? }] en orden: cada uno suena desde `at` (paso absoluto de la escucha) hasta el siguiente,
+// repitiendo su vuelta (once: una sola vez). Las notas no pasan del final de su vuelta (así no cortan la siguiente).
+export function duoSegEvents(segs, fam, plan, a, b, mutes = null) {
+  const ev = [];
+  segs.forEach((sg, i) => {
+    const len = duoClipLen(sg.clip); if (!(len > 0)) return;
+    const end = Math.min(i + 1 < segs.length ? segs[i + 1].at : Infinity, sg.once ? sg.at + len : Infinity);
+    const lo = Math.max(a, sg.at), hi = Math.min(b, end); if (lo >= hi) return;
+    for (let k = Math.floor((lo - sg.at) / len); sg.at + k * len < hi; k++) {
+      const base = sg.at + k * len, ra = Math.max(0, lo - base), rb = Math.min(len, hi - base, end - base);
+      for (const e of duoClipRel(sg.clip, fam, plan, ra, rb, mutes)) ev.push({ ...e, s: e.s + base, ...(e.n != null ? { d: Math.min(e.d, len - e.s, end - base - e.s) } : {}) });
+    }
+  });
+  return ev.sort((x, y) => x.s - y.s || x.l - y.l || (x.n ?? 0) - (y.n ?? 0));
+}
+// Dónde entra lo siguiente si se pide en el paso `cursor` (el primero que aún no se ha mandado): al acabar la vuelta
+// del clip que suena ('loop') o en el compás siguiente ('bar'), contando desde que empezó.
+export function duoNextBoundary(seg, cursor, quant = 'loop') {
+  const len = quant === 'bar' ? 16 : Math.max(1, duoClipLen(seg.clip));
+  return seg.at + Math.max(0, Math.ceil((cursor - seg.at) / len)) * len;
+}
+// Pone `clip` a sonar en el siguiente punto de cambio (sustituye a lo que estuviera en cola). Devuelve los segmentos.
+export function duoQueue(segs, clip, cursor, quant = 'loop') {
+  const keep = segs.filter((x) => x.at < cursor);
+  const cur = keep[keep.length - 1];
+  if (!cur) return [{ clip, at: cursor }];
+  const at = duoNextBoundary(cur, cursor, quant);
+  return [...keep.map((x, i) => (i === keep.length - 1 ? { ...x, once: false } : x)), { clip, at }];
+}
+// En qué segmento y en qué paso de su vuelta está el paso absoluto p (para la línea de reproducción)
+export function duoSegAt(segs, p) {
+  let i = -1; for (let k = 0; k < segs.length; k++) if (segs[k].at <= p) i = k;
+  if (i < 0) return null;
+  const sg = segs[i], len = duoClipLen(sg.clip);
+  return { i, seg: sg, rel: len ? (p - sg.at) % len : 0, round: len ? Math.floor((p - sg.at) / len) : 0 };
+}
+// Foto de un trozo de la canción para guardarlo como loop: sus eventos (sin los carriles silenciados), desde el paso 0.
+export function duoSnapshot(fam, plan, from, to, mutes = null) {
+  const ev = duoEvents(fam, plan, { from, to, mutes }).map((e) => ({ ...e, s: e.s - from, ...(e.n != null ? { d: Math.min(e.d, to - e.s) } : {}) }));
+  return { len: to - from, ev };
+}
+// Loops guardados: comunes a las dos herramientas (mismo almacén que la canción)
+export const DUO_LOOPS_KEY = 'circuit-tools:duo-loops', DUO_MAX_LOOPS = 24;
+export function duoLoopsClean(x) {
+  const arr = Array.isArray(x) ? x : [];
+  return arr.filter((o) => o && typeof o === 'object' && o.id && Number.isFinite(+o.len) && +o.len > 0 && Array.isArray(o.ev)).slice(0, DUO_MAX_LOOPS).map((o) => ({
+    id: String(o.id), name: String(o.name || 'Loop').slice(0, 60), len: Math.min(16 * 64, Math.round(+o.len)), at: +o.at || 0, tempo: Math.max(40, Math.min(240, +o.tempo || 130)),
+    ev: o.ev.filter((e) => e && Number.isFinite(+e.s) && DUO_LANES[e.l] && +e.s >= 0 && +e.s < +o.len).map((e) => ({ s: +e.s, l: +e.l, v: duoV(+e.v || 100), ...(e.n != null ? { n: Math.max(0, Math.min(127, Math.round(+e.n))), d: Math.max(0.1, +e.d || 0.5) } : { d: 0.5 }), ...(e.p != null ? { p: Math.max(0, Math.min(7, Math.round(+e.p))) } : {}), ...(e.slide ? { slide: true } : {}) })),
+  }));
+}
+// Puerto de salida de cada Circuit: el que lleva su nombre, nunca el de la otra, y mejor el principal que el segundo
+// puerto que algunos sistemas añaden (MIDIOUT2 (…), … 2, DIN, Thru).
+export function duoPickPort(ports, dev) {
+  const re = dev === 'rhythm' ? /circuit\s*rhythm/i : /circuit\s*tracks/i;
+  const second = /midi(out|in)\s*[2-9]|\bport\s*[2-9]\b|\(\s*[2-9]\s*\)|\s[2-9]\s*$|\bdin\b|\bthru\b/i;
+  const c = (ports || []).filter((p) => p && re.test(p.name || '') && p.state !== 'disconnected');
+  c.sort((a, b) => (second.test(a.name) ? 1 : 0) - (second.test(b.name) ? 1 : 0) || a.name.length - b.name.length);
+  return c[0] || null;
+}
+
 // ---------- pasar la canción de una herramienta a otra ----------
 // Abiertas en el mismo navegador las dos herramientas comparten este almacén: lo que cambias en una aparece en la otra.
 // El código (texto) sirve para llevarla a otro navegador u ordenador.
 export const DUO_STORE_KEY = 'circuit-tools:duo';
-const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen'];
+const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen', 'proj'];
 export function duoShared(state) { const s = duoState(state); return Object.fromEntries(DUO_SHARED.map((k) => [k, s[k]])); }
 const duoB64 = (str) => { const b = new TextEncoder().encode(str); let bin = ''; for (const x of b) bin += String.fromCharCode(x); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const duoUnB64 = (txt) => { const bin = atob(txt.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); };

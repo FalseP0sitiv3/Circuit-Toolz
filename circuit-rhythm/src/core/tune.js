@@ -1,6 +1,6 @@
 // core/tune.js — v2.3: afinar los samples al tono del pack.
 // Se afina como lo hace un sampler: más rápido para subir y más lento para bajar, así que la duración cambia.
-// Es lo que hace el macro Tune de la Rhythm, pero fijado en el sample: el pad suena ya en el tono del tema.
+// Es lo que hace el macro Tune de Circuit Rhythm, pero fijado en el sample: el pad suena ya en el tono del tema.
 import { noteName } from './analyze.js';
 
 export const PITCH_CLASSES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -14,7 +14,7 @@ const rnd2 = (x) => Math.round(x * 100) / 100;
 export function measuredMidi(a) {
   return a && !a.error && !a.chordLike && a.f0conf > 0.6 && a.midi != null ? a.midi : null;
 }
-// La nota con la que sonará en la Rhythm (medida + afinación de la receta)
+// La nota con la que sonará en Circuit Rhythm (medida + afinación de la receta)
 export function effectiveMidi(s) {
   const m = measuredMidi(s && s.analysis);
   return m == null ? null : m + ((s.recipe && s.recipe.tune) || 0);

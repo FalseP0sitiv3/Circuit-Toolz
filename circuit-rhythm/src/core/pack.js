@@ -1,4 +1,4 @@
-// core/pack.js — packs de 128 samples para la Circuit Rhythm: distribución, presupuesto de tiempo,
+// core/pack.js — packs de 128 samples para Circuit Rhythm: distribución, presupuesto de tiempo,
 // Beat Match, constructor automático, nombres y archivos (Components y tarjeta SD).
 
 import { keepFraction, validKeep, keepIsIdentity } from './shorten.js';
@@ -9,7 +9,7 @@ export const PAGE = 16;
 export const MAX_TOTAL_S = 228;   // tiempo total de samples por pack (Novation)
 export const MAX_SAMPLE_S = 30;   // máximo por sample (Novation)
 export const PROJECT_SIZE = 169092;
-// v2.14: kits de 64 samples para la Circuit Tracks (sus 4 pistas Drum). 48 kHz · 16 bit · mono como la Rhythm;
+// v2.14: kits de 64 samples para Circuit Tracks (sus 4 pistas Drum). 48 kHz · 16 bit · mono como Circuit Rhythm;
 // firmware 1.1.5 o posterior: 196,6 s en total y 98,3 s por sample. Un kit es un pack con device: 'tracks' y 64 slots.
 export const TRACKS = { SLOTS: 64, MAX_TOTAL_S: 196.6, MAX_SAMPLE_S: 98.3, PAGES: 4 };
 export const isTracksPack = (p) => !!p && p.device === 'tracks';
@@ -67,7 +67,7 @@ export function blocksToRoles(blocks, slots = SLOTS) {
   return out;
 }
 export const LAYOUTS = Object.fromEntries(Object.entries(LAYOUT_BLOCKS).map(([k, b]) => [k, blocksToRoles(b, k === 'tracks' ? TRACKS.SLOTS : SLOTS)]));
-// Las distribuciones de siempre para cada equipo (la de la Tracks solo para sus kits)
+// Las distribuciones de siempre para cada equipo (la de Circuit Tracks solo para sus kits)
 export const LAYOUT_IDS = Object.keys(LAYOUTS).filter((k) => k !== 'tracks');
 export const TRACKS_LAYOUT_IDS = ['tracks', 'free'];
 // Los bloques de un pack: los suyos si es «a tu medida» o los de su distribución de siempre
@@ -101,7 +101,7 @@ export function roleFit(role, cat, sub = null) {
 export const validCut = (c) => !!c && typeof c.id === 'string' && validKeep(c) && !keepIsIdentity(c);
 export function cutOf(pack, i) { const c = pack && pack.cuts && pack.cuts[i]; return c && validCut(c) && pack.slots[i] === c.id ? c : null; }
 export function setCut(pack, i, c) {
-  const n = pack.slots.length; // v2.14: 128 en la Rhythm, 64 en un kit de la Tracks
+  const n = pack.slots.length; // v2.14: 128 en Circuit Rhythm, 64 en un kit de Circuit Tracks
   if (!pack.cuts || pack.cuts.length !== n) pack.cuts = Array.from({ length: n }, (_, k) => (pack.cuts && pack.cuts[k]) || null);
   pack.cuts[i] = c && validCut(c) ? { id: c.id, n: c.n, sel: c.sel.slice(), end: c.end === 'fade' ? 'fade' : 'loop', ...(c.endSet ? { endSet: true } : {}) } : null;
 }
@@ -170,7 +170,7 @@ export function tooShortForLoop(s) { const a = s.analysis; return !!(a && !a.err
 export function isLoopSample(s) { return kindOf(s) === 'loop'; }
 export function autoTrimOf(s) { const r = s.recipe || {}; return r.autoTrim != null ? r.autoTrim : !isLoopSample(s); }
 
-// Segundos que ocupará el sample en la Rhythm según su receta (sin remuestrear).
+// Segundos que ocupará el sample en Circuit Rhythm según su receta (sin remuestrear).
 export function sampleSeconds(sample) {
   const r = sample.recipe || {};
   return Math.min(r.maxSec || MAX_SAMPLE_S, rawSeconds(sample));
@@ -198,7 +198,7 @@ export function fitToBeats(durSec, bpm) {
   return { beats, sec: (beats * 60) / bpm, diff: (beats * 60) / bpm - durSec };
 }
 
-// Segundos de un sample en un pack: en la Rhythm, hasta 30 s; en un kit de la Tracks, hasta 98,3 s (v2.14)
+// Segundos de un sample en un pack: en Circuit Rhythm, hasta 30 s; en un kit de Circuit Tracks, hasta 98,3 s (v2.14)
 export const packSeconds = (pack, s) => (isTracksPack(pack) ? Math.min(TRACKS.MAX_SAMPLE_S, rawSeconds(s)) : sampleSeconds(s));
 export function budget(pack, byId) {
   const lim = packLimits(pack), per = Array(pack.slots.length).fill(0), pages = Array(lim.pages).fill(0);
@@ -209,13 +209,13 @@ export function budget(pack, byId) {
     const raw = s.analysis ? rawSeconds(s) : 0;
     const sec = packSeconds(pack, s);
     per[i] = sec; pages[Math.floor(i / PAGE)] += sec; total += sec; used++;
-    if (raw > lim.sample) over30.push(i); // over30: los que pasan del máximo por sample (30 s en la Rhythm)
+    if (raw > lim.sample) over30.push(i); // over30: los que pasan del máximo por sample (30 s en Circuit Rhythm)
   });
   return { per, pages, total, used, free: lim.total - total, over: total > lim.total + 1e-9, over30, max: lim.total, maxSample: lim.sample, slots: lim.slots };
 }
 
 // ---------- Beat Match (guía de usuario, firmware 2.0) ----------
-// La Rhythm estira el sample a una duración de N pasos (4–128) entre la mitad y el doble de la original;
+// Circuit Rhythm estira el sample a una duración de N pasos (4–128) entre la mitad y el doble de la original;
 // estirar cambia el tono. Devuelve la opción más cercana al tono original.
 export const BEAT_STEPS = [4, 8, 16, 32, 64, 128];
 export function beatMatch(durSec, bpm) {
@@ -295,10 +295,10 @@ export function componentsFiles(pack, wavBySlot, { projects = null, gridFx = nul
   return { files, index };
 }
 
-// ---------- v2.14 · kit para la Circuit Tracks ----------
+// ---------- v2.14 · kit para Circuit Tracks ----------
 // .circuittrackspack (formato comunitario de CircuitGM, hoy en RosettaGM, comprobado con packs de Components): solo los
 // samples del kit; los 128 patches como «Initial Patch» y los 64 proyectos vacíos, sin archivo, como en los packs reales.
-// La herramienta de la Tracks lo junta con tus patches (Packs → ⤓ Para Components → + Añadir samples).
+// La herramienta de Circuit Tracks lo junta con tus patches (Packs → ⤓ Para Components → + Añadir samples).
 export function tracksPackFiles(pack, wavBySlot) {
   const index = { name: safeName(pack.name, 32), color: 'orange', product: 'circuit-tracks', version: '2.0', projects: [], samples: [], patches: [] };
   const files = [{ name: 'projects/', data: null }];
@@ -314,7 +314,7 @@ export function tracksPackFiles(pack, wavBySlot) {
   files.push({ name: 'index.json', data: JSON.stringify(index) });
   return { files, index };
 }
-// WAV numerados de un kit: «01 Kick.wav»… El número es el slot (la herramienta de la Tracks los coloca solos).
+// WAV numerados de un kit: «01 Kick.wav»… El número es el slot (la herramienta de Circuit Tracks los coloca solos).
 export const tracksWavName = (i, name) => `${String(i + 1).padStart(2, '0')} ${safeName(name)}.wav`;
 // Samples de un .circuittrackspack: { name, color, samples: [{ slot, name, url }] } a partir de su index.json
 export function tracksPackIndex(index) {
@@ -366,7 +366,7 @@ function fillPrio(r) { const c = r.cats ? r.cats[0] : 'any'; return ['kick', 'sn
 export function autoBuild(samples, opts = {}) {
   const o = { layout: 'instrument', minCert: 'onehint', budget: MAX_TOTAL_S, loopMaxSec: 8, bpm: 128, keep: null, fill: true, slots: SLOTS, secOf: null, ...opts };
   const layout = Array.isArray(o.layout) ? o.layout : LAYOUTS[o.layout] || LAYOUTS.instrument;
-  const N = o.keep ? o.keep.length : o.slots; // v2.14: 64 en un kit de la Tracks
+  const N = o.keep ? o.keep.length : o.slots; // v2.14: 64 en un kit de Circuit Tracks
   const slots = o.keep ? o.keep.slice() : Array(N).fill(null);
   const secOf = o.secOf || sampleSeconds;
   const used = new Set(slots.filter(Boolean));
@@ -446,7 +446,7 @@ export function blockEstimate(blocks, samples, opts = {}) {
   return { rows, free, total, over: total > o.budget, short: rows.filter((r) => r.fill < r.n).length };
 }
 
-// Nombre corto para la Rhythm a partir del nombre de archivo
+// Nombre corto para Circuit Rhythm a partir del nombre de archivo
 export function shortName(name) {
   return safeName(String(name || '').replace(/\.(wav|aiff?|mp3|flac|ogg)$/i, '').replace(/[_]+/g, ' '), 32);
 }

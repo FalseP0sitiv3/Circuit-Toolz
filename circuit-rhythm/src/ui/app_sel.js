@@ -54,7 +54,7 @@ function clearSel() { S.multi.clear(); if (S.f.flag === 'sel') S.f.flag = 'all';
 function libFootHTML(list) {
   const n = S.multi.size, all = list.length;
   const count = `<span>${t('{n} de {m}', { n: all.toLocaleString(LOCALE), m: S.samples.length.toLocaleString(LOCALE) })}</span>`;
-  const exp = `<button class="btn small ghost" data-act="lib-export" title="${t('Exportar en lote la selección o la lista filtrada: tal cual, como el original con tus cortes o para la Rhythm (08 Datos)')}">⤓ ${t('Exportar…')}</button>`;
+  const exp = `<button class="btn small ghost" data-act="lib-export" title="${t('Exportar en lote la selección o la lista filtrada: tal cual, como el original con tus cortes o para Circuit Rhythm (08 Datos)')}">⤓ ${t('Exportar…')}</button>`;
   if (!n) return `<div class="listfoot">${count}${all ? `<button class="btn small" data-act="sel-all" title="${t('Ctrl+A · todos los de la lista, con el filtro que tengas')}">☑ ${t('Seleccionar los {n}', { n: all.toLocaleString(LOCALE) })}</button>` : ''}<span class="dim">${t('Ctrl+clic: varios · Mayús+clic: un tramo')}</span><span class="grow"></span>${exp}<button class="btn small ghost" data-act="lib-csv" title="${t('La lista filtrada en una hoja de cálculo: ruta, categoría, subcarpeta, tipo, etiquetas, valoración, lo medido y en qué packs está')}">CSV</button></div>`;
   const ps = selSamples(), r0 = ps.length && ps.every((s) => (s.user?.rating || 0) === (ps[0].user?.rating || 0)) ? ps[0].user?.rating || 0 : -1;
   const allFav = ps.length && ps.every((s) => s.user?.fav), allDisc = ps.length && ps.every((s) => s.user?.discard);

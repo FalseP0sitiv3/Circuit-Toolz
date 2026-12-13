@@ -103,5 +103,5 @@ const a = emit('es', 'Circuit_Rhythm_Sample_Library.html');
 const b = emit('en', 'Circuit_Rhythm_Sample_Library_EN.html');
 console.log(`ES ${(a / 1024).toFixed(0)} KB · EN ${(b / 1024).toFixed(0)} KB · ${strings.size} textos · ${faces.length} fuentes · huella ${FP}`);
 if (missing.length) { console.log(`Sin traducir (${missing.length}):`); mkdirSync(join(root, 'build'), { recursive: true }); writeFileSync(join(root, 'build/missing_en.json'), JSON.stringify(Object.fromEntries(missing.map((s) => [s, ''])), null, 1)); console.log(missing.slice(0, 15).join('\n')); }
-if (unused.length) console.log(`Sobran en en.json: ${unused.length}`);
+if (unused.length) { console.log(`Sobran en en.json: ${unused.length} (lista en build/unused_en.json)`); mkdirSync(join(root, 'build'), { recursive: true }); writeFileSync(join(root, 'build/unused_en.json'), JSON.stringify(unused, null, 1)); }
 if (process.argv.includes('--strict') && missing.length) process.exit(1);

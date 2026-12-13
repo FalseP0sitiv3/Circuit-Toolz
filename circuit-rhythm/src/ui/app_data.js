@@ -9,7 +9,7 @@ import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, s
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.17.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -301,7 +301,7 @@ async function importComponentsPack(file) {
     const ie = z.entries.find((e) => e.name === 'index.json');
     if (!ie) throw new Error(t('falta index.json'));
     const index = JSON.parse(new TextDecoder().decode(await zipRead(z, ie)));
-    const forTracks = index.product === 'circuit-tracks'; // v2.14: sus samples, como un kit para la Tracks
+    const forTracks = index.product === 'circuit-tracks'; // v2.14: sus samples, como un kit para Circuit Tracks
     if (index.product && index.product !== 'circuit-rhythm' && !forTracks) throw new Error(t('es un pack de {p}, no de Circuit Rhythm', { p: index.product }));
     const pname = index.name || file.name.replace(PACK_EXT, '');
     const pack = forTracks ? emptyPack(pname, 'free', null, 'tracks') : emptyPack(pname, 'free');
@@ -327,7 +327,7 @@ async function importComponentsPack(file) {
       }
       pack.slots[i] = rec.id; pack.names[i] = nm;
     }
-    // proyectos y Grid FX se conservan para volver a exportar el pack sin perderlos (los de la Tracks son de su herramienta)
+    // proyectos y Grid FX se conservan para volver a exportar el pack sin perderlos (los de Circuit Tracks son de su herramienta)
     const projects = [], usage = {};
     for (let i = 0; i < (forTracks ? 0 : 64); i++) {
       const pe = z.entries.find((e) => e.name === (index.projects?.[i]?.url || `projects/project_${i}.ncs`));
@@ -347,7 +347,7 @@ async function importComponentsPack(file) {
     busy.done();
     await saveSamples(batch);
     S.packs.push(pack); S.pack = pack; await savePack(pack); await S.lib.kvSet('packId', pack.id);
-    if (forTracks) toast(t('Pack de la Circuit Tracks «{n}»: sus {s} samples, en la biblioteca y como kit para la Tracks.', { n: esc(pname), s: pack.slots.filter(Boolean).length }), 'ok', 8000);
+    if (forTracks) toast(t('Pack de Circuit Tracks «{n}»: sus {s} samples, en la biblioteca y como kit para Circuit Tracks.', { n: esc(pname), s: pack.slots.filter(Boolean).length }), 'ok', 8000);
     else toast(t('Pack «{n}» importado: {s} samples, {p} proyectos con contenido.', { n: esc(pname), s: pack.slots.filter(Boolean).length, p: projects.length }) + (projects.length ? '<br>' + t('Sus proyectos se conservan al exportar a Components.') : ''), 'ok', 8000);
   } catch (err) {
     toast(t('No se pudo importar {n}: {e}', { n: esc(file.name), e: esc(errT(err.message)) }), 'bad', 8000);
@@ -376,7 +376,7 @@ function packChecks(p) {
   const b = budget(p, S.byId);
   const issues = [];
   const tr = isTracksPack(p);
-  if (b.over) issues.push({ k: 'bad', m: tr ? t('Te pasas del límite: {a} s de {b} s. La Circuit Tracks no avisa y no cargará el kit completo.', { a: nf(b.total), b: nf(b.max) }) : t('Te pasas del límite: {a} s de {b} s. La Rhythm no avisa y no cargará el pack completo.', { a: nf(b.total), b: MAX_TOTAL_S }) });
+  if (b.over) issues.push({ k: 'bad', m: tr ? t('Te pasas del límite: {a} s de {b} s. Circuit Tracks no avisa y no cargará el kit completo.', { a: nf(b.total), b: nf(b.max) }) : t('Te pasas del límite: {a} s de {b} s. Circuit Rhythm no avisa y no cargará el pack completo.', { a: nf(b.total), b: MAX_TOTAL_S }) });
   if (b.over30.length) issues.push({ k: 'warn', m: tr ? t('{n} samples duran más de {s} s: se recortan al exportar.', { n: b.over30.length, s: nf(b.maxSample) }) : t('{n} samples duran más de 30 s: se recortan a 30 s al exportar.', { n: b.over30.length }) });
   const missing = p.slots.map((id, i) => [id, i]).filter(([id]) => id && !S.byId[id]);
   if (missing.length) issues.push({ k: 'bad', m: t('{n} slots apuntan a samples que ya no están en la biblioteca.', { n: missing.length }) });
@@ -473,16 +473,16 @@ async function exportWavZip(p) {
   });
   files.push({ name: safeName(p.name) + (tr ? '/kit.csv' : '/pack.csv'), data: rows.join('\n') });
   download(await zipWrite(files, { compress: false }), safeName(p.name) + (tr ? '_Circuit_Tracks.zip' : '_wav.zip'), 'application/zip');
-  if (tr) toast(t('ZIP listo: {n} WAV numerados. En la herramienta de la Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples.', { n: files.length - 1 }), 'ok', 8000);
+  if (tr) toast(t('ZIP listo: {n} WAV numerados. En la herramienta de Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples.', { n: files.length - 1 }), 'ok', 8000);
 }
-// v2.14 · el kit como pack de Components de la Tracks, solo con samples (los patches y los proyectos van vacíos)
+// v2.14 · el kit como pack de Components de Circuit Tracks, solo con samples (los patches y los proyectos van vacíos)
 async function exportTracksPack(p) {
   const c = packChecks(p);
   if (c.blocking) { showChecks(c, t('No se puede exportar todavía')); return; }
   const wavs = await renderPackWavs(p);
   const { files } = tracksPackFiles(p, wavs);
   download(await zipWrite(files), safeName(p.name) + '.circuittrackspack', 'application/zip');
-  toast(t('Listo: un .circuittrackspack solo con los samples. Júntalo con tus patches en la herramienta de la Circuit Tracks (Packs → ⤓ Para Components → + Añadir samples).'), 'ok', 9000);
+  toast(t('Listo: un .circuittrackspack solo con los samples. Júntalo con tus patches en la herramienta de Circuit Tracks (Packs → ⤓ Para Components → + Añadir samples).'), 'ok', 9000);
 }
 
 // ---------- copia de seguridad ----------

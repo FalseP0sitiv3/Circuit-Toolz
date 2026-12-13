@@ -1,4 +1,4 @@
-// core/mapsel.js — v3.5: seleccionar en el mapa (los más parecidos y por zona), como en la herramienta de la Rhythm.
+// core/mapsel.js — v3.5: seleccionar en el mapa (los más parecidos y por zona), como en la herramienta de Circuit Rhythm.
 // El parecido se mide en los parámetros de síntesis normalizados (media 0, desviación 1 por parámetro), así ningún
 // parámetro pesa más solo por su escala.
 

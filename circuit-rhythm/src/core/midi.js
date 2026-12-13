@@ -1,4 +1,4 @@
-// core/midi.js — sesión MIDI con la Circuit Rhythm (Programmer's Reference, Sampler Parts 1–8).
+// core/midi.js — sesión MIDI con Circuit Rhythm (Programmer's Reference, Sampler Parts 1–8).
 // Por MIDI no se pueden enviar samples: sirve para elegir slot (CC 8), tocar y mover macros.
 
 export const CC = {
@@ -31,9 +31,11 @@ export class RhythmMidi {
   }
   autoPick() {
     const { outs, ins } = this.ports();
-    const rx = /circuit\s*rhythm/i;
-    if (!this.out || this.out.state === 'disconnected') this.out = outs.find((p) => rx.test(p.name)) || null;
-    const ni = ins.find((p) => rx.test(p.name)) || null;
+    const rx = /circuit\s*rhythm/i, second = /midi(out|in)\s*[2-9]|\bport\s*[2-9]\b|\(\s*[2-9]\s*\)|\s[2-9]\s*$|\bdin\b|\bthru\b/i;
+    // v2.17: con dos puertos (en Windows, «MIDIOUT2 (Circuit Rhythm)»), el primero
+    const pick = (l) => l.filter((p) => rx.test(p.name || '') && p.state !== 'disconnected').sort((a, b) => (second.test(a.name) ? 1 : 0) - (second.test(b.name) ? 1 : 0))[0] || null;
+    if (!this.out || this.out.state === 'disconnected') this.out = pick(outs);
+    const ni = pick(ins);
     if (ni !== this.inp) this.setInput(ni);
   }
   setOutput(id) { this.out = this.ports().outs.find((p) => p.id === id) || null; }

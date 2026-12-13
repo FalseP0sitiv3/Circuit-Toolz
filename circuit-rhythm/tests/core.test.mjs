@@ -375,7 +375,7 @@ await test('canción: eventos, hoja de ruta y proyecto .ncs leído de vuelta', (
   r.scenes.forEach((sc, i) => { const len = r.sceneBars[i] * 16; sc.forEach(([a, b], t) => { const seq = []; for (let k = a; k <= b; k++) seq.push(r.pat(t, k)); const cl = seq.reduce((x, p) => x + p.length, 0);
     for (let k = 0; k < len; k++) { let o = k % cl, p = 0; while (o >= seq[p].length) o -= seq[p++].length; const st = seq[p][o]; if (st && (t === 7 ? b !== 7 : true)) hw.push(`${at + k}:${t}:${st.v}`); } }); at += len; });
   const mine = ev.map((e) => `${e.step}:${e.t}:${e.v}`);
-  ok(hw.length === mine.length && hw.sort().join() === mine.sort().join(), `lo que tocará la Rhythm = la escucha (${hw.length} / ${mine.length})`);
+  ok(hw.length === mine.length && hw.sort().join() === mine.sort().join(), `lo que tocará Circuit Rhythm = la escucha (${hw.length} / ${mine.length})`);
   const k0 = r.pat(0, 1); ok(k0.length === 32 && k0[0].note === 60 && k0[0].p === 7);
   const bass = r.pat(5, 1).filter(Boolean); ok(bass.length && bass.every((x) => x.note >= 48 && x.note <= 72), 'bajo transpuesto por su tono medido');
   const u = projectUsage(d); ok(u && u.slots.includes(16) && u.slots.includes(96), 'uso de samples legible');
@@ -581,7 +581,7 @@ await test('slices en formato Rhythm: 48 kHz mono, mismo nivel que el sample ent
   const lp = slicesRhythm(long, { autoTrim: false }, 2);
   ok(lp.every((p) => p.capped && p.channels[0].length === 30 * 48000), 'cada parte de más de 30 s se recorta a 30 s');
 });
-await test('slices: la zona es la de la rejilla de la Rhythm (recorte y ajuste al compás) y los nombres numerados', () => {
+await test('slices: la zona es la de la rejilla de Circuit Rhythm (recorte y ajuste al compás) y los nombres numerados', () => {
   const sr = 48000, x = new Float32Array(sr * 3); x.fill(0.2, sr * 0.5, sr * 2.5);
   const d = { sampleRate: sr, channels: [x] };
   const z = zoneOf(d, { autoTrim: false, trimStart: 0.5, trimEnd: 2.5 });
@@ -880,7 +880,7 @@ await test('exportar con tus cortes: recorte, ajuste al compás y acortar, con l
   ok(ds.includes('14 Drum Loops/Tops/Top Loop (4 slices)/Top Loop 01.wav') && ds.includes('14 Drum Loops/Tops/Top Loop (4 slices)/Top Loop 04.wav'), ds.join('\n'));
   ok(ds.includes('01 Kicks/Kick.wav'), 'los one-shots enteros, en WAV');
   ok(cuts.items.filter((i) => i.id === 'a').every((i, k) => i.slice.i === k && i.slice.n === 4), 'cada slice sabe cuál es');
-  ok(organizePlan(lib, { format: 'rhythm' }).items.length === 3 && organizePlan(lib, { converted: true }).format === 'rhythm', 'para la Rhythm (y la opción de antes)');
+  ok(organizePlan(lib, { format: 'rhythm' }).items.length === 3 && organizePlan(lib, { converted: true }).format === 'rhythm', 'para Circuit Rhythm (y la opción de antes)');
   ok(manifestCSV(cuts, 'R').split('\n').length === 1 + cuts.items.length, 'una fila por archivo en el manifiesto');
 });
 
@@ -1144,23 +1144,23 @@ await test('v2.13 · las slices de cada pad: solo en ese pad, en el tiempo del p
   ok(cutOf(q, 10).sel[0] === 4 && cutOf(q, 11).sel[0] === 1 && !q.cuts[0], 'moveCuts');
 });
 
-await test('v2.14 · kit de 64 para la Circuit Tracks: límites, distribución, constructor y archivos', async () => {
+await test('v2.14 · kit de 64 para Circuit Tracks: límites, distribución, constructor y archivos', async () => {
   const { isTracksPack, packLimits, TRACKS, tracksPackFiles, tracksWavName, tracksPackIndex, TRACKS_LAYOUT_IDS, LAYOUT_IDS, packSeconds } = await import('../src/core/pack.js');
   const k = emptyPack('Kit', 'tracks', null, 'tracks');
   ok(isTracksPack(k) && k.slots.length === 64 && k.names.length === 64 && !isTracksPack(emptyPack('P')), 'un kit tiene 64 slots');
   const L = packLimits(k);
-  ok(L.slots === 64 && L.total === 196.6 && L.sample === 98.3 && L.pages === 4 && packLimits(emptyPack('P')).total === 228, 'límites de la Tracks');
+  ok(L.slots === 64 && L.total === 196.6 && L.sample === 98.3 && L.pages === 4 && packLimits(emptyPack('P')).total === 228, 'límites de Circuit Tracks');
   const roles = packRoles(k);
   ok(roles.length === 64 && roles[0].id === 'kick' && roles[16].cats.includes('clap') && roles[32].cats.includes('ohat') && roles[48].cats.includes('tom'), 'una página por pista Drum');
-  ok(!LAYOUT_IDS.includes('tracks') && TRACKS_LAYOUT_IDS.includes('tracks'), 'la distribución de la Tracks solo para sus kits');
+  ok(!LAYOUT_IDS.includes('tracks') && TRACKS_LAYOUT_IDS.includes('tracks'), 'la distribución de Circuit Tracks solo para sus kits');
   ok(packRoles({ ...k, layout: 'free' }).length === 64 && packRoles({ ...k, layout: 'custom', blocks: [{ cats: ['kick'], n: 100 }] }).length === 64, 'nunca más de 64');
-  // hasta 98,3 s por sample (en la Rhythm, 30 s)
+  // hasta 98,3 s por sample (en Circuit Rhythm, 30 s)
   const mk = (id, cat, dur, rating = 0) => ({ id, sha: id, cls: { cat, cert: 'confirmed' }, rating, analysis: { dur, activeDur: dur, leadMs: 0, bands: { sub: 0, low: Math.random(), lowmid: 0, mid: 0, high: Math.random(), air: 0 }, centroid: 100 + Math.random() * 9000, flatness: Math.random() }, recipe: { autoTrim: false } });
   const long = mk('A', 'kick', 40), huge = mk('B', 'perc', 120);
-  near(packSeconds(k, long), 40, 1e-9, 'un kit cuenta 40 s'); near(packSeconds(emptyPack('P'), long), 30, 1e-9, 'la Rhythm, 30 s');
+  near(packSeconds(k, long), 40, 1e-9, 'un kit cuenta 40 s'); near(packSeconds(emptyPack('P'), long), 30, 1e-9, 'Circuit Rhythm, 30 s');
   k.slots[0] = 'A'; k.slots[48] = 'B';
   const b = budget(k, { A: long, B: huge });
-  ok(b.pages.length === 4 && b.slots === 64, 'cuatro páginas'); near(b.total, 40 + 98.3, 1e-9, 'tope por sample de la Tracks');
+  ok(b.pages.length === 4 && b.slots === 64, 'cuatro páginas'); near(b.total, 40 + 98.3, 1e-9, 'tope por sample de Circuit Tracks');
   ok(b.over30.join() === '48' && !b.over && b.max === 196.6, 'el de 120 s pasa del máximo por sample');
   k.slots[16] = 'C'; k.slots[17] = 'D'; ok(budget(k, { A: long, B: huge, C: mk('C', 'snare', 40), D: mk('D', 'snare', 40) }).over, 'más de 196,6 s');
   // el constructor llena 64 y respeta los 196,6 s
@@ -1179,24 +1179,24 @@ await test('v2.14 · kit de 64 para la Circuit Tracks: límites, distribución, 
   const w = encodeWav16(quantize16(new Float32Array(4800)), 48000);
   const kk = emptyPack('Mi Kit Ñu', 'tracks', null, 'tracks'); kk.slots[0] = 'x'; kk.names[0] = 'Kick'; kk.slots[5] = 'y'; kk.names[5] = 'Clap';
   const { files, index } = tracksPackFiles(kk, { 0: w, 5: w });
-  ok(index.product === 'circuit-tracks' && index.version === '2.0' && index.name === 'Mi Kit Nu', 'index de la Tracks');
+  ok(index.product === 'circuit-tracks' && index.version === '2.0' && index.name === 'Mi Kit Nu', 'index de Circuit Tracks');
   ok(index.samples.length === 64 && index.samples[5].name === 'Clap' && index.samples[1].name === '' && index.patches.length === 128 && index.patches.every((x) => x.name === 'Initial Patch') && index.projects.length === 64, 'listas completas');
   ok(files.at(-1).name === 'index.json' && files.filter((f) => f.name.startsWith('samples/sample_')).length === 2 && !files.some((f) => /patch_|project_/.test(f.name)), 'solo los samples llevan archivo');
   const z = zipEntries(await zipWrite(files));
   ok(z.entries.some((e) => e.name === 'patches/') && JSON.parse(new TextDecoder().decode(await zipRead(z, z.entries.find((e) => e.name === 'index.json')))).samples[0].url === 'samples/sample_0.wav', 'ZIP como los de Components');
   const ti = tracksPackIndex(index);
-  ok(ti.samples.length === 64 && ti.samples[5].name === 'Clap' && tracksPackIndex({ product: 'circuit-rhythm', samples: [] }) === null, 'leer el index de un pack de la Tracks');
+  ok(ti.samples.length === 64 && ti.samples[5].name === 'Clap' && tracksPackIndex({ product: 'circuit-rhythm', samples: [] }) === null, 'leer el index de un pack de Circuit Tracks');
 });
 
 // ---------- v2.15 · Canción a dúo (Rhythm + Tracks) ----------
 await test('v2.15 · dúo: el motor y sus pruebas son el mismo archivo en las dos herramientas', async () => {
   for (const [mine, other] of [['../src/core/duo.js', '../../circuit-tracks/src/core/duo.js'], ['./duo_checks.mjs', '../../circuit-tracks/tests/duo_checks.mjs']]) {
     const o = new URL(other, import.meta.url); let txt = null; try { txt = readFileSync(o, 'utf8'); } catch { continue; }
-    ok(readFileSync(new URL(mine, import.meta.url), 'utf8') === txt, mine + ' distinto en la Tracks');
+    ok(readFileSync(new URL(mine, import.meta.url), 'utf8') === txt, mine + ' distinto en Circuit Tracks');
   }
 });
 for (const [name, fn] of DUO_CHECKS) await test('v2.15 · ' + name, async () => fn(DUO, ok));
-await test('v2.15 · dúo: el proyecto de la Rhythm dura lo mismo que el de la Tracks, escena a escena', async () => {
+await test('v2.15 · dúo: el proyecto de Circuit Rhythm dura lo mismo que el de Circuit Tracks, escena a escena', async () => {
   const tpl = new Uint8Array(readFileSync(new URL('../third_party/circuitgm/RhythmEmpty.ncs', import.meta.url)));
   for (const strategy of DUO.DUO_STRATEGY_IDS) for (const steps of [16, 32]) {
     const st = DUO.duoState({ strategy, steps, tempo: 131, swing: 55 }), fam = DUO.duoFamily(st), plan = DUO.duoPlan(st);
@@ -1212,7 +1212,7 @@ await test('v2.15 · dúo: el proyecto de la Rhythm dura lo mismo que el de la T
     ok(r.defaults[0] === 0 && r.defaults[7] === 96, 'sample de cada pista');
   }
 });
-// dúo → familia de la Rhythm (igual que en app_duo.js): pasos con { v, p }
+// dúo → familia de Circuit Rhythm (igual que en app_duo.js): pasos con { v, p }
 function duoRhythmFam(fam) {
   return { steps: fam.steps, root: 33, scale: 'minor', tracks: fam.lanes.slice(0, 8).map((slots, t) => slots.map((ev) => {
     const a = Array(t === 5 ? 16 : fam.steps).fill(null); for (const e of ev) if (e.t < a.length) a[e.t] = { v: e.v, ...(e.p != null ? { p: e.p } : {}) }; return a; })) };

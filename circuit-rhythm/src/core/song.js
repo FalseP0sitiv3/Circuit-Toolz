@@ -1,9 +1,9 @@
-// core/song.js — canciones completas para la Circuit Rhythm
+// core/song.js — canciones completas para Circuit Rhythm
 // Cada pista recibe 8 patrones con un papel fijo. v1.9: la música electrónica se apoya en la repetición, así que
 // el groove repite A y solo varía al final de la frase:
 //   1 ligero (intro de la batería; notas largas del break en bajo, synth y FX) · 2 A · 3 A (igual) · 4 A' (A con un
 //   remate sutil al final: charles, percusión, palma; mismo bombo y mismo bajo) · 5 fill · 6 B · 7 build · 8 silencio
-// La cadena del groove es A A A' fill (patrones 2–5, consecutivos como exige la Rhythm). Cuando la escena dura más
+// La cadena del groove es A A A' fill (patrones 2–5, consecutivos como exige Circuit Rhythm). Cuando la escena dura más
 // que esa cadena (la marca una pista en silencio que hace de reloj), las escenas del medio de una sección tocan solo
 // A (2–3) y el remate y el fill quedan para la última escena: frases largas que cambian al final, como en la pista.
 // Una estrategia de arreglo encadena secciones; sale como línea de tiempo (escucha, .mid, audio) y proyecto .ncs.
@@ -151,8 +151,8 @@ export function arrange(strategyId, seed = 1, { reshuffle = 0 } = {}) {
 export const passBars = (rangeKey, steps) => { const r = RANGES[rangeKey]; return ((r[1] - r[0] + 1) * steps) / 16; };
 export function rangeOf(sec, t) { return MIX[sec.mix[t]] || 'off'; }
 
-// ---------- Plan de escenas: lo que la Rhythm tocará de verdad ----------
-// En la Circuit una escena dura lo que su cadena de patrones más larga y, dentro de la cadena de escenas, cada escena
+// ---------- Plan de escenas: lo que Circuit Rhythm tocará de verdad ----------
+// En Circuit Rhythm una escena dura lo que su cadena de patrones más larga y, dentro de la cadena de escenas, cada escena
 // suena UNA vez (las cadenas más cortas dan vueltas dentro de ella). Por eso una sección larga se toca con varias escenas
 // iguales seguidas (copias), como mucho 16. Las pistas en silencio tocan el patrón 8, vacío: la herramienta lo alarga
 // (más lento y más largo) para que haga de reloj y la escena dure lo que hace falta aunque las demás cadenas sean cortas.
@@ -208,7 +208,7 @@ export function scenePlan(sections, { steps = 32, maxScenes = MAX_SCENES, timers
 // Compatibilidad: la línea de tiempo ES el plan de escenas
 export function timeline(fam, sections, opts = {}) { return scenePlan(sections, { steps: fam.steps, ...opts }); }
 
-// Eventos con tiempo en pasos (semicorcheas), tal como los tocará la Rhythm: escena a escena, cada pista
+// Eventos con tiempo en pasos (semicorcheas), tal como los tocará Circuit Rhythm: escena a escena, cada pista
 // empieza su cadena al principio de la escena y le da vueltas hasta que la escena acaba
 export function songEvents(fam, tl, { onlyTrack = null } = {}) {
   const ev = [];
@@ -304,7 +304,7 @@ export function roadmap(fam, tl, labels, bpm) {
 }
 
 // Mezcla directa en JS (más rápida y estable que OfflineAudioContext con miles de voces).
-// Pistas monofónicas como en la Rhythm: cada golpe corta el anterior de su pista con un fundido corto.
+// Pistas monofónicas como en Circuit Rhythm: cada golpe corta el anterior de su pista con un fundido corto.
 export function mixEvents(ev, bufOf, { kit, midi = [], root = 33, stepSec, swing = 50, sr = 48000, len, onlyTrack = null }) {
   const out = new Float32Array(len);
   const fade = Math.round(sr * 0.003);

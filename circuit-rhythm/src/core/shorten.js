@@ -8,7 +8,7 @@
 import { fft } from './dsp.js';
 
 export const KEEP_XFADE_MS = 2;   // unión entre slices no contiguas
-export const LOOP_XFADE_MS = 3;   // final → principio (cuando la Rhythm repite el sample)
+export const LOOP_XFADE_MS = 3;   // final → principio (cuando Circuit Rhythm repite el sample)
 export const REPEAT_HIGH = 0.9;   // «se repite»
 export const REPEAT_MID = 0.8;    // «parecidas, con variaciones»
 

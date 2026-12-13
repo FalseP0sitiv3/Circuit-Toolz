@@ -1,5 +1,5 @@
 // ui/app_kind.js — v1.7: loop / one-shot en cualquier categoría, conservar lo detectado al decidir,
-// reanalizar un sample y exportarlo suelto. v1.8: exportar entero o en slices, para la Rhythm o como el original.
+// reanalizar un sample y exportarlo suelto. v1.8: exportar entero o en slices, para Circuit Rhythm o como el original.
 import { kindOf, autoKindOf, tooShortForLoop, safeName } from '../core/pack.js';
 import { slicesOriginal, slicesRhythm, cutOriginal, originalFormat, encodeOriginal, encodeRhythm, sliceName } from '../core/slices.js';
 import { taxonomy, subLabelOf } from '../core/taxonomy.js';
@@ -101,7 +101,7 @@ function keepOnDecide(s, oldCat, newCat) {
 // ---------- reanalizar y exportar un sample ----------
 function sampleToolsHTML(s) {
   return `<span class="stools"><button class="btn small ghost" data-act="s-reanalyze" data-id="${s.id}" title="${t('Vuelve a medir el audio y a proponer categoría, subcarpeta y etiquetas')}">↻ ${t('Reanalizar')}</button>
-    <button class="btn small ghost" data-act="s-exp" data-id="${s.id}" title="${t('Entero o en slices, para la Rhythm o con las propiedades del original')}">⤓ ${t('Exportar…')}</button>${hitsButtonHTML(s)}</span>`;
+    <button class="btn small ghost" data-act="s-exp" data-id="${s.id}" title="${t('Entero o en slices, para Circuit Rhythm o con las propiedades del original')}">⤓ ${t('Exportar…')}</button>${hitsButtonHTML(s)}</span>`;
 }
 async function reanalyze(s) {
   if (!s) return;
@@ -135,13 +135,13 @@ function exportModal(s, pick = null) {
   modal(`<h2>${t('Exportar «{n}»', { n: esc(base) })}</h2>
     <div class="expo">
       <span class="lbl">${t('Formato')}</span>
-      <div><label class="exopt"><input type="radio" name="exfmt" value="rhythm" ${x.fmt === 'rhythm' ? 'checked' : ''}><span><b>${t('Para la Rhythm')}</b><span class="muted">48 kHz · mono · 16 bit, ${t('con su preparación (nivel, mono, recorte, ajuste al compás)')}</span></span></label>
+      <div><label class="exopt"><input type="radio" name="exfmt" value="rhythm" ${x.fmt === 'rhythm' ? 'checked' : ''}><span><b>${t('Para Circuit Rhythm')}</b><span class="muted">48 kHz · mono · 16 bit, ${t('con su preparación (nivel, mono, recorte, ajuste al compás)')}</span></span></label>
         <label class="exopt"><input type="radio" name="exfmt" value="orig" ${x.fmt === 'orig' ? 'checked' : ''}><span><b>${t('Como el original')}</b><span class="muted">${origDesc(s)} · ${t('solo se recorta y se parte: sin cambiar frecuencia, canales, bits ni nivel')}</span></span></label></div>
       <span class="lbl">${t('Partes')}</span>
       <div class="seg">${[1, 2, 4, 8, 16].map((k) => `<button class="${n === k ? 'on' : ''}" data-act="s-exp-n" data-v="${k}" data-id="${s.id}">${k === 1 ? t('Entero') : k}</button>`).join('')}</div>
       <span class="lbl">${t('Archivos')}</span><div class="mono muted" style="font-size:12.5px">${esc(files)}</div>
     </div>
-    <p class="note">${t('Las slices son partes iguales de lo que se exporta (recortado y ajustado al compás), como la rejilla de Slices de la Rhythm. Cada corte lleva un fundido de 2 ms para que no haga clic.')}${keepActive(s) ? ' ' + t('Este loop está acortado: entero sale acortado, en los dos formatos; las slices se cuentan sobre el loop completo.') : ''}${recipeOf(s).reverse ? ' ' + t('El reverse solo se aplica al sample entero para la Rhythm.') : ''}</p>
+    <p class="note">${t('Las slices son partes iguales de lo que se exporta (recortado y ajustado al compás), como la rejilla de Slices de Circuit Rhythm. Cada corte lleva un fundido de 2 ms para que no haga clic.')}${keepActive(s) ? ' ' + t('Este loop está acortado: entero sale acortado, en los dos formatos; las slices se cuentan sobre el loop completo.') : ''}${recipeOf(s).reverse ? ' ' + t('El reverse solo se aplica al sample entero para Circuit Rhythm.') : ''}</p>
     <div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn ghost" data-act="s-exp-orig" data-id="${s.id}" title="${t('El archivo original, tal cual, sin recortar')}">⤓ ${t('Archivo original tal cual')}</button>
       <span class="row"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="s-exp-go" data-id="${s.id}">⤓ ${t('Exportar')}</button></span></div>`);
   S._expN = n;
@@ -152,7 +152,7 @@ async function exportRun(s) {
   S.set.exp = { fmt, n }; saveSettings(); closeModal();
   const base = safeName(s.name, 60);
   try {
-    // entero para la Rhythm: exactamente lo que va al pack (con acortar y reverse)
+    // entero para Circuit Rhythm: exactamente lo que va al pack (con acortar y reverse)
     if (fmt === 'rhythm' && n === 1) { download(await wavOf(s), `${base} (48k mono).wav`, 'audio/wav'); return; }
     const d = await decodedOf(s), r = recipeOf(s);
     // v2.9: entero «como el original» también sale acortado si el loop lo está (cutOriginal)

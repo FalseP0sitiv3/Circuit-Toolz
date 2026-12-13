@@ -34,7 +34,7 @@ function compatIssues() {
   if (!c.secure) out.push(t('La página no es segura (HTTPS): Web MIDI y las carpetas no funcionarán. Ábrela por https:// o como archivo descargado.'));
   else {
     if (!c.folders) out.push(t('Este navegador no puede enlazar carpetas ni escribir en la tarjeta SD: podrás copiar archivos y descargar ZIP. Para todo, usa Chrome o Edge de escritorio.'));
-    if (!c.midi) out.push(t('Este navegador no tiene Web MIDI: no podrás escuchar en la Rhythm ni grabar patrones. Usa Chrome o Edge de escritorio.'));
+    if (!c.midi) out.push(t('Este navegador no tiene Web MIDI: no podrás escuchar en Circuit Rhythm ni grabar patrones. Usa Chrome o Edge de escritorio.'));
   }
   if (c.narrow) out.push(t('Está pensada para ordenador: en pantallas pequeñas o táctiles funciona, pero es incómoda.'));
   return out;
@@ -118,7 +118,7 @@ function sdConfirm(then) {
   if (S.set.sdConfirmed) { then(); return; }
   modal(`<h2>${t('Antes de escribir en la tarjeta')}</h2>
     <p class="note" style="color:var(--ink)">${t('La herramienta solo crea un pack nuevo en una posición libre y nunca sobrescribe lo que hay. Aun así, haz antes una copia de la tarjeta.')}</p>
-    <ul class="note" style="color:var(--ink)"><li>${t('Copia la carpeta Rhythm de la tarjeta a tu ordenador.')}</li><li>${t('La tarjeta debe estar en FAT32 y la Rhythm con el firmware al día.')}</li><li>${t('Expulsa la tarjeta desde el sistema antes de sacarla.')}</li></ul>
+    <ul class="note" style="color:var(--ink)"><li>${t('Copia la carpeta Rhythm de la tarjeta a tu ordenador.')}</li><li>${t('La tarjeta debe estar en FAT32 y Circuit Rhythm con el firmware al día.')}</li><li>${t('Expulsa la tarjeta desde el sistema antes de sacarla.')}</li></ul>
     <label class="inl" style="color:var(--ink)"><input type="checkbox" id="sd-ok"> ${t('He hecho una copia de la tarjeta')}</label>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" id="sd-go">${t('Continuar')}</button></div>`);
   document.getElementById('sd-go').onclick = () => {

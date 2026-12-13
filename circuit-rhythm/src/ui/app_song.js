@@ -18,7 +18,7 @@ const STRAT = () => ({
   melodic: { name: t('Techno melódico'), desc: t('Groove largo, break de 32 compases con synth y atmósfera, build de 16 y drop final.'),
     tips: [t('En el break el bajo toca notas largas de la escala: elige bien la tónica, el sample se transpone solo.'), t('Pon en la pista 8 una atmósfera o un pad largo: es el que sostiene el break.'), t('Un drop pega más cuanto más vacío y largo es el break que lo precede.')] },
   live: { name: t('Directo (escenas)'), desc: t('Ocho escenas de 8 compases para lanzarlas a mano: base, groove, bajo, completo, B, break, build y drop.'),
-    tips: [t('Lanza las escenas con Shift + pads de escena en la Rhythm: el orden lo decides tú en directo.'), t('Silencia y vuelve a activar pistas en Mixer View para alargar cualquier escena.'), t('La escena Build es corta a propósito: úsala solo antes de un Drop.')] },
+    tips: [t('Lanza las escenas con Shift + pads de escena en Circuit Rhythm: el orden lo decides tú en directo.'), t('Silencia y vuelve a activar pistas en Mixer View para alargar cualquier escena.'), t('La escena Build es corta a propósito: úsala solo antes de un Drop.')] },
 });
 const GENERAL_TIPS = () => [
   t('Repetición antes que variedad: cada pista repite su groove A y solo remata al final de la sección (A’ y fill). El cambio fuerte llega con la sección siguiente.'),
@@ -51,7 +51,7 @@ function curTimeline() { const s = songState(); if (!s.fam || !s.sections) regen
 const songBpm = () => S.pack?.bpm || S.set.bpm;
 
 function renderSong(v) {
-  if (S.songMode === 'duo') { renderDuo(v); return; } // v2.15: canción a dúo con la Circuit Tracks
+  if (S.songMode === 'duo') { renderDuo(v); return; } // v2.15: canción a dúo con Circuit Tracks
   if (tracksKitGuard(v)) { v.insertAdjacentHTML('afterbegin', duoModeBar()); return; } // v2.14
   const s = songState();
   const tl = curTimeline();
@@ -93,14 +93,14 @@ function renderSong(v) {
   </section>
   <aside class="panel"><h2>${t('Llevarla al equipo')}</h2>
     <h3>${t('Proyecto dentro del pack')}</h3>
-    <p class="note" style="margin-top:0">${t('Escribe la canción como proyecto de la Rhythm: 8 patrones por pista, {n} escenas (las secciones largas son varias escenas iguales seguidas) y la cadena de escenas en orden. Viaja en el .circuitrhythmpack (04 Packs → Para Components).', { n: tl.scenes.length })}</p>
+    <p class="note" style="margin-top:0">${t('Escribe la canción como proyecto de Circuit Rhythm: 8 patrones por pista, {n} escenas (las secciones largas son varias escenas iguales seguidas) y la cadena de escenas en orden. Viaja en el .circuitrhythmpack (04 Packs → Para Components).', { n: tl.scenes.length })}</p>
     ${S.pack ? `<div class="row"><label class="inl">${t('Proyecto')} <select id="sg-slot">${[...Array(64).keys()].map((i) => `<option value="${i}" ${(S._songSlot ?? 1) === i ? 'selected' : ''}>${i + 1}${occupied.has(i) ? ' ●' : ''}</option>`).join('')}</select></label><button class="btn" data-act="sg-topack">${t('Guardar en «{p}»', { p: esc(S.pack.name) })}</button></div>
       ${songsIn.length ? `<p class="note">${t('Canciones en este pack: proyectos {l}.', { l: songsIn.map((i) => i + 1).join(', ') })} <button class="btn small ghost" data-act="sg-clearpack">${t('Quitarlas')}</button></p>` : ''}` : `<p class="muted">${t('Crea un pack en 04 Packs: el kit de la canción sale de sus slots.')}</p>`}
     <div class="sep"></div>
     <h3>${t('Para Ableton u otro DAW')}</h3>
-    <div class="row"><select id="sg-midmode"><option value="rhythm">${t('.mid: canales de la Rhythm')}</option><option value="drumrack">${t('.mid: Drum Rack (canal 10)')}</option></select><button class="btn" data-act="sg-mid">${t('Exportar .mid')}</button></div>
+    <div class="row"><select id="sg-midmode"><option value="rhythm">${t('.mid: canales de Circuit Rhythm')}</option><option value="drumrack">${t('.mid: Drum Rack (canal 10)')}</option></select><button class="btn" data-act="sg-mid">${t('Exportar .mid')}</button></div>
     <div class="row" style="margin-top:8px"><button class="btn" data-act="sg-audio">${t('Audio de la canción (WAV)')}</button><label class="inl"><input type="checkbox" id="sg-stems"> ${t('con pistas separadas')}</label></div>
-    <p class="note">${t('El audio se calcula con tus samples preparados (sin los efectos ni el mezclador de la Rhythm): sirve de maqueta o de base para producir. Va en un ZIP con el .mid y la hoja de ruta.')}</p>
+    <p class="note">${t('El audio se calcula con tus samples preparados (sin los efectos ni el mezclador de Circuit Rhythm): sirve de maqueta o de base para producir. Va en un ZIP con el .mid y la hoja de ruta.')}</p>
     <div class="sep"></div>
     <h3>${t('Hoja de ruta')}</h3>
     <table class="t rm"><tr class="muted"><td>${t('Esc.')}</td><td>${t('Sección')}</td><td>${t('Comp.')}</td><td>${t('Pistas')}</td></tr>${roadmap(s.fam, tl, L, songBpm()).map((r) => `<tr class="${r.same ? 'dup' : ''}"><td class="mono">${r.scene}</td><td>${r.same ? `<span class="muted">= ${r.same}</span>` : esc(r.label)}${r.of > 1 && !r.same ? ` <span class="muted mono">×${r.of}</span>` : ''}${r.end ? ` <span class="muted" title="${t('Última escena de la sección: el groove remata con A’ y fill')}">· ${t('remate')}</span>` : ''}</td><td class="mono">${r.bars}</td><td class="mono muted">${r.tracks}</td></tr>`).join('')}</table>
@@ -133,7 +133,7 @@ function sceneRange(tl, x) {
 // Avisos del plan: secciones que cambian de largo para encajar o que no caben en 16 escenas
 function planWarn(tl, L) {
   const out = [];
-  if (tl.changed.length) out.push(t('Para que la Rhythm lo toque tal cual: {l}.', { l: tl.changed.map((x) => `${esc(L[x.id] || x.id)} ${x.from} → ${x.to} ${t('comp.')}`).join(', ') }));
+  if (tl.changed.length) out.push(t('Para que Circuit Rhythm lo toque tal cual: {l}.', { l: tl.changed.map((x) => `${esc(L[x.id] || x.id)} ${x.from} → ${x.to} ${t('comp.')}`).join(', ') }));
   if (tl.cut.length) out.push(t('No caben en 16 escenas y se quedan fuera: {l}. Prueba otra estructura (E).', { l: tl.cut.map((x) => esc(L[x] || x)).join(', ') }));
   return out.length ? `<p class="note warnline">${out.join(' ')}</p>` : '';
 }
@@ -151,7 +151,7 @@ async function slotBuffers(ctx, slots) {
 }
 function songKit() { const kit = packKit(); return { kit, midi: kit.map(sampleMidiOf) }; }
 function allSlotsOf(ev, kit) { const set = new Set(kit.filter((x) => x != null)); for (const e of ev) if (e.sl != null) set.add(e.sl); return [...set]; }
-// programa eventos en un contexto (en vivo u offline); pistas monofónicas como en la Rhythm
+// programa eventos en un contexto (en vivo u offline); pistas monofónicas como en Circuit Rhythm
 function scheduleSong(ctx, dest, ev, bufs, kit, midi, t0, stepSec, last, fromStep = 0, swing = 50) {
   const s = songState();
   for (const e of ev) {
@@ -257,8 +257,8 @@ function sheetText() {
     t('La canción ya va escrita en el proyecto: esto es para entenderla o rehacerla a mano.'),
     t('Escena · sección · compases · segundos · cadena de patrones de cada pista (K C H O P B S F; 8⏱ = patrón 8, reloj de la escena)'), ''];
   const body = rows.map((r) => `${String(r.scene).padStart(2)} · ${(r.same ? '= ' + r.same + ' (Duplicate)' : r.label).padEnd(20)} · ${String(r.bars).padStart(2)} ${t('comp.')} · ${String(r.sec).padStart(3)} s · ${r.chains.map((c) => (c || '·').padEnd(4)).join(' ')}`);
-  const warn = tl.changed.length || tl.cut.length ? ['', ...[tl.changed.length ? t('Para que la Rhythm lo toque tal cual: {l}.', { l: tl.changed.map((x) => `${L[x.id] || x.id} ${x.from} → ${x.to}`).join(', ') }) : '', tl.cut.length ? t('No caben en 16 escenas y se quedan fuera: {l}. Prueba otra estructura (E).', { l: tl.cut.map((x) => L[x] || x).join(', ') }) : ''].filter(Boolean)] : [];
-  const how = ['', t('En la Rhythm'), '- ' + t('Cadena de escenas: mantén pulsada la primera escena y pulsa la última (ya viene hecha en el proyecto).'),
+  const warn = tl.changed.length || tl.cut.length ? ['', ...[tl.changed.length ? t('Para que Circuit Rhythm lo toque tal cual: {l}.', { l: tl.changed.map((x) => `${L[x.id] || x.id} ${x.from} → ${x.to}`).join(', ') }) : '', tl.cut.length ? t('No caben en 16 escenas y se quedan fuera: {l}. Prueba otra estructura (E).', { l: tl.cut.map((x) => L[x] || x).join(', ') }) : ''].filter(Boolean)] : [];
+  const how = ['', t('En Circuit Rhythm'), '- ' + t('Cadena de escenas: mantén pulsada la primera escena y pulsa la última (ya viene hecha en el proyecto).'),
     '- ' + t('Copiar una escena: mantén Duplicate, pulsa la escena de origen y luego la de destino.'),
     '- ' + t('Cada escena suena una vez y dura lo que su cadena más larga; las cadenas cortas dan vueltas dentro.')];
   const tips = ['', t('Consejos'), ...ST[s.strategy].tips.map((x) => '- ' + x), ...GENERAL_TIPS().map((x) => '- ' + x)];
@@ -292,7 +292,7 @@ Object.assign(ACT, {
       S.pack.songs = { ...(S.pack.songs || {}), [slot]: { name, data } };
       await savePack(S.pack);
       const over = (S.pack.extra?.projects || []).some((p) => p.i === slot);
-      toast(t('Canción guardada como proyecto {n} de «{p}». Exporta el pack para Components (04 Packs) y envíalo a la Rhythm.', { n: slot + 1, p: esc(S.pack.name) }) + (over ? `<br><span class="warn">${t('Sustituye al proyecto {n} que traía el pack importado.', { n: slot + 1 })}</span>` : ''), over ? 'warn' : 'ok', 10000);
+      toast(t('Canción guardada como proyecto {n} de «{p}». Exporta el pack para Components (04 Packs) y envíalo a Circuit Rhythm.', { n: slot + 1, p: esc(S.pack.name) }) + (over ? `<br><span class="warn">${t('Sustituye al proyecto {n} que traía el pack importado.', { n: slot + 1 })}</span>` : ''), over ? 'warn' : 'ok', 10000);
       renderView();
     } catch (e) { toast(esc(errT(e.message)), 'bad'); }
   },

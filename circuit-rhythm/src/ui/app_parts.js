@@ -3,7 +3,7 @@
 // hasta ahora) o cada slice por separado. Por separado, cada slice pasa a ser un sample de la biblioteca
 // (Partes/<nombre>/<nombre> 1.wav…, con el formato del original), con la categoría, la subcarpeta y las
 // etiquetas del original y un papel (Loop, Fill, Break…). Quedan relacionadas: user.rel = { of, i, n, slice, role, base }
-// en cada parte y user.split = [ids] en el original. En los packs ocupan pads seguidos, así en la Rhythm están juntas.
+// en cada parte y user.split = [ids] en el original. En los packs ocupan pads seguidos, así en Circuit Rhythm están juntas.
 import { slicesOriginal, originalFormat, encodeOriginal } from '../core/slices.js';
 import { shortName, safeName } from '../core/pack.js';
 

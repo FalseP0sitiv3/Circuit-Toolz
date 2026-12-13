@@ -164,7 +164,7 @@ with sync_playwright() as pw:
     with page.expect_download(timeout=60000) as d: page.click('#org-panel [data-act="org-zip"]')
     z = zipfile.ZipFile(d.value.path()); h = [x for x in z.namelist() if x.endswith('/Closed-Hats/' + HL)]
     ri = wav_info(z.read(h[0])) if h else {}
-    ok(ri.get('ch') == 1 and ri.get('sr') == 48000 and ri.get('bits') == 16, 'para la Rhythm: 48 kHz · mono · 16 bit: ' + str(ri))
+    ok(ri.get('ch') == 1 and ri.get('sr') == 48000 and ri.get('bits') == 16, 'para Circuit Rhythm: 48 kHz · mono · 16 bit: ' + str(ri))
     ok(J('() => window.__crsl.S.set.org.fmt') == 'rhythm', 'recuerda el formato')
     # 11. un sample suelto: «como el original · entero» también sale acortado
     sel(HL)

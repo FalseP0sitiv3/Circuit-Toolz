@@ -4,6 +4,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 2.17 · 13 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 2.17](media/rhythm-whats-new-2.17.jpg)
+
+- **The song, pattern by pattern.** In *06 Songs → Circuit Rhythm + Circuit Tracks* every lane shows its patterns. Click one, a bar on the ruler or a section and it loops on both Circuits; ← → move to the previous or next part and - + halve or double it. What you pick comes in at the end of the pass or on the next bar, without stopping.
+- **Loops to play live.** *★ Save loop* (G) keeps the part you are hearing, without the muted lanes. Launch saved loops with a click or keys 1–9, one after another; Shift+click a lane name to solo it. The same loops appear in the Circuit Tracks tool.
+- **One output per Circuit.** Pick each Circuit's port or let the tool choose (the first USB port, never the other unit's), and *Test* each one; it says which one is missing and why. Saving the song to the Circuits is folded away, with one project number shared by both tools. The tool now says Circuit Rhythm and Circuit Tracks everywhere.
+
 ### 2.16 · 12 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.16](media/rhythm-whats-new-2.16.jpg)
@@ -89,6 +97,14 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 3.22 · 13 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 3.22](media/tracks-whats-new-3.22.jpg)
+
+- **The song, pattern by pattern.** In *Songs → Circuit Tracks + Circuit Rhythm* every lane shows its patterns. Click one, a bar on the ruler or a section and it loops on both Circuits; ← → move to the previous or next part and - + halve or double it. What you pick comes in at the end of the pass or on the next bar, without stopping.
+- **Loops to play live.** *★ Save loop* (G) keeps the part you are hearing, without the muted lanes. Launch saved loops with a click or keys 1–9, one after another; Shift+click a lane name to solo it. The same loops appear in the Circuit Rhythm tool.
+- **One output per Circuit.** Pick each Circuit's port or let the tool choose (the first USB port, never the other unit's), and *Test* each one; Circuit Tracks no longer has to be connected under Device first. Saving the song to the Circuits is folded away, with one project number shared by both tools. The tool now says Circuit Tracks and Circuit Rhythm everywhere.
 
 ### 3.21 · 12 Dec 2026
 

@@ -1,9 +1,9 @@
-# Circuit Tools · 2026-12-12
-# circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html · v2.16.0 · huella e2acb78b3d24f267
-# circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html · v2.16.0 · huella e2acb78b3d24f267
-# circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html · v3.21.0 · huella 0f5e7c0e5096007a
-# circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html · v3.21.0 · huella 0f5e7c0e5096007a
-f099b0936700de6a700661ccefabf92b7631b776eb0ebd59c2cf3b076490cc3a  circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html
-26be4bacaa855de46f65b89575fd03084dff99068741b3dac28bbd95db48a573  circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html
-ac04f411fc5d4cd4380c6593245615d064dbcb5db0243f058d7acd5b2baa1306  circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html
-23ca1f1de6ed3f92ab2e0f3f27bf3503295d592879ef343909822d326cfc4dde  circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html
+# Circuit Tools · 2026-12-13
+# circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html · v2.17.0 · huella 3914d6064bc9a466
+# circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html · v2.17.0 · huella 3914d6064bc9a466
+# circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html · v3.22.0 · huella adcbcb0d436084e7
+# circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html · v3.22.0 · huella adcbcb0d436084e7
+26290d3b40a7fd3a8050d153f09e950e9dbd26b0fc4e43a668453f6aac0bfb14  circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html
+996a7303314ea51e2af40b2bd2ebe6858a9a19c9a265e6eb91933d21f5530703  circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html
+c5b49dd4ce2425b566aa053dc27aad8a463720aae124378abbf688f70d8ddb74  circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html
+94247e4c5fe8b878ab0f1367f666a8c0a29fb84aea8a6c722c5df96bf01a2a40  circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html

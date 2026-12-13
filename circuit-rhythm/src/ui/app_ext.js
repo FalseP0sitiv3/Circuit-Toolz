@@ -74,8 +74,8 @@ function abHTML(s) {
 
 // ---------- barrido de macro en el equipo (Mayús+1…8, como en Tracks) ----------
 function sweepMacro(i, slot) {
-  if (!S.midiOn || !S.midi.out) { toast(t('Conecta la Rhythm en 07 Equipo para barrer macros.'), 'warn'); return; }
-  if (slot == null || slot < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de la Rhythm está.'), 'warn'); return; }
+  if (!S.midiOn || !S.midi.out) { toast(t('Conecta Circuit Rhythm en 07 Equipo para barrer macros.'), 'warn'); return; }
+  if (slot == null || slot < 0) { toast(t('Este sample no está en el pack actual, así que no se sabe en qué slot de Circuit Rhythm está.'), 'warn'); return; }
   const tr = S.set.track, bpm = S.pack?.bpm || S.set.bpm, step = 60000 / bpm / 2; // corcheas
   const dur = 3000, now = performance.now() + 40;
   try {
@@ -173,7 +173,7 @@ function packKit() {
   return S.pack.kit;
 }
 function sampleMidiOf(slot) {
-  // v2.3: la nota con la que suena en la Rhythm (medida + afinación de la receta)
+  // v2.3: la nota con la que suena en Circuit Rhythm (medida + afinación de la receta)
   const id = slot != null && S.pack ? S.pack.slots[slot] : null, m = id && S.byId[id] ? effectiveMidi(S.byId[id]) : null;
   return m == null ? null : Math.round(m);
 }
@@ -192,7 +192,7 @@ function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => S.lib.k
 const noteLabel = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const ROLE_NAME = () => ({ kick: 'Kick', clap: 'Clap/Snare', hat: 'Closed hat', ohat: 'Open hat', perc: 'Perc', bass: 'Bass', synth: 'Synth', fx: 'FX' });
 function renderPatterns(v) {
-  if (tracksKitGuard(v)) return; // v2.14: un kit para la Tracks no se toca en la Rhythm
+  if (tracksKitGuard(v)) return; // v2.14: un kit para Circuit Tracks no se toca en Circuit Rhythm
   const p = curPat(), o = p.opts, kit = packKit();
   const n = p.lanes[0].steps.length;
   const rn = ROLE_NAME();
@@ -217,21 +217,21 @@ function renderPatterns(v) {
   </section>
   <section class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Patrón')} · ${n} ${t('pasos')}</h2>
       <label class="inl">BPM <input type="number" id="pt-bpm" value="${S.pack?.bpm || S.set.bpm}" min="40" max="240" style="width:64px"></label>
-      <label class="inl">Swing <input type="number" id="pt-swing" value="${p.swing}" min="50" max="75" style="width:56px" title="${t('Como el swing de la Rhythm: 50 = recto')}"></label></div>
+      <label class="inl">Swing <input type="number" id="pt-swing" value="${p.swing}" min="50" max="75" style="width:56px" title="${t('Como el swing de Circuit Rhythm: 50 = recto')}"></label></div>
     <div class="pgrid" style="--n:${n}">${p.lanes.map((ln, t2) => `
       <div class="plh ${p.mute.includes(t2) ? 'muted-lane' : ''}"><button class="btn small ghost" data-act="pt-mute" data-i="${t2}" title="${t('Incluir o no en la escucha y la grabación')}">${p.mute.includes(t2) ? '○' : '●'}</button><span style="color:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])}">${t('Pista {n}', { n: t2 + 1 })}</span> <span class="muted">${rn[ln.role]}</span></div>
       <div class="prow">${ln.steps.map((s, k) => `<button class="pc ${s ? 'on' : ''} ${k % 4 === 0 ? 'beat' : ''}" data-act="pt-cell" data-l="${t2}" data-k="${k}" style="--c:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])};${s ? `opacity:${0.45 + (s.v / 127) * 0.55}` : ''}" title="${s ? `vel ${s.v}${ln.melodic ? ' · ' + noteLabel(p.root + (s.n || 0)) : ''}` : ''}">${s && ln.melodic ? `<i>${noteLabel(p.root + (s.n || 0)).replace(/-?\\d+$/, '')}</i>` : ''}</button>`).join('')}</div>`).join('')}</div>
-    <p class="note">${t('Clic: poner o quitar · Mayús+clic: acento · Alt+clic en Bass o Synth: sube un grado de la escala. Las pistas son monofónicas, como en la Rhythm.')}</p>
+    <p class="note">${t('Clic: poner o quitar · Mayús+clic: acento · Alt+clic en Bass o Synth: sube un grado de la escala. Las pistas son monofónicas, como en Circuit Rhythm.')}</p>
     <div class="row"><button class="btn primary" data-act="pt-preview">${S.patPlaying ? '■ ' + t('Parar') : '▶ ' + t('Escuchar aquí')}</button>
-      <button class="btn" data-act="pt-dev" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Escuchar en la Rhythm')}</button>
-      <button class="btn" data-act="pt-rec" ${S.midiOn && S.midi.out ? '' : 'disabled'}>● ${t('Grabar en la Rhythm')}</button>
+      <button class="btn" data-act="pt-dev" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Escuchar en Circuit Rhythm')}</button>
+      <button class="btn" data-act="pt-rec" ${S.midiOn && S.midi.out ? '' : 'disabled'}>● ${t('Grabar en Circuit Rhythm')}</button>
       <span class="grow"></span>
-      <select id="pt-midmode"><option value="rhythm">${t('.mid: canales de la Rhythm')}</option><option value="drumrack">${t('.mid: Drum Rack (canal 10)')}</option></select><button class="btn" data-act="pt-mid">${t('Exportar .mid')}</button></div>
+      <select id="pt-midmode"><option value="rhythm">${t('.mid: canales de Circuit Rhythm')}</option><option value="drumrack">${t('.mid: Drum Rack (canal 10)')}</option></select><button class="btn" data-act="pt-mid">${t('Exportar .mid')}</button></div>
   </section>
   <aside class="panel"><h2>${t('Kit')}</h2>
-    <p class="note" style="margin-top:0">${S.pack ? t('El sample de cada pista sale del pack «{p}». En la Rhythm se elige con CC 8.', { p: esc(S.pack.name) }) : t('Crea un pack en 04 Packs para elegir el sample de cada pista.')}</p>
+    <p class="note" style="margin-top:0">${S.pack ? t('El sample de cada pista sale del pack «{p}». En Circuit Rhythm se elige con CC 8.', { p: esc(S.pack.name) }) : t('Crea un pack en 04 Packs para elegir el sample de cada pista.')}</p>
     ${kit.map((sl, t2) => { const pm = sampleMidiOf(sl); return `<label class="kitrow"><span>${t('Pista {n}', { n: t2 + 1 })}</span><select data-kit="${t2}">${slotOpts(sl)}</select>${pm != null && p.lanes[t2].melodic ? `<span class="mono muted" title="${t('Tono medido: el patrón se transpone para sonar en la tónica')}">${noteLabel(pm)}</span>` : '<span></span>'}</label>`; }).join('')}
-    <div class="row" style="margin-top:8px"><button class="btn small" data-act="kit-default">${t('Kit por defecto (página = pista)')}</button><button class="btn small" data-act="kit-send" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Enviar kit a la Rhythm')}</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn small" data-act="kit-default">${t('Kit por defecto (página = pista)')}</button><button class="btn small" data-act="kit-send" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Enviar kit a Circuit Rhythm')}</button></div>
     <p class="note">${t('Escuchar aquí usa los samples preparados del kit (48 kHz · mono), sin el equipo. Bass y Synth se transponen según su tono medido.')}</p>
   </aside></div>`;
 }
@@ -291,8 +291,8 @@ function sendEvents(ev) {
 
 // ---------- ordenar en disco / exportar en lote ----------
 // v2.9: tres formatos — el archivo tal cual; como el original con tus cortes (recorte, ajuste al compás,
-// acortar; misma frecuencia, canales y bits, sin tocar el nivel); o para la Rhythm (48 kHz · mono · 16 bit).
-// Con cortes o para la Rhythm, los loops pueden salir partidos en slices y los separados en partes salen
+// acortar; misma frecuencia, canales y bits, sin tocar el nivel); o para Circuit Rhythm (48 kHz · mono · 16 bit).
+// Con cortes o para Circuit Rhythm, los loops pueden salir partidos en slices y los separados en partes salen
 // como sus partes. Qué se exporta: toda la biblioteca, la lista filtrada o la selección.
 const ORG_FMTS = ['asis', 'cuts', 'rhythm'];
 function orgFmt() { const f = S.set.org?.fmt; return ORG_FMTS.includes(f) ? f : S._orgConv ? 'rhythm' : 'asis'; }
@@ -320,14 +320,14 @@ function organizeHTML() {
     <span class="lbl">${t('Qué')}</span><span class="seg">${scopes.map(([k, l, n]) => `<button class="${sc === k ? 'on' : ''}" data-act="org-scope" data-v="${k}" ${k === 'sel' && !n ? 'disabled' : ''}>${l} <span class="mono">${n}</span></button>`).join('')}</span>
     <span class="lbl">${t('Formato')}</span><div>${opt('asis', t('Tal cual'), t('el archivo original, sin cortar: una copia exacta'))}
       ${opt('cuts', t('Como el original, con tus cortes'), t('recorte, ajuste al compás y loops acortados; misma frecuencia, canales y bits, sin tocar el nivel'))}
-      ${opt('rhythm', t('Para la Rhythm'), t('48 kHz · mono · 16 bit, con su preparación'))}</div>
-    <span class="lbl">${t('Loops')}</span><span class="row" style="gap:8px"><span class="seg">${[1, 2, 4, 8, 16].map((k) => `<button class="${nSl === k ? 'on' : ''}" data-act="org-slices" data-v="${k}" ${fmt === 'asis' ? 'disabled' : ''}>${k === 1 ? t('Enteros') : k}</button>`).join('')}</span><span class="muted" style="font-size:12.5px">${fmt === 'asis' ? t('Para partirlos en slices, elige «con tus cortes» o «para la Rhythm».') : nSl > 1 ? t('cada loop en su carpeta: «Nombre ({n} slices)/Nombre 01.wav…»', { n: nSl }) : t('enteros; elige 2–16 para partir cada loop en slices iguales')}</span></span>
+      ${opt('rhythm', t('Para Circuit Rhythm'), t('48 kHz · mono · 16 bit, con su preparación'))}</div>
+    <span class="lbl">${t('Loops')}</span><span class="row" style="gap:8px"><span class="seg">${[1, 2, 4, 8, 16].map((k) => `<button class="${nSl === k ? 'on' : ''}" data-act="org-slices" data-v="${k}" ${fmt === 'asis' ? 'disabled' : ''}>${k === 1 ? t('Enteros') : k}</button>`).join('')}</span><span class="muted" style="font-size:12.5px">${fmt === 'asis' ? t('Para partirlos en slices, elige «con tus cortes» o «para Circuit Rhythm».') : nSl > 1 ? t('cada loop en su carpeta: «Nombre ({n} slices)/Nombre 01.wav…»', { n: nSl }) : t('enteros; elige 2–16 para partir cada loop en slices iguales')}</span></span>
     <span class="lbl">${t('Ordenar')}</span><select id="org-by"><option value="category">${t('por categoría')}</option><option value="folder" ${S._orgBy === 'folder' ? 'selected' : ''}>${t('por carpeta de origen')}</option></select>
     <span class="lbl">${t('Certeza mínima')}</span><select id="org-cert">${[['user', t('Decidido por ti')], ['confirmed', t('Confirmado o más')], ['onehint', t('Una pista o más')], ['any', t('Cualquiera')]].map(([k, l]) => `<option value="${k}" ${(S._orgCert || 'onehint') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <span class="lbl">${t('Subcarpetas')}</span><label class="inl"><input type="checkbox" id="org-subs" ${S._orgSubs !== false ? 'checked' : ''}> ${t('dentro de cada carpeta: la que marcaste o, si no, la propuesta')}</label>
     <span class="lbl">${t('FX y Vox')}</span><label class="inl"><input type="checkbox" id="org-kinds" ${S._orgKinds !== false ? 'checked' : ''}> ${t('separar Loops y One-shots (los demás loops ya van a Drum Loops y Melodic Loops)')}</label>
     <span class="lbl">${t('Etiquetas')}</span><label class="inl"><input type="checkbox" id="org-tags" ${S._orgTags ? 'checked' : ''}> ${t('añadirlas al nombre del archivo: «Nombre [Oscuro, Analógico].wav»')}</label></div>
-    <p class="note">${t('La carpeta es lo que suena; los loops van a Drum Loops o Melodic Loops con lo que suena dentro, como ves en su ficha («Se guarda en»). Las etiquetas no crean carpetas.')}${fmt === 'cuts' ? ' ' + t('Con tus cortes: sin nivel, mono, afinación ni reverse, que son solo para la Rhythm. Los WAV salen con la profundidad del original (MP3, FLAC y OGG, en 24 bit).') : ''}</p>
+    <p class="note">${t('La carpeta es lo que suena; los loops van a Drum Loops o Melodic Loops con lo que suena dentro, como ves en su ficha («Se guarda en»). Las etiquetas no crean carpetas.')}${fmt === 'cuts' ? ' ' + t('Con tus cortes: sin nivel, mono, afinación ni reverse, que son solo para Circuit Rhythm. Los WAV salen con la profundidad del original (MP3, FLAC y OGG, en 24 bit).') : ''}</p>
     <p class="note">${t('{n} archivos en {f} carpetas', { n: plan.items.length, f: Object.keys(plan.folders).length })} · ${Object.entries(plan.folders).slice(0, 8).map(([k, n]) => `${esc(k)} <span class="mono">${n}</span>`).join(' · ')}${plan.skipped.discard ? ' · ' + t('{n} descartados no se copian', { n: plan.skipped.discard }) : ''}${plan.skipped.split ? ' · ' + t('{n} loops separados salen como sus partes', { n: plan.skipped.split }) : ''}</p>
     <div class="row"><button class="btn primary" data-act="org-dir" ${plan.items.length ? '' : 'disabled'}>${t('Escribir en una carpeta')}</button><button class="btn" data-act="org-zip" ${plan.items.length ? '' : 'disabled'}>${t('Descargar ZIP')}</button></div>
     <p class="note">${t('Siempre en una subcarpeta nueva con fecha. El manifiesto CSV lleva la ruta antigua y la nueva, la categoría, la subcarpeta, loop o one-shot, las etiquetas, la valoración y los favoritos. Tus archivos originales no se tocan.')}</p>`;
@@ -453,7 +453,7 @@ function trackPanelHTML() {
   const dis = S.midiOn && S.midi.out ? '' : 'disabled';
   const tp = (S.trackParams ||= {});
   const v = (k, d) => (tp[k] != null ? tp[k] : d);
-  return `<section class="panel"><h2>${t('Pista {n} en la Rhythm', { n: S.set.track + 1 })}</h2>
+  return `<section class="panel"><h2>${t('Pista {n} en Circuit Rhythm', { n: S.set.track + 1 })}</h2>
     <div class="prep">
       <span class="lbl">${t('Reproducción')}</span><select data-tcc="12" ${dis}>${[[0, 'One shot'], [1, 'Gated'], [2, 'Loop']].map(([k, l]) => `<option value="${k}" ${v(12, 0) == k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="lbl">Reverse</span><label class="inl"><input type="checkbox" data-tcc="14" ${v(14, 0) ? 'checked' : ''} ${dis}> CC 14</label>
@@ -493,17 +493,17 @@ Object.assign(ACT, {
   'pt-load': (el) => { S.pat = JSON.parse(JSON.stringify(S.patterns[+el.dataset.i])); savePat(); renderView(); },
   'pt-del': async (el) => { S.patterns.splice(+el.dataset.i, 1); await S.lib.kvSet('patterns', S.patterns); renderView(); },
   'pt-preview': () => patPreview(),
-  'pt-dev': () => { try { const ms = sendEvents(patEvents(false)); toast(t('Sonando en la Rhythm (dos vueltas, sin transporte: no graba nada).'), 'ok', Math.min(8000, ms)); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
+  'pt-dev': () => { try { const ms = sendEvents(patEvents(false)); toast(t('Sonando en Circuit Rhythm (dos vueltas, sin transporte: no graba nada).'), 'ok', Math.min(8000, ms)); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
   'pt-rec': () => {
     const p = curPat(), n = p.lanes[0].steps.length;
-    modal(`<h2>${t('Grabar en la Rhythm')}</h2>
-      <ol class="note" style="color:var(--ink)"><li>${t('Carga en la Rhythm el pack de esta herramienta: los slots del kit tienen que coincidir.')}</li>
+    modal(`<h2>${t('Grabar en Circuit Rhythm')}</h2>
+      <ol class="note" style="color:var(--ink)"><li>${t('Carga en Circuit Rhythm el pack de esta herramienta: los slots del kit tienen que coincidir.')}</li>
       <li>${t('Abre un proyecto vacío, o patrones vacíos en las pistas que vas a grabar.')}</li>
       ${n === 32 ? `<li>${t('Pon en 32 pasos cada pista que vayas a grabar (botón Step Page, 17–32).')}</li>` : ''}
-      <li>${t('Pulsa Record en la Rhythm, sin Play.')}</li>
+      <li>${t('Pulsa Record en Circuit Rhythm, sin Play.')}</li>
       <li>${t('Clock Rx activado en Setup View (de fábrica lo está).')}</li>
-      ${p.swing > 50 ? `<li>${t('Graba sin swing. Después pon el swing de la Rhythm en {s} (Tempo/Swing).', { s: p.swing })}</li>` : ''}</ol>
-      <p class="note">${t('La herramienta elige el sample de cada pista (CC 8), hace de reloj maestro (Stop, posición 0, Start y 24 pulsos por negra), toca las notas en el canal de cada pista y para al acabar. La Rhythm graba encima de lo que haya.')}</p>
+      ${p.swing > 50 ? `<li>${t('Graba sin swing. Después pon el swing de Circuit Rhythm en {s} (Tempo/Swing).', { s: p.swing })}</li>` : ''}</ol>
+      <p class="note">${t('La herramienta elige el sample de cada pista (CC 8), hace de reloj maestro (Stop, posición 0, Start y 24 pulsos por negra), toca las notas en el canal de cada pista y para al acabar. Circuit Rhythm graba encima de lo que haya.')}</p>
       <div class="row" style="justify-content:flex-end"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="pt-rec-go">● ${t('Grabar ahora')}</button></div>`);
   },
   'pt-rec-go': () => { closeModal(); try { const ms = sendEvents(patEvents(true)); toast(t('Grabando… ({s} s)', { s: nf(ms / 1000, 1) }), 'ok', ms + 500); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },

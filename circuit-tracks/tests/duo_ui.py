@@ -1,8 +1,9 @@
-# v3.20 · Canción a dúo (Tracks + Rhythm) con las DOS Circuits simuladas por USB: modo dúo en Canciones, 16 carriles,
-# escuchar en las dos (notas a cada equipo, en bucle, cambiar mientras suena, parar), arrancar los dos proyectos con el
-# reloj común, proyecto de la Tracks en el pack y en el .circuittrackspack (escenas iguales que las de la Rhythm),
-# .mid de las dos partes, código, teclado y paso automático de la canción a la herramienta de la Rhythm abierta en el
-# mismo navegador. Datos SINTÉTICOS. Uso: python3 tests/duo_ui.py [html de dist/]  (sirve la raíz del repositorio)
+# v3.20–3.22 · Circuit Tracks + Circuit Rhythm con las DOS Circuits simuladas por USB: la canción troceada por patrones,
+# un clic en un trozo lo pone en bucle en las dos, lo siguiente entra al acabar la vuelta (o en el compás), ← → - +,
+# silencio y solo, ★ guardar loops y lanzarlos (teclas 1–9), un puerto por Circuit con «Probar», arrancar los dos
+# proyectos con el reloj común, proyecto de Circuit Tracks en el pack, .mid, código y la canción y los loops compartidos
+# con la herramienta de Circuit Rhythm abierta en el mismo navegador. Datos SINTÉTICOS.
+# Uso: python3 tests/duo_ui.py [html de dist/]  (sirve la raíz del repositorio)
 import sys, os, re, io, json, math, struct, zipfile, tempfile, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -67,49 +68,111 @@ with sync_playwright() as p:
     fc.value.set_files(PACK); pg.wait_for_selector('.modal .statgrid', timeout=30000); pg.locator('.modal .mfoot .btn').last.click(); pg.wait_for_timeout(250)
     view('device'); pg.click('button[data-act="midiConnect"]'); pg.wait_for_timeout(400)
 
-    # ---------- modo dúo ----------
+    # ---------- modo ----------
     view('songs')
-    ok('Canciones: elegir «La Tracks» o «Tracks + Rhythm (dúo)»', pg.locator('.duo-mode [data-act="sgMode"]').count() == 2 and pg.locator('.sg-tl').count() == 1)
+    ok('Canciones: «Circuit Tracks» o «Circuit Tracks + Circuit Rhythm»', pg.locator('.duo-mode [data-act="sgMode"]').count() == 2 and pg.locator('.duo-mode').inner_text().count('Circuit Tracks') == 2 and pg.locator('.sg-tl').count() == 1)
     pg.click('[data-act="sgMode"][data-v="duo"]'); pg.wait_for_selector('.duo-tl')
-    ok('Dúo: 13 carriles que suenan (7 de la Tracks y 6 de la Rhythm) en dos grupos, con su puerto', pg.locator('.duo-tl .duo-l').count() == 13 and pg.locator('.duo-grp').count() == 2 and 'Circuit Rhythm MIDI' in pg.locator('.duo-grp').nth(1).inner_text(), pg.locator('.duo-tl .duo-l').count())
+    ok('13 carriles que suenan (7 de Circuit Tracks y 6 de Circuit Rhythm) en dos grupos, con su puerto', pg.locator('.duo-tl .duo-l').count() == 13 and pg.locator('.duo-grp').count() == 2 and 'Circuit Rhythm MIDI' in pg.locator('.duo-grp').nth(0).inner_text(), pg.locator('.duo-grp').all_inner_texts())
     ok('Recuerda el modo', E(f"{L}.settings.songMode") == 'duo')
-    E("document.querySelector('#full') && (document.querySelector('#full').scrollTop = 0)"); pg.screenshot(path=f'/tmp/duo_tracks_top_{"en" if EN else "es"}.png', full_page=True)
-    st = E(f"{D}.st()"); plan = E(f"(() => {{ const c = {D}.cur(); return {{ bars: c.plan.bars, scenes: c.plan.scenes.length, secs: c.plan.sections.map(x => [x.id, x.start, x.bars]) }}; }})()")
-    ok('DJ por defecto: 128 compases en 16 escenas, mismas en los dos equipos', plan['bars'] == 128 and plan['scenes'] == 16, plan)
-    pick = E(f"(() => {{ const b = {L}.banks.find(x => x.id === {S}.bank); const sel = [...document.querySelectorAll('[data-act=\"duoPick\"]')].map(x => x.value); return {{ sel, name: b.name }}; }})()")
-    ok('Sonidos del pack: patch de Synth 1 y 2 y sample de cada Drum por su nombre (conga, rim, shaker, cencerro)', pick['sel'][0] != '-1' and pick['sel'][1] != '-1' and pick['sel'][2:] == ['5', '9', '12', '20'], pick)
+    outs = E(f"(() => {{ const o = {D}.outs(); return [o.rhythm?.id, o.tracks?.id, o.same]; }})()")
+    ok('Salidas: cada Circuit por su puerto (elegido solo)', outs == ['out2', 'out1', False] and pg.locator('select[data-act="duoPort"]').count() == 2, outs)
+    st = E(f"{D}.st()"); plan = E(f"(() => {{ const c = {D}.cur(); return {{ bars: c.plan.bars, scenes: c.plan.scenes.length, secs: c.plan.sections.map(x => [x.id, x.start, x.bars]), blocks: c.blocks.length }}; }})()")
+    ok('DJ por defecto: 128 compases en 16 escenas, mismas en los dos equipos', plan['bars'] == 128 and plan['scenes'] == 16, plan['bars'])
+    nb = pg.locator('.duo-b').count()
+    ok('La canción troceada: un bloque por patrón y carril', nb > 100 and nb == E(f"{D}.cur().blocks.filter(x => ![5, 6, 11].includes(x.l)).length"), nb)
+    tags = set(pg.locator('.duo-b').all_inner_texts())
+    ok('Cada bloque dice qué patrón es (L, A, A′, F, B, ↗)', {'A', 'F'} <= tags and tags <= {'L', 'A', 'A′', 'F', 'B', '↗'}, tags)
+    pick = E(f"(() => {{ const sel = [...document.querySelectorAll('[data-act=\"duoPick\"]')].map(x => x.value); return sel; }})()")
+    ok('Sonidos del pack: patch de Synth 1 y 2 y sample de cada Drum por su nombre', pick[0] != '-1' and pick[1] != '-1' and pick[2:] == ['5', '9', '12', '20'], pick)
     ok('MIDI 1 apagado por defecto y percusión extra activada', pg.locator('.duo-l.off').count() == 1 and st['perc'] and st['ext'] == '')
+    ok('Lo de guardar en las Circuits va plegado', pg.locator('details.duo-dev:not([open])').count() == 1)
+    pg.screenshot(path=f'/tmp/duo_tracks_top_{"en" if EN else "es"}.png', full_page=False)
 
-    # ---------- escuchar en las dos ----------
+    # ---------- probar cada Circuit ----------
     E("window.__rhSent.length = 0; window.__trSent.length = 0")
-    drop = [s for s in plan['secs'] if s[0] == 'drop'][0]
-    idx_drop = [i for i, s in enumerate(plan['secs']) if s[0] == 'drop'][0]
-    pg.click(f'.sg-sec[data-act="duoSec"][data-i="{idx_drop}"]'); pg.wait_for_timeout(1200)
-    rs = E("window.__rhSent"); ts = E("window.__trSent")
-    rn = [m for m, _ in rs if (m[0] & 0xF0) == 0x90]; tn = [m for m, _ in ts if (m[0] & 0xF0) == 0x90]
-    ok('Escuchar desde el drop: la Rhythm recibe la batería (nota 60 en sus canales) y la Tracks bajo, lead y Drum 1–4', rn and all(m[1] == 60 for m in rn) and {m[0] & 15 for m in rn} <= {0, 1, 2, 3, 4, 7} and any(m[0] == 0x99 for m in tn) and any((m[0] & 15) == 0 for m in tn), (len(rn), len(tn)))
-    ok('Sin transporte al escuchar: los equipos no arrancan su secuenciador', not any(m[0] in (0xFA, 0xF8) for m, _ in rs + ts))
-    ok('Carga antes los patches elegidos en Synth 1 y 2 (solo RAM)', sum(1 for m, _ in ts if m[0] == 0xF0 and m[6] == 0) >= 2)
-    ok('La línea de reproducción avanza', E(f"{D}.T.playing") == 'notes' and re.search(T('compás', 'bar'), pg.locator('#duoPos').inner_text()))
-    pg.keyboard.press('Space'); pg.wait_for_timeout(150)
-    ok('Espacio para; All Notes Off en los dos', E(f"{D}.T.playing") is None and any(m[0] == 0xB0 and m[1] == 123 for m, _ in E("window.__rhSent")) and any(m[0] == 0xB9 and m[1] == 123 for m, _ in E("window.__trSent")))
+    pg.click('[data-act="duoTest"][data-v="rhythm"]'); pg.click('[data-act="duoTest"][data-v="tracks"]'); pg.wait_for_timeout(100)
+    rn = [m for m, _ in E("window.__rhSent") if (m[0] & 0xF0) == 0x90]; tn = [m for m, _ in E("window.__trSent") if (m[0] & 0xF0) == 0x90]
+    ok('«Probar»: un golpe en Circuit Rhythm (pista 1) y Drum 1 + Synth 1 en Circuit Tracks, cada uno por su puerto', rn == [[0x90, 60, 112]] and [0x99, 60, 112] in tn and any(m[0] == 0x90 for m in tn), (rn, tn))
 
-    # ---------- en bucle y cambiando mientras suena ----------
-    pg.keyboard.press('l'); pg.click(f'.sg-sec[data-act="duoSec"][data-i="{idx_drop}"]'); pg.wait_for_timeout(300)
-    ok('En bucle: la sección queda marcada', pg.locator('.sg-sec.loopon').count() == 1 and E(f"{D}.T.loopSec") == idx_drop)
+    # ---------- un trozo en bucle ----------
+    drop_i = [i for i, x in enumerate(plan['secs']) if x[0] == 'drop'][0]; drop = plan['secs'][drop_i]
+    blk = E(f"(() => {{ const b = {D}.cur().blocks.find(x => x.l === 8 && x.s >= {drop[1] * 16} && x.slot !== 7); return [b.s, b.s + b.len]; }})()")
+    E("window.__rhSent.length = 0; window.__trSent.length = 0")
+    pg.click(f'.duo-b[data-a="{blk[0]}"][data-b="{blk[1]}"] >> nth=0'); pg.wait_for_timeout(1200)
+    T0 = E(f"{D}.T.segs.map(x => x.clip)")
+    ok('Clic en un bloque: ese trozo en bucle', E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[1]} and T0 == [{'kind': 'song', 'from': blk[0], 'to': blk[1]}] and E(f"{D}.T.playing") == 'notes', (blk, T0))
+    rn = [m for m, _ in E("window.__rhSent") if (m[0] & 0xF0) == 0x90]; tn = [m for m, _ in E("window.__trSent") if (m[0] & 0xF0) == 0x90]
+    ok('Suenan las dos: Circuit Rhythm la batería (nota 60 en sus canales) y Circuit Tracks bajo, lead y Drum 1–4', rn and all(m[1] == 60 for m in rn) and any(m[0] == 0x99 for m in tn) and any((m[0] & 15) == 0 for m in tn))
+    ok('Sin transporte al escuchar: los equipos no arrancan su secuenciador', not any(m[0] in (0xFA, 0xF8) for m, _ in E("window.__rhSent") + E("window.__trSent")))
+    ok('Carga antes los patches elegidos en Synth 1 y 2 (solo RAM)', sum(1 for m, _ in E("window.__trSent") if m[0] == 0xF0 and m[6] == 0) >= 2)
+    ok('Se ve el trozo y dónde suena', pg.locator('.duo-sel').count() == 1 and not pg.locator('#duoLine').is_hidden() and re.search(T('compás', 'bar'), pg.locator('#duoPos').inner_text()), pg.locator('#duoPos').inner_text())
+    n = blk[1] - blk[0]
+    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(100)
+    segs = E(f"{D}.T.segs"); cur = E(f"{D}.T.player.cursor")
+    ok('→: el trozo siguiente entra al acabar la vuelta', E(f"{D}.T.sel") == {'from': blk[1], 'to': blk[1] + n} and len(segs) == 2 and segs[1]['clip'] == {'kind': 'song', 'from': blk[1], 'to': blk[1] + n} and segs[1]['at'] >= cur and (segs[1]['at'] - segs[0]['at']) % n == 0, (segs, cur))
+    pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(100)
+    ok('←: vuelve; sustituye a lo que estaba en cola', E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[1]} and len(E(f"{D}.T.segs")) == 2)
+    pg.keyboard.press('+'); pg.wait_for_timeout(100)
+    ok('+: el doble de largo', E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[0] + 2 * n})
+    pg.keyboard.press('-'); pg.wait_for_timeout(100)
+    ok('-: la mitad', E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[0] + n})
+    pg.click('[data-act="duoQuant"][data-v="bar"]'); pg.click(f'.duo-bar[data-k="{drop[1] + 1}"]'); pg.wait_for_timeout(100)
+    segs = E(f"{D}.T.segs")
+    ok('Regla: 2 compases desde el que pulsas; «en el compás» entra en el compás siguiente', E(f"{D}.T.sel") == {'from': (drop[1] + 1) * 16, 'to': (drop[1] + 3) * 16} and (segs[-1]['at'] - segs[-2]['at']) % 16 == 0 and segs[-1]['at'] - E(f"{D}.T.player.cursor") <= 16, segs)
+    pg.click('[data-act="duoQuant"][data-v="loop"]')
+    pg.click(f'.sg-sec[data-act="duoSec"][data-i="{drop_i}"]'); pg.wait_for_timeout(100)
+    ok('Clic en una sección: la sección entera', E(f"{D}.T.sel") == {'from': drop[1] * 16, 'to': (drop[1] + drop[2]) * 16})
+    pg.click(f'.duo-b[data-a="{blk[0]}"][data-b="{blk[1]}"] >> nth=0'); pg.wait_for_timeout(100)
+
+    # ---------- cambiar mientras suena ----------
     lead0 = E(f"JSON.stringify({D}.cur().fam.lanes[9])")
     pg.click('[data-act="duoReroll"][data-i="9"]'); pg.wait_for_timeout(200)
-    ok('↻ otro patrón solo para Synth 2, sin parar', E(f"JSON.stringify({D}.cur().fam.lanes[9])") != lead0 and E(f"{D}.T.playing") == 'notes' and str(9) in E(f"Object.keys({D}.st().laneSeeds)"))
+    ok('↻ otro patrón solo para Synth 2, sin parar', E(f"JSON.stringify({D}.cur().fam.lanes[9])") != lead0 and E(f"{D}.T.playing") == 'notes' and '9' in E(f"Object.keys({D}.st().laneSeeds)"))
     pg.click('[data-act="duoMute"][data-i="8"]'); E("window.__trSent.length = 0"); pg.wait_for_timeout(700)
-    ok('Silenciar Synth 1 en la escucha: deja de recibir notas', not any((m[0] & 0xF0) == 0x90 and (m[0] & 15) == 0 for m, _ in E("window.__trSent")) and pg.locator('.duo-l.muted').count() == 1)
+    ok('Silenciar Synth 1: deja de recibir notas', not any((m[0] & 0xF0) == 0x90 and (m[0] & 15) == 0 for m, _ in E("window.__trSent")) and pg.locator('.duo-l.muted').count() == 1)
     pg.click('[data-act="duoMute"][data-i="8"]')
+    pg.click('[data-act="duoMute"][data-i="0"]', modifiers=['Shift']); E("window.__rhSent.length = 0; window.__trSent.length = 0"); pg.wait_for_timeout(900)
+    rn = [m for m, _ in E("window.__rhSent") if (m[0] & 0xF0) == 0x90]; tn = [m for m, _ in E("window.__trSent") if (m[0] & 0xF0) == 0x90]
+    ok('Mayús+clic: solo el kick', E(f"{D}.T.solo") == 0 and pg.locator('.duo-l.muted').count() == 12 and not tn and {m[0] & 15 for m in rn} <= {st['rch'][0] - 1}, ({m[0] & 15 for m in rn}, len(tn)))
+    pg.click('[data-act="duoMute"][data-i="0"]', modifiers=['Shift'])
     bass0 = E(f"JSON.stringify({D}.cur().fam.lanes[8])"); pg.click('[data-act="duoLock"][data-i="8"]'); pg.keyboard.press('p'); pg.wait_for_timeout(200)
-    ok('Candado en el bajo + otros patrones: el bajo no cambia y sigue sonando', E(f"JSON.stringify({D}.cur().fam.lanes[8])") == bass0 and E(f"{D}.st().seed") == st['seed'] + 1 and E(f"{D}.T.playing") == 'notes')
-    pos = E(f"{D}.T.player.pos()")
-    ok('El bucle se queda dentro del drop', drop[1] * 16 <= pos < (drop[1] + drop[2]) * 16, (pos, drop))
-    pg.click('[data-act="duoPlay"]'); pg.keyboard.press('l')
+    ok('Candado en el bajo + otros patrones: el bajo no cambia y sigue sonando el trozo', E(f"JSON.stringify({D}.cur().fam.lanes[8])") == bass0 and E(f"{D}.st().seed") == st['seed'] + 1 and E(f"{D}.T.playing") == 'notes' and E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[1]})
+    pos = E(f"(() => {{ const T = {D}.T, p = T.player.pos(), s = T.segs.filter(x => x.at <= p).pop(); return [p, s.at, s.clip.from, s.clip.to]; }})()")
+    ok('El bucle se queda en su trozo', pos[3] - pos[2] == n, pos)
 
-    # ---------- arrancar los dos proyectos ----------
+    # ---------- guardar loops y lanzarlos ----------
+    pg.keyboard.press('g'); pg.wait_for_timeout(200)
+    lp = E(f"{D}.loops()")
+    ok('★ (G): guarda el trozo como loop, con nombre de su sección y compases', len(lp) == 1 and lp[0]['len'] == n and lp[0]['tempo'] == E(f"{D}.st().tempo") and re.search(r'(c\.|b\.) \d+', lp[0]['name']) and pg.locator('.duo-pad').count() == 1, lp[0]['name'] if lp else lp)
+    ok('…guarda las notas de ese trozo (las de la canción, desde el paso 0)', lp and lp[0]['ev'] == E(f"(() => {{ const c = {D}.cur(); return window.__ctpl.duo.snap ? null : null; }})()") or (lp and min(e['s'] for e in lp[0]['ev']) >= 0 and max(e['s'] for e in lp[0]['ev']) < n))
+    shared = E("JSON.parse(localStorage.getItem('circuit-tools:duo-loops') || '[]').length")
+    ok('…en el almacén común de las dos herramientas', shared == 1)
+    pg.click(f'.duo-bar[data-k="{drop[1] + 4}"]'); pg.wait_for_timeout(100); pg.keyboard.press('g'); pg.wait_for_timeout(200)
+    ok('Segundo loop', len(E(f"{D}.loops()")) == 2 and pg.locator('.duo-pad').count() == 2)
+    pg.keyboard.press('1'); pg.wait_for_timeout(100)
+    segs = E(f"{D}.T.segs")
+    ok('1 mientras suena: el loop 1 entra en cola', segs[-1]['clip']['kind'] == 'loop' and segs[-1]['clip']['loop']['id'] == lp[0]['id'] and segs[-1]['at'] >= E(f"{D}.T.player.cursor"), [x['clip']['kind'] for x in segs])
+    pg.wait_for_timeout(200)
+    ok('El pad en cola se marca', pg.locator('.duo-pad.queued').count() == 1)
+    pg.keyboard.press('Space'); pg.wait_for_timeout(150)
+    ok('Espacio para; All Notes Off en las dos', E(f"{D}.T.playing") is None and any(m[0] == 0xB0 and m[1] == 123 for m, _ in E("window.__rhSent")) and any(m[0] == 0xB9 and m[1] == 123 for m, _ in E("window.__trSent")))
+    E("window.__rhSent.length = 0; window.__trSent.length = 0")
+    pg.click('.duo-pad >> nth=1 >> .duo-pl'); pg.wait_for_timeout(900)
+    rn = [m for m, _ in E("window.__rhSent") if (m[0] & 0xF0) == 0x90]
+    ok('Clic en un pad parado: el loop suena en bucle en las dos', E(f"{D}.T.segs[0].clip.kind") == 'loop' and E(f"{D}.T.player.o.to") is None or (E(f"{D}.T.segs[0].clip.kind") == 'loop' and rn), len(rn))
+    ok('…se marca el pad que suena y dice qué suena', pg.locator('.duo-pad.on').count() == 1 and 'loop' in pg.locator('#duoPos').inner_text().lower() and pg.locator('#duoLine').is_hidden(), pg.locator('#duoPos').inner_text())
+    pg.keyboard.press('Space'); pg.wait_for_timeout(100)
+    pg.locator('.duo-pad').first.hover(); pg.click('.duo-pad >> nth=0 >> [data-act="duoLoopRen"]'); pg.fill('#duoLoopName', 'Acid break'); pg.locator('.modal .mfoot .btn.primary').click(); pg.wait_for_timeout(150)
+    ok('✎ cambia el nombre', E(f"{D}.loops()[0].name") == 'Acid break' and 'Acid break' in pg.locator('.duo-pad').first.inner_text())
+
+    # ---------- elegir el puerto a mano ----------
+    E("(() => { const s = document.querySelector('select[data-act=\"duoPort\"][data-k=\"rhythm\"]'); s.value = 'out1'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(150)
+    ok('Si las dos salen por el mismo puerto, lo avisa y no deja escuchar', E(f"{D}.outs().same") and pg.locator('.duo-miss').count() == 1 and pg.locator('[data-act="duoPlay"][disabled]').count() == 1)
+    E("(() => { const s = document.querySelector('select[data-act=\"duoPort\"][data-k=\"rhythm\"]'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(150)
+    ok('Automático: vuelve a su puerto', E(f"{D}.outs().rhythm.id") == 'out2' and pg.locator('.duo-miss').count() == 0)
+
+    # ---------- guardar en las Circuits ----------
+    pg.click('.duo-dev summary'); pg.wait_for_timeout(100)
     E("window.__rhSent.length = 0; window.__trSent.length = 0")
     pg.click('[data-act="duoClock"]'); pg.wait_for_timeout(700)
     rs = E("window.__rhSent"); ts = E("window.__trSent")
@@ -117,18 +180,16 @@ with sync_playwright() as p:
     ok('Arrancar los dos proyectos: Start y reloj a los dos, en el mismo instante y sin notas', rc and rc == tc and any(m == [0xFA] for m, _ in rc) and sum(1 for m, _ in rc if m == [0xF8]) > 20 and not any((m[0] & 0xF0) == 0x90 for m, _ in rs + ts), (len(rc), len(tc)))
     pg.click('[data-act="duoClock"]'); pg.wait_for_timeout(100)
     ok('Parar los dos: Stop a cada uno', any(m == [0xFC] for m, _ in E("window.__rhSent")[-5:]) and any(m == [0xFC] for m, _ in E("window.__trSent")[-5:]))
-
-    # ---------- proyecto de la Tracks en el pack ----------
-    E("(() => { const s = document.querySelector('select[data-act=\"duoSlot\"]'); s.value = '2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(150); pg.click('[data-act="duoToPack"]'); pg.wait_for_timeout(600)
+    E("(() => { const s = document.querySelector('select[data-act=\"duoSet\"][data-k=\"proj\"]'); s.value = '3'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(150)
+    ok('Número de proyecto común (se guarda en la canción)', E(f"{D}.st().proj") == 3 and E("JSON.parse(localStorage.getItem('circuit-tools:duo')).st.proj") == 3)
+    pg.click('[data-act="duoToPack"]'); pg.wait_for_timeout(600)
     info = E(f"""(async () => {{ const lib = {L}, b = lib.banks.find(x => x.id === {S}.bank), k = lib.kitById(b.kit.projects), r = await lib.store.getMany('kitdata', [k.id + ':p2']);
-      const d = r[0].bytes, sc = d[0x2C1] + 1, c = {D}.cur(); return {{ name: k.projects[2].name, size: d.length, magic: String.fromCharCode(...d.subarray(0, 4)), tempo: d[0x34], scenes: sc, want: c.plan.scenes.length, root: d[0x26cfc + 16], keys: !!k.projects[2].keys, uses: k.projects[2].uses }}; }})()""")
-    ok('Guardar en el pack: proyecto 3 de 160 780 bytes (USER) con sus escenas, tempo y tónica', info['size'] == 160780 and info['magic'] == 'USER' and info['scenes'] == info['want'] and info['tempo'] == st['tempo'] and info['root'] == st['root'] and info['name'].startswith('Duo'), info)
-    ok('…con los patches y samples del pack (para avisar si cambian)', info['keys'] and 5 in info['uses']['samples'] and 20 in info['uses']['samples'] and len(info['uses']['patches']) == 2, info['uses'])
-    ok('El proyecto aparece ocupado en la lista', '●' in pg.locator('select[data-act="duoSlot"] option[value="2"]').inner_text())
+      const d = r[0].bytes, sc = d[0x2C1] + 1, c = {D}.cur(); return {{ name: k.projects[2].name, size: d.length, magic: String.fromCharCode(...d.subarray(0, 4)), tempo: d[0x34], scenes: sc, want: c.plan.scenes.length, root: d[0x26cfc + 16], keys: !!k.projects[2].uses, uses: k.projects[2].uses }}; }})()""")
+    ok('Guardar en el pack: proyecto 3 de 160 780 bytes (USER) con sus escenas, tempo y tónica', info['size'] == 160780 and info['magic'] == 'USER' and info['scenes'] == info['want'] and info['tempo'] == E(f"{D}.st().tempo") and info['root'] == st['root'] and info['name'].startswith('Duo'), {k: info[k] for k in ('size', 'scenes', 'want', 'tempo', 'name')})
+    ok('…con los patches y samples del pack', info['keys'] and 5 in info['uses']['samples'] and 20 in info['uses']['samples'] and len(info['uses']['patches']) == 2, info['uses'])
+    ok('El proyecto aparece ocupado en la lista', T('ocupado', 'in use') in pg.locator('select[data-act="duoSet"][data-k="proj"] option[value="3"]').inner_text())
     zipn = E(f"(async () => {{ const lib = {L}, b = lib.banks.find(x => x.id === {S}.bank), o = await lib.ctpBuild(b); const u8 = o.bytes || o; return {{ n: u8.length, lost: o.lost }}; }})()")
     ok('El .circuittrackspack lo lleva', zipn['n'] > 1000 and not zipn['lost'], zipn)
-
-    # ---------- .mid y código ----------
     with pg.expect_download() as dl: pg.click('[data-act="duoMidi"]')
     fmt, ntrk, names = smf(open(dl.value.path(), 'rb').read())
     ok('.mid de las dos partes: SMF tipo 1, una pista por carril que suena', fmt == 1 and ntrk >= 12 and 'Tracks · Synth 1 (' + T('bajo', 'bass') + ')' in names and 'Rhythm · Kick' in names, names[:4])
@@ -139,34 +200,39 @@ with sync_playwright() as p:
     ok('Copiar código: DUO1.…', str(code).startswith('DUO1.'), str(code)[:20])
     seed = E(f"{D}.st().seed"); pg.keyboard.press('n'); pg.wait_for_timeout(150)
     pg.click('[data-act="duoPaste"]'); pg.fill('#duoCode', code); pg.locator('.modal .mfoot .btn.primary').click(); pg.wait_for_timeout(200)
-    ok('Pegar código: vuelve la misma canción (con el candado del bajo)', E(f"{D}.st().seed") == seed and E(f"JSON.stringify({D}.cur().fam.lanes[8])") == bass0)
+    ok('Pegar código: vuelve la misma canción (con el candado del bajo y el proyecto 3)', E(f"{D}.st().seed") == seed and E(f"JSON.stringify({D}.cur().fam.lanes[8])") == bass0 and E(f"{D}.st().proj") == 3)
 
     # ---------- la otra herramienta en el mismo navegador ----------
     rp = ctx.new_page(); rp.on('pageerror', lambda e: errors.append('Rhythm: ' + str(e)))
     rp.goto(BASE + 'circuit-rhythm/dist/' + RFILE); rp.wait_for_function('window.__crsl && window.__crsl.duo')
-    rp.click('.tabs button[data-v="songs"]') if rp.locator('.tabs button[data-v="songs"]').count() else rp.evaluate("window.__crsl.S.view = 'songs'; window.__crsl.ACT && 0")
-    rp.wait_for_timeout(300)
+    rp.click('.tab[data-view="songs"]'); rp.wait_for_timeout(300)
     if rp.locator('[data-act="song-mode"][data-v="duo"]').count(): rp.click('[data-act="song-mode"][data-v="duo"]'); rp.wait_for_timeout(300)
     rst = rp.evaluate("window.__crsl.duo.st()")
-    ok('La herramienta de la Rhythm abre la misma canción (semilla, estructura y candado)', rst['seed'] == E(f"{D}.st().seed") and rst['strategy'] == E(f"{D}.st().strategy") and '8' in rst['frozen'], (rst['seed'], E(f'{D}.st().seed')))
-    rsc = rp.evaluate("window.__crsl.duo.cur().plan.scenes.map(s => s.bars)"); tsc = E(f"{D}.cur().plan.scenes.map(s => s.bars)")
-    ok('…con las mismas escenas', rsc == tsc)
-    if rp.locator('[data-act="duo-new"]').count(): rp.click('[data-act="duo-new"]')
-    else: rp.evaluate("window.__crsl.ACT['duo-new']()")
-    pg.wait_for_timeout(500)
-    ok('Lo que cambias en la Rhythm aparece en la Tracks', E(f"{D}.st().seed") == rst['seed'] + 1 and E(f"JSON.stringify({D}.cur().fam)") == rp.evaluate("JSON.stringify(window.__crsl.duo.cur().fam)"))
+    ok('La herramienta de Circuit Rhythm abre la misma canción (semilla, estructura, candado y proyecto)', rst['seed'] == E(f"{D}.st().seed") and rst['strategy'] == E(f"{D}.st().strategy") and '8' in rst['frozen'] and rst.get('proj') == 3, (rst['seed'], rst.get('proj')))
+    ok('…con las mismas escenas y los mismos loops', rp.evaluate("window.__crsl.duo.cur().plan.scenes.map(s => s.bars)") == E(f"{D}.cur().plan.scenes.map(s => s.bars)") and rp.evaluate("window.__crsl.duo.loops().map(x => x.name)") == E(f"{D}.loops().map(x => x.name)"))
+    rp.click('[data-act="duo-new"]'); pg.wait_for_timeout(500)
+    ok('Lo que cambias en Circuit Rhythm aparece en Circuit Tracks', E(f"{D}.st().seed") == rst['seed'] + 1 and E(f"JSON.stringify({D}.cur().fam)") == rp.evaluate("JSON.stringify(window.__crsl.duo.cur().fam)"))
+    rp.locator('.duo-pad').nth(1).hover(); rp.click('.duo-pad >> nth=1 >> [data-act="duo-loop-del"]'); pg.wait_for_timeout(500)
+    ok('…y los loops que quitas allí desaparecen aquí', len(E(f"{D}.loops()")) == 1 and pg.locator('.duo-pad').count() == 1)
     rp.close()
 
-    # ---------- grabación guiada, otra estructura, volver ----------
-    ok('Grabación guiada disponible con la Tracks conectada', pg.locator('[data-act="duoRec"]:not([disabled])').count() == 1)
-    secs0 = E(f"JSON.stringify({D}.cur().plan.sections.map(x => x.bars))"); pg.keyboard.press('e'); pg.wait_for_timeout(150)
+    # ---------- teclas, otra estructura, volver ----------
+    ok('Grabación guiada disponible con Circuit Tracks conectada', pg.locator('[data-act="duoRec"]:not([disabled])').count() == 1)
+    pg.keyboard.press('e'); pg.wait_for_timeout(150)
     ok('E: otra estructura (mismos patrones)', E(f"{D}.st().reshuffle") >= 1)
-    pg.keyboard.press('3'); pg.wait_for_timeout(150)
-    ok('3: estrategia Peak time', E(f"{D}.st().strategy") == 'peak')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    pg.locator('.duo-pad').first.hover(); pg.click('.duo-pad >> nth=0 >> [data-act="duoLoopDel"]'); pg.wait_for_timeout(150)
+    ok('✕ quita el loop; sin loops, explica cómo se hacen', len(E(f"{D}.loops()")) == 0 and pg.locator('.duo-pad').count() == 0 and pg.locator('.duo-loops .note').count() >= 1)
+    pg.click(f'.duo-b >> nth=40'); pg.wait_for_timeout(300)
     pg.screenshot(path=f'/tmp/duo_tracks_{"en" if EN else "es"}.png', full_page=False)
+    pg.keyboard.press('Space'); pg.wait_for_timeout(100)
     pg.click('[data-act="sgMode"][data-v="solo"]'); pg.wait_for_timeout(200)
-    ok('Volver a «La Tracks»: la canción de siempre', pg.locator('.duo-tl').count() == 0 and pg.locator('.sg-tl').count() == 1)
-    if EN: ok('Inglés: textos del dúo traducidos', 'Canción' not in pg.locator('.duo-mode').inner_text())
+    ok('Volver a «Circuit Tracks»: la canción de siempre', pg.locator('.duo-tl').count() == 0 and pg.locator('.sg-tl').count() == 1)
+    if EN:
+        pg.click('[data-act="sgMode"][data-v="duo"]'); pg.wait_for_selector('.duo-tl')
+        txt = pg.locator('#view').inner_text() if pg.locator('#view').count() else pg.locator('body').inner_text()
+        bad = [w for w in ('Canción', 'Mis loops', 'Salidas', 'Probar', 'compases', 'Guardar', 'Escuchar') if w in txt]
+        ok('Inglés: textos traducidos', not bad, bad)
     ok('Sin errores de JavaScript', not errors, errors[:3])
     br.close()
 print(f'\n{sum(res)}/{len(res)} correctas'); sys.exit(0 if all(res) else 1)

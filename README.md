@@ -14,19 +14,19 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 2.16 · Tracks 3.21 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 2.17 · Tracks 3.22 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
 | Circuit Rhythm | Circuit Tracks |
 |---|---|
-| **Every sample explained.** A category and suggested tags, each with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, or any other you pick for it, from the Circuit's first pad, sent only to the unit's RAM. |
+| **Every sample explained.** A category and suggested tags, each with the reason: what the name, the folder and the sound say. | **Every patch played on your unit.** A test phrase that suits the sound, or any other you pick for it, from Circuit Tracks’ first pad, sent only to the unit's RAM. |
 | **One key per sample, or many at once.** Listen, press a key, and the next one plays; or select a whole list and accept, tag and rate it in one go. | **The anatomy of a patch.** Its signal flow, and a plain-language recipe read from the bytes. |
 | **A break becomes a kit.** Hits cut from loops, repeated bars removed, slices kept as separate samples. | **Sound Lab.** Mutate a patch, cross two of them, or morph from A to B live on the unit. |
-| **Mono that repairs.** Stereo samples that cancel are fixed for the Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on the Circuit while a loop plays, and keep the positions you like in the patch. The original is always kept. |
+| **Mono that repairs.** Stereo samples that cancel are fixed for Circuit Rhythm; your file stays in stereo. | **Live macros.** Turn the macros on Circuit Tracks while a loop plays, and keep the positions you like in the patch. The original is always kept. |
 | **Packs your way.** Decide how many slots each kind of sound gets and what plays on each pad: the whole sample or just the slices you pick. 228 seconds always in view, straight to Components or the microSD card. | **Patterns and songs.** Recorded into the sequencer, with the tool as master clock. |
-| **Drums for the Circuit Tracks too.** A kit of 64 samples for its four Drum tracks, one page per track, as numbered WAVs. | **One file for Components.** Your 128 patches in order, with the samples and projects you choose, in a single pack. |
-| **One song for both Circuits.** The Rhythm plays the drums and the Tracks the bass, lead and extra percussion. Hear them together, then start both projects with one clock. | **One song with the Circuit Rhythm.** A bass that stays off the kick and percussion that fills the gaps, played on both units at once and saved as a project in your pack. |
+| **Drums for Circuit Tracks too.** A kit of 64 samples for its four Drum tracks, one page per track, as numbered WAVs. | **One file for Components.** Your 128 patches in order, with the samples and projects you choose, in a single pack. |
+| **One song for both Circuits.** Circuit Rhythm plays the drums and Circuit Tracks the bass, lead and extra percussion. Click any part to loop it on both, and launch the loops you save live. | **One song with Circuit Rhythm.** A bass that stays off the kick and percussion that fills the gaps. Click any part to loop it on both units; save the loops you like and launch them live. |
 
 ---
 
@@ -65,7 +65,7 @@ Thousands of samples with names that say nothing, and only 128 slots and 228 sec
 </p>
 <p>
 <img src="media/rhythm-mono.jpg" width="49%" alt="Mono that repairs: an inverted channel flipped back, the original kept in stereo">
-<img src="media/rhythm-export.jpg" width="49%" alt="Batch export: as is, like the original with your cuts, or for the Rhythm">
+<img src="media/rhythm-export.jpg" width="49%" alt="Batch export: as is, like the original with your cuts, or for Circuit Rhythm">
 </p>
 
 Nothing here changes your files: it's a recipe applied on export.
@@ -74,7 +74,7 @@ Nothing here changes your files: it's a recipe applied on export.
 - **Shorten loops** that repeat, and export the slices you keep joined or as separate, linked samples (the loop and the loop with the fill, side by side in the pack).
 - **Mono that repairs**: if a stereo sample cancels when summed, it's fixed (inverted channel, channels a few ms apart, or a frequency-aligned sum). Your file and anything exported "as the original" stay in stereo.
 - Tune everything to the key of the pack, and match perceived loudness (LUFS) page by page.
-- **Batch export** of the library, the filtered list or a selection, sorted into folders: as is, like the original with your cuts (same sample rate, channels and bit depth), or for the Rhythm. Loops can come out in 2–16 slices.
+- **Batch export** of the library, the filtered list or a selection, sorted into folders: as is, like the original with your cuts (same sample rate, channels and bit depth), or for Circuit Rhythm. Loops can come out in 2–16 slices.
 
 ![04 · Packs and songs](media/rhythm-section-4.jpg)
 
@@ -95,13 +95,13 @@ Nothing here changes your files: it's a recipe applied on export.
 - Export for Components (`.circuitrhythmpack`), straight to the microSD card, as a ZIP or as numbered WAVs.
 - Pattern generator for the 8 tracks (9 styles) and a **song generator**: arrangement strategies written as a Rhythm project inside the pack, plus song .mid, WAV mix and stems.
 
-![A kit for the Circuit Tracks: 64 samples, one page per Drum track, within 196.6 seconds](media/rhythm-trackskit.jpg)
+![A kit for Circuit Tracks: 64 samples, one page per Drum track, within 196.6 seconds](media/rhythm-trackskit.jpg)
 
-- **A kit for the Circuit Tracks**: 64 samples for its four Drum tracks (one page per track: kicks, snares and claps, hats, percussion), within the Tracks' 196.6 seconds and up to 98.3 seconds per sample. Built like any pack, exported as numbered WAVs (`01 Kick.wav`…) or a `.circuittrackspack` with just the samples, ready for the Circuit Tracks tool or Components.
+- **A kit for Circuit Tracks**: 64 samples for its four Drum tracks (one page per track: kicks, snares and claps, hats, percussion), within Circuit Tracks’ 196.6 seconds and up to 98.3 seconds per sample. Built like any pack, exported as numbered WAVs (`01 Kick.wav`…) or a `.circuittrackspack` with just the samples, ready for the Circuit Tracks tool or Components.
 
-![One song for both Circuits: the Rhythm's drums and the Tracks' bass, lead and extra percussion, with the same scenes](media/rhythm-duo.jpg)
+![One song for both Circuits, pattern by pattern: a part looping on both units and the saved loops ready to launch](media/rhythm-duo.jpg)
 
-- **One song for both Circuits** (*06 Songs → Rhythm + Tracks (duo)*): the Rhythm plays the drums; the Circuit Tracks plays bass, lead or stabs, an optional external synth and extra percussion that fills the Rhythm's gaps. With both on USB, play it on the two units at once, loop a section and change any lane while it plays. Save the Rhythm's part as a project in the pack and start both projects with the same clock. The Circuit Tracks tool open in the same browser shows the same song.
+- **One song for both Circuits** (*06 Songs → Circuit Rhythm + Circuit Tracks*): Circuit Rhythm plays the drums; Circuit Tracks plays bass, lead or stabs, an optional external synth and extra percussion that fills the gaps. Every lane is shown pattern by pattern: click a pattern, a bar or a section and it loops on both units; ← → move to the next part, and what you pick comes in at the end of the pass or on the next bar, without stopping. Save the parts you like as loops and launch them live with keys 1–9. Each Circuit has its own output and a *Test* button. The whole song can still be saved as a project in each pack and started on both with one clock. The Circuit Tracks tool open in the same browser shows the same song and loops.
 
 More: [circuit-rhythm/README.md](circuit-rhythm/README.md)
 
@@ -121,7 +121,7 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 
 ![Collection analysis: duplicates, groups and a map of the collection](media/tracks-analyze.jpg)
 
-- **Audition**: every patch is sent to the unit's RAM and played with a test phrase that suits it (bassline, acid, chords, arpeggio…), from the Circuit's first pad with that patch loaded, so patches can be judged on the same note. −8va / +8va (Alt ↓ / Alt ↑) move the patch and you hear it at once; ▼ ▲ move what you play for the whole category. You're told when most patches of the same kind sound an octave higher or lower. Esc or the next patch cuts the phrase at once. One key per category, or pick folder and subfolder right there.
+- **Audition**: every patch is sent to the unit's RAM and played with a test phrase that suits it (bassline, acid, chords, arpeggio…), from Circuit Tracks’ first pad with that patch loaded, so patches can be judged on the same note. −8va / +8va (Alt ↓ / Alt ↑) move the patch and you hear it at once; ▼ ▲ move what you play for the whole category. You're told when most patches of the same kind sound an octave higher or lower. Esc or the next patch cuts the phrase at once. One key per category, or pick folder and subfolder right there.
 - **Each patch has its own test phrase**: any generator style for any patch (a pad with a melodic motif…), a fixed phrase or one of your patterns, remembered for that patch only. Scale, root, steps, note count, length and swing right there, and another variation with **N**.
 - **Reviewed in one key**: **Enter** marks the patch reviewed (taking the proposed folder if it has none) and moves on, in Audition and in the Library; **Shift Enter** sets it back to pending. **Mono / Poly** always at hand (**Alt M / Alt P**).
 - **By rating**: pick patches by their stars as you pick favourites (★★★★★, ★★★★ or more…) in the Library, Audition, the map and the pack builder; **1–5** rate the open patch or a whole selection.
@@ -140,12 +140,12 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 <img src="media/tracks-lab.jpg" width="49%" alt="Sound Lab: eight variations of a patch">
 </p>
 
-![Live macros: the macros turned on the Circuit, with takes to go back to and the positions ready to save into the patch](media/tracks-livemacros.jpg)
+![Live macros: the macros turned on Circuit Tracks, with takes to go back to and the positions ready to save into the patch](media/tracks-livemacros.jpg)
 
 - **Anatomy**: the signal flow of every patch; click a block to edit it, and a plain-language recipe generated from the bytes.
 - **Macros**: what each knob moves, turned live on the unit. Templates for all 8 macros.
 - **Sound Lab**: mutate (8 variations per click), cross two patches block by block, or morph from A to B live.
-- **Live macros**: with a loop playing, turn the macros on the Circuit itself. The tool follows every knob and shows what it moves; when you stop turning it keeps a take. Go back to any take or A/B it against what's saved without stopping the loop, then save the positions into the patch as its starting point, or as a new sound.
+- **Live macros**: with a loop playing, turn the macros on Circuit Tracks itself. The tool follows every knob and shows what it moves; when you stop turning it keeps a take. Go back to any take or A/B it against what's saved without stopping the loop, then save the positions into the patch as its starting point, or as a new sound.
 - **One sound, one version**: what you edit adds up in a single version per sound (the one that plays and gets exported); the original is always kept and one click takes you back. Nothing is written to the unit's flash.
 
 ![03 · Packs, patterns and songs](media/tracks-section-3.jpg)
@@ -164,9 +164,9 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 - Pattern generator recorded into the sequencer with the tool as master clock.
 - Song generator with arrangement strategies, a scene plan and a guided recording, plus the song as .mid.
 
-![One song with the Circuit Rhythm: bass, lead and extra percussion that fit the Rhythm's drums, with the same scenes](media/tracks-duo.jpg)
+![One song with Circuit Rhythm, pattern by pattern: a part looping on both units and the saved loops ready to launch](media/tracks-duo.jpg)
 
-- **One song with the Circuit Rhythm** (*Songs → Tracks + Rhythm (duo)*): the Tracks plays bass, lead or stabs, an optional external synth on MIDI 1 and extra percussion on Drum 1–4; the Rhythm plays the drums. The bass stays off the kick and the percussion fills the gaps, coming in as the energy rises. With both on USB, play it on the two units at once, loop a section and change any lane while it plays. Save the Tracks' part as a project in your pack (with its patches and drum samples) and start both projects with the same clock.
+- **One song with Circuit Rhythm** (*Songs → Circuit Tracks + Circuit Rhythm*): Circuit Tracks plays bass, lead or stabs, an optional external synth on MIDI 1 and extra percussion on Drum 1–4; Circuit Rhythm plays the drums. The bass stays off the kick and the percussion fills the gaps, coming in as the energy rises. Every lane is shown pattern by pattern: click a pattern, a bar or a section and it loops on both units; ← → move to the next part, and what you pick comes in at the end of the pass or on the next bar, without stopping. Save the parts you like as loops and launch them live with keys 1–9. Each Circuit has its own output and a *Test* button. The whole song can still be saved as a project in your pack (with its patches and drum samples) and started on both with one clock.
 
 More: [circuit-tracks/README.md](circuit-tracks/README.md)
 

@@ -1,5 +1,5 @@
-// ui/app_mono.js — v2.8: mono reparado para la Rhythm (core/dsp.js · toMono / monoRepair).
-// Solo cambia lo que va a la Rhythm (48 kHz · mono). El archivo y las exportaciones «como el original» siguen en estéreo.
+// ui/app_mono.js — v2.8: mono reparado para Circuit Rhythm (core/dsp.js · toMono / monoRepair).
+// Solo cambia lo que va a Circuit Rhythm (48 kHz · mono). El archivo y las exportaciones «como el original» siguen en estéreo.
 import { toMono, render } from '../core/dsp.js';
 
 // Las fichas analizadas antes de 2.8 no saben cómo se repara: se calcula al abrirlas, una vez, y se guarda.
@@ -16,7 +16,7 @@ async function monoEnsure(s) {
   } catch { /* sin audio a mano (carpeta sin reconectar): se queda como estaba */ }
   finally { _monoBusy.delete(s.id); }
 }
-// ▶ Suma / Reparado / L / R: lo que sonaría en la Rhythm con cada forma de pasar a mono
+// ▶ Suma / Reparado / L / R: lo que sonaría en Circuit Rhythm con cada forma de pasar a mono
 async function monoAB(s, mode) {
   if (!s) return;
   try {

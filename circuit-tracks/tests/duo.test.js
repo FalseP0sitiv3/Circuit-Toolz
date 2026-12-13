@@ -1,4 +1,4 @@
-// v3.20 · Canción a dúo (Rhythm + Tracks): motor común (tests/duo_checks.mjs) y proyecto .ncs de la Tracks.
+// v3.20 · Canción a dúo (Rhythm + Tracks): motor común (tests/duo_checks.mjs) y proyecto .ncs de Circuit Tracks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -13,7 +13,7 @@ const here = (p) => new URL(p, import.meta.url);
 test('dúo · el motor y sus pruebas son el mismo archivo en las dos herramientas', () => {
   for (const [mine, other] of [['../src/core/duo.js', '../../circuit-rhythm/src/core/duo.js'], ['./duo_checks.mjs', '../../circuit-rhythm/tests/duo_checks.mjs']]) {
     if (!existsSync(here(other))) continue; // fuera del repositorio completo
-    ok(readFileSync(here(mine), 'utf8') === readFileSync(here(other), 'utf8'), mine + ' distinto en la Rhythm');
+    ok(readFileSync(here(mine), 'utf8') === readFileSync(here(other), 'utf8'), mine + ' distinto en Circuit Rhythm');
   }
 });
 for (const [name, fn] of DUO_CHECKS) test(name, () => fn(D, ok));
@@ -26,17 +26,17 @@ function duoTracksSong(st) {
     scenes: plan.scenes.map((sc) => ({ chains: sc.lanes.slice(8).map((x) => ({ from: x.from, to: x.to })) })), patchSlots: [5, 70], drumSamples: [12, 20, 33, 50], patches: [new Uint8Array(340).fill(65), null] } };
 }
 
-test('v3.20 · proyecto de la Tracks: escenas, cadena y compases como el plan del dúo', () => {
+test('v3.20 · proyecto de Circuit Tracks: escenas, cadena y compases como el plan del dúo', () => {
   for (const steps of [16, 32]) for (const strategy of D.DUO_STRATEGY_IDS) {
     const st = D.duoState({ strategy, steps, root: 2, scale: 'dorian', tempo: 133, swing: 57, ext: 'pad' }), { plan, song } = duoTracksSong(st);
     const r = readTracksProject(writeTracksProject(TPL, song));
     ok(r && r.scenes.length === plan.scenes.length && r.scenes.every((s) => s.stored === 1), 'escenas guardadas');
-    assert.deepEqual(r.sceneBars, plan.scenes.map((s) => s.bars), `misma duración que en la Rhythm (${strategy} ${steps})`);
+    assert.deepEqual(r.sceneBars, plan.scenes.map((s) => s.bars), `misma duración que en Circuit Rhythm (${strategy} ${steps})`);
     ok(r.tempo === 133 && r.swing === 57 && r.root === 2 && r.scaleType === 2, 'tempo, swing, escala');
   }
 });
 
-test('v3.20 · proyecto de la Tracks: notas, golpes, patches y samples donde los lee el equipo', () => {
+test('v3.20 · proyecto de Circuit Tracks: notas, golpes, patches y samples donde los lee el equipo', () => {
   const st = D.duoState({ strategy: 'dj', steps: 32, root: 9, scale: 'minor', ext: 'pad' }), { fam, song } = duoTracksSong(st);
   const bytes = writeTracksProject(TPL, song), r = readTracksProject(bytes);
   ok(bytes.length === CTN.SIZE && String.fromCharCode(...bytes.subarray(0, 4)) === 'USER', '160 780 bytes, firma USER');

@@ -1,13 +1,13 @@
 // core/slices.js — v1.8: exportar un sample entero o partido en slices iguales, en dos formatos:
 //  · 'rhythm'   48 kHz · mono · 16 bit con su preparación (nivel, mono, recorte, ajuste al compás)
 //  · 'original' la frecuencia, los canales y los bits del archivo original: solo se recorta y se parte
-// Las slices se cuentan sobre la misma zona que la rejilla de Slices de la Rhythm: recortada y ajustada al compás.
+// Las slices se cuentan sobre la misma zona que la rejilla de Slices de Circuit Rhythm: recortada y ajustada al compás.
 import { DEFAULT_RECIPE, toMono, trimRange, render } from './dsp.js';
 import { encodeWav16, quantize16 } from './wav.js';
 import { applyKeep, keepIsIdentity } from './shorten.js';
 
 export const SLICE_FADE_MS = 2;          // fundido corto en cada corte para que no haga clic
-export const SLICE_MAX_SEC = 30;         // tope por archivo de la Rhythm (solo en formato Rhythm)
+export const SLICE_MAX_SEC = 30;         // tope por archivo de Circuit Rhythm (solo en formato Rhythm)
 
 // Zona sobre la que se parte, en muestras del original: inicio y longitud (con el ajuste al compás).
 export function zoneOf(decoded, recipeIn = {}) {
@@ -51,7 +51,7 @@ export function slicesOriginal(decoded, recipe, n = 1, { fadeMs = SLICE_FADE_MS 
 }
 
 // v2.9: entero «como el original, con tus cortes»: la zona (recorte y ajuste al compás) y, si el loop está
-// acortado, las slices elegidas unidas igual que para la Rhythm (mismos fundidos cruzados en las uniones y en el
+// acortado, las slices elegidas unidas igual que para Circuit Rhythm (mismos fundidos cruzados en las uniones y en el
 // punto de bucle). Todos los canales, la frecuencia original y el nivel sin tocar.
 export function cutOriginal(decoded, recipe) {
   const r = { ...DEFAULT_RECIPE, ...recipe };

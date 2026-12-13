@@ -167,7 +167,7 @@ function renderLibrary(v) {
 function emptyLibrary() {
   const issues = compatIssues();
   return `<div class="panel empty welcome"><h2>${t('Tu biblioteca de samples está vacía')}</h2>
-    <ol class="steps"><li><b>${t('Enlaza tu carpeta de samples')}</b> ${t('— se miden y se clasifican sin copiarlos.')}</li><li><b>${t('Escucha y decide')}</b> ${t('— una tecla por categoría en 02 Escucha.')}</li><li><b>${t('Monta un pack de 128')}</b> ${t('— y llévalo a la Rhythm con Components o la microSD.')}</li></ol>
+    <ol class="steps"><li><b>${t('Enlaza tu carpeta de samples')}</b> ${t('— se miden y se clasifican sin copiarlos.')}</li><li><b>${t('Escucha y decide')}</b> ${t('— una tecla por categoría en 02 Escucha.')}</li><li><b>${t('Monta un pack de 128')}</b> ${t('— y llévalo a Circuit Rhythm con Components o la microSD.')}</li></ol>
     ${issues.length ? `<ul class="warnlist" style="text-align:left;display:inline-block">${issues.map((i) => `<li class="warn">${i}</li>`).join('')}</ul>` : ''}
     <div class="row" style="justify-content:center;margin-top:14px">
       <button class="btn primary" data-act="link">${t('Enlazar carpeta')}</button>
@@ -182,7 +182,7 @@ function rowHTML(s, i, inPack) {
   const why = c.cert === 'doubt' ? `<span class="warn">${t('Dudoso')}</span>` : c.cert === 'none' ? `<span class="dim">${t('Sin pistas')}</span>` : esc(bl[c.basis] || '');
   const flags = [u.fav ? '<span style="color:var(--m)">♥</span>' : '', inPack.has(s.id) ? '<span class="ok">●</span>' : '',
     a.error || s.missing ? '<span class="bad">!</span>' : '', rawSeconds(s) > MAX_SAMPLE_S ? '<span class="warn">30s</span>' : '', keepActive(s) ? `<span class="dim" title="${t('Acortado')}">✂</span>` : '', kindOf(s) === 'loop' ? `<span class="dim" title="${t('Loop')}">⟳</span>` : '',
-    monoCancels(a) ? (recipeOf(s).mono === 'sum' ? `<span class="warn" title="${t('La suma se cancela')}">Φ</span>` : `<span class="ok" title="${t('Se cancela al sumar: reparado para la Rhythm')}">Φ</span>`) : ''].join(' ');
+    monoCancels(a) ? (recipeOf(s).mono === 'sum' ? `<span class="warn" title="${t('La suma se cancela')}">Φ</span>` : `<span class="ok" title="${t('Se cancela al sumar: reparado para Circuit Rhythm')}">Φ</span>`) : ''].join(' ');
   return `<div class="li ${S.sel === s.id ? 'sel' : ''} ${S.multi.has(s.id) ? 'multi' : ''} ${u.discard ? 'discard' : ''}" style="top:${i * ROW_H}px;--c:${catVar(c.cat)}" data-id="${s.id}" data-act="sel" draggable="true">
     <span class="bar"></span><span class="nm">${esc(s.name.replace(/\.(wav|aiff?|mp3|flac|ogg)$/i, ''))}<small>${esc(folderOf(s.path).split('/').slice(-1)[0])}</small></span>
     <span class="why">${c.cat ? `<span style="color:${catVar(c.cat)}">${catLabel(c.cat)}</span>${u.sub ? `<span class="dim"> / ${esc(subName(c.cat, u.sub) || '')}</span>` : ''} · ` : ''}${why}${u.tags?.length ? ` <span class="dim">#${u.tags.length}</span>` : ''}</span>
@@ -297,7 +297,7 @@ function monoText(a, r) {
   if (m.used === 'spectral') return ok(t('suma alineada por frecuencias'));
   return r.mono === 'repair' ? t('suma alineada por frecuencias') : t('suma L+R (no se cancela)');
 }
-// comparar a oído: suma tal cual, reparado, solo L, solo R (siempre como en la Rhythm)
+// comparar a oído: suma tal cual, reparado, solo L, solo R (siempre como en Circuit Rhythm)
 function monoABHTML(s) {
   const a = s.analysis || {};
   if (!a.stereo || a.identicalLR) return '';
@@ -316,12 +316,12 @@ function prepHTML(s) {
     <span class="lbl">${t('Nivel')}</span><span class="row"><select data-rc="normalize"><option value="peak" ${r.normalize === 'peak' ? 'selected' : ''}>${t('normalizar pico a')}</option><option value="none" ${r.normalize === 'none' ? 'selected' : ''}>${t('ganancia fija')}</option><option value="loud" ${r.normalize === 'loud' ? 'selected' : ''}>${t('volumen percibido a')}</option></select>
       ${r.normalize === 'peak' ? `<input type="number" data-rc="targetDb" value="${r.targetDb}" step="0.5" max="0" min="-24" style="width:64px"> dBFS` : r.normalize === 'loud' ? `<input type="number" data-rc="targetLufs" value="${r.targetLufs}" step="0.5" max="0" min="-40" style="width:64px"> LUFS <span class="dim">${t('sin pasar de {d} dBFS de pico', { d: nf(r.targetDb, 1) })}</span>` : `<input type="number" data-rc="gainDb" value="${r.gainDb || 0}" step="0.5" min="-24" max="24" style="width:64px"> dB`}</span>
     <span class="lbl">${t('A mono')}</span><span class="row"><span><select data-rc="mono">${[['auto', t('automático: repara si se cancela')], ['sum', t('suma L+R')], ['repair', t('reparar siempre')], ['left', t('canal izquierdo')], ['right', t('canal derecho')]].map(([k, l]) => `<option value="${k}" ${r.mono === k ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="muted monotxt">${mono}</span>${monoABHTML(s)}
-      <span class="dim monostereo">${t('Solo para la Rhythm: tu archivo y lo que exportes «como el original» siguen en estéreo.')}</span></span></span>
+      <span class="dim monostereo">${t('Solo para Circuit Rhythm: tu archivo y lo que exportes «como el original» siguen en estéreo.')}</span></span></span>
     ${fitHTML(s)}
     <span class="lbl">${t('Afinación')}</span><span class="row">${tuneRowHTML(s)}</span>
     <span class="lbl">${t('Reverse')}</span><span><label class="inl"><input type="checkbox" data-rc="reverse" ${r.reverse ? 'checked' : ''}> ${t('guardar al revés')}</label></span>
   </div>
-  <div class="result ${capped || (monoCancels(a) && r.mono === 'sum') ? 'warn' : ''}">${t('En la Rhythm: 48 kHz · mono · 16 bit · {d}', { d: fmtDur(sec) })}${capped ? ' · ' + t('recortado a 30 s') : ''}${monoCancels(a) && r.mono === 'sum' ? ' · ' + t('⚠ la suma se cancela') : ''}
+  <div class="result ${capped || (monoCancels(a) && r.mono === 'sum') ? 'warn' : ''}">${t('En Circuit Rhythm: 48 kHz · mono · 16 bit · {d}', { d: fmtDur(sec) })}${capped ? ' · ' + t('recortado a 30 s') : ''}${monoCancels(a) && r.mono === 'sum' ? ' · ' + t('⚠ la suma se cancela') : ''}
     ${Object.keys(s.recipe || {}).length ? ` · <button class="btn small ghost" data-act="recipe-reset">${t('Restablecer')}</button>` : ''}</div>`;
 }
 function renderDetail() {
@@ -340,13 +340,13 @@ function renderDetail() {
       <canvas class="wave" id="wave" width="900" height="200"></canvas>
       <div class="transport">
         <button class="btn primary" data-act="play">${Player.playing ? '■' : '▶'} <span class="kbd">${t('Espacio')}</span></button>
-        <span class="seg"><button class="${S.set.play === 'rhythm' ? 'on' : ''}" data-act="playmode" data-v="rhythm">${t('Como en la Rhythm')}</button><button class="${S.set.play === 'orig' ? 'on' : ''}" data-act="playmode" data-v="orig">${t('Original')}</button></span>
+        <span class="seg"><button class="${S.set.play === 'rhythm' ? 'on' : ''}" data-act="playmode" data-v="rhythm">${t('Como en Circuit Rhythm')}</button><button class="${S.set.play === 'orig' ? 'on' : ''}" data-act="playmode" data-v="orig">${t('Original')}</button></span>
         <span class="kbd">R</span>
-        <label class="inl" title="${t('Solo para escuchar: equivale al macro Tune de la Rhythm')}">${t('Tune')} <input type="range" id="tune" min="-24" max="24" step="1" value="${S.tune}" style="width:110px"> <span class="mono" id="tunev">${S.tune > 0 ? '+' : ''}${S.tune}</span></label>
+        <label class="inl" title="${t('Solo para escuchar: equivale al macro Tune de Circuit Rhythm')}">${t('Tune')} <input type="range" id="tune" min="-24" max="24" step="1" value="${S.tune}" style="width:110px"> <span class="mono" id="tunev">${S.tune > 0 ? '+' : ''}${S.tune}</span></label>
         ${isLoopSample(s) || a.loopBpm ? `<label class="inl" ${keepActive(s) ? `title="${t('Acortado: las slices elegidas se ven en la onda')}"` : ''}>${t('Slices')} <select id="slices" ${keepActive(s) ? 'disabled' : ''}>${[0, 4, 8, 16].map((n) => `<option value="${n}" ${S.slices === n ? 'selected' : ''}>${n || '—'}</option>`).join('')}</select></label>` : ''}
         ${abHTML(s)}
         <span class="grow"></span>${sampleToolsHTML(s)}
-        ${S.midiOn && S.midi.out ? `<button class="btn small" data-act="dev-play-sample" title="${t('Solo si este sample ya está en la Rhythm, en el slot del pack actual')}">${t('Tocar en la Rhythm')}</button>` : ''}
+        ${S.midiOn && S.midi.out ? `<button class="btn small" data-act="dev-play-sample" title="${t('Solo si este sample ya está en Circuit Rhythm, en el slot del pack actual')}">${t('Tocar en Circuit Rhythm')}</button>` : ''}
       </div>
     </div>
     ${shortHTML(s)}
@@ -409,7 +409,7 @@ function drawWave(cv, s, playPos = null, opt = null) {
   let mx = 0; for (let i = 0; i < ov.length; i++) mx = Math.max(mx, Math.abs(ov[i]));
   const k = mx > 0 ? (H * 0.46) / mx : 1;
   const x0 = (st / dur) * W, x1 = (en / dur) * W;
-  // degradado de la Rhythm (violeta → azul → cian), el mismo que franja, pestaña y fila
+  // degradado de Circuit Rhythm (violeta → azul → cian), el mismo que franja, pestaña y fila
   const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#5b25a6'); grad.addColorStop(0.35, '#5b5fd0'); grad.addColorStop(0.68, '#4aa3e8'); grad.addColorStop(1, '#34f0e6');
   for (let c = 0; c < cols; c++) {
     const x = (c / cols) * W, w = Math.max(1, W / cols - 0.5);
@@ -433,7 +433,7 @@ function drawWave(cv, s, playPos = null, opt = null) {
       g.fillText(pos.length ? pos.join('·') : '×', x + 4 * devicePixelRatio, H - 22 * devicePixelRatio);
     }
   } else if (grid) {
-    // slices iguales sobre lo que se exporta (ajustado al compás si lo está), como en la Rhythm
+    // slices iguales sobre lo que se exporta (ajustado al compás si lo está), como en Circuit Rhythm
     const R = sliceRegion(s), xs = (R.st / dur) * W, xe = Math.min(W, ((R.st + R.len) / dur) * W);
     g.strokeStyle = '#f0b232aa'; g.lineWidth = 1;
     for (let i = 1; i < grid; i++) { const x = xs + ((xe - xs) * i) / grid; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
@@ -494,7 +494,7 @@ function renderListen(v) {
         <div class="mono muted" style="margin-bottom:10px">${esc(s.path)}</div>
         <canvas class="wave" id="wave" style="height:140px"></canvas>
         <div class="transport"><button class="btn primary" data-act="play">${Player.playing ? '■' : '▶'} <span class="kbd">${t('Espacio')}</span></button>
-          <span class="seg"><button class="${S.set.play === 'rhythm' ? 'on' : ''}" data-act="playmode" data-v="rhythm">${t('Como en la Rhythm')}</button><button class="${S.set.play === 'orig' ? 'on' : ''}" data-act="playmode" data-v="orig">${t('Original')}</button></span>
+          <span class="seg"><button class="${S.set.play === 'rhythm' ? 'on' : ''}" data-act="playmode" data-v="rhythm">${t('Como en Circuit Rhythm')}</button><button class="${S.set.play === 'orig' ? 'on' : ''}" data-act="playmode" data-v="orig">${t('Original')}</button></span>
           <span class="muted">${fmtDur(sampleSeconds(s))}${s.analysis?.note && s.analysis.f0conf > 0.6 ? ' · ' + s.analysis.note : ''}${s.analysis?.loopBpm ? ' · ' + nf(s.analysis.loopBpm, 1) + ' BPM' : ''}</span>${sampleToolsHTML(s)}<span class="grow"></span><button class="btn danger" data-act="trash-del" title="${t('Fuera de la biblioteca (a la papelera; Ctrl Z deshace)')}">${t('Eliminar')} <span class="kbd">${t('Supr')}</span></button></div>
         <div class="prop" style="margin:12px 0 6px"><span class="muted">${t('Propuesta')}</span><span class="big-cat" style="--c:${catVar(c.cat)}">${catLabel(c.cat)}</span>${subTagHTML(s, c.cat)}<span class="cert ${c.cert}">${CERT_LABEL()[c.cert]}</span>${rateHTML(s)}${s.user?.fav ? '<span style="color:var(--m)">♥</span>' : ''}</div>
         ${whyHTML(s, c)}
@@ -510,25 +510,25 @@ function renderListen(v) {
 }
 
 // ---------- packs ----------
-// v2.14: Patrones y Canciones son de la Rhythm; con un kit para la Tracks abierto, se elige uno de sus packs
+// v2.14: Patrones y Canciones son de Circuit Rhythm; con un kit para Circuit Tracks abierto, se elige uno de sus packs
 function tracksKitGuard(v) {
   if (!isTracksPack(S.pack)) return false;
   const rh = S.packs.filter((q) => !isTracksPack(q));
-  v.innerHTML = `<div class="panel empty"><h2>${t('Esto es de la Rhythm')}</h2><p>${t('«{p}» es un kit para la Circuit Tracks. Patrones y Canciones usan un pack de la Rhythm: elige uno.', { p: esc(S.pack.name) })}</p>
+  v.innerHTML = `<div class="panel empty"><h2>${t('Esto es de Circuit Rhythm')}</h2><p>${t('«{p}» es un kit para Circuit Tracks. Patrones y Canciones usan un pack de Circuit Rhythm: elige uno.', { p: esc(S.pack.name) })}</p>
     <div class="row" style="justify-content:center">${rh.map((q) => `<button class="btn" data-act="pt-to-rhythm" data-id="${q.id}">${esc(q.name)}</button>`).join('') || `<button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button>`}</div></div>`;
   return true;
 }
 function renderPacks(v) {
   if (S.pack) for (const id of S.pack.slots) if (id && S.byId[id]) clsOf(S.byId[id]);
   if (!S.pack) {
-    v.innerHTML = `<div class="panel empty"><h2>${t('Todavía no hay packs')}</h2><p>${t('Un pack son los 128 samples que carga la Rhythm (8 páginas de 16). Límite: {t} s en total y 30 s por sample.', { t: MAX_TOTAL_S })}</p>
-      <p class="note">${t('Para la Circuit Tracks: un kit de 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>
-      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button> <button class="btn" data-act="pack-new-tracks">${t('Nuevo kit para la Tracks')}</button></div>`;
+    v.innerHTML = `<div class="panel empty"><h2>${t('Todavía no hay packs')}</h2><p>${t('Un pack son los 128 samples que carga Circuit Rhythm (8 páginas de 16). Límite: {t} s en total y 30 s por sample.', { t: MAX_TOTAL_S })}</p>
+      <p class="note">${t('Para Circuit Tracks: un kit de 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>
+      <button class="btn primary" data-act="pack-new">${t('Nuevo pack')}</button> <button class="btn" data-act="pack-new-tracks">${t('Nuevo kit para Circuit Tracks')}</button></div>`;
     return;
   }
   const p = S.pack;
   const b = budget(p, S.byId);
-  const lim = packLimits(p), tr = isTracksPack(p); // v2.14: kit de 64 para la Circuit Tracks
+  const lim = packLimits(p), tr = isTracksPack(p); // v2.14: kit de 64 para Circuit Tracks
   const roles = ROLE_LABEL();
   // v2.11: la distribución puede ser una de siempre o a tu medida (bloques)
   const layout = packRoles(p);
@@ -545,12 +545,12 @@ function renderPacks(v) {
     <div class="panel"><div class="row">
       <select id="packsel">${S.packs.map((q) => `<option value="${q.id}" ${q.id === p.id ? 'selected' : ''}>${esc(q.name)}${isTracksPack(q) ? ' · Circuit Tracks' : ''}</option>`).join('')}</select>
       <input type="text" id="packname" value="${esc(p.name)}" maxlength="32" style="width:200px" title="${t('Nombre del pack')}">
-      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-new-tracks" title="${t('64 samples para las 4 pistas Drum de la Circuit Tracks')}">${t('Kit para la Tracks')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
+      <button class="btn small" data-act="pack-new">${t('Nuevo')}</button><button class="btn small" data-act="pack-new-tracks" title="${t('64 samples para las 4 pistas Drum de Circuit Tracks')}">${t('Kit para Circuit Tracks')}</button><button class="btn small" data-act="pack-dup">${t('Duplicar')}</button><button class="btn small danger" data-act="pack-del">${t('Borrar')}</button>
       <span class="grow"></span>
       <label class="inl">${t('Distribución')} ${layoutSelectHTML(p)}</label><button class="btn small" data-act="pack-layout-edit" title="${t('Cuántos slots lleva cada cosa: 8 kicks, 24 loops de percusión…')}">✎ ${t('Personalizar')}</button>
       ${tr ? '' : `<label class="inl">BPM <input type="number" id="packbpm" value="${p.bpm || S.set.bpm}" min="40" max="240" style="width:64px" title="${t('Tempo de tus proyectos: sirve para comprobar el Beat Match de los loops')}"></label>`}
     </div>
-    ${tr ? `<p class="note trnote">${t('Kit para la Circuit Tracks: 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample. Se exporta en WAV numerados para la herramienta de la Tracks o para Components.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>` : ''}
+    ${tr ? `<p class="note trnote">${t('Kit para Circuit Tracks: 64 samples para sus 4 pistas Drum, {t} s en total y {s} s por sample. Se exporta en WAV numerados para la herramienta de Circuit Tracks o para Components.', { t: nf(TRACKS.MAX_TOTAL_S), s: nf(TRACKS.MAX_SAMPLE_S) })}</p>` : ''}
     <div class="budget"><div class="bbar">${b.pages.map((sec, i) => `<i style="width:${(sec / Math.max(lim.total, b.total)) * 100}%;background:${pageCols[i]}" title="${t('Página {n}', { n: i + 1 })}: ${nf(sec)} s"></i>`).join('')}${b.total > lim.total ? `<span class="lim" style="left:${(lim.total / b.total) * 100}%"></span>` : ''}</div>
       <div class="btext"><span><b class="${b.over ? 'bad' : ''}">${nf(b.total)} s</b> ${t('de {m} s', { m: nf(lim.total) })} · ${b.over ? `<b class="bad">${t('te pasas {x} s', { x: nf(-b.free) })}</b>` : t('quedan {x} s', { x: nf(b.free) })}</span><span>${t('{n} de {m} slots', { n: b.used, m: lim.slots })}</span><button class="btn small" data-act="sh-from-pack" title="${t('Loops que se repiten: quedarse con una parte para ahorrar tiempo')}">✂ ${t('Acortar loops')}</button><span class="row" style="gap:6px">${packSoundHTML(p)}</span>
         <span>${p.source ? t('Importado de {f}', { f: esc(p.source.file) }) : ''}</span></div></div>
@@ -566,7 +566,7 @@ function renderPacks(v) {
       ${selS ? `<div class="row"><b class="grow" style="color:${catVar(clsOf(selS).cat)}">${esc(selS.name)}</b></div>
         <label class="inl" style="margin:6px 0">${t('Nombre en el equipo')} <input type="text" id="slotname" value="${esc(p.names[sel])}" maxlength="32" style="width:170px"></label>
         <p class="muted" style="margin:4px 0">${fmtDur(slotSecondsOf(p, sel))}${cutOf(p, sel) ? ` · <span class="pcut">✂ ${esc(cutLabel(cutOf(p, sel)))}</span>` : ''}${!tr && (['dloop', 'mloop'].includes(clsOf(selS).cat) || cutOf(p, sel)?.end === 'loop') ? ' · ' + beatText(selS, p, slotSecondsOf(p, sel)) : ''}${slotRawOf(p, sel) > lim.sample ? ` · <span class="warn">${tr ? t('más de {s} s: se corta', { s: nf(lim.sample) }) : t('más de 30 s: se corta')}</span>` : ''}</p>
-        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out && !tr ? `<button class="btn small" data-act="slot-dev">${t('En la Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
+        <div class="row"><button class="btn small" data-act="slot-play">▶ ${t('Escuchar')}</button>${S.midiOn && S.midi.out && !tr ? `<button class="btn small" data-act="slot-dev">${t('En Circuit Rhythm')}</button>` : ''}<button class="btn small" data-act="slot-open">${t('Ficha')}</button><button class="btn small danger" data-act="slot-clear">${t('Quitar')}</button></div>
         ${padCutHTML(p, sel, selS)}` : `<p class="muted">${t('Vacío.')}</p>`}`}
     </div>
     <div class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Candidatos')}</h2>
@@ -583,16 +583,16 @@ function renderPacks(v) {
       <button class="btn primary" data-act="autobuild">${t('Rellenar el pack')}</button> ${S.history.length ? `<button class="btn small" data-act="pack-undo">${t('Deshacer')} <span class="kbd">Ctrl+Z</span></button>` : ''}
     </div>
     <div class="panel"><h2>${t('Exportar')}</h2>
-      ${tr ? `<div class="export one"><button class="btn primary" data-act="exp-tracks-wav">${t('WAV numerados para la Tracks')}</button><button class="btn" data-act="exp-tracks-pack">${t('.circuittrackspack (solo samples)')}</button></div>
-      <p class="note">${t('Los WAV salen a 48 kHz · mono · 16 bit con el número de su slot delante («01 Kick.wav»). En la herramienta de la Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples los pone en su sitio junto a tus patches, en un solo pack. También puedes arrastrarlos a Components.')}<br>
-        <b>.circuittrackspack</b>: ${t('un pack de Components con estos samples y los patches y proyectos vacíos: para juntarlo con tus patches en la herramienta de la Tracks.')}</p>` : `<div class="export">
+      ${tr ? `<div class="export one"><button class="btn primary" data-act="exp-tracks-wav">${t('WAV numerados para Circuit Tracks')}</button><button class="btn" data-act="exp-tracks-pack">${t('.circuittrackspack (solo samples)')}</button></div>
+      <p class="note">${t('Los WAV salen a 48 kHz · mono · 16 bit con el número de su slot delante («01 Kick.wav»). En la herramienta de Circuit Tracks, Packs → ⤓ Para Components → + Añadir samples los pone en su sitio junto a tus patches, en un solo pack. También puedes arrastrarlos a Components.')}<br>
+        <b>.circuittrackspack</b>: ${t('un pack de Components con estos samples y los patches y proyectos vacíos: para juntarlo con tus patches en la herramienta de Circuit Tracks.')}</p>` : `<div class="export">
         <button class="btn primary" data-act="exp-components">${t('Para Components')}</button>
         <button class="btn" data-act="exp-sd">${t('A la tarjeta SD')}</button>
         <button class="btn" data-act="exp-sdzip">${t('ZIP para la SD')}</button>
         <button class="btn" data-act="exp-wav">${t('WAV numerados + CSV')}</button></div>
-      <p class="note"><b>Components</b>: ${t('archivo .circuitrhythmpack para abrir en Components y enviarlo a la Rhythm.')} ${p.extra?.projects?.length ? t('Incluye los {n} proyectos del pack original.', { n: p.extra.projects.length }) : t('Con proyectos vacíos.')}<br>
+      <p class="note"><b>Components</b>: ${t('archivo .circuitrhythmpack para abrir en Components y enviarlo a Circuit Rhythm.')} ${p.extra?.projects?.length ? t('Incluye los {n} proyectos del pack original.', { n: p.extra.projects.length }) : t('Con proyectos vacíos.')}<br>
         <b>${t('Tarjeta SD')}</b>: ${t('escribe Rhythm/<n>/PCM directamente en la microSD (Chrome/Edge). No sobrescribe packs existentes.')}</p>
-      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en la Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}`}
+      ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en Circuit Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}`}
     </div>
   </aside></div>`;
   paintPadWave(); // v2.13: la onda del pad elegido
@@ -636,16 +636,16 @@ function renderDevice(v) {
   const names = ['Tune', 'Start', 'Length', 'Slope', 'Distortion', 'HP Filter', 'LP Filter', 'Resonance'];
   v.innerHTML = `<div class="cols">
     <section class="panel"><h2>${t('Conexión')}</h2>
-      ${!m.supported ? `<p class="bad">${t('Este navegador no tiene Web MIDI. Usa Chrome o Edge.')}</p>` : !S.midiOn ? `<p class="muted">${t('Conecta la Circuit Rhythm por USB y pulsa Conectar.')}</p><button class="btn primary" data-act="midi-connect">${t('Conectar')}</button>${S.midiErr ? `<p class="bad">${esc(S.midiErr)}</p>` : ''}` : `
+      ${!m.supported ? `<p class="bad">${t('Este navegador no tiene Web MIDI. Usa Chrome o Edge.')}</p>` : !S.midiOn ? `<p class="muted">${t('Conecta Circuit Rhythm por USB y pulsa Conectar.')}</p><button class="btn primary" data-act="midi-connect">${t('Conectar')}</button>${S.midiErr ? `<p class="bad">${esc(S.midiErr)}</p>` : ''}` : `
       <div class="prep"><span class="lbl">${t('Salida')}</span><select id="midi-out"><option value="">—</option>${outs.map((o) => `<option value="${o.id}" ${m.out?.id === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
         <span class="lbl">${t('Entrada')}</span><select id="midi-in"><option value="">—</option>${ins.map((o) => `<option value="${o.id}" ${m.inp?.id === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
-        <span class="lbl">${t('Tempo del equipo')}</span><span>${m.bpm ? `<b>${nf(m.bpm, 1)} BPM</b> ${S.pack ? `<button class="btn small" data-act="midi-bpm">${t('Usar en el pack')}</button>` : ''}` : `<span class="muted">${t('pulsa Play en la Rhythm para leerlo')}</span>`}</span></div>`}
+        <span class="lbl">${t('Tempo del equipo')}</span><span>${m.bpm ? `<b>${nf(m.bpm, 1)} BPM</b> ${S.pack ? `<button class="btn small" data-act="midi-bpm">${t('Usar en el pack')}</button>` : ''}` : `<span class="muted">${t('pulsa Play en Circuit Rhythm para leerlo')}</span>`}</span></div>`}
       <div class="sep"></div>
-      <h3>${t('Canales de las pistas')}</h3><p class="note">${t('Deben coincidir con Setup View de la Rhythm (por defecto, pista N en el canal N).')}</p>
+      <h3>${t('Canales de las pistas')}</h3><p class="note">${t('Deben coincidir con Setup View de Circuit Rhythm (por defecto, pista N en el canal N).')}</p>
       <div class="knobs">${S.set.channels.map((ch, i) => `<label class="knob">${t('Pista {n}', { n: i + 1 })}<select data-chan="${i}">${[...Array(16).keys()].map((c) => `<option value="${c + 1}" ${ch === c + 1 ? 'selected' : ''}>${c + 1}</option>`).join('')}</select></label>`).join('')}</div>
       <h3>${t('Pista para escuchar')}</h3><select id="dev-track">${[...Array(8).keys()].map((i) => `<option value="${i}" ${S.set.track === i ? 'selected' : ''}>${t('Pista {n}', { n: i + 1 })}</option>`).join('')}</select>
     </section>
-    <section class="panel"><h2>${t('Probar en la Rhythm')}</h2>
+    <section class="panel"><h2>${t('Probar en Circuit Rhythm')}</h2>
       <p class="note">${t('Por MIDI no se pueden enviar samples (eso lo hace Components o la tarjeta SD). Lo que sí se puede: elegir el slot de una pista (CC 8, 0–127), tocarlo (nota 60 = su altura original) y mover sus macros (CC 21–28).')}</p>
       <div class="row"><label class="inl">${t('Slot')} <input type="number" id="dev-slot" min="1" max="128" value="1" style="width:70px"></label>
         <button class="btn" data-act="dev-audition" ${S.midiOn && m.out ? '' : 'disabled'}>${t('Elegir y tocar')}</button>

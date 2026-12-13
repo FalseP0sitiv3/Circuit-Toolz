@@ -236,7 +236,7 @@ function levelPaint() {
     </div>`;
   }).join('');
   modal(`<div class="hitbox"><h2>${t('Igualar el volumen de «{p}»', { p: esc(p.name) })}</h2>
-    <p class="note" style="margin-top:0">${t('En la Rhythm cada página suele ser una pista. Si todos sus samples suenan igual de fuertes, puedes cambiar de sample en directo sin tocar el nivel. Se mide el volumen percibido (LUFS, el máximo en ventanas de 400 ms) y los más fuertes bajan hasta el más flojo; nada sube por encima de su pico.')}</p>
+    <p class="note" style="margin-top:0">${t('En Circuit Rhythm cada página suele ser una pista. Si todos sus samples suenan igual de fuertes, puedes cambiar de sample en directo sin tocar el nivel. Se mide el volumen percibido (LUFS, el máximo en ventanas de 400 ms) y los más fuertes bajan hasta el más flojo; nada sube por encima de su pico.')}</p>
     ${LV.pages.length ? `<div class="hitlist">${rows}</div>` : `<p class="muted">${t('Hace falta al menos una página con dos samples.')}</p>`}
     <p class="note">${t('Queda en la preparación de cada sample (Nivel → volumen percibido) y vale para todos los packs donde esté.')}</p>
     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" data-act="modal-close">${t('Cancelar')}</button><button class="btn primary" data-act="snd-level-go" ${on ? '' : 'disabled'}>${t('Igualar {n} páginas', { n: on })}</button></div></div>`);

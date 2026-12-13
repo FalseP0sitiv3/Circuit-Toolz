@@ -4,7 +4,7 @@
   --ink: #ebe8e3; --muted: #8e8b86; --dim: #5f5d59;
   --paper: #ece6da; --paper-ink: #1b1a18;
   --o: #ff7a1a; --m: #e8336d; --v: #7a4dff;
-  /* degradado de la Rhythm: violeta → azul → cian. Solo en franja, pestaña activa, fila seleccionada y onda */
+  /* degradado de Circuit Rhythm: violeta → azul → cian. Solo en franja, pestaña activa, fila seleccionada y onda */
   --grad: linear-gradient(90deg, #5b25a6 0%, #5b5fd0 35%, #4aa3e8 68%, #34f0e6 100%);
   --ok: #3ecf8e; --warn: #f0b232; --bad: #ff5050;
   --f-title: 'ArchivoX', 'Archivo', system-ui, sans-serif;
@@ -181,7 +181,7 @@ label.inl { display: inline-flex; align-items: center; gap: 6px; color: var(--mu
 .mini .mi .nm { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .warnlist { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: #e9d3a3; }
 .export { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.export.one { grid-template-columns: 1fr; } /* v2.14: kit para la Tracks */
+.export.one { grid-template-columns: 1fr; } /* v2.14: kit para Circuit Tracks */
 
 /* equipo y datos */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; align-items: start; }
@@ -572,3 +572,65 @@ select.prole{padding:2px 6px;font-size:13px}
 .status { flex-wrap: nowrap; }
 @media (max-width: 1640px) { #status #cnt { display: none; } }
 @media (max-width: 1380px) { .top { flex-wrap: wrap; row-gap: 6px; } .tabs { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; } .strip { top: 93px; } }
+
+/* v2.17: Circuit Rhythm + Circuit Tracks · la canción troceada por patrones, el trozo en bucle y los loops guardados */
+.songw.duo{grid-template-columns:300px minmax(0,1fr)}
+@media (max-width:1100px){.songw.duo{grid-template-columns:1fr}}
+.duo-main{display:grid;gap:14px;min-width:0}
+.duo-main > .panel{margin:0}
+.duo-grid{gap:2px}
+.duo-cells{position:relative;height:22px;min-width:0}
+.duo-b{position:absolute;top:2px;bottom:2px;display:flex;align-items:center;padding-left:3px;overflow:hidden;border-left:1px solid var(--panel);font:600 10px/1 var(--f-mono);color:rgba(0,0,0,.62);cursor:pointer;white-space:nowrap;background:color-mix(in srgb,var(--c) 62%,transparent)}
+.duo-b:hover{background:color-mix(in srgb,var(--c) 88%,transparent)}
+.duo-b.s0{background:color-mix(in srgb,var(--c) 24%,transparent);color:var(--muted)}
+.duo-b.s3{box-shadow:inset -3px 0 0 var(--c)}
+.duo-b.s4{background:var(--c)}
+.duo-b.s5{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.duo-b.s6{background:color-mix(in srgb,var(--c) 38%,transparent);background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.25) 5px 7px);color:var(--ink)}
+.duo-l.muted .duo-b{opacity:.22}
+.duo-l.solo .duo-name{text-decoration:underline;text-underline-offset:3px}
+.duo-ruler > span{font-size:12px;padding-left:28px}
+.duo-ruler .duo-cells{height:16px}
+.duo-bar{position:absolute;top:0;bottom:0;border-left:1px solid transparent;font:10px/16px var(--f-mono);color:var(--dim);padding-left:2px;cursor:pointer;white-space:nowrap;overflow:visible}
+.duo-bar.q{border-left-color:var(--line2)}
+.duo-bar:hover{background:var(--panel2);color:var(--ink)}
+.duo-grid .playline{left:calc(170px + (100% - 170px) * var(--a,0))}
+.duo-sel{position:absolute;top:0;bottom:0;left:calc(170px + (100% - 170px) * var(--a,0));width:calc((100% - 170px) * var(--w,0));pointer-events:none;background:rgba(255,255,255,.07);box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink)}
+.duo-loopbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.duo-selinfo{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.duo-segc{display:inline-flex;gap:6px;align-items:center}
+.duo-segc .lbl,.duo-outs .lbl{font:600 12px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.duo-segc .seg button{padding:3px 9px;font-size:13px}
+.duo-outs{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 10px}
+.duo-out{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.duo-out b{font:600 13px var(--f-ui);letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.duo-out.ok b{color:var(--ok)}
+.duo-out select{max-width:200px}
+.duo-miss{margin:-2px 0 10px}
+.duo-legend b{font-family:var(--f-mono)}
+.duo-loops h2 .small,.duo-dev summary .small{font:400 12px var(--f-text);text-transform:none;letter-spacing:0}
+.duo-pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+.duo-pad{position:relative;border:1px solid var(--line2);border-radius:6px;background:var(--panel2);overflow:hidden}
+.duo-pad.on{border-color:#4aa3e8}
+.duo-pad.queued{border-style:dashed;border-color:var(--ink)}
+.duo-pl{display:grid;grid-template-columns:auto 1fr auto;gap:2px 6px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:7px 8px 6px;text-align:left;cursor:pointer}
+.duo-pl:hover{background:var(--line)}
+.duo-pl kbd{font:500 10px var(--f-mono);color:var(--muted);border:1px solid var(--line2);border-radius:3px;padding:0 4px;line-height:15px}
+.duo-pl b{font:600 14px var(--f-ui);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duo-pl small{font:10.5px var(--f-mono);color:var(--muted)}
+.duo-mini{grid-column:1 / 4;width:100%;height:26px;margin-top:3px}
+.duo-mini .r{fill:#4aa3e8} .duo-mini .s{fill:var(--c-bass)} .duo-mini .d{fill:var(--c-tom)}
+.duo-pa{position:absolute;top:4px;right:4px;display:none;gap:2px}
+.duo-pad:hover .duo-pa,.duo-pad:focus-within .duo-pa{display:inline-flex}
+.duo-pa button{border:0;background:var(--panel);color:var(--muted);border-radius:3px;padding:1px 5px;cursor:pointer;font-size:11px}
+.duo-pa button:hover{color:var(--ink)}
+.duo-pad .pg{position:absolute;left:0;bottom:0;height:2px;width:calc(var(--pg,0) * 100%);background:#4aa3e8;display:none}
+.duo-pad.on .pg{display:block}
+.duo-dev summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;list-style:none}
+.duo-dev summary::-webkit-details-marker{display:none}
+.duo-dev summary::before{content:'▸';color:var(--muted)}
+.duo-dev[open] summary::before{content:'▾'}
+.duo-dev summary h2{margin:0}
+.duo-dev[open] summary{margin-bottom:10px}
+.duo-dev3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:10px}
+@media (max-width:1300px){.duo-dev3{grid-template-columns:1fr}}

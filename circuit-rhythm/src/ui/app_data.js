@@ -3,13 +3,13 @@ import { parseAudio, encodeWav16, quantize16 } from '../core/wav.js';
 import { render, overview, DEFAULT_RECIPE, toMono } from '../core/dsp.js';
 import { analyze } from '../core/analyze.js';
 import { classify, learnFrom, nameInfo, CATS } from '../core/classify.js';
-import { zipEntries, zipRead, zipWrite } from '../core/zip.js';
+import { zipEntries, zipRead, zipWrite, deflateRaw, inflateRaw } from '../core/zip.js';
 import { placeProposal } from '../core/place.js';
 import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, shortName, safeName, SLOTS, budget, sampleSeconds, MAX_TOTAL_S, PROJECT_SIZE, isTracksPack, tracksPackFiles, tracksWavName, tracksPackIndex, TRACKS } from '../core/pack.js';
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '2.18.0';
+const APP_VERSION = '3.0.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -68,12 +68,12 @@ async function saveLearned() { await S.lib.kvSet('learned', S.learned); }
 
 // ---------- carga ----------
 async function loadAll() {
-  S.lib = await Library.open();
-  const [samples, roots, packs, set, learned, lastBackup, pending, packId, patterns, pat, song, trash, excluded] = await Promise.all([
+  S.lib = watchLibrary(await Library.open()); await takeLateSaves();
+  const [samples, roots, packs, set, learned, lastBackup, pending, packId, patterns, pat, song, trash, excluded, songs] = await Promise.all([
     S.lib.all('samples'), S.lib.all('roots'), S.lib.all('packs'), S.lib.kvGet('settings'), S.lib.kvGet('learned'),
-    S.lib.kvGet('lastBackup'), S.lib.kvGet('pending'), S.lib.kvGet('packId'), S.lib.kvGet('patterns'), S.lib.kvGet('pat'), S.lib.kvGet('song'), S.lib.kvGet('trash'), S.lib.kvGet('excluded'),
+    S.lib.kvGet('lastBackup'), S.lib.kvGet('pending'), S.lib.kvGet('packId'), S.lib.kvGet('patterns'), S.lib.kvGet('pat'), S.lib.kvGet('song'), S.lib.kvGet('trash'), S.lib.kvGet('excluded'), S.lib.kvGet('songs'),
   ]);
-  S.patterns = patterns || []; S.pat = pat || null; S.song = song || null; S.trash = trash || []; S.excluded = excluded || {};
+  S.patterns = patterns || []; S.pat = pat || null; S.song = song || null; S.trash = trash || []; S.excluded = excluded || {}; S.songs = songs || [];
   S.samples = samples; S.byId = Object.fromEntries(samples.map((s) => [s.id, s]));
   if (set) S.set = { ...S.set, ...set };
   S.learned = learned || {}; S.lastBackup = lastBackup || 0; S.pending = pending || {};
@@ -486,16 +486,40 @@ async function exportTracksPack(p) {
 }
 
 // ---------- copia de seguridad ----------
-async function backupJSON() {
-  const data = {
-    app: 'circuit-rhythm-sample-library', v: 1, version: APP_VERSION, date: new Date().toISOString(),
-    samples: S.samples.map((s) => ({ id: s.id, name: s.name, path: s.path, paths: s.paths, user: s.user, recipe: s.recipe })).filter((s) => Object.keys(s.user || {}).length || Object.keys(s.recipe || {}).length || true),
-    packs: S.packs.map((p) => ({ ...p, extra: undefined, songs: undefined })), learned: S.learned, settings: S.set, pending: S.pending, patterns: S.patterns, pat: S.pat,
+// v3.0: lleva todo lo tuyo menos el audio: también canciones, loops, el patrón y la canción en pantalla, lo que has eliminado y
+// los proyectos de los packs (comprimidos). Al restaurar se suma a lo que ya haya aquí, sin repetir ni pisar.
+const b64of = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const ofB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const packZip = async (u8) => b64of(await deflateRaw(u8 instanceof Uint8Array ? u8 : new Uint8Array(u8)));
+async function backupPack(p) {
+  const { songs, extra, ...rest } = p, out = { ...rest };
+  if (songs) { out.songs = {}; for (const [i, x] of Object.entries(songs)) if (x?.data) out.songs[i] = { ...x, data: await packZip(x.data) }; }
+  if (extra) out.extra = { projects: await Promise.all((extra.projects || []).map(async (x) => ({ ...x, data: await packZip(x.data) }))), grid: await Promise.all((extra.grid || []).map(async (g) => (g ? { ...g, data: await packZip(g.data) } : null))) };
+  return out;
+}
+async function restorePack(p) {
+  const { songs, extra, ...out } = p, open = async (x) => { try { return await inflateRaw(ofB64(x)); } catch { return null; } };
+  if (songs) { out.songs = {}; for (const [i, x] of Object.entries(songs)) { const d = typeof x?.data === 'string' ? await open(x.data) : null; if (d?.length >= PROJECT_SIZE) out.songs[i] = { ...x, data: d }; } if (!Object.keys(out.songs).length) delete out.songs; }
+  if (extra) { const ps = []; for (const x of extra.projects || []) { const d = typeof x?.data === 'string' ? await open(x.data) : null; if (d?.length >= PROJECT_SIZE) ps.push({ ...x, data: d }); } const grid = []; for (const g of extra.grid || []) { const d = typeof g?.data === 'string' ? await open(g.data) : null; grid.push(d ? { ...g, data: d } : null); } out.extra = { projects: ps, grid }; }
+  return out;
+}
+async function backupData() {
+  flushSaves();
+  return {
+    app: 'circuit-rhythm-sample-library', v: 2, version: APP_VERSION, date: new Date().toISOString(),
+    samples: S.samples.map((s) => ({ id: s.id, name: s.name, path: s.path, paths: s.paths, user: s.user, recipe: s.recipe })),
+    packs: await Promise.all(S.packs.map(backupPack)), learned: S.learned, settings: S.set, pending: S.pending, excluded: S.excluded,
+    patterns: S.patterns, pat: S.pat, song: S.song, songs: S.songs, songLoops: S._songLoops || [], duo: duoShared(duoS()), duoLoops: duoLoops(),
   };
+}
+async function backupJSON() {
+  let data; try { data = await backupData(); } catch (e) { toast(t('No se ha podido preparar la copia: {e}', { e: esc(e?.message || e) }), 'bad', 8000); return; }
   download(JSON.stringify(data), `circuit_rhythm_library_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
   S.lastBackup = Date.now(); S.changes = 0; await S.lib.kvSet('lastBackup', S.lastBackup);
   renderHeader();
 }
+// Cambios sin copia, también los de antes de recargar (ver watchLibrary)
+function unsavedSince() { let at = 0; try { at = JSON.parse(localStorage.getItem(TAB_KEY) || 'null')?.at || 0; } catch { /* sin almacén común */ } return S.changes > 0 || at > S.lastBackup + 1500; }
 async function restoreJSON(file) {
   const data = JSON.parse(await file.text());
   if (data.app !== 'circuit-rhythm-sample-library') throw new Error(t('No es una copia de esta herramienta'));
@@ -510,9 +534,22 @@ async function restoreJSON(file) {
   await placeAll(upd, { quiet: true });
   Object.assign(S.pending, data.pending || {});
   await S.lib.kvSet('pending', S.pending);
-  for (const p of data.packs || []) { if (!S.packs.find((q) => q.id === p.id)) { S.packs.push(p); await S.lib.put('packs', p); } }
+  for (const x of data.packs || []) {
+    const p = await restorePack(x), q = S.packs.find((y) => y.id === p.id);
+    if (!q) { S.packs.push(p); await S.lib.put('packs', p); if (!S.pack) S.pack = p; continue; }
+    let ch = false; for (const [i, g] of Object.entries(p.songs || {})) if (!q.songs?.[i]) { q.songs = { ...(q.songs || {}), [i]: g }; ch = true; } if (!q.extra && p.extra) { q.extra = p.extra; ch = true; } if (ch) await S.lib.put('packs', q);
+  }
   S.learned = data.learned || S.learned; await saveLearned();
-  if (data.patterns) { S.patterns = data.patterns; await S.lib.kvSet('patterns', S.patterns); }
+  if (data.excluded && typeof data.excluded === 'object') { S.excluded = { ...data.excluded, ...S.excluded }; for (const id of Object.keys(S.byId)) delete S.excluded[S.byId[id].sha]; await S.lib.kvSet('excluded', S.excluded); }
+  // listas: se suma lo que no esté ya; lo que haya en pantalla aquí no se toca
+  const add = (have, more, id) => { const ids = new Set(have.map(id)); return [...have, ...(Array.isArray(more) ? more : []).filter((x) => x && !ids.has(id(x)))]; };
+  S.patterns = add(S.patterns || [], data.patterns, (x) => x.name); await S.lib.kvSet('patterns', S.patterns);
+  S.songs = add(S.songs || [], data.songs, (x) => x.id); await S.lib.kvSet('songs', S.songs);
+  S._songLoops = duoLoopsClean(add(S._songLoops || [], data.songLoops, (x) => x.id)); await S.lib.kvSet('songLoops', S._songLoops); SOLO_DECK.T.loops = null;
+  DUO_DECK.saveLoops(add(duoLoops(), data.duoLoops, (x) => x.id));
+  if (data.pat && !S.pat) { S.pat = data.pat; await S.lib.kvSet('pat', S.pat); }
+  if (data.song && !S.song) { S.song = data.song; await S.lib.kvSet('song', S.song); }
+  if (data.duo && !S._duoSaved?.seed && !S.duo) { S._duoSaved = data.duo; duoSet(duoStored(data.duo)); }
   S.set = { ...S.set, ...(data.settings || {}) }; await saveSettings();
   invalidateAll();
   toast(t('Copia restaurada: {m} fichas aplicadas; {p} quedan pendientes y se aplicarán al reimportar esos archivos.', { m: matched, p: pend }), 'ok', 9000);

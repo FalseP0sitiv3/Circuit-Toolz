@@ -234,3 +234,31 @@ test('16 · Colección grande (3000 patches sintéticos)', async () => {
   console.log(`    importación 3000: ${(t1 - t0).toFixed(0)} ms · filtrado+clasificación: ${(t3 - t2).toFixed(0)} ms · grupos núcleo idéntico: ${dups.synth.length}`);
   assert.ok(t3 - t2 < 15000);
 });
+
+test('v4.0.1 · La copia de seguridad lleva todo lo que es trabajo tuyo, y restaurarla lo devuelve', async () => {
+  const lib = await new Library(new MemoryStore()).load();
+  await lib.importInputs([{ name: 'a.syx', path: '', bytes: syx(initPayload('Keys One')) }]);
+  assert.equal(lib.backupStatus().pending, true); await new Promise((r) => setTimeout(r, 3)); await lib.markBackup(); assert.equal(lib.backupStatus().pending, false);
+  const id = lib.patches[0].id, sub = await lib.addSubfolder('bass', 'Mis graves');
+  await new Promise((r) => setTimeout(r, 3));
+  const mine = { songs: [{ id: 'C1', name: 'Tema', song: { seed: 3 } }], songLoops: [{ id: 'L1' }], duoLoops: [{ id: 'D1' }], tagGroups: [{ tags: ['x'] }], catTags: { bass: ['graves'] }, phraseFor: { [id]: { k: 'root' } }, phraseCat: { bass: { k: 'root' } }, padOct: { bass: 1 }, regPlan: { bass: { target: 36 } }, duoPick: { b1: { drums: [1, 2, 3, 4] } }, tagPalette: [{ name: 'G', tags: ['y'] }], song: { v: 2, seed: 9 }, duo: { seed: 4 } };
+  for (const [k, v] of Object.entries(mine)) await lib.setSetting(k, v);
+  await lib.setSetting('device', { outId: 'x' });
+  assert.equal(lib.backupStatus().pending, true, 'guardar una canción cuenta como cambio sin copiar');
+  const json = JSON.parse(JSON.stringify(lib.backupObject())); assert.equal('device' in json.settings, false);
+  for (const mode of ['replace', 'merge']) {
+    const b = await new Library(new MemoryStore()).load(); await b.restore(json, mode);
+    const again = await new Library(b.store).load(); // y queda guardado
+    for (const [k, v] of Object.entries(mine)) assert.deepEqual(again.settings[k], v, `${mode}: ${k}`);
+    assert.equal(again.subLabel('bass', sub), 'Mis graves');
+  }
+  // combinar: lo de aquí manda y lo que falta se añade
+  const c = await new Library(new MemoryStore()).load(); await c.setSetting('songs', [{ id: 'C9', name: 'De aquí' }, { id: 'C1', name: 'Tema (aquí)' }]); await c.setSetting('padOct', { bass: -1, pad: 2 }); await c.addSubfolder('bass', 'Otra');
+  const r = await c.restore(json, 'merge'); assert.equal(r.songs, 0); assert.deepEqual(c.settings.songs.map((x) => x.name), ['De aquí', 'Tema (aquí)']); assert.deepEqual(c.settings.padOct, { bass: -1, pad: 2 });
+  assert.ok(c.tax.bass.some((x) => x.label === 'Otra') && c.tax.bass.some((x) => x.label === 'Mis graves'));
+  // una copia de antes de la 4.0.1 no borra nada
+  const old = { ...json, version: 6, settings: { templates: [], phrases: {}, patterns: [] } }; await c.restore(old, 'merge'); assert.equal(c.settings.songs.length, 2);
+  // empezar de cero: las subcarpetas y etiquetas propias se conservan, si no se dice otra cosa
+  await c.resetLibrary({}); assert.ok(c.tax.bass.some((x) => x.label === 'Otra')); assert.equal(c.settings.songs.length, 2); assert.equal(c.settings.phraseFor, undefined);
+  await c.resetLibrary({ folders: false }); assert.equal(c.tax.bass.some((x) => x.label === 'Otra'), false);
+});

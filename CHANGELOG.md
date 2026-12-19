@@ -4,6 +4,17 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 3.0 · 19 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 3.0](media/rhythm-whats-new-3.0.jpg)
+
+- **Songs from one idea.** *06 Songs* is new: pick one of 13 song types and the 8 tracks are written together, so the chords, the bass, the synth and the drums fit. *Ideas* shows other songs, basses, synths or drums; click one and it goes into the song and plays. Change the harmony, the phrase, the figures or the drums, lock what you like, undo, and keep songs in *My songs*. *05 Patterns* is the groove of a song, with the same ideas, and its edits go back to the song.
+- **A structure you can edit.** Twelve song shapes and a grid with what each track plays in each section: light, A, B, long notes, fill or build. Add, move, stretch, repeat or remove sections; it counts the scenes so the project always fits.
+- **Movement.** The master filter (CC 79) starts closed in the breaks and opens, and takes the lows out on the way up to a drop; the LP Filter on Bass and Synth follows the energy. Everything goes back to its place when you stop. It is in the WAV mix and the .mid, and the project carries the LP Filter per pattern.
+- **Both Circuits from the same idea.** The song with Circuit Tracks uses the same song types, ideas and editable structure, with both master filters together, and its .mid carries the swing. Songs and codes from earlier versions sound the same.
+- **Nothing gets lost.** The backup also carries songs, loops, patterns, rules and the projects of your packs, and restoring it adds to what you have. With the tool open in two tabs, the old one tells you before writing over the new one. What plays keeps its time with the tab hidden, and stops cleanly if you unplug a Circuit.
+- **Fixes.** A dialog keeps the keyboard inside and gives the focus back; empty or impossible numbers no longer break a tempo; keys work again after ticking a box; clearer labels for screen readers and better contrast.
+
 ### 2.18 · 13 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 2.18](media/rhythm-whats-new-2.18.jpg)
@@ -105,6 +116,18 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 4.1 · 19 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 4.1](media/tracks-whats-new-4.1.jpg)
+
+- **Songs from one idea.** *Songs* is new: pick one of 13 song types and every track is written together, so the chords, the bass, the melody and the drums fit. *Ideas* shows other songs, basses, melodies or drums; click one and it goes into the song and plays. Change the harmony, the phrase or the figures, lock what you like, undo, and keep songs in *My songs*. Hear it on Circuit Tracks or as a sketch on your computer, and save it as a project in your pack.
+- **Patterns with ideas.** More figures and 16 drum styles, eight ideas at a time to compare in a loop, and one click to send a pattern to the song.
+- **A structure you can edit.** Twelve song shapes and a grid with what each track plays in each section: light, A, B, long notes, fill or build. Add, move, stretch, repeat or remove sections.
+- **Movement.** The master filter (CC 74) starts closed in the breaks and opens, and takes the lows out on the way up to a drop; the filter macro of each synth's patch follows the energy. Everything goes back to its place when you stop. It is in the .mid, and the project carries the macro per pattern.
+- **Chance per step.** Ctrl+click a drum hit in *Patterns* for 75, 50 or 25 %. *Soft hits* does the same with the quiet hits of a song.
+- **Both Circuits from the same idea.** The song with Circuit Rhythm uses the same song types, ideas and editable structure, with both master filters together, and its .mid carries the swing. Songs and codes from earlier versions sound the same.
+- **Nothing gets lost.** The backup carries the projects of your packs and, if you tick the box, their samples. With the tool open in two tabs, the old one tells you before writing over the new one. What plays keeps its time with the tab hidden, and stops cleanly if you unplug Circuit Tracks.
 
 ### 3.23 · 13 Dec 2026
 

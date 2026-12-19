@@ -42,14 +42,13 @@ function repaintTransport() {
 }
 
 // ---------- decisiones ----------
-let learnTimer = 0;
 async function decide(s, cat) {
   if (!s) return;
   const before = clsOf(s);
   const wasProp = !s.user.cat && (before.cat === cat || before.placedFrom === cat);
   // v2.9: la tecla dice qué suena; si es un loop, va a Drum loop / Melodic loop con su instrumento
   assignCat(s, cat); s.user.heard = true;
-  clearTimeout(learnTimer); learnTimer = setTimeout(saveLearned, 800);
+  saveSoon('learned', () => S.learned, 800);
   invalidateAll();
   await saveSample(s);
   S.listen.stats.d++; if (wasProp) S.listen.stats.a++; else S.listen.stats.c++;
@@ -262,7 +261,7 @@ const ACT = {
   'midi-connect': async () => {
     try {
       await S.midi.connect(); S.midiOn = true; S.midiErr = null;
-      S.midi.onState = () => { S.midi.autoPick(); renderHeader(); if (S.view === 'device') renderView(); };
+      S.midi.onState = () => portsChanged();
       S.midi.onClock = () => { if (S.view === 'device') renderView(); };
       toast(S.midi.out ? t('Conectado a {n}', { n: esc(S.midi.out.name) }) : t('MIDI activo, pero no aparece Circuit Rhythm. Elige la salida a mano.'), S.midi.out ? 'ok' : 'warn');
     } catch (e) { S.midiErr = String(e.message || e); }
@@ -301,7 +300,12 @@ const ACT = {
     if (keep) { await S.lib.del('kv', 'pending'); await S.lib.del('kv', 'packId'); await S.lib.del('kv', 'lastBackup'); }
     S.samples = []; S.byId = {}; S.packs = []; S.pack = null; S.roots = new Map(); S.pending = {}; S.multi.clear(); S.sel = null; S.history = [];
     S.trash = []; S.excluded = {}; await S.lib.del('kv', 'trash'); await S.lib.del('kv', 'excluded');
-    if (!keep) { S.learned = {}; }
+    if (!keep) { // también lo que hay en pantalla: si no, se volvería a guardar
+      dropSaves(); stopSong(); duoStop(); if (S.patPlaying) patStop();
+      Object.assign(S, { learned: {}, patterns: [], pat: null, song: null, songs: [], _songLoops: [], duo: null, _duoSaved: {}, _duoLoopsSaved: [], lastBackup: 0 });
+      for (const k of [DUO_STORE_KEY, DUO_LOOPS_KEY]) try { localStorage.removeItem(k); } catch { /* sin almacén común */ }
+      for (const C of [SOLO_CP, DUO_CP, PAT_CP]) { C.undo = []; C.redo = []; C.cache = null; } SOLO_DECK.T.loops = null; DUO_DECK.T.loops = null; SOLO.cache = null; DuoUI.cache = null;
+    }
     S.decCache.clear(); S.renCache.clear(); invalidateAll();
     toast(t('Biblioteca vacía. Tus archivos del disco siguen intactos.'));
     go('data');
@@ -358,8 +362,8 @@ function onInput(ev) {
   if (el.id === 'q') { S.f.q = el.value; const li = document.getElementById('list'); if (li) { li.scrollTop = 0; } const sp = document.querySelector('.spacer'); if (sp) sp.style.height = filtered().length * ROW_H + 'px'; paintList(); document.querySelector('.listfoot span').textContent = t('{n} de {m}', { n: filtered().length.toLocaleString(LOCALE), m: S.samples.length.toLocaleString(LOCALE) }); }
   else if (el.id === 'tune') { S.tune = +el.value; document.getElementById('tunev').textContent = (S.tune > 0 ? '+' : '') + S.tune; if (Player.playing) Player.src.playbackRate.value = Math.pow(2, S.tune / 12); }
   else if (el.id === 'packq') { S.packQ = el.value; clearTimeout(nameTimer); nameTimer = setTimeout(() => { renderView(); const q = document.getElementById('packq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 250); }
-  else if (el.id === 'packname') { S.pack.name = el.value.slice(0, 32); clearTimeout(nameTimer); nameTimer = setTimeout(() => { savePack(S.pack); const o = document.querySelector(`#packsel option[value="${S.pack.id}"]`); if (o) o.textContent = S.pack.name; }, 400); }
-  else if (el.id === 'slotname') { S.pack.names[S.packSel] = el.value.slice(0, 32); clearTimeout(nameTimer); nameTimer = setTimeout(() => savePack(S.pack), 400); const pn = document.querySelector(`.pad[data-i="${S.packSel}"] .pn`); if (pn) pn.textContent = el.value; }
+  else if (el.id === 'packname') { S.pack.name = el.value.slice(0, 32); saveNames(S.pack); const o = document.querySelector(`#packsel option[value="${S.pack.id}"]`); if (o) o.textContent = S.pack.name; }
+  else if (el.id === 'slotname') { S.pack.names[S.packSel] = el.value.slice(0, 32); saveNames(S.pack); const pn = document.querySelector(`.pad[data-i="${S.packSel}"] .pn`); if (pn) pn.textContent = el.value; }
   else if (el.dataset.macro != null) { try { S.midi.macro(S.set.track, +el.dataset.macro, +el.value); } catch {} }
 }
 
@@ -486,6 +490,6 @@ async function init() {
   await placeAll();
   renderAll();
   if (S.samples.length && navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  window.__crsl = { origin: __ORIGIN__, S, ACT, duo: { st: () => duoS(), cur: () => duoCur(), UI: DuoUI, T: DUO_DECK.T, loops: () => duoLoops(), outs: () => duoOuts() }, solo: { T: SOLO_DECK.T, cur: () => soloCur(), loops: () => SOLO_DECK.loops(), link: LINK, audioOut: () => audioOut(), sndShare, linkPublish }, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, songState, curTimeline, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
+  window.__crsl = { origin: __ORIGIN__, S, ACT, duo: { st: () => duoS(), cur: () => duoCur(), UI: DuoUI, T: DUO_DECK.T, loops: () => duoLoops(), outs: () => duoOuts() }, solo: { T: SOLO_DECK.T, cur: () => soloCur(), loops: () => SOLO_DECK.loops(), link: LINK, audioOut: () => audioOut(), sndShare, linkPublish }, scanRoot, trashCount, curPat, packKit, recordEvents, revision, calibration, organizePlan, mapPoints, decide, place, play, renderAll, filtered, clsOf, packChecks, exportComponents, exportWavZip, exportTracksPack, importFiles, importComponentsPack, Player, sel: { sugModal, regenModal, selIds, undoLast, bulkAccept, remeasure, autoOf, legacyOf, propsOf }, pad: { slotRenderedOf, slotWavOf, slotSecondsOf, cutOf, swapSlots, clearSlot, undoPack, relayoutPack, renderPackWavs, spreadSlices }, curTimeline: () => soloCur().tl, readProject, songEvents, renderSongAudio, renderedOf, wavOf, budget, sampleSeconds, newPack, savePack, repOf, invalidateAll, addToPack, organizePlanOf: (s) => orgPlan().items.find((x) => x.id === s.id)?.dest, quickTags: (s) => quickTags(s), sugTop: (s) => sugTop(s), tagPlan: () => tagPlan(), packSubOf, packRoles, offRole, roleLabel };
 }
 init();

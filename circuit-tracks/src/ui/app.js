@@ -14,6 +14,9 @@ import { compatibility, COMPAT_LABEL, auditChecks, mood, MOOD_SOURCE, libraryAna
 import { buildPack, DEFAULT_LAYOUT } from '../core/packbuilder.js';
 import { anatomy } from '../core/anatomy.js';
 import { architectureGroups, describeArchitecture, register, registerReport, transposeOctaves, transposeSemitones, pitchInfo, describePitch, fmtSemis, NOTE_NAMES, ARCH_LEVELS, diskPlan, planManifest, planScope, soundOffset, offsetNorms, normFor, octaveDev, PAD_NOTE } from '../core/organize.js';
+import { FIGS, FIG_GROUPS, DRUMS, DRUM_IDS, PAT_DEFAULTS, PAT_DRUM_DEFAULTS, makePattern, makeDrums, patternIdeas, muProgList, muProgText, muChordNames } from '../core/compose.js';
+import { DuoPlayer } from '../core/duo.js';
+import { SONG_TRACKS } from '../core/song.js';
 import { extractTemplate, applyTemplate, profileTemplates, templateSummary } from '../core/templates.js';
 
 // ---------- plantillas con escapado por defecto ----------
@@ -22,7 +25,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 const raw = (s) => new Raw(s);
 const val = (v) => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(val).join('') : v === null || v === undefined || v === false ? '' : esc(v);
-const html = (str, ...vals) => raw(str.reduce((a, s, i) => a + s + (i < vals.length ? val(vals[i]) : ''), ''));
+// aria-pressed="${false}" tiene que decir «false» (vacío no vale); en lo demás, false no escribe nada
+const html = (str, ...vals) => raw(str.reduce((a, s, i) => a + s + (i < vals.length ? (typeof vals[i] === 'boolean' && /\saria-[a-z]+="$/.test(s) ? String(vals[i]) : val(vals[i])) : ''), ''));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -72,6 +76,8 @@ const KEYS_HELP = [
   ['Siempre', [['Ctrl K', 'paleta: ir a, hacer o buscar un patch'], ['Alt ↓ / Alt ↑', 'bajar / subir una octava el patch (Escucha y Biblioteca)'], [`${LT} / Mayús ${LT}`, 'la frase de prueba una octava abajo / arriba (no cambia el patch)'], ['V', 'pegar las etiquetas del portapapeles'], ['Mayús V', 'copiar las etiquetas del patch'], ['.', 'abrir o cerrar «Patch actual»'], ['/', 'buscar'], ['Ctrl Z', 'deshacer lo último (también una eliminación)'], ['?', 'esta ayuda']]],
   ['Escucha', [['Espacio', 'escuchar'], ['Esc', 'parar'], ['← →', 'anterior / siguiente'], ['B L P K C U S A Q X D T R W G E', 'categoría'], ['Intro', 'revisado: acepta la carpeta propuesta (o la tuya) y pasa al siguiente'], ['Mayús Intro', 'volver a pendiente'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['1–5', 'valorar'], ['F', 'favorito'], ['N', 'otra variación de la frase (solo de este patch)'], ['M', 'medir'], ['Alt 0', 'añadir las etiquetas sugeridas más seguras'], ['Supr', 'eliminar (a la papelera) y pasar al siguiente'], ['Mayús Supr', 'marcar «Descartar» sin eliminar'], ['Alt 1–9', 'poner o quitar una etiqueta rápida'], ['Mayús 1–8', 'barrer una macro']]],
   ['Biblioteca', [['↑ ↓', 'moverse por la lista'], ['Espacio', 'escuchar'], ['Intro', 'revisado y al siguiente (o la selección)'], ['Mayús Intro', 'volver a pendiente'], ['Ctrl A', 'seleccionar todos los de la lista'], ['Ctrl clic', 'seleccionar varios'], ['Mayús clic', 'seleccionar un tramo'], ['Esc', 'quitar la selección'], ['Alt 0', 'con una selección: sus etiquetas sugeridas, para marcar y aplicar'], ['1–5', 'valorar (con una selección, a todos)'], ['0', 'quitar la valoración'], ['F', 'favorito (con una selección, a todos)'], ['Alt M / Alt P', 'etiqueta Mono / Poly'], ['Supr', 'eliminar el patch o la selección (a la papelera)'], ['Alt 1–9', 'etiqueta rápida'], ['G', 'patrón generado: otro'], ['A', 'adjuntar el patrón generado']]],
+  ['Patrones', [['Espacio', 'escuchar en bucle / parar'], ['Ctrl Z', 'volver al patrón anterior'], ['Esc', 'parar']]],
+  ['Canciones', [['Espacio', 'escuchar / parar'], ['← →', 'el trozo anterior / siguiente'], ['- +', 'trozo más corto / más largo'], ['N', 'otra canción'], ['P', 'otros patrones'], ['E', 'otra estructura'], ['I', 'más ideas'], ['G', 'guardar loop'], ['1–9', 'lanzar un loop'], ['Ctrl Z', 'deshacer'], ['Ctrl Mayús Z', 'rehacer']]],
   ['Organizar · octava', [['Esc', 'volver al plan'], ['1 / 2', 'original / corregido'], ['Intro', 'aceptar'], ['Supr', 'descartar la corrección'], ['K', 'estaba bien'], ['← →', 'anterior / siguiente']]],
 ];
 function showKeys() {
@@ -125,18 +131,31 @@ function modal(title, body, buttons = [{ label: 'Cerrar', value: null }]) {
   return new Promise((resolve) => {
     const m = document.createElement('div'); m.className = 'modal';
     m.innerHTML = html`<div role="dialog" aria-modal="true" aria-label="${title}"><h3>${title}</h3><div class="mbody">${body}</div><div class="mfoot">${buttons.map((b, i) => html`<button class="btn ${b.primary ? 'primary' : ''} ${b.danger ? 'danger' : ''}" data-i="${i}">${b.label}</button>`)}</div></div>`.s;
-    const close = (v) => { m.remove(); resolve(v); };
-    m.addEventListener('click', (e) => { if (e.target === m) close(null); const b = e.target.closest('[data-i]'); if (b) { const bt = buttons[+b.dataset.i]; close(typeof bt.value === 'function' ? bt.value(m) : bt.value); } });
-    document.body.append(m); m.querySelector('.btn.primary,.btn')?.focus();
+    const close = (v) => { document.removeEventListener('keydown', onKey, true); m.remove(); if (was?.isConnected) was.focus?.(); resolve(v); };
+    // v4.0.1: Esc cancela, Intro en un campo acepta (si el botón no borra nada) y el tabulador no sale del diálogo
+    const was = document.activeElement, can = (q) => [...m.querySelectorAll(q)].filter((x) => !x.disabled && x.offsetParent);
+    const onKey = (e) => {
+      if (!m.isConnected) { document.removeEventListener('keydown', onKey, true); return; }
+      if ([...document.querySelectorAll('.modal')].at(-1) !== m) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(null); }
+      else if (e.key === 'Enter' && e.target.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=file])') && m.contains(e.target)) { const b = m.querySelector('.mfoot .btn.primary'); if (b && !b.disabled) { e.preventDefault(); e.stopImmediatePropagation(); b.click(); } }
+      else if (e.key === 'Tab') { const f = can('button,input,select,textarea,summary,a[href]'); if (!f.length) return; const i = f.indexOf(document.activeElement); if (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    };
+    document.addEventListener('keydown', onKey, true);
+    m.addEventListener('click', (e) => { if (e.target === m) close(null); const b = e.target.closest('.mfoot [data-i]'); if (b) { const bt = buttons[+b.dataset.i]; close(typeof bt.value === 'function' ? bt.value(m) : bt.value); } });
+    document.body.append(m);
+    const first = m.querySelector('.mbody input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.mbody textarea'); (first || m.querySelector('.mfoot .btn.primary') || m.querySelector('.mfoot .btn'))?.focus(); if (first?.tagName === 'INPUT' && first.type !== 'number') first.select();
   });
 }
 const confirmBox = (title, text, ok = 'Continuar', danger = false) => modal(title, html`<p>${text}</p>`, [{ label: 'Cancelar', value: false }, { label: ok, value: true, primary: !danger, danger }]);
+const OWN_SEEN = {}; // frases y plantillas, como estaban al guardarlas por última vez
 async function saveSettings() {
-  const d = S.dev;
+  const d = S.dev, own = [['phrases', S.customPhrases], ['templates', S.templates]].map(([id, value]) => ({ id, value, j: JSON.stringify(value) })).filter((x) => OWN_SEEN[x.id] !== x.j);
+  for (const x of own) { OWN_SEEN[x.id] = x.j; lib.settings[x.id] = x.value; } // solo si han cambiado: así otra pestaña no los pisa
   await lib.store.putMany('settings', [
     { id: 'device', value: { outId: d.outId, inId: d.inId, synth: d.synth, tempo: d.tempo, root: d.root, audioId: d.audioId, measureNote: d.measureNote, channels: d.channels, chMidi: d.chMidi, chDrum: d.chDrum, patchDelay: d.patchDelay, drumKit: d.drumKit } },
     { id: 'audition', value: { autoPlay: S.autoPlay, autoNext: S.autoNext, qsrc: S.qsrc, followClock: S.followClock, strip: S.strip, loopPhrase: !!S.loopPhrase } },
-    { id: 'phrases', value: S.customPhrases }, { id: 'templates', value: S.templates }]);
+    ...own.map(({ id, value }) => ({ id, value })), ...(own.length ? [{ id: 'ownAt', value: (lib.settings.ownAt = new Date().toISOString()) }] : [])]);
 }
 const findPattern = (id) => (lib.settings.patterns || []).find((x) => x.id === id);
 // Patrón de un patch: el de su sonido (lo comparten el original y su versión).
@@ -193,9 +212,11 @@ const compatOf = (p) => { if (!_cp || _cp.v !== S.version) _cp = { v: S.version,
 async function init() {
   let store;
   try { store = await new IDBStore().open(); } catch { store = new MemoryStore(); storeKind = 'memory'; }
-  lib = await new Library(store).load();
+  lib = await new Library(storeKind === 'memory' ? store : watchStore(store)).load(); bgWorker(); if (storeKind !== 'memory') await takeLateSaves();
   lib.listeners.add(() => { S.version++; });
   Object.assign(S.dev, lib.settings.device || {}); Object.assign(S, lib.settings.audition || {}); S.customPhrases = lib.settings.phrases || {}; S.templates = lib.settings.templates || [];
+  if (!(S.dev.tempo >= 40 && S.dev.tempo <= 240)) S.dev.tempo = 124;
+  OWN_SEEN.phrases = JSON.stringify(S.customPhrases); OWN_SEEN.templates = JSON.stringify(S.templates);
   if (!lib.settings.seeded) {
     for (const s of [
       { name: 'Pendientes de revisión', kind: 'smart', query: { review: 'pending' } },
@@ -382,7 +403,7 @@ function renderRows() {
     if (r.header) { out += html`<div class="grp" style="top:${i * 46}px"><b>${r.label}</b>${r.count}</div>`.s; continue; }
     const { p, fam, count, member, rel } = r, inf = lib.info(p), c = inf.cls, m = p.meta, cp = compatOf(p);
     const user = m.category, cat = user || c.category;
-    out += html`<div class="row ${S.sel === p.id ? 'picked' : ''} ${member ? 'member' : ''} ${S.multi.has(p.id) ? 'multi' : ''}" style="top:${i * 46}px" data-act="pick" data-id="${p.id}" role="row">
+    out += html`<div class="row ${S.sel === p.id ? 'picked' : ''} ${member ? 'member' : ''} ${S.multi.has(p.id) ? 'multi' : ''}" style="top:${i * 46}px" data-act="pick" data-id="${p.id}">
       <button class="star ${m.fav ? 'on' : ''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${S.multi.has(p.id) ? '☑' : '★'}</button>
       <div class="nm"><b title="${p.name}">${p.name}${fam && count > 1 ? html`<span class="fam" data-act="openFam" data-id="${fam.id}" title="Familia: duplicados y variantes">${S.openFam.has(fam.id) ? '−' : '+'}${count - 1}</span>` : ''}${chgBadge(p)}</b><small>${member && rel ? rel.label : html`${whyTag(c, user)}<span class="where">${p.folderPath || p.fileName}</span>`}</small></div>
       <div class="rt">${revMark(p)}${cat ? html`<span class="badge ${user ? '' : 'prop'}">${catName(cat, user ? m.subtype : c.subtype)}</span>` : c.candidates ? html`<span class="badge prop">${c.candidates.map((x) => CAT_LABEL[x]).join('/')}</span>` : html`<span class="badge prop">—</span>`}<span class="row2" style="gap:6px">${rowStarsHTML(m)}<span class="cmpg ${cp.status}">${cp.status === 'native' ? '✓ ' : ''}${COMPAT_LABEL[cp.status]}</span>${p.acoustic ? html`<span class="cmpg" style="color:var(--ok)">medido</span>` : ''}${macroMap(p)}</span></div></div>`.s;
@@ -890,18 +911,25 @@ function tabAudit(p, inf) {
 }
 // ---------- vistas completas ----------
 // ===== PATRONES =====
+// v4.0: los patrones los escribe core/compose.js (gen: 2). Los que se guardaron antes, y las frases de prueba de Escucha que
+// se abren aquí, siguen con el generador de siempre hasta que se pide otra variación, otra figura o una idea.
+const patMake = (o, drum = isDrumMode()) => (drum ? (o.gen === 2 ? makeDrums(o) : generateDrums(o)) : o.gen === 2 ? makePattern(o) : generatePattern(o));
+const patFresh = (drum, extra = {}) => ({ ...(drum ? PAT_DRUM_DEFAULTS : PAT_DEFAULTS), gen: 2, seed: 1 + Math.floor(Math.random() * 99998), ...extra });
+const patToNew = (o, drum = isDrumMode()) => (o.gen === 2 ? o : drum ? patFresh(true, { style: DRUMS[o.style] ? o.style : 'techno', steps: o.steps, tempo: o.tempo, swing: o.swing, fill: o.fill }) : patFresh(false, { style: FIGS[o.style] ? o.style : 'offbeat', root: o.root, scale: o.scale, octave: o.octave, steps: o.steps, tempo: o.tempo, swing: o.swing, macro: o.macro }));
+// Deshacer, varios pasos
+function patRemember() { (S.patHist ||= []).push({ pat: S.pat, opts: S.patAt || { ...S.patOpts } }); if (S.patHist.length > 60) S.patHist.shift(); S.patPrev = S.pat; }
+const patFigLabel = (k, drum) => (drum ? DRUMS[k] || DRUM_STYLES[k] : FIGS[k] || STYLES[k])?.label || k;
 function patInit() {
   if (S.pat) return;
   const p = cur(), inf = p && lib.info(p), cat = p && (p.meta.category || inf.cls.category);
   const d = lib.settings.patternDraft;
   if (!S.patMode && d?.mode) S.patMode = d.mode;
   if (d?.pat && (d.pat.kind === 'drum') === isDrumMode()) { S.patOpts = d.opts; S.pat = d.pat; S.patId = d.id || null; return; }
-  if (isDrumMode()) { S.patOpts = { ...DRUM_DEFAULTS, seed: 1 + Math.floor(Math.random() * 9999) }; S.pat = generateDrums(S.patOpts); S.patId = null; return; }
-  S.patOpts = { ...DEFAULTS, style: STYLE_FOR_CAT[cat] || 'offbeat', seed: 1 + Math.floor(Math.random() * 9999) };
-  S.pat = generatePattern(S.patOpts); S.patId = null;
+  S.patOpts = patFresh(isDrumMode(), isDrumMode() ? {} : { style: STYLE_FOR_CAT[cat] || 'offbeat' });
+  S.pat = patMake(S.patOpts); S.patId = null; S.patAt = { ...S.patOpts };
 }
-function patSaveDraft() { clearTimeout(S.patDraftT); S.patDraftT = setTimeout(() => { linkPublish(); lib.settings.patternDraft = { opts: S.patOpts, pat: S.pat, id: S.patId, mode: S.patMode || 'synth' }; lib.store.putMany('settings', [{ id: 'patternDraft', value: lib.settings.patternDraft }]); }, 400); } // sin emit: no invalida cachés de la biblioteca
-function patRegen() { S.patPrev = S.pat; S.pat = isDrumMode() ? generateDrums(S.patOpts) : generatePattern(S.patOpts); if (S.patId) S.pat.name = findPattern(S.patId)?.name || S.pat.name; patSaveDraft(); }
+function patSaveDraft() { saveSoon('patternDraft', () => { linkPublish(); return { opts: S.patOpts, pat: S.pat, id: S.patId, mode: S.patMode || 'synth' }; }, 400); } // sin emit: no invalida cachés de la biblioteca
+function patRegen() { patRemember(); S.pat = patMake(S.patOpts); S.patAt = { ...S.patOpts }; if (S.patId) S.pat.name = findPattern(S.patId)?.name || S.pat.name; patSaveDraft(); patLive(); }
 function patRows(pt) {
   const iv = (SCALES[pt.scale] || SCALES.minor).iv, base = pt.octave + pt.root, ns = pt.notes.map((e) => e.n);
   const lo = Math.min(base - 5, ...ns), hi = Math.max(base + 19, ...ns), rows = [];
@@ -924,17 +952,18 @@ const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
 function patDest() { return isDrumMode() ? 'drums' : (S.patDest || 'synth1'); }
 function patSwitch(mode) {
   if ((S.patMode || 'synth') === mode) return;
-  (S.patStore ||= {})[S.patMode || 'synth'] = { pat: S.pat, opts: S.patOpts, id: S.patId, prev: S.patPrev };
+  (S.patStore ||= {})[S.patMode || 'synth'] = { pat: S.pat, opts: S.patOpts, id: S.patId, prev: S.patPrev, hist: S.patHist };
+  S.patHist = S.patStore[mode]?.hist || []; S.patAt = null; S.patIdeas = null;
   S.patMode = mode; const st = S.patStore[mode];
   if (st?.pat) Object.assign(S, { pat: st.pat, patOpts: st.opts, patId: st.id, patPrev: st.prev });
-  else if (mode === 'drum') { S.patOpts = { ...DRUM_DEFAULTS, seed: 1 + Math.floor(Math.random() * 9999) }; S.pat = generateDrums(S.patOpts); S.patId = null; S.patPrev = null; }
+  else if (mode === 'drum') { S.patOpts = patFresh(true); S.pat = patMake(S.patOpts); S.patId = null; S.patPrev = null; }
   else { S.pat = null; patInit(); }
 }
 function drumGrid(pt) {
   const N = pt.steps, at = new Map(pt.notes.map((e) => [e.lane + ':' + e.t, e])), on = recLanes();
   const head = html`<div class="pg-row pg-head"><span class="pg-lab"></span>${Array.from({ length: N }, (_, t) => html`<span class="pg-c ${t % 4 === 0 ? 'pg-beat' : ''} ${t % 16 === 0 ? 'pg-bar' : ''}">${t % 4 === 0 ? t / 4 + 1 : ''}</span>`)}</div>`;
-  const rows = [0, 1, 2, 3].map((lane) => html`<div class="pg-row dr ${on[lane] ? "" : "lane-off"}"><span class="pg-lab" title="${DRUM_ROLES[lane]}">Drum ${lane + 1}<small>${DRUM_ROLES[lane]}</small></span>${Array.from({ length: N }, (_, t) => { const e = at.get(lane + ':' + t);
-    return html`<span class="pg-c ${t % 4 === 0 ? 'pg-beat' : ''} ${t % 16 === 0 ? 'pg-bar' : ''}" data-act="patDrum" data-lane="${lane}" data-t="${t}" title="Drum ${lane + 1} · paso ${t + 1}${e ? ' · velocidad ' + e.v : ''}">${e ? html`<i class="pg-hit l${lane} ${e.v >= 120 ? 'acc' : e.v <= 60 ? 'gh' : ''}"></i>` : ''}</span>`; })}</div>`);
+  const rows = [0, 1, 2, 3].map((lane) => html`<div class="pg-row dr ${on[lane] ? "" : "lane-off"}"><span class="pg-lab" title="${DRUM_ROLES[lane]}">Drum ${lane + 1}<small>${DRUM_ROLES[lane]}</small><button class="duo-dice" data-act="patLaneNew" data-lane="${lane}" title="Otra fila solo para Drum ${lane + 1}" aria-label="Otra fila">↻</button></span>${Array.from({ length: N }, (_, t) => { const e = at.get(lane + ':' + t);
+    return html`<span class="pg-c ${t % 4 === 0 ? 'pg-beat' : ''} ${t % 16 === 0 ? 'pg-bar' : ''}" data-act="patDrum" data-lane="${lane}" data-t="${t}" title="Drum ${lane + 1} · paso ${t + 1}${e ? ' · velocidad ' + e.v : ''}${e?.p != null ? ' · suena el ' + probText(e.p) : ''}">${e ? html`<i class="pg-hit l${lane} ${e.v >= 120 ? 'acc' : e.v <= 60 ? 'gh' : ''} ${e.p != null ? 'pr pr' + e.p : ''}"></i>` : ''}</span>`; })}</div>`);
   return html`<div class="pgrid drums" style="--n:${N}">${head}${rows}</div>`;
 }
 // Avisos de lo que Circuit Tracks hace con lo que recibe (guía de usuario de Novation): escala del proyecto y swing.
@@ -962,9 +991,9 @@ function sendBox(pt, p) {
     ${drum ? html`<details class="kit" ${kit.some(Boolean) ? 'open' : ''}><summary>Sonido de cada Drum (opcional)</summary><p class="note">Elige uno de los 64 samples de Circuit Tracks para cada pista. Se envía por CC en el canal ${destChannel('drums') + 1} antes de escuchar o grabar (CC 8, 18, 44 y 50, según la guía de Novation). Cambia el proyecto abierto en Circuit Tracks: guárdalo con Save si te gusta.</p>
       <div class="kitrow">${[0, 1, 2, 3].map((l) => html`<label class="lab">Drum ${l + 1}<select class="field" data-act="drumKit" data-lane="${l}"><option value="0" ${kit[l] ? '' : 'selected'}>Sin cambiar</option>${Array.from({ length: 64 }, (_, k) => html`<option value="${k + 1}" ${kit[l] === k + 1 ? 'selected' : ''}>Sample ${k + 1} · página ${Math.floor(k / 16) + 1}, pad ${(k % 16) + 1}</option>`)}</select></label>`)}</div></details>` : ''}
     ${live ? linkBox() : ''}
-    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live ? '' : 'disabled'}>${raw(IC.play)}Escuchar en ${drum ? 'Drum 1–4' : DESTS[d].label}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live ? '' : 'disabled'}>⟳ Bucle</button><button class="btn" data-act="patStop" ${live ? '' : 'disabled'}>${raw(IC.stop)}Parar</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="Con el bucle sonando, gira las macros en Circuit Tracks y guárdalas en el patch">Macros en vivo</button>
+    <div class="row2" style="margin-top:8px"><button class="btn" data-act="patPlay" data-loop="0" ${live || SK ? '' : 'disabled'}>${raw(IC.play)}${patPC() ? 'Escuchar en el ordenador' : `Escuchar en ${drum ? 'Drum 1–4' : DESTS[d].label}`}</button><button class="btn ${S.patLooping ? 'on' : ''}" data-act="patPlay" data-loop="1" ${live || SK ? '' : 'disabled'}>⟳ Bucle</button><button class="btn" data-act="patStop" ${live || SK ? '' : 'disabled'}>${raw(IC.stop)}Parar</button><button class="btn" data-act="mlOpen" ${live && (d === 'synth1' || d === 'synth2') ? '' : 'disabled'} title="Con el bucle sonando, gira las macros en Circuit Tracks y guárdalas en el patch">Macros en vivo</button>
       <span class="sp"></span><button class="btn rec" data-act="patRec" ${live && !S.recording ? '' : 'disabled'}>● ${S.recording ? 'Grabando…' : 'Grabar en Circuit Tracks'}</button></div>
-    ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para escuchar y grabar. Sin equipo puedes generar, editar y exportar a .mid.</p>`}</div>`;
+    ${live ? '' : html`<p class="note" style="margin-top:6px">Conecta Circuit Tracks por USB en <a href="#" data-act="view" data-v="device">Equipo</a> para oírlo con tus patches y grabarlo. Sin equipo suena un boceto en el ordenador, y puedes generar, editar y exportar a .mid.</p>`}</div>`;
 }
 // ---- Grabar varias pistas de una pasada: un patrón por destino, con el mismo reloj ----
 const MT_DESTS = [['synth1', 'Synth 1', 'synth'], ['synth2', 'Synth 2', 'synth'], ['midi1', 'MIDI 1', 'synth'], ['midi2', 'MIDI 2', 'synth'], ['drums', 'Drum 1–4', 'drum']];
@@ -979,7 +1008,7 @@ function multiBox() {
     const cur = kind === 'drum' ? 'cur:drum' : 'cur:synth', curPat = mtPattern(cur);
     const opts = [['', '— nada —'], ...(curPat ? [[cur, `En pantalla: ${curPat.name}`]] : []), ...saved.filter((x) => (x.kind === 'drum') === (kind === 'drum')).map((x) => [x.id, x.name])];
     const pt = mtPattern(mt[k]), att = pt && pt.id && kind === 'synth' && lib.patches.find((q) => q.meta.patternId === pt.id && q.kind !== 'variant');
-    return html`<tr><td><b>${l}</b><br><span class="note">canal ${destChannel(k) + 1}</span></td><td><select class="field" data-act="mtSet" data-k="${k}">${opts.map(([v, t]) => html`<option value="${v}" ${(mt[k] || '') === v ? 'selected' : ''}>${t}</option>`)}</select></td>
+    return html`<tr><td><b>${l}</b><br><span class="note">canal ${destChannel(k) + 1}</span></td><td><select class="field" data-act="mtSet" data-k="${k}" aria-label="Patrón para ${l}">${opts.map(([v, t]) => html`<option value="${v}" ${(mt[k] || '') === v ? 'selected' : ''}>${t}</option>`)}</select></td>
       <td class="note">${pt ? html`${pt.steps} pasos · ${pt.notes.length} ${kind === 'drum' ? 'golpes' : 'notas'}${(k === 'synth1' || k === 'synth2') && att ? html` · carga «${att.name}»` : ''}` : ''}</td></tr>`;
   });
   const n = MT_DESTS.filter(([k]) => mtPattern(mt[k])).length;
@@ -1007,6 +1036,20 @@ async function sendDrumKit() {
   kit.forEach((v, l) => { if (v) { s.raw([0xB0 | ch, cc[l], v - 1], t); t += 5; } });
   await waitMs(60); return 60;
 }
+// v4.0 · ideas: varias opciones distintas para comparar en bucle
+function patMini(p) {
+  if (p.kind !== 'drum') return sgMini([p]);
+  return raw(`<svg class="sg-mini" viewBox="0 0 ${p.steps * 2} 28" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: p.steps / 16 - 1 }, (_, b) => `<line x1="${(b + 1) * 32}" x2="${(b + 1) * 32}" y1="0" y2="28"/>`).join('')}${p.notes.map((e) => `<rect class="d" x="${e.t * 2}" y="${e.lane * 7 + 1}" width="1.5" height="5" opacity="${(0.35 + (e.v / 127) * 0.65).toFixed(2)}"/>`).join('')}</svg>`);
+}
+function patIdeasBox(o, drum) {
+  const I = (S.patIdeas ||= { page: 0, all: false }), base = patToNew(o, drum);
+  const key = JSON.stringify([drum, I.page, I.all, I.all ? (drum ? '' : FIGS[base.style]?.group) : base.style, base.root, base.scale, base.steps, base.density, base.harm, base.swing]);
+  if (I.key !== key) { I.key = key; I.cards = patternIdeas({ ...base, seed: 7, swing: o.swing }, S.pat, { drum, n: 8, page: I.page, all: I.all }); I.cur = -1; }
+  const b = (v, l) => html`<button class="${I.all === v ? 'on' : ''}" data-act="patIdeaAll" data-v="${v ? 1 : 0}" aria-pressed="${I.all === v}">${l}</button>`;
+  return html`<div class="box sg-ideas"><h3>Ideas<small>clic: pasa a la rejilla; con el bucle puesto, se oye</small></h3>
+    <div class="sg-itabs"><span class="segb">${b(false, patFigLabel(base.style, drum))}${b(true, drum ? 'Todos los estilos' : FIG_GROUPS[FIGS[base.style]?.group || 'bass'])}</span><span class="sp"></span><button class="btn" data-act="patIdeaMore">Más ideas</button></div>
+    <div class="sg-cards">${I.cards.map((x, i) => html`<button class="sg-card ${I.cur === i ? 'on' : ''}" data-act="patIdea" data-i="${i}" aria-pressed="${I.cur === i}"><b>${patFigLabel(x.fig, drum)}</b>${patMini(x.pat)}</button>`)}</div></div>`;
+}
 function viewPatterns() {
   patInit(); linkPublish();
   const drum = isDrumMode(), o = S.patOpts, pt = S.pat, p = cur(), saved = lib.settings.patterns || [];
@@ -1017,24 +1060,25 @@ function viewPatterns() {
   const seed = html`<label class="lab">Semilla<span class="row2" style="gap:4px"><input class="field" type="number" min="1" max="99999" value="${o.seed}" data-act="patSet" data-k="seed" style="width:90px"><button class="btn small" data-act="patSeed" title="Otra variación con los mismos ajustes">🎲</button><button class="btn small" data-act="patVary" title="Variación del patrón actual: misma idea con algunos cambios, para el patrón siguiente en Circuit Tracks">Variar</button></span></label>`;
   let ctl;
   if (drum) {
-    const st = DRUM_STYLES[o.style];
+    const st = DRUMS[o.style] || DRUM_STYLES[o.style];
     ctl = html`<div class="box patctl"><h3>Generador de batería</h3>
-      <label class="lab">Estilo${sel('style', Object.entries(DRUM_STYLES).map(([k, x]) => [k, x.label]), o.style)}</label><p class="note">${st.desc}</p>
+      <label class="lab">Estilo${sel('style', DRUM_IDS.map((k) => [k, DRUMS[k].label]), o.style)}</label><p class="note">${st.desc}</p>
       <div class="grid2"><label class="lab">Pasos${steps}</label><label class="lab">Tempo<input class="field" type="number" min="40" max="240" value="${o.tempo ?? st.tempo}" data-act="patSet" data-k="tempo"></label>${seed}<label class="lab">Remate final<select class="field" data-act="patSet" data-k="fill"><option value="1" ${o.fill ? 'selected' : ''}>Sí</option><option value="0" ${o.fill ? '' : 'selected'}>No</option></select></label></div>
       ${rng('density', o.density, 0, 1, 0.05, html`Densidad <b>${Math.round(o.density * 100)} %</b>`)}
       ${rng('humanize', o.humanize, 0, 0.5, 0.05, html`Variación de velocidad <b>${Math.round(o.humanize * 100)} %</b>`)}
       ${rng('swing', o.swing, 0, 0.5, 0.02, html`Swing <b>${Math.round(o.swing * 100)} %</b>`)}
       <p class="note" style="margin-top:8px">Cada carril es una pista de batería de Circuit Tracks. En el kit de fábrica: Drum 1 bombo, Drum 2 caja, Drum 3 charles cerrado y Drum 4 percusión; si usas otros samples, el patrón suena con los tuyos.</p></div>`;
   } else {
-    const st = STYLES[o.style];
+    const nw = o.gen === 2, st = (nw ? FIGS : STYLES)[o.style] || FIGS.offbeat, dens0 = nw ? 0.5 : st.density, acc0 = nw ? 0 : st.accent ?? 0.15, sl0 = nw ? 0 : st.slide ?? 0, bars = o.steps / 16, progs = muProgList(o.scale).filter((x) => x.split('-').length <= bars), harm = progs.includes(o.harm) ? o.harm : 'auto', H = S.pat.harm ? S.pat.harm.split('-').map(Number) : null;
     ctl = html`<div class="box patctl"><h3>Generador de sintetizador</h3>
-      <label class="lab">Estilo${sel('style', Object.entries(STYLES).map(([k, x]) => [k, x.label]), o.style)}</label><p class="note">${st.desc}</p>
+      <label class="lab">Figura<select class="field" data-act="patSet" data-k="style">${sgFigGroups(([k, l]) => html`<option value="${k}" ${o.style === k ? 'selected' : ''}>${l}</option>`)}</select></label><p class="note">${st.desc}</p>
       <div class="grid2"><label class="lab">Tónica${sel('root', NOTE_NAMES_ES.map((x, i) => [i, x]), o.root)}</label><label class="lab">Escala${sel('scale', Object.entries(SCALES).map(([k, x]) => [k, x.label]), o.scale)}</label>
       <label class="lab">Registro${sel('octave', [['', `Del estilo (${noteName(st.oct)})`], ...[24, 36, 48, 60, 72].map((n) => [n, 'Desde ' + noteName(n)])], o.octave ?? '')}</label><label class="lab">Pasos${steps}</label>
       <label class="lab">Tempo<input class="field" type="number" min="40" max="240" value="${o.tempo}" data-act="patSet" data-k="tempo"></label>${seed}</div>
-      ${rng('density', o.density ?? st.density, 0, 1, 0.05, html`Densidad <b>${Math.round((o.density ?? st.density) * 100)} %</b>`)}
-      ${rng('accent', o.accent ?? st.accent ?? 0.15, 0, 1, 0.05, html`Acentos <b>${Math.round((o.accent ?? st.accent ?? 0.15) * 100)} %</b>`)}
-      ${rng('slide', o.slide ?? st.slide ?? 0, 0, 1, 0.05, html`Ligados <b>${Math.round((o.slide ?? st.slide ?? 0) * 100)} %</b>`)}
+      ${nw && bars > 1 ? html`<label class="lab">Armonía${sel('harm', [['auto', H && harm === 'auto' ? `Automática · ${muChordNames(o.scale, o.root, H)}` : 'Automática'], ...progs.map((p) => { const a = p.split('-').map(Number); return [p, `${muChordNames(o.scale, o.root, a)}  (${muProgText(o.scale, a)})`]; })], harm)}</label>` : ''}
+      ${rng('density', o.density ?? dens0, 0, 1, 0.05, html`Densidad <b>${Math.round((o.density ?? dens0) * 100)} %</b>`)}
+      ${rng('accent', o.accent ?? acc0, 0, 1, 0.05, html`Acentos de más <b>${Math.round((o.accent ?? acc0) * 100)} %</b>`)}
+      ${rng('slide', o.slide ?? sl0, 0, 1, 0.05, html`Ligados de más <b>${Math.round((o.slide ?? sl0) * 100)} %</b>`)}
       ${rng('gate', o.gate ?? st.gate, 0.1, 1, 0.05, html`Duración de nota <b>${Math.round((o.gate ?? st.gate) * 100)} %</b>`)}
       ${rng('swing', o.swing, 0, 0.5, 0.02, html`Swing <b>${Math.round(o.swing * 100)} %</b>`)}
       <h4 class="mlabel" style="margin-top:12px">Carril de macro</h4><p class="note">Mueve una macro mientras suena (CC 80–87), para oír cómo responde el patch.</p>
@@ -1042,36 +1086,54 @@ function viewPatterns() {
       <label class="lab">Desde<input class="field" type="number" min="0" max="127" value="${o.macro.lo}" data-act="patSet" data-k="mlo"></label><label class="lab">Hasta<input class="field" type="number" min="0" max="127" value="${o.macro.hi}" data-act="patSet" data-k="mhi"></label></div></div>`;
   }
   const list = saved.filter((x) => (x.kind === 'drum') === drum);
-  return html`<div class="pad"><div class="ptitle"><h2>Patrones</h2><p>Genera patrones mientras eliges patch, escúchalos en Circuit Tracks y grábalos directamente en su secuenciador: Synth 1, Synth 2, MIDI 1, MIDI 2 o las cuatro baterías. También se exportan a .mid para Ableton.</p></div>
+  return html`<div class="pad"><div class="ptitle"><h2>Patrones</h2><p>Elige una figura, compara ideas en bucle y quédate con la que funcione. Se graban directamente en Circuit Tracks (Synth 1, Synth 2, MIDI 1, MIDI 2 o las cuatro baterías) y se exportan a .mid para Ableton.</p></div>
   <div class="modetabs"><button class="${drum ? '' : 'on'}" data-act="patMode" data-v="synth">Sintetizador</button><button class="${drum ? 'on' : ''}" data-act="patMode" data-v="drum">Batería</button></div>
-  ${howTo([['Genera', drum ? 'elige estilo y densidad; «🎲» da otra variación con los mismos ajustes.' : 'elige estilo, tonalidad y escala; «🎲» da otra variación con los mismos ajustes.'], ['Edita', drum ? 'clic pone o quita un golpe · Mayús+clic: acento · Alt+clic: golpe fantasma.' : 'clic añade o quita una nota · Mayús+clic: acento · Alt+clic: ligado.'], ['Escucha', 'lo toca Circuit Tracks en la pista de destino, una vez o en bucle, sin grabar nada.'], ['Graba', 'con REC activado en Circuit Tracks, «Grabar en Circuit Tracks» lo arranca desde el paso 1 con su reloj, toca el patrón exacto y lo para. Después, Save en el equipo.']])}
+  ${howTo([['Genera', drum ? 'elige estilo y densidad, o una de las «Ideas»; «🎲» da otra variación y ↻ cambia una sola pista.' : 'elige figura, tonalidad y escala, o una de las «Ideas»; «🎲» da otra variación con los mismos ajustes.'], ['Edita', drum ? 'clic pone o quita un golpe · Mayús+clic: acento · Alt+clic: golpe fantasma · Ctrl+clic: cuántas veces suena (75, 50 o 25 %).' : 'clic añade o quita una nota · Mayús+clic: acento · Alt+clic: ligado.'], ['Escucha', 'lo toca Circuit Tracks en la pista de destino, una vez o en bucle, sin grabar nada.'], ['Graba', 'con REC activado en Circuit Tracks, «Grabar en Circuit Tracks» lo arranca desde el paso 1 con su reloj, toca el patrón exacto y lo para. Después, Save en el equipo.']])}
   <div class="patgrid">${ctl}
     <div><div class="box patmain"><h3>${pt.name}${pt.edited ? html` <small>editado a mano</small>` : ''}${S.patId ? html` <small>guardado</small>` : ''}</h3>
-      <div class="transport"><span class="note">${drum ? html`${pt.notes.length} golpes` : html`Patch: <b>${p ? p.name : 'ninguno'}</b> ${p ? html`<span class="note">(${p.meta.category ? CAT_LABEL[p.meta.category] : 'elige otro en Biblioteca'})</span>` : ''}`}</span><span class="sp"></span>${S.patPrev ? html`<button class="btn small" data-act="patUndo" title="Volver al patrón anterior">Deshacer</button>` : ''}</div>
+      <div class="transport"><span class="note">${drum ? html`${pt.notes.length} golpes` : html`Patch: <b>${p ? p.name : 'ninguno'}</b> ${p ? html`<span class="note">(${p.meta.category ? CAT_LABEL[p.meta.category] : 'elige otro en Biblioteca'})</span>` : ''}`}</span><span class="sp"></span>${S.patHist?.length ? html`<button class="btn small" data-act="patUndo" title="Volver al patrón anterior · Ctrl Z">Deshacer</button>` : ''}<button class="btn small ${S.patLooping ? 'on' : ''}" data-act="patToggle" ${S.dev.session || SK ? '' : 'disabled'} title="Espacio">${raw(S.patLooping ? IC.stop : IC.play)}${S.patLooping ? 'Parar' : 'Escuchar en bucle'}</button></div>
       ${drum ? drumGrid(pt) : patGrid(pt)}
       <p class="note" style="margin-top:6px">${drum ? `${pt.steps} pasos · ${pt.tempo} BPM${pt.swing ? ` · swing ${Math.round(pt.swing * 100)} %` : ''} · color claro = acento, apagado = golpe fantasma.` : `${pt.notes.length} notas · ${pt.steps} pasos · ${pt.tempo} BPM${pt.swing ? ` · swing ${Math.round(pt.swing * 100)} %` : ''} · Do3 = nota MIDI 60 (como en Ableton). La fila resaltada es la tónica.`}</p>
       <div class="row2" style="margin-top:10px"><button class="btn" data-act="patSave">${S.patId ? 'Guardar cambios' : 'Guardar patrón'}</button>${S.patId ? html`<button class="btn" data-act="patSaveNew">Guardar como nuevo</button>` : ''}
         ${drum ? '' : html`<button class="btn accent" data-act="patAttach" ${p ? '' : 'disabled'}>Adjuntar a «${p ? p.name : '—'}»</button>`}
-        <button class="btn" data-act="patMidi">Exportar .mid</button>${drum ? html`<button class="btn" data-act="patMidi" data-gm="1" title="Notas 36/38/42/46 para un Drum Rack de Ableton">.mid (Drum Rack)</button>` : ''}<button class="btn" data-act="patJson" title="Formato de la herramienta: se puede volver a cargar">.json</button></div></div>
+        <button class="btn" data-act="patMidi">Exportar .mid</button>${drum ? html`<button class="btn" data-act="patMidi" data-gm="1" title="Notas 36/38/42/46 para un Drum Rack de Ableton">.mid (Drum Rack)</button>` : ''}<button class="btn" data-act="patJson" title="Formato de la herramienta: se puede volver a cargar">.json</button></div>
+        <div class="row2 pat-to" style="margin-top:8px"><span class="note">A la canción:</span>${(drum ? [['drums', 'Batería']] : [[0, 'Synth 1'], [1, 'Synth 2'], ...[2, 3].filter((t) => sgState().midi[t - 2]).map((t) => [t, 'MIDI ' + (t - 1)])]).map(([t, l]) => html`<button class="btn small ${String(S.patFor) === String(t) ? 'primary' : ''}" data-act="patToSong" data-t="${t}" title="Pone este patrón en esa pista de Canciones, con su remate y su groove B">${l}</button>`)}</div></div>
+      ${patIdeasBox(o, drum)}
       ${sendBox(pt, p)}</div>
   </div>
   ${multiBox()}
-  <div class="box"><h3>Tus patrones de ${drum ? 'batería' : 'sintetizador'} <small>${list.length}</small></h3>${list.length ? html`<table class="t"><tr><th>Nombre</th><th>Estilo</th><th>${drum ? 'Pasos' : 'Tonalidad'}</th>${drum ? '' : html`<th>Adjunto a</th>`}<th></th></tr>${list.map((x) => html`<tr class="${S.patId === x.id ? 'curow' : ''}"><td>${x.name}</td><td>${(drum ? DRUM_STYLES : STYLES)[x.style]?.label || x.style}${x.edited ? ' · editado' : ''}</td><td>${drum ? x.steps + ' pasos' : `${NOTE_NAMES_ES[x.root]} ${(SCALES[x.scale] || SCALES.minor).label.toLowerCase()} · ${x.steps} pasos`}</td>${drum ? '' : html`<td>${attached(x.id)} patch(es)</td>`}<td class="acts"><button class="btn small" data-act="patLoad" data-id="${x.id}">Abrir</button><button class="btn small" data-act="patMidi" data-id="${x.id}">.mid</button><button class="btn small danger" data-act="patDel" data-id="${x.id}" aria-label="Borrar">✕</button></td></tr>`)}</table>` : html`<p class="note">Aún no has guardado patrones de ${drum ? 'batería' : 'sintetizador'}.${drum ? '' : ' Los guardados aparecen también en Escucha (selector de frase).'}</p>`}
+  <div class="box"><h3>Tus patrones de ${drum ? 'batería' : 'sintetizador'} <small>${list.length}</small></h3>${list.length ? html`<table class="t"><tr><th>Nombre</th><th>${drum ? 'Estilo' : 'Figura'}</th><th>${drum ? 'Pasos' : 'Tonalidad'}</th>${drum ? '' : html`<th>Adjunto a</th>`}<th></th></tr>${list.map((x) => html`<tr class="${S.patId === x.id ? 'curow' : ''}"><td>${x.name}</td><td>${patFigLabel(x.style, drum)}${x.edited ? ' · editado' : ''}</td><td>${drum ? x.steps + ' pasos' : `${NOTE_NAMES_ES[x.root]} ${(SCALES[x.scale] || SCALES.minor).label.toLowerCase()} · ${x.steps} pasos`}</td>${drum ? '' : html`<td>${attached(x.id)} patch(es)</td>`}<td class="acts"><button class="btn small" data-act="patLoad" data-id="${x.id}">Abrir</button><button class="btn small" data-act="patMidi" data-id="${x.id}">.mid</button><button class="btn small danger" data-act="patDel" data-id="${x.id}" aria-label="Borrar">✕</button></td></tr>`)}</table>` : html`<p class="note">Aún no has guardado patrones de ${drum ? 'batería' : 'sintetizador'}.${drum ? '' : ' Los guardados aparecen también en Escucha (selector de frase).'}</p>`}
     <p class="note" style="margin-top:8px">Circuit Tracks no recibe patrones por SysEx; por eso la herramienta graba como lo harías tú, pero exacto: hace de reloj maestro (Start + reloj MIDI), toca el patrón y lo para justo al acabar. El equipo debe tener <b>Clock Rx</b> activado en Setup (viene así de fábrica). Se graba encima de lo que haya en el patrón: usa uno vacío.</p></div></div>`;
 }
-let patTimer = null;
+let patTimer = null, PATP = null;
+// v4.0: sin equipo (o si se elige), suena un boceto en el ordenador. En los dos casos, lo que cambias mientras está en bucle
+// entra solo: en el ordenador al momento y en Circuit Tracks en la vuelta siguiente.
+const patPC = () => !!SK && (lib.settings.songOut === 'pc' || !S.dev.session);
+function patPlayPC(loop) {
+  const ev = (x, y) => { const pt = S.pat, N = pt.steps, d = patDest(), r = patternEvents(pt, { channel: destChannel(d), drumChannel: destChannel('drums'), lanes: recLanes() }).events, out = []; for (const e of r) for (let k = Math.max(0, Math.floor((x - e.t) / N)); e.t + k * N < y; k++) { const at = e.t + k * N; if (at >= x) out.push({ s: at, dev: 'tracks', ch: isDrumMode() ? 9 : 0, n: e.n, v: e.v, d: e.d, ...(e.p != null ? { p: e.p } : {}) }); } return out.sort((p, q) => p.s - q.s); };
+  SK.ctx(); SK.kinds[0] = sketchKind(S.pat.style, FIGS[S.pat.style]?.group || 'mel'); SK.setTempo(S.pat.tempo);
+  PATP ||= newPlayer(); S.patLooping = !!loop; S.patSk = true;
+  const r = PATP.play({ outs: { tracks: SK }, mode: 'notes', tempo: S.pat.tempo, swing: 50 + (S.pat.swing || 0) * 50, from: 0, to: loop ? Infinity : S.pat.steps, channels: { tracks: [0, 9] }, events: ev, onEnd: () => { S.patSk = false; linkStop(); if (S.view === 'patterns') rerender(); } });
+  linkStart({ start: r.start, tempo: S.pat.tempo, length: loop ? Infinity : S.pat.steps, quiet: true });
+}
+// Tras un cambio con el bucle puesto: tempo y swing piden empezar otra vez; lo demás entra solo
+function patLive() { if (!S.patLooping || !S.patSk) return; SK.kinds[0] = sketchKind(S.pat.style, FIGS[S.pat.style]?.group || 'mel'); const o = PATP?.o; if (o && (o.tempo !== S.pat.tempo || o.swing !== 50 + (S.pat.swing || 0) * 50)) patPlayPC(true); }
 async function patPlay(loop) {
+  patStopNow(); sgStopNow(); DUO_DECK.stop(); // v3.23: la canción no sigue sonando por debajo
+  if (patPC()) { patPlayPC(loop); return; }
   const s = S.dev.session, p = cur(); if (!s) return;
-  patStopNow(); sgStopNow(); DUO_DECK.stop(); S.patLooping = !!loop; // v3.23: la canción no sigue sonando por debajo
+  S.patLooping = !!loop;
   const d = patDest(), synthIdx = d === 'synth1' ? 0 : d === 'synth2' ? 1 : -1;
   if (isDrumMode()) await sendDrumKit();
-  const pt = S.pat, { events, ccs } = patternEvents(pt, { channel: destChannel(d), drumChannel: destChannel('drums'), lanes: recLanes() });
+  const get = () => ({ pt: S.pat, ...patternEvents(S.pat, { channel: destChannel(d), drumChannel: destChannel('drums'), lanes: recLanes() }) }), mode = S.patMode || 'synth', { pt, ccs } = get();
   // v3.13: macros que el patrón mueve en cada vuelta (Macros en vivo avisa: lo que gires ahí, lo pisa)
   S.patMacroLanes = synthIdx >= 0 && loop ? [...new Set(ccs.filter((c) => c.ch === destChannel(d) && c.num >= 80 && c.num <= 87).map((c) => c.num - 80))].sort() : [];
   let t0 = s.clock() + 60;
   if (synthIdx >= 0 && p && S.recPatch !== false) { t0 = s.sendPatch(p.payload, synthIdx) + (S.dev.patchDelay ?? 80); ML.synth = synthIdx; }
-  // v3.11: la vuelta siguiente la pide la cola del envío (sigue en su sitio con la pestaña oculta; Esc la cancela)
-  const go = (start) => { const r = s.playEvents(events, { tempo: pt.tempo, steps: pt.steps, swing: pt.swing, start, ccs }); if (S.patLooping) s.after(r.loopEnd, () => { if (S.patLooping && S.dev.session === s) go(r.loopEnd); }); };
+  // v3.11: la vuelta siguiente la pide la cola del envío (sigue en su sitio con la pestaña oculta; Esc la cancela).
+  // v4.0: cada vuelta toca el patrón que haya en pantalla en ese momento
+  let last = get();
+  const go = (start) => { if ((S.patMode || 'synth') === mode) last = get(); const r = s.playEvents(last.events.filter((e) => e.p == null || Math.random() < (e.p + 1) / 8), { tempo: last.pt.tempo, steps: last.pt.steps, swing: last.pt.swing, start, ccs: last.ccs }); if (S.patLooping) s.after(r.loopEnd, () => { if (S.patLooping && S.dev.session === s) go(r.loopEnd); }); };
   linkStart({ start: t0, tempo: pt.tempo, length: loop ? Infinity : pt.steps }); // v3.23: y Circuit Rhythm a la vez, si se pide
   go(t0);
 }
@@ -1128,7 +1190,7 @@ async function mtRecord(listenOnly) {
   if (listenOnly) { const start = s.clock() + 60; linkStart({ start, tempo, length: N }); s.playEvents(b.events, { tempo, steps: N, swing: 0, ccs: b.ccs, start }); return; }
   await runRecord(b.events, b.ccs, N, tempo, names, b.events.length, 'notas y golpes');
 }
-function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; S.patMacroLanes = []; linkStop(); const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
+function patStopNow() { clearTimeout(patTimer); patTimer = null; S.patLooping = false; S.patSk = false; S.patMacroLanes = []; linkStop(); PATP?.stop(); const s = S.dev.session; if (s) s.stopChannels([...new Set([...S.dev.channels, ...(S.dev.chMidi || [2, 3]), S.dev.chDrum ?? 9])]); }
 async function patNameBox(def) { return modal('Nombre del patrón', html`<input class="field" id="patNm" value="${def}" maxlength="60" style="width:100%">`, [{ label: 'Cancelar', value: null }, { label: 'Guardar', primary: true, value: (m) => $('#patNm', m).value.trim() || def }]); }
 async function patStore(asNew) {
   const list = [...(lib.settings.patterns || [])];
@@ -1209,7 +1271,7 @@ function viewChanges() {
       <div class="row2"><button class="btn primary" data-act="tidyRun">Ordenar (las propuestas quedan pendientes)</button>${plan.keep.length ? html`<button class="btn" data-act="tidyRun" data-drop="1">Ordenar y descartar también las ${plan.keep.length} propuestas</button>` : ''}</div></div>` : ''}
     <div class="statgrid" style="margin:12px 0"><div class="stat"><strong>${props.length}</strong><span>propuestas pendientes</span></div><div class="stat g"><strong>${edited.length}</strong><span>sonidos editados</span></div></div>
     <div class="row2" style="margin-bottom:10px">${[['draft', `Propuestas (${props.length})`], ['adopted', `Editados (${edited.length})`]].map(([k, l]) => html`<button class="btn small ${show === k ? 'on' : ''}" data-act="chgShow" data-v="${k}">${l}</button>`)}
-      <select class="sel" data-act="chgOrigin"><option value="">Todos los orígenes</option>${origins.map((o) => html`<option ${S.chgOrigin === o ? 'selected' : ''}>${o}</option>`)}</select><span class="sp"></span>
+      <select class="sel" data-act="chgOrigin" aria-label="Origen de los cambios"><option value="">Todos los orígenes</option>${origins.map((o) => html`<option ${S.chgOrigin === o ? 'selected' : ''}>${o}</option>`)}</select><span class="sp"></span>
       ${show === 'draft' && list.length ? html`<button class="btn primary" data-act="chgAdoptAll">Aplicar las ${list.length} de la lista</button><button class="btn danger" data-act="chgDropAll">Descartarlas</button>` : ''}</div>
     ${list.length ? html`<div class="box" style="overflow:auto"><table class="t"><tr><th>Sonido</th><th>${show === 'draft' ? 'Propuesta' : 'Cambios'}</th><th>Qué cambia</th><th></th></tr>${list.slice(0, 400).map(show === 'draft' ? propRow : edRow)}</table>${list.length > 400 ? html`<p class="note">Mostrando 400 de ${list.length}.</p>` : ''}</div>`
       : html`<div class="box"><p class="note">${show === 'draft' ? 'No hay propuestas pendientes.' : 'Todavía no has editado ningún sonido. Se editan al corregir octavas, girar y guardar macros, aplicar plantillas o cambiar parámetros.'}</p></div>`}
@@ -1506,7 +1568,7 @@ function viewMacroStudio() {
 function tplLibrary(tpls, tsel, p) {
   return html`<div class="box"><h3>Plantillas <small>${S.templates.length} tuyas · 24 integradas</small></h3>
     <div class="row2" style="margin-bottom:10px">${p ? html`<button class="btn small accent" data-act="tplSave">Guardar las macros de «${p.name}» como plantilla</button>` : ''}<span class="sp"></span>${tsel ? html`<select class="sel" data-act="tplMode" style="height:27px;font-size:12px"><option value="replace" ${S.tplMode === 'replace' ? 'selected' : ''}>Aplicar las 8 macros</option><option value="empty" ${S.tplMode === 'empty' ? 'selected' : ''}>Solo en macros vacías</option><option value="selected" ${S.tplMode === 'selected' ? 'selected' : ''}>Solo la macro ${S.knob + 1}</option></select>${p ? html`<button class="btn small primary" data-act="tplApply">Aplicar a «${p.name}»</button>` : ''}<button class="btn small" data-act="tplApplySel" ${S.multi.size ? '' : 'disabled'}>Aplicar a la selección (${S.multi.size})</button>${tsel.builtin ? '' : html`<button class="btn small danger" data-act="tplDel">Eliminar</button>`}` : html`<span class="note">Elige una plantilla para aplicarla.</span>`}</div>
-    <div class="tpls">${tpls.map((t) => html`<div class="tpl ${S.tplSel === t.id ? 'on' : ''}" data-act="tplPick" data-id="${t.id}"><b>${t.name}</b><span class="note">${t.builtin ? 'Integrada' : 'Tuya · ' + (t.created || '').slice(0, 10)}${t.from ? ' · de ' + t.from : ''}</span><div class="mini">${templateSummary(t).map((k) => html`<span title="${k.label}">${k.knob + 1} ${k.label}</span>`)}</div></div>`)}</div></div>`;
+    <div class="tpls" tabindex="0">${tpls.map((t) => html`<div class="tpl ${S.tplSel === t.id ? 'on' : ''}" data-act="tplPick" data-id="${t.id}"><b>${t.name}</b><span class="note">${t.builtin ? 'Integrada' : 'Tuya · ' + (t.created || '').slice(0, 10)}${t.from ? ' · de ' + t.from : ''}</span><div class="mini">${templateSummary(t).map((k) => html`<span title="${k.label}">${k.knob + 1} ${k.label}</span>`)}</div></div>`)}</div></div>`;
 }
 // ===== ANÁLISIS =====
 function viewAnalyze() {
@@ -1544,8 +1606,8 @@ function viewAudition() {
   if (!lib.patches.length) return html`<div class="empty"><h3>Nada que escuchar</h3><p>Importa patches en Biblioteca o léelos desde Equipo.</p></div>`;
   const id = S.queue[S.qi], p = id && faceOf(lib.byId(id)), live = !!S.dev.session;
   const srcs = [['pending', 'Pendientes de revisión'], ['uncategorized', 'Sin categoría'], ...(measOn() ? [['unmeasured', 'Sin medir']] : []), ['filter', 'Filtro de Library'], ['selection', `Selección (${S.multi.size})`], ['fav', '★ Favoritos'], ['stars:5', '★★★★★'], ['stars:4+', '★★★★ o más'], ['stars:3+', '★★★ o más'], ['all', 'Toda la biblioteca'], ...lib.collections.map((c) => ['col:' + c.id, 'Colección · ' + c.name])];
-  const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
-    <div class="ql">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${revMark(q)}${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
+  const queueHtml = html`<div class="queue"><div class="qh"><select class="sel" data-act="qsrc" style="max-width:none" aria-label="Qué patches escuchar">${srcs.map(([k, l]) => html`<option value="${k}" ${S.qsrc === k ? 'selected' : ''}>${l}</option>`)}</select><span class="note">${S.queue.length} en cola · una por familia</span></div>
+    <div class="ql" tabindex="0">${S.queue.slice(0, 600).map((qid, i) => { const q = faceOf(lib.byId(qid)); if (!q) return ''; const cat = effCat(q); return html`<div class="qi ${i === S.qi ? 'on' : ''}" data-act="qgo" data-i="${i}"><span class="ix">${i + 1}</span><span class="nm">${q.name}</span><span>${revMark(q)}${q.meta.category ? html`<span class="dot ok"></span>` : ''}${cat ? html`<span class="badge ${q.meta.category ? '' : 'prop'}">${catName(cat)}</span>` : ''}</span></div>`; })}</div></div>`;
   if (!p) return html`<h2>Escucha</h2><div class="aud">${queueHtml}<div class="empty"><h3>Cola vacía</h3><p>Elige otra fuente de cola.</p></div></div>`;
   const inf = lib.info(p), c = inf.cls, m = p.meta, tp = testPlan(p, 'auto');
   const v = inf.an.decoded.v, saved = !!m.category, cat = m.category || c.category, subs = cat ? lib.tax[cat] : [];
@@ -1710,7 +1772,7 @@ function viewAudit() {
       <h3 style="margin-top:12px">Calibración <small>propuesta frente a tu decisión</small></h3>${Object.keys(cal).length ? html`<table class="t"><tr><th>Certeza</th><th>N</th><th>Aceptadas</th><th>Corregidas</th><th>Acierto</th></tr>${Object.entries(cal).map(([k, r]) => html`<tr><td>${CERTAINTY[k]?.label || k}</td><td>${r.total}</td><td>${r.accepted}</td><td>${r.corrected + r.rejected}</td><td>${Math.round((r.accepted / r.total) * 100)} %</td></tr>`)}</table>` : html`<p class="note">Aún sin decisiones.</p>`}</div></div>
   <div class="box"><h3>Familias <small>duplicados y parecidos agrupados; una escucha por familia</small></h3>${fams.slice(0, 60).map((f) => html`<div class="row2" style="margin:3px 0">${f.members.map((m, i) => html`${i ? '·' : ''}<a href="#" data-act="pick" data-id="${m.id}">${lib.byId(m.id)?.name}</a>${m.rel ? html` <span class="note">(${m.rel.level === 'payload' ? 'idéntico' : m.rel.level === 'synth' ? 'misma síntesis' : m.rel.level === 'macro' || m.rel.level === 'macro-position' ? 'macros' : m.rel.level === 'param' ? m.rel.count + ' parám.' : 'parecido'})</span>` : ''}`)}</div>`)}${fams.length > 60 ? html`<p class="note">… y ${fams.length - 60} más.</p>` : ''}${fams.length ? '' : html`<p class="note">Sin familias.</p>`}</div>
   <div class="box"><h3>Reglas aprendidas <small>peso 4 (código Novation: 2)</small></h3>${lib.rules.length ? html`<table class="t"><tr><th>Tipo</th><th>Patrón</th><th>Categoría</th><th>Activa</th><th></th></tr>${lib.rules.map((r) => html`<tr><td>${{ token: 'Palabra', folder: 'Carpeta', nvcat: 'Código Novation', patch: 'Excepción' }[r.type]}</td><td>${r.type === 'patch' ? r.pattern.slice(0, 10) + '…' : r.pattern}</td><td>${catName(r.category, r.subtype)}</td><td><input type="checkbox" class="chk" data-act="ruleToggle" data-id="${r.id}" ${r.enabled ? 'checked' : ''}></td><td><button class="btn small danger" data-act="ruleDel" data-id="${r.id}">Eliminar</button></td></tr>`)}</table>` : html`<p class="note">Se proponen al corregir una clasificación.</p>`}
-    <div class="row2" style="margin-top:8px"><select class="sel" id="rType"><option value="token">Palabra</option><option value="folder">Carpeta</option><option value="nvcat">Código Novation</option></select><input class="field" id="rPat" placeholder="patrón" style="width:160px"><select class="sel" id="rCat">${CATEGORIES.map((c) => html`<option value="${c.id}">${c.label}</option>`)}</select><button class="btn small" data-act="ruleAdd">Añadir</button></div>
+    <div class="row2" style="margin-top:8px"><select class="sel" id="rType" aria-label="Tipo de regla"><option value="token">Palabra</option><option value="folder">Carpeta</option><option value="nvcat">Código Novation</option></select><input class="field" id="rPat" placeholder="patrón" style="width:160px"><select class="sel" id="rCat" aria-label="Categoría">${CATEGORIES.map((c) => html`<option value="${c.id}">${c.label}</option>`)}</select><button class="btn small" data-act="ruleAdd">Añadir</button></div>
     ${topTok.length ? html`<p class="mlabel" style="margin-top:10px">Palabras frecuentes sin interpretar</p><div class="chips">${topTok.map(([t, n]) => html`<span class="badge prop">${t} · ${n}</span>`)}</div>` : ''}</div>`;
 }
 // ===== PACKS =====
@@ -1721,11 +1783,11 @@ function viewBanks() {
   const slots = Array.from({ length: 32 }, (_, i) => S.page * 32 + i);
   return html`<h2>Packs · 128 posiciones</h2>
   <div class="status"><div class="i">${raw(IC.inf)}<b>Para Components</b><span>Un solo archivo .circuittrackspack con los 128 patches en este orden y los samples y proyectos que elijas. En Components: Packs → Upload Pack.</span></div></div>
-  <div class="row2"><select class="sel" data-act="bankSel" style="max-width:none">${lib.banks.map((x) => html`<option value="${x.id}" ${x.id === b.id ? 'selected' : ''}>${x.name}</option>`)}</select><button class="btn small" data-act="bankNew">Nuevo</button><button class="btn small" data-act="ctpOpen" title="Abre un .circuittrackspack como pack: sus patches en su orden, con sus samples y proyectos">Abrir pack de Components…</button><button class="btn small" data-act="bankRename">Renombrar</button><button class="btn small" data-act="bankDup">Duplicar</button><button class="btn small danger" data-act="bankDel">Eliminar</button><span style="flex:1"></span><button class="btn small accent" data-act="buildPackModal">Construir automáticamente</button><button class="btn small" data-act="bankBlock">Reservar bloque</button><button class="btn small" data-act="bankExport" title="Un .zip con 128 .syx numerados y un mapa .csv, para colocarlos a mano">128 .syx (.zip)</button><button class="btn small primary" data-act="ctpOpenModal">⤓ Para Components</button></div>
+  <div class="row2"><select class="sel" data-act="bankSel" aria-label="Pack" style="max-width:none">${lib.banks.map((x) => html`<option value="${x.id}" ${x.id === b.id ? 'selected' : ''}>${x.name}</option>`)}</select><button class="btn small" data-act="bankNew">Nuevo</button><button class="btn small" data-act="ctpOpen" title="Abre un .circuittrackspack como pack: sus patches en su orden, con sus samples y proyectos">Abrir pack de Components…</button><button class="btn small" data-act="bankRename">Renombrar</button><button class="btn small" data-act="bankDup">Duplicar</button><button class="btn small danger" data-act="bankDel">Eliminar</button><span style="flex:1"></span><button class="btn small accent" data-act="buildPackModal">Construir automáticamente</button><button class="btn small" data-act="bankBlock">Reservar bloque</button><button class="btn small" data-act="bankExport" title="Un .zip con 128 .syx numerados y un mapa .csv, para colocarlos a mano">128 .syx (.zip)</button><button class="btn small primary" data-act="ctpOpenModal">⤓ Para Components</button></div>
   ${ctpLineHTML(b)}
   <div class="note">${b.slots.filter(Boolean).length}/128 · ${iss.gaps.length} huecos · ${iss.dups.length} duplicados de síntesis · ${iss.blockMismatch.length} fuera de su bloque</div>
   <div class="grid2" style="grid-template-columns:260px 1fr">
-    <div><input class="field" id="bankPick" placeholder="Buscar patch…" value="${S.bankPick}"><div class="minilist" style="margin-top:6px">${avail.map((p) => html`<div draggable="true" data-drag="${p.id}" data-act="bankPickPatch" data-id="${p.id}" style="${S.sel === p.id ? 'background:var(--surf2)' : ''}"><span>${p.name}</span><span class="note">${catName(effCat(p))}</span></div>`)}</div><p class="note">Arrastra a una posición, o selecciona y pulsa la posición. Arrastra entre posiciones para intercambiar.</p></div>
+    <div><input class="field" id="bankPick" placeholder="Buscar patch…" value="${S.bankPick}"><div class="minilist" style="margin-top:6px" tabindex="0">${avail.map((p) => html`<div draggable="true" data-drag="${p.id}" data-act="bankPickPatch" data-id="${p.id}" style="${S.sel === p.id ? 'background:var(--surf2)' : ''}"><span>${p.name}</span><span class="note">${catName(effCat(p))}</span></div>`)}</div><p class="note">Arrastra a una posición, o selecciona y pulsa la posición. Arrastra entre posiciones para intercambiar.</p></div>
     <div><div class="subtabs">${[0, 1, 2, 3].map((i) => html`<button class="btn small ${S.page === i ? 'on' : ''}" data-act="bankPage" data-i="${i}">${i * 32 + 1}–${i * 32 + 32}</button>`)}</div>
     <div class="slots">${slots.map((i) => { const p = b.slots[i] && lib.byId(b.slots[i]), blk = b.blocks.find((k) => i >= k.from && i <= k.to); return html`<div class="slot ${p ? 'fill' : ''} ${dupSet.has(i) ? 'dup' : ''} ${misSet.has(i) ? 'mis' : ''} ${S.slotSel === i ? 'selslot' : ''}" data-slot="${i}" data-act="slot" draggable="${p ? 'true' : 'false'}">${blk ? raw('<span class="blk"></span>') : ''}<div class="n">${String(i + 1).padStart(3, '0')}${blk ? ' · ' + blk.label : ''}</div>${p ? html`<div class="p">${p.name}</div><div class="c">${catName(effCat(p))}</div>` : ''}</div>`; })}</div>
     ${S.slotSel >= 0 && b.slots[S.slotSel] ? html`<div class="row2" style="margin-top:8px"><span class="note">Posición ${S.slotSel + 1}</span><button class="btn small" data-act="slotClear">Vaciar</button><button class="btn small" data-act="slotListen" ${S.dev.session ? '' : 'disabled'}>▶ Escuchar</button><button class="btn small" data-act="slotOpen">Abrir</button></div>` : ''}</div></div>`;
@@ -1775,14 +1837,14 @@ function protocolRef() {
 }
 // ===== DATOS =====
 function viewData() {
-  const R = S.reset ||= { templates: true, patterns: true, rules: true, device: true };
+  const R = S.reset ||= { templates: true, patterns: true, folders: true, rules: true, device: true };
   const nv = lib.patches.filter((p) => p.kind === 'variant').length;
   const newLib = html`<div class="box resetbox"><h3>Empezar una biblioteca nueva</h3>
     <p class="note">Borra de este navegador los <b>${lib.patches.length - nv} patches</b>${nv ? html`, <b>${nv} variantes</b>` : ''}, ${lib.banks.length} pack(s), las colecciones manuales, las mediciones y el historial. <b>Los archivos de tu disco no se tocan</b>: podrás volver a importarlos cuando quieras.</p>
-    <div class="row2" style="flex-wrap:wrap;gap:14px;margin:8px 0">${[['templates', 'Conservar plantillas de macros'], ['patterns', 'Conservar patrones y frases'], ['rules', 'Conservar reglas de clasificación aprendidas'], ['device', 'Conservar ajustes del equipo']].map(([k, l]) => html`<label class="note"><input type="checkbox" class="chk" data-act="resetOpt" data-k="${k}" ${R[k] ? 'checked' : ''}> ${l}</label>`)}</div>
+    <div class="row2" style="flex-wrap:wrap;gap:14px;margin:8px 0">${[['templates', 'Conservar plantillas de macros'], ['patterns', 'Conservar patrones, canciones y frases'], ['folders', 'Conservar subcarpetas y etiquetas propias'], ['rules', 'Conservar reglas de clasificación aprendidas'], ['device', 'Conservar ajustes del equipo']].map(([k, l]) => html`<label class="note"><input type="checkbox" class="chk" data-act="resetOpt" data-k="${k}" ${R[k] ? 'checked' : ''}> ${l}</label>`)}</div>
     <div class="row2"><button class="btn" data-act="backup">Descargar copia antes</button><button class="btn danger" data-act="resetLib" ${lib.patches.length || lib.banks.length ? '' : 'disabled'}>Empezar de cero…</button></div></div>`;
   return html`<h2>Datos</h2>${newLib}
-  <div class="grid2"><div class="box"><h3>Copia de seguridad <small>${(() => { const b = lib.backupStatus(); return b.last ? 'última: ' + b.last.slice(0, 16).replace('T', ' ') + (b.pending ? ' · hay cambios sin copiar' : ' · al día') : 'nunca'; })()}</small></h3><p class="note">JSON con archivos originales, fichas, variantes, mediciones, colecciones, packs, reglas, plantillas, frases e historial. La biblioteca vive solo en este navegador: si borras sus datos o cambias de ordenador, esta copia es lo que te queda.</p><div class="row2"><button class="btn primary" data-act="backup">Descargar copia</button><button class="btn" data-act="import">Restaurar copia…</button></div></div>
+  <div class="grid2"><div class="box"><h3>Copia de seguridad <small>${(() => { const b = lib.backupStatus(); return b.last ? 'última: ' + b.last.slice(0, 16).replace('T', ' ') + (b.pending ? ' · hay cambios sin copiar' : ' · al día') : 'nunca'; })()}</small></h3><p class="note">JSON con archivos originales, fichas, variantes, mediciones, colecciones, packs, reglas, plantillas, patrones, canciones, loops, subcarpetas, etiquetas, frases e historial. También los proyectos de tus packs. La biblioteca vive solo en este navegador: si borras sus datos o cambias de ordenador, esta copia es lo que te queda.</p>${lib.kitSampleBytes() ? html`<label class="note" style="display:block"><input type="checkbox" class="chk" data-act="opt" data-k="bkSamples" ${S.bkSamples ? 'checked' : ''}> Incluir los samples de los packs (unos ${Math.max(1, Math.round(lib.kitSampleBytes() / 1048576))} MB más)</label>` : ''}<div class="row2"><button class="btn primary" data-act="backup">Descargar copia</button><button class="btn" data-act="import">Restaurar copia…</button></div></div>
     <div class="box"><h3>Organizar en disco</h3><p class="note">Escribe tu colección ordenada en una carpeta que elijas (o en un ZIP): por categoría, arquitectura o carpeta de origen, con la versión vigente de cada patch y sus patrones .mid. Vista previa antes de escribir.</p><div class="row2"><button class="btn" data-act="goDisk">Ir a Ordenar en disco</button></div></div>
     <div class="box"><h3>Informes</h3><div class="row2"><button class="btn" data-act="csvAll">CSV · todo</button><button class="btn" data-act="csvFiltered">CSV · filtro</button><button class="btn" data-act="jsonReport">JSON · análisis</button></div><p class="note">Los CSV se abren en cualquier hoja de cálculo (separados por «;»).</p></div>
     <div class="box"><h3>ZIP</h3><div class="row2"><button class="btn" data-act="zipFiltered">.syx del filtro</button><button class="btn" data-act="zipOriginals">Archivos originales</button></div></div>
@@ -1796,16 +1858,30 @@ async function connectMidi(silent = false) {
   const ports = findCircuitPorts(S.dev.access);
   if (!S.dev.outId || !S.dev.access.outputs.get(S.dev.outId)) S.dev.outId = ports.out?.id || '';
   if (!S.dev.inId || !S.dev.access.inputs.get(S.dev.inId)) S.dev.inId = ports.in?.id || '';
-  S.dev.access.onstatechange = () => { openSession(); rerender(); };
+  S.dev.access.onstatechange = portsChanged;
   openSession(); await saveSettings(); rerender();
   if (!silent) toast(S.dev.session ? 'Conectado a ' + S.dev.session.name : 'No se encontró Circuit Tracks; elige la salida en Equipo');
 }
+// Se enchufa o se desenchufa algo. Si nuestro puerto sigue igual, no se toca (antes, conectar otro aparato cortaba lo que
+// sonaba). Si ha desaparecido, se para todo y se dice; al volver a enchufarlo, se conecta solo.
+function portsChanged() {
+  const D = S.dev, had = D.session, here = (map, id) => { const x = id && map.get(id); return x && x.state !== 'disconnected' ? x : null; }, ports = findCircuitPorts(D.access);
+  if (!here(D.access.outputs, D.outId) && ports.out) D.outId = ports.out.id;
+  if (!here(D.access.inputs, D.inId) && ports.in) D.inId = ports.in.id;
+  const out = here(D.access.outputs, D.outId), inp = here(D.access.inputs, D.inId);
+  if (had && had.out === out && (had.in || null) === inp) { rerender(); return; }
+  const was = S.sgPlaying || S.patLooping || DUO_DECK.T.playing;
+  if (had && !out) { for (const f of [patStopNow, sgStopNow, () => DUO_DECK.stop(), linkStop]) try { f(); } catch { /* el puerto ya no está */ } }
+  openSession(); rerender();
+  if (had && !D.session) toast(`Circuit Tracks se ha desconectado${was ? ' y se ha parado lo que sonaba' : ''}. Al enchufarlo otra vez se conecta solo.`, 6000);
+  else if (!had && D.session) toast('Conectado a ' + D.session.name);
+}
 function openSession() {
-  S.dev.session?.dispose?.(); S.dev.session = null;
+  try { S.dev.session?.dispose?.(); } catch { /* el puerto ya no está */ } S.dev.session = null;
   const out = S.dev.access?.outputs.get(S.dev.outId), inp = S.dev.access?.inputs.get(S.dev.inId);
-  if (!out) return;
+  if (!out || out.state === 'disconnected') return;
   // v3.11: envío justo a tiempo (ver core/midi.js): parar o pasar al siguiente patch corta de verdad lo que quedaba.
-  const s = new CircuitSession(out, inp || null, undefined, S.dev.channels, { jit: true, hidden: () => document.hidden });
+  const s = new CircuitSession(out, inp || null, undefined, S.dev.channels, { jit: true, hidden: () => document.hidden, timer: bgAfter });
   s.onMacro = (...a) => mlOnMacro(...a); s.onProgram = (...a) => mlOnProgram(...a); // v3.13: Macros en vivo
   S.dev.session = s;
   clearInterval(S.clockTimer); S.clockTimer = setInterval(() => { const el = $('#clockBpm'); if (el) { const t = s.clockTempo(); el.textContent = t ? t + ' BPM' : 'no llega (activa Clock Tx en Setup View o pon el equipo en marcha)'; } }, 1000);
@@ -1891,7 +1967,8 @@ async function restoreFrom(bytes, name) {
   const mode = isV5 ? 'merge' : await modal('Restaurar copia', html`<p>${name}: ${obj?.patches?.length ?? 0} patches.</p><p class="note">«Combinar» añade lo que falte. «Reemplazar» borra la biblioteca actual.</p>`, [{ label: 'Cancelar', value: null }, { label: 'Reemplazar', value: 'replace', danger: true }, { label: 'Combinar', value: 'merge', primary: true }]);
   if (!mode) return;
   if (mode === 'replace' && !(await confirmBox('Reemplazar biblioteca', 'Se eliminará la biblioteca actual. ¿Tienes una copia?', 'Reemplazar', true))) return;
-  try { const r = await lib.restore(obj, mode); S.templates = lib.settings.templates || S.templates; S.customPhrases = lib.settings.phrases || S.customPhrases; S.rowsKey = ''; S.bank = lib.banks[0]?.id; buildQueue(); rerender(); toast(`${r.migrated ? 'Migración v5' : 'Restauración'}: ${r.patches} patches, ${r.banks} packs${r.skipped ? ', ' + r.skipped + ' omitidos' : ''}`); } catch (e) { toast('Error al restaurar: ' + e.message, 6000); }
+  dropSaves(); patStopNow(); sgStopNow(); DUO_DECK.stop(); lib.settings.duoLoops = DUO_DECK.loops(); // los loops a dúo viven también en el almacén común
+  try { const r = await lib.restore(obj, mode); S.song = null; S.duo = null; if (lib.settings.duoLoops?.length) DUO_DECK.saveLoops(lib.settings.duoLoops); SOLO_DECK.T.loops = null; SOLO_DECK.T.sel = null; DUO_DECK.T.loops = null; SGI.cache = null; SGH.undo = []; SGH.redo = []; S.templates = lib.settings.templates || S.templates; S.customPhrases = lib.settings.phrases || S.customPhrases; S.rowsKey = ''; S.bank = lib.banks[0]?.id; buildQueue(); rerender(); toast(`${r.migrated ? 'Migración v5' : 'Restauración'}: ${r.patches} patches, ${r.banks} packs${r.songs ? `, ${r.songs} canciones` : ''}${r.projects ? `, ${r.projects} proyectos` : ''}${r.skipped ? ', ' + r.skipped + ' omitidos' : ''}`); } catch (e) { toast('Error al restaurar: ' + e.message, 6000); }
 }
 
 // ---------- acciones ----------
@@ -1957,7 +2034,7 @@ const A = {
   duplicate: async () => { const p = cur(); if (!p) return; const c = await lib.duplicateSound(p); S.sel = c.id; S.rowsKey = ''; toast(`«${c.name}»: sonido nuevo, independiente de «${p.name}». Edítalo sin miedo.`, 4500); rerender(); },
   exportSyx: () => { const p = cur(); if (p) download(safeFile(p.name) + '.syx', lib.exportSyx(p)); },
   exportOriginal: () => { const p = cur(), b = lib.originalFileBytes(p); if (b) download(p.fileName || safeFile(p.name) + '.syx', b); },
-  backup: async () => { lib.settings.templates = S.templates; lib.settings.phrases = S.customPhrases; await lib.markBackup(); setTimeout(rerender, 50); download(`CircuitTracks_Biblioteca_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(lib.backupObject()), 'application/json'); toast('Copia descargada'); },
+  backup: async () => { flushSaves(); lib.settings.duoLoops = DUO_DECK.loops(); lib.settings.templates = S.templates; lib.settings.phrases = S.customPhrases; let obj; try { obj = await lib.backupFull({ samples: !!S.bkSamples }); } catch (e) { toast('No se ha podido preparar la copia: ' + (e?.message || e), 7000); return; } await lib.markBackup(); setTimeout(rerender, 50); download(`CircuitTracks_Biblioteca_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(obj), 'application/json'); toast('Copia descargada'); },
   accept: async () => { const p = cur(); if (!p) return; await lib.acceptClassification([p.id]); rerender(); },
   reject: async () => { await lib.rejectClassification([S.sel]); rerender(); },
   exception: async () => { const p = cur(), cat = p.meta.category || lib.info(p).cls.category; if (!cat) return toast('Fija primero una categoría'); await lib.addRule({ type: 'patch', pattern: p.fp.payload, category: cat, subtype: p.meta.subtype || null }); toast('Excepción registrada'); rerender(); },
@@ -2029,7 +2106,7 @@ const A = {
   resetLib: async () => {
     const R = S.reset, b = lib.backupStatus();
     const ok = await modal('Empezar una biblioteca nueva', html`<p>Se borrarán <b>${lib.patches.length} patches y variantes</b>, packs, colecciones manuales, mediciones e historial de este navegador.</p>
-      <p>Se conservan: ${[R.templates && 'plantillas', R.patterns && 'patrones y frases', R.rules && 'reglas aprendidas', R.device && 'ajustes del equipo', 'colecciones inteligentes'].filter(Boolean).join(', ')}.</p>
+      <p>Se conservan: ${[R.templates && 'plantillas', R.patterns && 'patrones, canciones y frases', R.folders && 'subcarpetas y etiquetas propias', R.rules && 'reglas aprendidas', R.device && 'ajustes del equipo', 'colecciones inteligentes'].filter(Boolean).join(', ')}.</p>
       ${b.pending || !b.last ? html`<p style="color:var(--warn)">⚠ ${b.last ? 'Hay cambios sin copia de seguridad.' : 'No has hecho ninguna copia de seguridad.'} Si quieres poder recuperar esta biblioteca, cancela y pulsa «Descargar copia antes».</p>` : ''}
       <p class="note">Tus archivos del disco no se tocan. Para confirmar, escribe <b>BORRAR</b>:</p><input class="field" id="rsConfirm" autocomplete="off" style="width:100%">`,
       [{ label: 'Cancelar', value: null }, { label: 'Borrar y empezar', danger: true, value: (m) => ($('#rsConfirm', m).value.trim().toUpperCase() === 'BORRAR' ? 'yes' : 'no') }]);
@@ -2042,7 +2119,6 @@ const A = {
     buildQueue(); rerender();
     toast(`Biblioteca nueva: se han borrado ${before.patches} patches. Importa tus archivos para empezar.`, 6000);
   },
-  wipe: async () => { if (!(await confirmBox('Vaciar biblioteca', 'Se borrará todo lo guardado en este navegador. Descarga antes una copia.', 'Vaciar', true))) return; await lib.restore({ format: 'ctpl-backup', files: [], patches: [] }, 'replace'); S.sel = null; S.bank = lib.banks[0]?.id; buildQueue(); rerender(); },
   // --- escucha ---
   midiConnect: () => connectMidi(false),
   listenSel: () => { const p = cur(); if (!S.dev.session) { toast('Conecta el equipo en «Equipo»'); return; } audPlay(p); },
@@ -2143,17 +2219,23 @@ const A = {
     rerender();
     await afterChanges(list.length, adopt.length, `Has llevado ${list.length} patches de ${regLabel(S.regCat)} a ${describePitch(rep.goal)}.${adopt.length && adopt.length < list.length ? ` Las de confianza dudosa${probs ? ' o con valores recortados' : ''} quedan en borrador para que las escuches antes.` : ''}`);
   },
-  patSeed: () => { S.patOpts.seed = 1 + Math.floor(Math.random() * 99998); patRegen(); rerender(); },
-  patUndo: () => { if (!S.patPrev) return; [S.pat, S.patPrev] = [S.patPrev, null]; patSaveDraft(); rerender(); },
-  patCell: (el, e) => { S.patPrev = S.pat; S.pat = toggleNote(S.pat, +el.dataset.t, +el.dataset.n, { accent: e?.shiftKey, slide: e?.altKey }); patSaveDraft(); rerender(); },
+  patSeed: () => { S.patOpts = { ...patToNew(S.patOpts), seed: 1 + Math.floor(Math.random() * 99998), ...(isDrumMode() ? { laneSeeds: {} } : {}) }; patRegen(); rerender(); },
+  patUndo: () => { const x = S.patHist?.pop(); if (!x) return; S.pat = x.pat; S.patOpts = { ...x.opts }; S.patAt = null; if (S.patIdeas) S.patIdeas.cur = -1; S.patPrev = S.patHist[S.patHist.length - 1]?.pat || null; patSaveDraft(); patLive(); rerender(); },
+  patToggle: async () => { if (S.patLooping) patStopNow(); else await patPlay(true); rerender(); },
+  patIdea: (el) => { const i = +el.dataset.i, x = S.patIdeas?.cards?.[i]; if (!x) return; patRemember(); const same = x.fig === S.patOpts.style; S.patOpts = { ...patToNew(S.patOpts), style: x.fig, seed: x.seed, ...(isDrumMode() ? { laneSeeds: {} } : { octave: same ? S.patOpts.octave : null }) }; S.pat = { ...x.pat, macro: S.patOpts.macro, cc: S.pat.steps === x.pat.steps ? S.pat.cc || [] : [], tempo: S.pat.tempo }; S.patAt = { ...S.patOpts }; S.patId = null; S.patIdeas.cur = i; patSaveDraft(); patLive(); rerender(); },
+  patToSong: (el) => { const t = el.dataset.t === 'drums' ? 'drums' : +el.dataset.t, p = S.pat; patStopNow(); S.patFor = null; S.view = 'songs'; if (sgMode() === 'duo') { lib.settings.songMode = 'solo'; lib.store.putMany('settings', [{ id: 'songMode', value: 'solo' }]); } SGI.t = t; SGI.fig = ''; SGI.cache = null; sgPutPattern(p, t); toast(`«${p.name}» ya está en ${t === 'drums' ? 'la batería' : SONG_TRACKS[t].label} de la canción${t === 'drums' && p.steps > 32 ? ' (sus dos primeros compases: es lo que repite la batería de una canción)' : ''}. Ctrl Z lo deshace.`, 4500); },
+  patIdeaAll: (el) => { S.patIdeas = { page: 0, all: el.dataset.v === '1' }; rerender(); },
+  patIdeaMore: () => { S.patIdeas.page++; rerender(); },
+  patLaneNew: (el) => { const l = +el.dataset.lane, o = (S.patOpts = patToNew(S.patOpts)); patRemember(); o.laneSeeds = { ...o.laneSeeds, [l]: 1 + Math.floor(Math.random() * 99998) }; const p = makeDrums(o); S.pat = { ...S.pat, notes: [...S.pat.notes.filter((e) => e.lane !== l), ...p.notes.filter((e) => e.lane === l)].sort((a, b) => a.t - b.t || a.lane - b.lane) }; patSaveDraft(); patLive(); rerender(); },
+  patCell: (el, e) => { patRemember(); S.pat = toggleNote(S.pat, +el.dataset.t, +el.dataset.n, { accent: e?.shiftKey, slide: e?.altKey }); patSaveDraft(); rerender(); },
   patPlay: (el) => { patPlay(el.dataset.loop === '1'); rerender(); },
   patMode: (el) => { patSwitch(el.dataset.v); rerender(); },
   patDest: (el) => { S.patDest = el.dataset.v; rerender(); },
   recSteps: (el) => { S.recSteps = +el.dataset.v; rerender(); },
   patLane: (el) => { const l = [...recLanes()]; l[+el.dataset.lane] = !l[+el.dataset.lane]; if (!l.some(Boolean)) { toast('Deja al menos una pista de batería'); rerender(); return; } S.recLanes = l; rerender(); },
-  patDrum: (el, e) => { S.patPrev = S.pat; S.pat = toggleDrum(S.pat, +el.dataset.lane, +el.dataset.t, { accent: e?.shiftKey, ghost: e?.altKey }); patSaveDraft(); rerender(); },
+  patDrum: (el, e) => { patRemember(); S.pat = toggleDrum(S.pat, +el.dataset.lane, +el.dataset.t, { accent: e?.shiftKey, ghost: e?.altKey, prob: e?.ctrlKey || e?.metaKey }); patSaveDraft(); rerender(); },
   patRec: () => patRecord(),
-  patVary: () => { S.patVary = (S.patVary || 0) + 1; S.patPrev = S.pat; S.pat = varyPattern(S.pat, { amount: 0.25, seed: S.patVary }); S.patId = null; patSaveDraft(); toast('Variación creada: guárdala como nuevo patrón para grabarla en el patrón siguiente de Circuit Tracks', 5000); rerender(); },
+  patVary: () => { S.patVary = (S.patVary || 0) + 1; patRemember(); S.pat = varyPattern(S.pat, { amount: 0.25, seed: S.patVary }); S.patId = null; patSaveDraft(); toast('Variación creada: guárdala como nuevo patrón para grabarla en el patrón siguiente de Circuit Tracks', 5000); rerender(); },
   recSwing: (el) => { S.recSwing = el.dataset.v; rerender(); },
   mtPlay: () => mtRecord(true),
   mtRec: () => mtRecord(false),
@@ -2163,9 +2245,9 @@ const A = {
   patAttach: async () => { const p = cur(); if (!p) return; const r = await patStore(false); if (!r) return; await lib.updateMeta([p.id], { patternId: r.id }, `Patrón «${r.name}» adjuntado a ${p.name}`); toast(`Adjuntado: Escucha usará «${r.name}» con ${p.name}, y al ordenar en disco irá un .mid junto a su .syx`, 6000); rerender(); },
   patMidi: (el) => { const pt = el.dataset.id ? findPattern(el.dataset.id) : S.pat; if (!pt) return; const drum = pt.kind === 'drum', ch = drum ? destChannel('drums') : destChannel(S.patDest || 'synth1'), gm = el.dataset.gm === '1'; download(midiName(gm ? { ...pt, name: pt.name + ' (GM)' } : pt, el.dataset.id || drum ? null : cur()), patternToMidi(pt, { channel: ch, drumNotes: drum ? (gm ? GM_DRUM_NOTES : DRUM_NOTES) : undefined }), 'audio/midi'); },
   patJson: () => download(midiName(S.pat, null).replace(/\.mid$/, '.json'), JSON.stringify({ format: 'ctpl-pattern', ...S.pat }, null, 1), 'application/json'),
-  patLoad: (el) => { const x = findPattern(el.dataset.id); if (!x) return; S.patMode = x.kind === 'drum' ? 'drum' : 'synth'; S.patPrev = S.pat; S.pat = { ...x }; S.patOpts = { ...(x.kind === 'drum' ? DRUM_DEFAULTS : DEFAULTS), ...(x.opts || {}) }; S.patId = x.id; patSaveDraft(); rerender(); },
+  patLoad: (el) => { const x = findPattern(el.dataset.id); if (!x) return; if ((x.kind === 'drum') !== isDrumMode()) patSwitch(x.kind === 'drum' ? 'drum' : 'synth'); else patRemember(); S.pat = { ...x }; S.patOpts = { ...(x.kind === 'drum' ? DRUM_DEFAULTS : DEFAULTS), ...(x.opts || {}) }; S.patAt = null; S.patId = x.id; patSaveDraft(); rerender(); },
   patDel: async (el) => { const x = findPattern(el.dataset.id), n = lib.faces().filter((p) => p.meta.patternId === x.id); if (!(await confirmBox('Borrar patrón', `Se borra «${x.name}» de tu biblioteca${n.length ? ` y se desadjunta de ${n.length} patch(es)` : ''}.`))) return; if (n.length) await lib.updateMeta(n.map((p) => p.id), { patternId: null }, 'Patrón desadjuntado'); await lib.setSetting('patterns', (lib.settings.patterns || []).filter((y) => y.id !== x.id)); if (S.patId === x.id) S.patId = null; rerender(); },
-  patOpenFor: (el) => { const p = lib.byId(el.dataset.id); S.sel = p.id; S.patMode = 'synth'; const x = patternOf(p); if (x) { S.pat = { ...x }; S.patOpts = { ...DEFAULTS, ...(x.opts || {}) }; S.patId = x.id; } else { const inf = lib.info(p); S.patOpts = { ...DEFAULTS, style: STYLE_FOR_CAT[p.meta.category || inf.cls.category] || 'offbeat', seed: 1 + Math.floor(Math.random() * 9999) }; S.pat = generatePattern(S.patOpts); S.patId = null; } S.view = 'patterns'; rerender(); },
+  patOpenFor: (el) => { const p = lib.byId(el.dataset.id); S.sel = p.id; S.patMode = 'synth'; const x = patternOf(p); if (x) { S.pat = { ...x }; S.patOpts = { ...DEFAULTS, ...(x.opts || {}) }; S.patId = x.id; } else { const inf = lib.info(p); S.patOpts = patFresh(false, { style: STYLE_FOR_CAT[p.meta.category || inf.cls.category] || 'offbeat' }); S.pat = patMake(S.patOpts, false); S.patId = null; } S.view = 'patterns'; rerender(); },
   chgAdopt: async (el) => { const v = lib.byId(el.dataset.id); if (!v) return; await lib.adoptVariants([v.id], el.dataset.on === '1'); S.rowsKey = ''; toast(el.dataset.on === '1' ? `Aplicada a «${faceOf(lib.byId(lib.rootOf(v).id))?.name || ''}»: suena y se exporta así` : 'Vuelve a propuesta: suena el original'); rerender(); },
   chgDrop: async (el) => { const v = lib.byId(el.dataset.id); if (!v) return; await lib.deletePatches([v.id]); S.rowsKey = ''; toastAct('Propuesta descartada', 'Deshacer · Ctrl Z', undoLast); rerender(); },
   chgRevert: async (el) => { const p = lib.byId(el.dataset.id); if (!p) return; const r = await lib.revertToOriginal(p); S.sel = r.id; S.rowsKey = ''; toastAct(`«${r.name}» vuelve a sonar como el original`, 'Deshacer · Ctrl Z', undoLast); rerender(); },
@@ -2450,7 +2532,7 @@ function bindGlobal() {
     if (act === 'chgOrigin') { S.chgOrigin = el.value; rerender(); return; }
     if (act === 'drumKit') { const k = [...(S.dev.drumKit || [0, 0, 0, 0])]; k[+el.dataset.lane] = +el.value; S.dev.drumKit = k; saveSettings(); rerender(); return; }
     if (act === 'mtSet') { S.mtSel = { ...(S.mtSel || {}), [el.dataset.k]: el.value }; rerender(); return; }
-    if (act === 'patSet') { const k = el.dataset.k, v = el.value, o = S.patOpts; if (k === 'mknob') o.macro = { ...o.macro, knob: +v, shape: +v >= 0 && o.macro.shape === 'none' ? 'rise' : o.macro.shape }; else if (k === 'mshape') o.macro = { ...o.macro, shape: v }; else if (k === 'mlo' || k === 'mhi') o.macro = { ...o.macro, [k === 'mlo' ? 'lo' : 'hi']: Math.max(0, Math.min(127, +v)) }; else if (k === 'octave') o.octave = v === '' ? null : +v; else if (k === 'style' && isDrumMode()) { o.style = v; o.tempo = null; } else if (k === 'fill') o.fill = v === '1'; else if (k === 'style') { o.style = v; o.density = o.accent = o.slide = o.gate = o.octave = null; } else o[k] = ['root', 'steps', 'tempo', 'seed'].includes(k) ? +v : +v; patRegen(); rerender(); return; }
+    if (act === 'patSet') { const k = el.dataset.k, v = el.value, o = S.patOpts; if (k === 'mknob') o.macro = { ...o.macro, knob: +v, shape: +v >= 0 && o.macro.shape === 'none' ? 'rise' : o.macro.shape }; else if (k === 'mshape') o.macro = { ...o.macro, shape: v }; else if (k === 'mlo' || k === 'mhi') o.macro = { ...o.macro, [k === 'mlo' ? 'lo' : 'hi']: Math.max(0, Math.min(127, +v)) }; else if (k === 'octave') o.octave = v === '' ? null : +v; else if (k === 'style' && isDrumMode()) { S.patOpts = { ...patToNew(o), style: v, tempo: null, laneSeeds: {} }; } else if (k === 'fill') o.fill = v === '1'; else if (k === 'style') { const n = patToNew(o); Object.assign(n, { style: v, octave: null, gate: null, density: 0.5, accent: 0, slide: 0 }); S.patOpts = n; } else if (k === 'harm') o.harm = v; else o[k] = ['root', 'steps', 'tempo', 'seed'].includes(k) ? +v : +v; patRegen(); rerender(); return; }
     if (act === 'groupBy') { S.groupBy = el.value; rerender(); return; }
     if (act === 'sortSel') { S.sort = { by: el.value, dir: 1 }; rerender(); return; }
     if (act === 'collectionSel') { if (el.value === '__save') { el.value = ''; A.newCollection(); return; } S.q.collection = el.value; rerender(); return; }
@@ -2508,7 +2590,7 @@ function bindGlobal() {
     if (e.key === '.' && !e.target.matches('input,textarea,select') && !document.querySelector('.modal')) { e.preventDefault(); A.dockToggle(); return; }
     if (e.key === '/' && !e.target.matches('input,textarea,select')) { e.preventDefault(); $('#gsearch')?.focus(); return; }
     if (e.target.matches('input,textarea,select') || $('.modal')) return;
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); if (S.view === 'patterns' && S.patHist?.length) A.patUndo(); else undoLast(); return; }
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
     if (e.altKey && (e.code === 'KeyM' || e.code === 'KeyP') && !e.ctrlKey && !e.metaKey && ['audition', 'library'].includes(S.view)) { const id = S.view === 'audition' ? S.queue[S.qi] : S.sel; if (id && lib.byId(id)) { e.preventDefault(); A.voiceTag({ dataset: { t: e.code === 'KeyM' ? 'Mono' : 'Poly', id } }); } return; }
     if (e.altKey && e.code === 'Digit0' && S.view === 'library' && S.multi.size) { e.preventDefault(); bulkSugModal([...S.multi]); return; }
@@ -2519,6 +2601,8 @@ function bindGlobal() {
     if (S.view === 'library' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllList(); return; }
     if (S.view === 'library' && e.key === 'Escape' && S.multi.size) { e.preventDefault(); S.multi.clear(); S.selAnchor = null; if (S.dev.session) A.audStop(); rerender(); return; }
     // v3.11: Esc para lo que suena en cualquier sección (la frase, un barrido, un A/B, un patrón en bucle)
+    if (S.view === 'patterns' && e.code === 'Space') { e.preventDefault(); A.patToggle(); return; }
+    if (e.key === 'Escape' && S.patSk) { patStopNow(); rerender(); return; }
     if (e.key === 'Escape' && S.dev.session) { A.audStop(); if (S.patLooping) patStopNow(); return; }
     if (S.view === 'audition') {
       const k = e.key.toLowerCase();

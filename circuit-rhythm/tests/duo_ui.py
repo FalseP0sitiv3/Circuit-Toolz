@@ -51,8 +51,9 @@ with sync_playwright() as p:
     ok(E("window.__crsl.S.songMode") == 'duo', 'Recuerda el modo')
     outs = E(f"(() => {{ const o = {D}.outs(); return [o.rhythm?.id, o.tracks?.id, o.same]; }})()")
     ok(outs == ['o1', 'o2', False] and pg.locator('select.duo-port').count() == 2, 'Salidas: cada Circuit por su puerto (elegido solo)', outs)
+    pg.click('button.strat[data-v="dj"]'); pg.wait_for_timeout(150); pg.select_option('[data-mu="steps"]', '32'); pg.wait_for_timeout(200)
     st = E(f"{D}.st()"); plan = E(f"(() => {{ const c = {D}.cur(); return {{ bars: c.plan.bars, scenes: c.plan.scenes.length, secs: c.plan.sections.map(x => [x.id, x.start, x.bars]) }}; }})()")
-    ok(plan['bars'] == 128 and plan['scenes'] == 16, 'DJ: 128 compases en 16 escenas', plan['bars'])
+    ok(plan['bars'] % 4 == 0 and plan['bars'] >= 96 and plan['scenes'] <= 16, 'DJ: múltiplos de 4 compases y 16 escenas como mucho', plan['bars'])
     nb = pg.locator('.duo-b').count()
     ok(nb > 100 and nb == E(f"{D}.cur().blocks.filter(x => ![5, 6, 11].includes(x.l)).length"), 'La canción troceada: un bloque por patrón y carril', nb)
     ok(pg.locator('details.duo-dev:not([open])').count() == 1, 'Lo de guardar en las Circuits va plegado')
@@ -91,7 +92,7 @@ with sync_playwright() as p:
     pg.click(f'.duo-b[data-a="{blk[0]}"][data-b="{blk[1]}"] >> nth=0'); pg.wait_for_timeout(100)
 
     # cambiar mientras suena
-    k0 = E(f"JSON.stringify({D}.cur().fam.lanes[1])"); pg.click('[data-act="duo-reroll"][data-i="1"]'); pg.wait_for_timeout(200)
+    k0 = E(f"JSON.stringify({D}.cur().fam.lanes[1])"); pg.click('[data-act="mu-dice"][data-i="1"]'); pg.wait_for_timeout(200)
     ok(E(f"JSON.stringify({D}.cur().fam.lanes[1])") != k0 and E(f"{D}.T.playing") == 'notes', '↻ otra palma sin parar')
     pg.click('[data-act="duo-mute"][data-i="0"]'); E("window.__rhSent.length = 0"); pg.wait_for_timeout(700)
     ok(not any((m[0] & 0xF0) == 0x90 and (m[0] & 15) == 0 for m, _ in E("window.__rhSent")) and pg.locator('.duo-l.muted').count() == 1, 'Silenciar el kick')
@@ -100,8 +101,8 @@ with sync_playwright() as p:
     rn = [m for m, _ in E("window.__rhSent") if (m[0] & 0xF0) == 0x90]; tn = [m for m, _ in E("window.__trSent") if (m[0] & 0xF0) == 0x90]
     ok(E(f"{D}.T.solo") == 8 and not rn and {m[0] & 15 for m in tn} <= {st['tch'][0] - 1}, 'Mayús+clic: solo el bajo (Synth 1)', ({m[0] & 15 for m in tn}, len(rn)))
     pg.click('[data-act="duo-mute"][data-i="8"]', modifiers=['Shift'])
-    h0 = E(f"JSON.stringify({D}.cur().fam.lanes[2])"); pg.click('[data-act="duo-lock"][data-i="2"]'); pg.keyboard.press('p'); pg.wait_for_timeout(200)
-    ok(E(f"JSON.stringify({D}.cur().fam.lanes[2])") == h0 and E(f"{D}.st().seed") == st['seed'] + 1 and E(f"{D}.T.playing") == 'notes' and E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[1]}, 'Candado en los hats + otros patrones: no cambian y sigue sonando el trozo')
+    k1 = E(f"JSON.stringify({D}.cur().fam.lanes[1])"); h0 = E(f"JSON.stringify({D}.cur().fam.lanes[2])"); pg.click('[data-act="mu-lock"][data-i="2"]'); pg.keyboard.press('p'); pg.wait_for_timeout(200)
+    ok(E(f"JSON.stringify({D}.cur().fam.lanes[2])") == h0 and E(f"JSON.stringify({D}.cur().fam.lanes[1])") != k1 and E(f"{D}.T.playing") == 'notes' and E(f"{D}.T.sel") == {'from': blk[0], 'to': blk[1]}, 'Candado en los hats + otros patrones: no cambian y sigue sonando el trozo')
 
     # loops
     pg.keyboard.press('g'); pg.wait_for_timeout(200)
@@ -146,7 +147,7 @@ with sync_playwright() as p:
     pg.click('[data-act="duo-copy"]'); pg.wait_for_timeout(250)
     code = E("document.querySelector('.duo-code')?.value || ''") or E("navigator.clipboard.readText().catch(() => '')")
     if E("document.getElementById('modal').classList.contains('on')"): pg.click('#modal [data-act="modal-close"]')
-    ok(str(code).startswith('DUO1.'), 'Copiar código', str(code)[:16])
+    ok(str(code).startswith('DUO2.'), 'Copiar código', str(code)[:16])
     seed = E(f"{D}.st().seed"); pg.keyboard.press('n'); pg.wait_for_timeout(150)
     pg.click('[data-act="duo-paste"]'); pg.fill('#duo-code', code); pg.click('[data-act="duo-paste-ok"]'); pg.wait_for_timeout(200)
     ok(E(f"{D}.st().seed") == seed and E(f"JSON.stringify({D}.cur().fam.lanes[2])") == h0 and E(f"{D}.st().proj") == 3, 'Pegar código: vuelve la misma canción (con el candado y el proyecto)')
@@ -213,7 +214,7 @@ with sync_playwright() as p:
 
     # teclado y volver
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
-    pg.select_option('#duo-ext', 'sub'); pg.wait_for_timeout(150)
+    pg.select_option('[data-mu="ext"]', 'sub'); pg.wait_for_timeout(150)
     ok(E(f"{D}.st().ext") == 'sub' and pg.locator('.duo-l.dim').count() == 0, 'MIDI 1 con un bajo (p. ej. Model D)')
     pg.click('.duo-b >> nth=40'); pg.wait_for_timeout(300)
     pg.screenshot(path=f'/tmp/duo_rhythm_{"en" if EN else "es"}.png')

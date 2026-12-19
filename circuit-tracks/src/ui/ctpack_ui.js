@@ -51,7 +51,7 @@ function ctpOpen() {
 // ---------- la ventana del pack ----------
 function ctpBodyHTML(b) {
   const x = lib.ctpInfo(b), iss = lib.bankIssues(b), drop = new Set(b.kit?.drop || []);
-  const sKits = lib.kits.filter((k) => k.samples.some(Boolean)), pKits = lib.kits.filter((k) => k.projects.some(Boolean));
+  const sKits = lib.kits.filter((k) => !k.noSamples && k.samples.some(Boolean)), pKits = lib.kits.filter((k) => k.projects.some(Boolean));
   const kitLine = (k) => { const t = ctpTotals(k.samples); return `${t.n} samples · ${ctpSec(t.total)} s`; };
   const sid = x.sk?.id || '', pid = x.pk?.id || '';
   const pct = Math.min(100, (x.totals.total / CTP.MAX_TOTAL_S) * 100);
@@ -64,7 +64,7 @@ function ctpBodyHTML(b) {
         ${sKits.map((k) => html`<label class="exopt"><input type="radio" name="ctps" class="ctp-s" value="${k.id}" ${k.id === sid ? 'checked' : ''}><span><b>«${k.name}»</b><span class="note">${kitLine(k)}${k.from === 'pack' ? ' · de un pack de Components' : ' · de tus archivos'}</span></span></label>`)}
         <label class="exopt"><input type="radio" name="ctps" class="ctp-s" value="" ${sid ? '' : 'checked'}><span><b>Ninguno</b><span class="note">las pistas Drum se quedan sin samples en este pack</span></span></label>
         <div class="row2" style="margin-top:4px"><button class="btn small" data-act="ctpAddKit">+ Añadir samples…</button><span class="note">otro pack, un .zip o archivos de audio; el número de delante del nombre elige el slot</span></div>
-        ${x.missing.samples ? html`<p class="note" style="color:var(--warn)">Los samples que elegiste para este pack no están en este navegador (la copia de seguridad no lleva audio): vuelve a añadirlos.</p>` : ''}
+        ${x.missing.samples ? html`<p class="note" style="color:var(--warn)">Los samples que elegiste para este pack no están en este navegador (la copia de seguridad solo los lleva si lo marcas al descargarla): vuelve a añadirlos.</p>` : ''}
         ${x.sk ? html`<div class="ctpbud ${x.totals.over ? 'over' : ''}"><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div><span class="mono">${ctpSec(x.totals.total)} s de ${ctpSec(CTP.MAX_TOTAL_S)} s · ${x.totals.n} de 64</span></div>
           ${x.totals.over ? html`<p class="note" style="color:var(--err)">Pasa de ${ctpSec(CTP.MAX_TOTAL_S)} s: Circuit Tracks no lo cargaría entero. Quita samples (✕) hasta que quepa.</p>` : ''}
           <details class="ctpsl" ${x.totals.over ? 'open' : ''}><summary class="note">Ver los samples</summary><table class="t">${kitS.map(([s, i]) => html`<tr class="${drop.has(i) ? 'off' : ''}"><td class="num mono">${i + 1}</td><td>${s.name}${s.conv ? html` <span class="note">convertido</span>` : ''}${s.trimmed ? html` <span class="note">recortado a ${ctpSec(CTP.MAX_SAMPLE_S)} s</span>` : ''}</td><td class="num mono">${ctpSec(s.sec)} s</td><td class="num"><button class="btn small ghost" data-act="ctpPlay" data-k="${i}" aria-label="Escuchar ${s.name}">▶</button><button class="btn small ghost" data-act="ctpDrop" data-k="${i}" title="${drop.has(i) ? 'Volver a ponerlo en este pack' : 'Quitarlo de este pack'}" aria-label="${drop.has(i) ? 'Volver a poner' : 'Quitar'} ${s.name}">${drop.has(i) ? '↺' : '✕'}</button></td></tr>`)}</table></details>` : ''}
@@ -118,7 +118,7 @@ Object.assign(A, {
     const det = document.querySelector('.modal .ctpsl'); if (det) det.open = true;
   },
   ctpPlay: async (el) => {
-    const box = el.closest('.ctp'), b = box && lib.banks.find((x) => x.id === box.dataset.bank), k = b && lib.kitById(b.kit?.samples); if (!k) return;
+    const box = el.closest('.ctp'), b = box && lib.banks.find((x) => x.id === box.dataset.bank), k = b && lib.sampleKit(b); if (!k) return;
     const [r] = await lib.store.getMany('kitdata', [`${k.id}:s${+el.dataset.k}`]); if (!r) return;
     try {
       ctpAudio?.stop?.(); const ac = (ctpAC = ctpAC || new AudioContext()), buf = await ac.decodeAudioData(r.bytes.slice().buffer);

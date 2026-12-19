@@ -20,6 +20,7 @@ const ctnStepAt = (t, p) => (t < 2 ? 0x2e4 + t * 0x6540 : 0x1a27c + (t - 2) * 0x
 const ctnDrumAt = (d, p) => 0xcd74 + d * 0x3540 + p * 0x6a8;
 // ajustes de un patrón [último paso, primer paso, velocidad, dirección]: track en el orden S1 S2 M1 M2 D1–D4
 export const ctnSettingsAt = (track, p) => (track < 4 ? ctnStepAt(track, p) + 896 : ctnDrumAt(track - 4, p) + 128);
+export const ctnAutoAt = (t, p, lane) => ctnStepAt(t, p) + 936 + lane * 192; // automatización de un synth
 const CTN_RATE = [1 / 3, 1 / 2, 2 / 3, 1, 4 / 3, 2, 8 / 3, 4]; // semicorcheas por paso: 1/32T … 1/4
 
 const ctnByte = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
@@ -53,6 +54,7 @@ function ctnSynthSteps(notes, root) {
 //   name, color (0–13), tempo, swing (20–80), root (0–11), scaleType (0–15),
 //   steps (16|32) · patterns[t][p] (t en el orden S1 S2 M1 M2 D1–D4): notas [{ t, n, d, v, slide? }] o golpes [{ t, v, p? }];
 //   lengths?: (t, p) → pasos del patrón (por defecto steps) · scenes: [{ chains: [{ from, to } ×8] }] (≤ 16, en orden),
+//   moves?: [{ t (0–1), lane (0–7, la macro), values: [8] }]: posición de una macro en cada patrón de un synth
 //   patchSlots: [s1, s2] (0–127 | null) · patches: [Uint8Array(340) | null ×2] · drumSamples: [0–63 ×4] }
 export function writeTracksProject(template, song) {
   const d = new Uint8Array(CTN.SIZE); d.set(new Uint8Array(template).subarray(0, CTN.SIZE));
@@ -76,6 +78,9 @@ export function writeTracksProject(template, song) {
     }
     const so = ctnSettingsAt(t, p); d[so] = len - 1; d[so + 1] = 0; d[so + 2] = 3; d[so + 3] = 0;
   }
+  // movimiento: automatización de 12 carriles × 192 posiciones (paso × 6) después de los ajustes del patrón; 0xFF = sin dato.
+  // Carriles 0–7, las macros (RosettaGM, novation/circuit/docs, comprobado en el equipo en diciembre de 2026)
+  for (const m of song.moves || []) if (m.t < 2 && m.lane >= 0 && m.lane < 8) for (let p = 0; p < 8; p++) { const o = ctnAutoAt(m.t, p, m.lane), len = lenOf(m.t, p); for (let i = 0; i < len; i++) d[o + i * 6] = ctnByte(m.values[p], 0, 127); }
   // escenas, en orden, y la cadena de escenas de la primera a la última
   const scenes = (song.scenes || []).slice(0, 16);
   d.fill(0, CTN.SC + 1, CTN.SC + 652);
@@ -110,9 +115,10 @@ export function readTracksProject(d) {
     }
     return out;
   };
+  const auto = (t, p, lane) => Array.from(d.subarray(ctnAutoAt(t, p, lane), ctnAutoAt(t, p, lane) + 192));
   const last = d[CTN.CHAIN + 1], first = d[CTN.CHAIN], scenes = [];
   for (let i = first; i <= last; i++) { const base = CTN.SC + i * 40; scenes.push({ stored: d[base + 40], chains: Array.from({ length: 8 }, (_, t) => ({ from: d[base + 8 + t * 4], to: d[base + 9 + t * 4] })) }); }
   const sceneBars = scenes.map((sc) => Math.max(...sc.chains.map((c, t) => { let x = 0; for (let k = c.from; k <= c.to; k++) x += patBars(t, k); return x; })));
   return { name: String.fromCharCode(...d.subarray(0x10, 0x30)).trim(), tempo: d[0x34], swing: d[0x35], root, scaleType: d[CTN.TAIL + 17],
-    patchSlots: [d[CTN.SLOTS], d[CTN.SLOTS + 8]], drumSamples: Array.from(d.subarray(CTN.DRUMS, CTN.DRUMS + 4)), scenes, sceneBars, settings, pattern, patBars };
+    patchSlots: [d[CTN.SLOTS], d[CTN.SLOTS + 8]], drumSamples: Array.from(d.subarray(CTN.DRUMS, CTN.DRUMS + 4)), scenes, sceneBars, settings, pattern, patBars, auto };
 }

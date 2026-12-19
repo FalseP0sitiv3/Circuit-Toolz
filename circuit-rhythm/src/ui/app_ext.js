@@ -1,6 +1,6 @@
 // ui/app_ext.js — versión 1.1: mapa, patrones y kit, controles de pista, cifras, revisión, calibración,
 // A/B, barridos de macro, Ordenar en disco, lectura de la tarjeta SD y ajuste de loops al compás.
-import { generate, vary, recordEvents, toMidi, noteFor, STYLES, SCALES, DEFAULT_KIT, LANE_ROLES, kitByCats } from '../core/patterns.js';
+import { vary, recordEvents, toMidi, noteFor, SCALES, DEFAULT_KIT, LANE_ROLES, kitByCats } from '../core/patterns.js';
 import { pca, nearYourFavourites } from '../core/map.js';
 import { organizePlan, manifestCSV } from '../core/organize.js';
 import { cutOriginal, slicesOriginal, slicesRhythm, originalFormat, encodeOriginal, encodeRhythm } from '../core/slices.js';
@@ -177,58 +177,39 @@ function sampleMidiOf(slot) {
   const id = slot != null && S.pack ? S.pack.slots[slot] : null, m = id && S.byId[id] ? effectiveMidi(S.byId[id]) : null;
   return m == null ? null : Math.round(m);
 }
-function curPat() {
-  if (!S.pat) S.pat = { name: '', ...generate({ style: 'techno', seed: 1, steps: 16, root: 33, scale: 'minor' }), opts: { style: 'techno', seed: 1, steps: 16, density: 0.5, velVar: 0.3, fill: true, root: 33, scale: 'minor', bassStyle: 'auto' }, swing: 50, mute: [] };
-  return S.pat;
-}
-function regen() {
-  const p = curPat();
-  const g = generate(p.opts);
-  S.pat = { ...p, ...g, lanes: g.lanes };
-  savePat();
-}
-let patTimer = 0;
-function savePat() { clearTimeout(patTimer); patTimer = setTimeout(() => { S.lib.kvSet('pat', S.pat); linkPublish(); }, 300); } // v2.18: y se comparte con la herramienta de Circuit Tracks
+function savePat() { saveSoon('pat', () => { linkPublish(); return S.pat; }); } // v2.18: y se comparte con la herramienta de Circuit Tracks
 const noteLabel = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
 const ROLE_NAME = () => ({ kick: 'Kick', clap: 'Clap/Snare', hat: 'Closed hat', ohat: 'Open hat', perc: 'Perc', bass: 'Bass', synth: 'Synth', fx: 'FX' });
 function renderPatterns(v) {
   if (tracksKitGuard(v)) return; // v2.14: un kit para Circuit Tracks no se toca en Circuit Rhythm
-  const p = curPat(), o = p.opts, kit = packKit();
-  const n = p.lanes[0].steps.length;
+  const p = curPat(), st = patSt(), kit = packKit(), C = PAT_CP, n = p.lanes[0].steps.length;
   const rn = ROLE_NAME();
   const slotOpts = (sel) => `<option value="">—</option>` + (S.pack ? S.pack.slots.map((id, i) => (id ? `<option value="${i}" ${sel === i ? 'selected' : ''}>${i + 1} · ${esc(S.pack.names[i] || S.byId[id]?.name || '')}</option>` : '')).join('') : '');
   v.innerHTML = `<div class="patw">
-  <section class="panel"><h2>${t('Generador')}</h2>
-    <div class="prep">
-      <span class="lbl">${t('Estilo')}</span><select id="pt-style">${STYLES.map((s) => `<option value="${s}" ${o.style === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
-      <span class="lbl">${t('Pasos')}</span><span class="seg"><button class="${n === 16 ? 'on' : ''}" data-act="pt-steps" data-v="16">16</button><button class="${n === 32 ? 'on' : ''}" data-act="pt-steps" data-v="32">32</button></span>
-      <span class="lbl">${t('Densidad')}</span><input type="range" id="pt-density" min="0" max="1" step="0.05" value="${o.density}">
-      <span class="lbl">${t('Variación de velocidad')}</span><input type="range" id="pt-vel" min="0" max="1" step="0.05" value="${o.velVar}">
-      <span class="lbl">${t('Remate final')}</span><label class="inl"><input type="checkbox" id="pt-fill" ${o.fill ? 'checked' : ''}> ${t('sí')}</label>
-      <span class="lbl">${t('Tónica')}</span><select id="pt-root">${[...Array(36).keys()].map((k) => 24 + k).map((m) => `<option value="${m}" ${o.root === m ? 'selected' : ''}>${noteLabel(m)}</option>`).join('')}</select>
-      <span class="lbl">${t('Escala')}</span><select id="pt-scale">${Object.keys(SCALES).map((k) => `<option value="${k}" ${o.scale === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
-      <span class="lbl">${t('Bajo')}</span><select id="pt-bass">${[['auto', t('según el estilo')], ['offbeat', t('a contratiempo')], ['rolling', t('rodante')], ['syncopated', t('sincopado')]].map(([k, l]) => `<option value="${k}" ${o.bassStyle === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    </div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" data-act="pt-seed">🎲 ${t('Otra variación')}</button><button class="btn" data-act="pt-vary">${t('Variar')}</button><span class="mono muted">${t('semilla')} ${o.seed}</span></div>
+  <section class="panel sg-ctl">
+    ${C.material({ pat: true, figs: [['bass', 0, 'Bass'], ['lead', 1, 'Synth']], more: `<label class="lab">${t('Octava del bajo')}<select data-mu="oct">${[2, 1, 0, -1, -2].map((x) => opt(x, x > 0 ? '+' + x : x, st.oct)).join('')}</select></label>` })}
     <div class="sep"></div>
     <h3>${t('Patrones guardados')}</h3>
-    <div class="row"><input type="text" id="pt-name" placeholder="${t('Nombre')}" value="${esc(p.name || '')}" style="width:150px"><button class="btn small" data-act="pt-save">${t('Guardar')}</button></div>
-    <div class="sim" style="margin-top:6px">${(S.patterns || []).map((q, i) => `<div class="row"><button data-act="pt-load" data-i="${i}" class="grow" style="text-align:left;background:none;border:0;color:var(--ink);cursor:pointer">${esc(q.name)} <span class="dim mono">${q.opts.style} · ${q.lanes[0].steps.length}</span></button><button class="btn small ghost" data-act="pt-del" data-i="${i}">✕</button></div>`).join('') || `<p class="muted">${t('Ninguno.')}</p>`}</div>
+    <div class="row"><input type="text" id="pt-name" placeholder="${t('Nombre')}" aria-label="${t('Nombre')}" value="${esc(p.name || '')}" style="width:150px"><button class="btn small" data-act="pt-save">${t('Guardar')}</button></div>
+    <div class="sim" style="margin-top:6px">${(S.patterns || []).map((q, i) => `<div class="row"><button data-act="pt-load" data-i="${i}" class="grow" style="text-align:left;background:none;border:0;color:var(--ink);cursor:pointer">${esc(q.name)} <span class="dim mono">${q.st ? t(KINDS[q.st.kind]?.label || '') : q.opts?.style || ''} · ${q.lanes[0].steps.length}</span></button><button class="btn small ghost" data-act="pt-del" data-i="${i}" aria-label="${t('Quitar')}">✕</button></div>`).join('') || `<p class="muted">${t('Ninguno.')}</p>`}</div>
   </section>
+  <div class="duo-main">
   <section class="panel"><div class="row"><h2 class="grow" style="margin:0">${t('Patrón')} · ${n} ${t('pasos')}</h2>
       <label class="inl">BPM <input type="number" id="pt-bpm" value="${S.pack?.bpm || S.set.bpm}" min="40" max="240" style="width:64px"></label>
       <label class="inl">Swing <input type="number" id="pt-swing" value="${p.swing}" min="50" max="75" style="width:56px" title="${t('Como el swing de Circuit Rhythm: 50 = recto')}"></label></div>
+    <div class="sgbar" style="margin:10px 0 0"><button class="btn primary" data-act="pt-preview" title="${t('Espacio')}">${S.patPlaying ? '■ ' + t('Parar') : '▶ ' + t('Escuchar aquí')}</button><span class="vsep"></span><button class="btn" data-act="mu-new" title="N">${t('Otro patrón')}</button><button class="btn" data-act="pt-vary" title="${t('Cambia unos pocos golpes y deja el bombo')}">${t('Variar')}</button><button class="btn sg-un" data-act="mu-undo" ${C.undo.length ? '' : 'disabled'} title="${t('Deshacer')} · Ctrl Z" aria-label="${t('Deshacer')}">↶</button><button class="btn sg-un" data-act="mu-redo" ${C.redo.length ? '' : 'disabled'} title="${t('Rehacer')} · Ctrl ${t('Mayús')} Z" aria-label="${t('Rehacer')}">↷</button><span class="grow"></span><button class="btn" data-act="pt-song">${p.song ? t('Volver a la canción con los cambios') : t('Hacer una canción con este patrón')}</button></div>
     <div class="pgrid" style="--n:${n}">${p.lanes.map((ln, t2) => `
-      <div class="plh ${p.mute.includes(t2) ? 'muted-lane' : ''}"><button class="btn small ghost" data-act="pt-mute" data-i="${t2}" title="${t('Incluir o no en la escucha y la grabación')}">${p.mute.includes(t2) ? '○' : '●'}</button><span style="color:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])}">${t('Pista {n}', { n: t2 + 1 })}</span> <span class="muted">${rn[ln.role]}</span></div>
-      <div class="prow">${ln.steps.map((s, k) => `<button class="pc ${s ? 'on' : ''} ${k % 4 === 0 ? 'beat' : ''}" data-act="pt-cell" data-l="${t2}" data-k="${k}" style="--c:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])};${s ? `opacity:${0.45 + (s.v / 127) * 0.55}` : ''}" title="${s ? `vel ${s.v}${ln.melodic ? ' · ' + noteLabel(p.root + (s.n || 0)) : ''}` : ''}">${s && ln.melodic ? `<i>${noteLabel(p.root + (s.n || 0)).replace(/-?\\d+$/, '')}</i>` : ''}</button>`).join('')}</div>`).join('')}</div>
+      <div class="plh ${p.mute.includes(t2) ? 'muted-lane' : ''}"><button class="btn small ghost" data-act="pt-mute" data-i="${t2}" title="${t('Incluir o no en la escucha y la grabación')}">${p.mute.includes(t2) ? '○' : '●'}</button><button class="lock ${st.frozen[RS_LANE[t2]] ? 'on' : ''}" data-act="pt-lock" data-i="${t2}" title="${t('Conservar los patrones de esta pista')}" aria-pressed="${!!st.frozen[RS_LANE[t2]]}">${st.frozen[RS_LANE[t2]] ? LOCK_ON : LOCK_OFF}</button><span style="color:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])}">${t('Pista {n}', { n: t2 + 1 })}</span> <span class="muted">${rn[ln.role]}</span></div>
+      <div class="prow">${ln.steps.map((s, k) => `<button class="pc ${s ? 'on' : ''} ${k % 4 === 0 ? 'beat' : ''}" data-act="pt-cell" data-l="${t2}" data-k="${k}" aria-pressed="${!!s}" aria-label="${rn[ln.role]} ${k + 1}" style="--c:${catVar({ kick: 'kick', clap: 'clap', hat: 'hat', ohat: 'ohat', perc: 'perc', bass: 'bass', synth: 'synth', fx: 'fx' }[ln.role])};${s ? `opacity:${0.45 + (s.v / 127) * 0.55}` : ''}" title="${s ? `vel ${s.v}${ln.melodic ? ' · ' + noteLabel((ln.root ?? p.root) + (s.n || 0)) : ''}` : ''}">${s && ln.melodic ? `<i>${noteLabel((ln.root ?? p.root) + (s.n || 0)).replace(/-?\\d+$/, '')}</i>` : ''}</button>`).join('')}</div>`).join('')}</div>
     <p class="note">${t('Clic: poner o quitar · Mayús+clic: acento · Alt+clic en Bass o Synth: sube un grado de la escala. Las pistas son monofónicas, como en Circuit Rhythm.')}</p>
     ${linkBox()}
-    <div class="row"><button class="btn primary" data-act="pt-preview">${S.patPlaying ? '■ ' + t('Parar') : '▶ ' + t('Escuchar aquí')}</button>
-      <button class="btn" data-act="pt-dev" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Escuchar en Circuit Rhythm')}</button>
+    <div class="row"><button class="btn" data-act="pt-dev" ${S.midiOn && S.midi.out ? '' : 'disabled'}>${t('Escuchar en Circuit Rhythm')}</button>
       <button class="btn" data-act="pt-rec" ${S.midiOn && S.midi.out ? '' : 'disabled'}>● ${t('Grabar en Circuit Rhythm')}</button>
       <span class="grow"></span>
       <select id="pt-midmode"><option value="rhythm">${t('.mid: canales de Circuit Rhythm')}</option><option value="drumrack">${t('.mid: Drum Rack (canal 10)')}</option></select><button class="btn" data-act="pt-mid">${t('Exportar .mid')}</button></div>
   </section>
+  ${C.ideasBox()}
+  </div>
   <aside class="panel"><h2>${t('Kit')}</h2>
     <p class="note" style="margin-top:0">${S.pack ? t('El sample de cada pista sale del pack «{p}». En Circuit Rhythm se elige con CC 8.', { p: esc(S.pack.name) }) : t('Crea un pack en 04 Packs para elegir el sample de cada pista.')}</p>
     ${kit.map((sl, t2) => { const pm = sampleMidiOf(sl); return `<label class="kitrow"><span>${t('Pista {n}', { n: t2 + 1 })}</span><select data-kit="${t2}">${slotOpts(sl)}</select>${pm != null && p.lanes[t2].melodic ? `<span class="mono muted" title="${t('Tono medido: el patrón se transpone para sonar en la tónica')}">${noteLabel(pm)}</span>` : '<span></span>'}</label>`; }).join('')}
@@ -269,19 +250,19 @@ async function patPreview() {
         if (!s || !b || p.mute.includes(t2)) return;
         if (Pat.last[t2]) try { Pat.last[t2].stop(at); } catch {}
         const src = ctx.createBufferSource(); src.buffer = b;
-        if (ln.melodic) src.playbackRate.value = Math.pow(2, (noteFor(s.n || 0, p.root, sampleMidiOf(kit[t2])) - 60) / 12);
+        if (ln.melodic) src.playbackRate.value = Math.pow(2, (noteFor(s.n || 0, ln.root ?? p.root, sampleMidiOf(kit[t2])) - 60) / 12);
         const gn = ctx.createGain(); gn.gain.value = Math.pow(s.v / 127, 1.4);
         src.connect(gn).connect(ctx.destination); src.start(at); Pat.last[t2] = src;
       });
       Pat.step++; Pat.next += stepS;
     }
   };
-  tick(); Pat.timer = setInterval(tick, 40);
+  tick(); Pat.timer = bgEvery(tick, 40);
   // v2.18: Circuit Tracks a la vez, desde el primer paso (el reloj de Web Audio pasado al de MIDI)
   linkStart({ start: performance.now() + (Pat.next - ctx.currentTime + (ctx.outputLatency || ctx.baseLatency || 0)) * 1000, tempo: S.pack?.bpm || S.set.bpm });
   renderView();
 }
-function patStop() { clearInterval(Pat.timer); Pat.timer = 0; S.patPlaying = false; for (const s of Pat.last) try { s && s.stop(); } catch {} Pat.last = []; linkStop(); }
+function patStop() { bgCancel(Pat.timer); Pat.timer = 0; S.patPlaying = false; for (const s of Pat.last) try { s && s.stop(); } catch {} Pat.last = []; linkStop(); }
 
 function patEvents(transport) {
   const p = curPat(); const kit = packKit();
@@ -480,22 +461,20 @@ Object.assign(ACT, {
   'ab-off': () => { S.abB = null; renderDetail(); },
   'map-pick': (el) => { S.sel = el.dataset.id; play(S.byId[S.sel]); renderView(); },
   'map-listen': () => { S.multi = new Set(S._near || []); S.listen.src = 'sel'; go('listen'); },
-  'pt-steps': (el) => { curPat().opts.steps = +el.dataset.v; regen(); renderView(); },
-  'pt-seed': () => { curPat().opts.seed++; regen(); renderView(); },
-  'pt-vary': () => { const p = curPat(); const vv = vary(p, p.opts.seed + 1000 + Math.floor(Math.random() * 1000)); S.pat = { ...p, lanes: vv.lanes }; savePat(); renderView(); },
+  'pt-vary': () => { const p = curPat(), x = vary(p, 1 + Math.floor(Math.random() * 1e6)); PAT_CP.push(); S.pat = { ...p, lanes: x.lanes.map((ln, i) => (patSt().frozen[RS_LANE[i]] ? p.lanes[i] : ln)) }; savePat(); renderView(); },
   'pt-cell': (el, ev) => {
     const p = curPat(), l = +el.dataset.l, k = +el.dataset.k, ln = p.lanes[l];
-    const sc = SCALES[p.opts.scale] || SCALES.minor;
-    const cur = ln.steps[k];
+    const sc = (p.st ? DUO_SCALES[p.st.scale] : SCALES[p.opts?.scale]) || SCALES.minor;
+    const cur = ln.steps[k]; PAT_CP.push();
     if (ev.altKey && ln.melodic && cur) { const degs = [...sc, ...sc.map((x) => x + 12), 24]; const i = degs.indexOf(cur.n || 0); cur.n = degs[(i + 1) % degs.length]; }
     else if (ev.shiftKey) ln.steps[k] = { ...(cur || {}), v: cur && cur.v >= 115 ? 90 : 120, ...(ln.melodic ? { n: cur?.n || 0 } : {}) };
     else ln.steps[k] = cur ? null : { v: 100, ...(ln.melodic ? { n: 0 } : {}) };
     savePat(); renderView();
   },
   'pt-mute': (el) => { const p = curPat(), i = +el.dataset.i; p.mute = p.mute.includes(i) ? p.mute.filter((x) => x !== i) : [...p.mute, i]; savePat(); renderView(); },
-  'pt-save': async () => { const p = curPat(); p.name = (document.getElementById('pt-name').value || `${p.opts.style} ${p.opts.seed}`).slice(0, 40); S.patterns = [...(S.patterns || []).filter((q) => q.name !== p.name), JSON.parse(JSON.stringify(p))]; await S.lib.kvSet('patterns', S.patterns); toast(t('Patrón «{n}» guardado.', { n: esc(p.name) })); renderView(); },
-  'pt-load': (el) => { S.pat = JSON.parse(JSON.stringify(S.patterns[+el.dataset.i])); savePat(); renderView(); },
-  'pt-del': async (el) => { S.patterns.splice(+el.dataset.i, 1); await S.lib.kvSet('patterns', S.patterns); renderView(); },
+  'pt-save': async () => { const p = curPat(); p.name = (document.getElementById('pt-name').value.trim() || patTitle({ ...p, name: '' })).slice(0, 40); S.patterns = [...(S.patterns || []).filter((q) => q.name !== p.name), JSON.parse(JSON.stringify(p))]; await S.lib.kvSet('patterns', S.patterns); toast(t('Patrón «{n}» guardado.', { n: esc(p.name) })); renderView(); },
+  'pt-load': (el) => { PAT_CP.push(); S.pat = JSON.parse(JSON.stringify(S.patterns[+el.dataset.i])); savePat(); renderView(); },
+  'pt-del': async (el) => { const i = +el.dataset.i, q = S.patterns[i]; if (!q) return; S.patterns.splice(i, 1); await S.lib.kvSet('patterns', S.patterns); renderView(); toastAct(t('Quitado «{n}».', { n: esc(q.name) }), t('Deshacer'), async () => { S.patterns.splice(Math.min(i, S.patterns.length), 0, q); await S.lib.kvSet('patterns', S.patterns); renderView(); }); },
   'pt-preview': () => patPreview(),
   'pt-dev': () => {
     try {
@@ -521,7 +500,7 @@ Object.assign(ACT, {
   'pt-mid': () => {
     const p = curPat(), kit = packKit();
     const mode = document.getElementById('pt-midmode').value;
-    download(toMidi(p, { bpm: S.pack?.bpm || S.set.bpm, mode, sampleMidi: kit.map(sampleMidiOf), channels: S.set.channels, swing: p.swing }), `${safeName(p.name || p.opts.style + ' ' + p.opts.seed)}.mid`, 'audio/midi');
+    download(toMidi(p, { bpm: S.pack?.bpm || S.set.bpm, mode, sampleMidi: kit.map(sampleMidiOf), channels: S.set.channels, swing: p.swing }), `${safeName(patTitle(p))}.mid`, 'audio/midi');
   },
   'kit-default': async () => { if (!S.pack) return; S.pack.kit = null; packKit(); await savePack(S.pack); renderView(); },
   'kit-send': () => { try { packKit().forEach((sl, i) => { if (sl != null) S.midi.selectSlot(i, sl); }); toast(t('Kit enviado: cada pista elige su slot con CC 8.')); } catch (e) { toast(esc(errT(e.message)), 'bad'); } },
@@ -543,16 +522,9 @@ document.addEventListener('change', async (ev) => {
   const el = ev.target;
   if (el.id === 'mapcolor') { S.mapColor = el.value; drawMap(); }
   else if (el.id && el.id.startsWith('pt-') && curPat()) {
-    const p = curPat(), o = p.opts;
-    if (el.id === 'pt-style') { o.style = el.value; regen(); }
-    else if (el.id === 'pt-fill') { o.fill = el.checked; regen(); }
-    else if (el.id === 'pt-root') { o.root = +el.value; p.root = o.root; savePat(); }
-    else if (el.id === 'pt-scale') { o.scale = el.value; regen(); }
-    else if (el.id === 'pt-bass') { o.bassStyle = el.value; regen(); }
-    else if (el.id === 'pt-density') { o.density = +el.value; regen(); }
-    else if (el.id === 'pt-vel') { o.velVar = +el.value; regen(); }
-    else if (el.id === 'pt-swing') { p.swing = Math.max(50, Math.min(75, +el.value || 50)); savePat(); }
-    else if (el.id === 'pt-bpm' && S.pack) { S.pack.bpm = Math.max(40, Math.min(240, +el.value || 128)); await savePack(S.pack); }
+    const p = curPat();
+    if (el.id === 'pt-swing') { p.swing = Math.max(50, Math.min(75, +el.value || 50)); savePat(); }
+    else if (el.id === 'pt-bpm') { const v = Math.max(40, Math.min(240, +el.value || 128)); if (S.pack) { S.pack.bpm = v; await savePack(S.pack); } else { S.set.bpm = v; await saveSettings(); } }
     else return;
     if (el.id !== 'pt-midmode') renderView();
   } else if (el.dataset.kit != null && S.pack) { packKit()[+el.dataset.kit] = el.value === '' ? null : +el.value; await savePack(S.pack); renderView(); }

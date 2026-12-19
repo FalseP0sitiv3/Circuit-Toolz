@@ -7,11 +7,12 @@ import { classify, nameInfo, tokenize, learnFrom } from '../src/core/classify.js
 import { zipWrite, zipEntries, zipRead, crc32 } from '../src/core/zip.js';
 import { fitToBeats, beatMatch, componentsFiles, sdPlan, sdFileName, projectUsage, autoBuild, emptyPack, budget, sampleSeconds, PROJECT_SIZE, safeName, LAYOUTS } from '../src/core/pack.js';
 
-import { generate, vary, recordEvents, toMidi, noteFor, euclid, STYLES, DEFAULT_KIT, kitByCats } from '../src/core/patterns.js';
+import { vary, recordEvents, toMidi, noteFor, DEFAULT_KIT, kitByCats } from '../src/core/patterns.js';
+import { generate, euclid, STYLES, songFamily, arrange, STRATEGY_IDS } from './legacy.mjs';
 import { LAYOUT_BLOCKS, blocksToRoles, roleFor, roleMatches, roleFit, packRoles, blocksOf, relayout, blockEstimate, PICKS, pickOf } from '../src/core/pack.js';
 import { pca, nearYourFavourites, zVectors, nearestIds, measuredChar, inRect, MEASURED_CHARS, kmeansGroups, groupCount } from '../src/core/map.js';
 import { organizePlan, manifestCSV } from '../src/core/organize.js';
-import { songFamily, arrange, timeline, scenePlan, songEvents, writeProject, readProject, roadmap, mixEvents, STRATEGY_IDS, RANGES, timerPattern } from '../src/core/song.js';
+import { timeline, scenePlan, songEvents, writeProject, readProject, roadmap, mixEvents, RANGES, timerPattern } from '../src/core/song.js';
 import { taxonomy, addSubfolder, renameSubfolder, moveSubfolder, removeSubfolder, resetTax, proposeSub, detectTags, wordIndex, wordsOf, neighbourGuess, vecDist, SUBTYPES, contentSubFor, defaultSubLabel } from '../src/core/taxonomy.js';
 import { readFileSync } from 'node:fs';
 import { zoneOf, sliceBounds, slicesOriginal, slicesRhythm, cutOriginal, originalFormat, encodeOriginal, encodeRhythm, sliceName } from '../src/core/slices.js';
@@ -22,6 +23,7 @@ import { tunePlan, shiftToPc, shiftToSemitone, effectiveMidi, pitchLabel, tuneRa
 import { loudnessMax, kCoefficients, matchGroup } from '../src/core/loud.js';
 import { hitOnsets, findHits, describeHits, groupHits, hitAudio, hitBaseName } from '../src/core/hits.js';
 import * as DUO from '../src/core/duo.js';
+import { RSONG_CHECKS } from './rsong_checks.mjs';
 import { DUO_CHECKS } from './duo_checks.mjs';
 let pass = 0, fail = 0;
 const results = [];
@@ -1196,6 +1198,7 @@ await test('v2.15 · dúo: el motor y sus pruebas son el mismo archivo en las do
   }
 });
 for (const [name, fn] of DUO_CHECKS) await test('v2.15 · ' + name, async () => fn(DUO, ok));
+for (const [name, fn] of RSONG_CHECKS) await test('v3.0 · ' + name, async () => fn(ok));
 await test('v2.15 · dúo: el proyecto de Circuit Rhythm dura lo mismo que el de Circuit Tracks, escena a escena', async () => {
   const tpl = new Uint8Array(readFileSync(new URL('../third_party/circuitgm/RhythmEmpty.ncs', import.meta.url)));
   for (const strategy of DUO.DUO_STRATEGY_IDS) for (const steps of [16, 32]) {

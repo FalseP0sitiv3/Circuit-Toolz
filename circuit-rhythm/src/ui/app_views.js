@@ -35,7 +35,7 @@ const ROLE_LABEL = () => ({ kick: 'Kick', snare: 'Snare/Clap', hat: 'Closed hat'
 function renderHeader() {
   const n = S.samples.length;
   const lock = [...S.roots.values()].filter((r) => r.perm !== 'granted').length;
-  const noBackup = n && (!S.lastBackup || (S.changes > 0 && Date.now() - S.lastBackup > 3 * 864e5));
+  const noBackup = n && (!S.lastBackup || (unsavedSince() && Date.now() - S.lastBackup > 3 * 864e5));
   const doubts = S.samples.filter((s) => !s.user?.discard && ['doubt', 'none'].includes(clsOf(s).cert)).length;
   $('#status').innerHTML = `
     <span class="chip" id="cnt">${t('{n} samples', { n: n.toLocaleString(LOCALE) })}</span>
@@ -58,7 +58,8 @@ function paintBusy() {
     ${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="muted" style="font-size:12.5px;margin-top:3px">${b.i} / ${b.total}</div>` : ''}`;
 }
 function renderAll() { renderHeader(); renderView(); }
-function renderView() {
+function renderView() { keepView(paintView); }
+function paintView() {
   const v = $('#view');
   if (S.view === 'library') { if ((S.libMode || 'list') === 'list') renderLibrary(v); else renderOrg(v); }
   else if (S.view === 'listen') renderListen(v);
@@ -324,7 +325,8 @@ function prepHTML(s) {
   <div class="result ${capped || (monoCancels(a) && r.mono === 'sum') ? 'warn' : ''}">${t('En Circuit Rhythm: 48 kHz · mono · 16 bit · {d}', { d: fmtDur(sec) })}${capped ? ' · ' + t('recortado a 30 s') : ''}${monoCancels(a) && r.mono === 'sum' ? ' · ' + t('⚠ la suma se cancela') : ''}
     ${Object.keys(s.recipe || {}).length ? ` · <button class="btn small ghost" data-act="recipe-reset">${t('Restablecer')}</button>` : ''}</div>`;
 }
-function renderDetail() {
+function renderDetail() { paintDetail(); labelControls(document.getElementById('detail')); }
+function paintDetail() {
   const d = $('#detail'); if (!d) return;
   const s = S.byId[S.sel];
   if (!s) { d.innerHTML = `<div class="panel empty">${t('Elige un sample de la lista.')}</div>`; return; }
@@ -591,7 +593,7 @@ function renderPacks(v) {
         <button class="btn" data-act="exp-sdzip">${t('ZIP para la SD')}</button>
         <button class="btn" data-act="exp-wav">${t('WAV numerados + CSV')}</button></div>
       <p class="note"><b>Components</b>: ${t('archivo .circuitrhythmpack para abrir en Components y enviarlo a Circuit Rhythm.')} ${p.extra?.projects?.length ? t('Incluye los {n} proyectos del pack original.', { n: p.extra.projects.length }) : t('Con proyectos vacíos.')}<br>
-        <b>${t('Tarjeta SD')}</b>: ${t('escribe Rhythm/<n>/PCM directamente en la microSD (Chrome/Edge). No sobrescribe packs existentes.')}</p>
+        <b>${t('Tarjeta SD')}</b>: ${esc(t('escribe Rhythm/<n>/PCM directamente en la microSD (Chrome/Edge). No sobrescribe packs existentes.'))}</p>
       ${S.midiOn && S.midi.out ? `<div class="sep"></div><button class="btn" data-act="pack-walk">${t('Recorrer el pack en Circuit Rhythm')}</button> <span class="note">${t('Pista {n}, CC 8 + nota', { n: S.set.track + 1 })}</span>` : ''}`}
     </div>
   </aside></div>`;
@@ -626,8 +628,8 @@ function packCandidates(role) {
 function showChecks(c, title) {
   modal(`<h2>${title}</h2><ul class="warnlist">${c.issues.map((i) => `<li class="${i.k}">${i.m}</li>`).join('')}</ul><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="modal-close">${t('Entendido')}</button></div>`);
 }
-function modal(html, cls = '') { const m = $('#modal'); m.innerHTML = `<div class="box ${cls}">${html}</div>`; m.classList.add('on'); }
-function closeModal() { $('#modal').classList.remove('on'); $('#modal').innerHTML = ''; }
+function modal(html, cls = '') { const m = $('#modal'); m.innerHTML = `<div class="box ${cls}">${html}</div>`; m.classList.add('on'); modalReady(m); }
+function closeModal() { const m = $('#modal'), was = m.classList.contains('on'); m.classList.remove('on'); m.innerHTML = ''; if (was) modalGone(); }
 
 // ---------- equipo ----------
 function renderDevice(v) {
@@ -675,7 +677,7 @@ function renderData(v) {
       <p class="note">${t('{b} samples copiados en el navegador · {m} no encontrados en disco · {e} que no se pudieron leer', { b: blobs, m: missing, e: errors })}</p>
     </section>
     <section class="panel"><h2>${t('Copia de seguridad')}</h2>
-      <p class="note">${t('Guarda tus decisiones, valoraciones, preparaciones, packs y reglas (no el audio: tus archivos siguen en tu disco). Al restaurar, cada ficha vuelve a su sample por la huella SHA-256 del archivo, aunque lo hayas movido.')}</p>
+      <p class="note">${t('Guarda tus decisiones, valoraciones, preparaciones, packs (con sus proyectos), patrones, canciones, loops y reglas (no el audio: tus archivos siguen en tu disco). Al restaurar, cada ficha vuelve a su sample por la huella SHA-256 del archivo, aunque lo hayas movido.')}</p>
       <div class="row"><button class="btn primary" data-act="backup">${t('Descargar copia')}</button><button class="btn" data-act="restore">${t('Restaurar copia')}</button></div>
       <p class="muted">${S.lastBackup ? t('Última copia: {d}', { d: new Date(S.lastBackup).toLocaleString(LOCALE) }) : t('Nunca has hecho copia.')}</p>
       <div class="sep"></div>

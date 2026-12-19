@@ -209,7 +209,7 @@ const FX_WORDS = {
   'Analógico': ['analog', 'analogue', 'modular', 'moog', 'tr808', 'tr909'], 'Metálico': ['metal', 'metallic'], Industrial: ['industrial', 'factory', 'machine'],
 };
 export const DETECT_TAGS = Object.keys(FX_WORDS); // v2.12: las que puede poner la detección
-const DRUMS = new Set(['kick', 'snare', 'clap', 'hat', 'ohat', 'tom', 'perc']);
+const DRUM_CATS = new Set(['kick', 'snare', 'clap', 'hat', 'ohat', 'tom', 'perc']);
 const TAIL_LONG = { kick: 800, snare: 600, clap: 550, hat: 350, ohat: 1400, tom: 900, perc: 600 };
 // [{ tag, src: 'name'|'sound', why }]
 export function detectTags(s, cat) {
@@ -219,8 +219,8 @@ export function detectTags(s, cat) {
   const a = s.analysis;
   if (a && a.bands && !a.error) {
     const tail = a.t40 != null ? a.t40 : (a.activeDur || 0) * 1000;
-    if (DRUMS.has(cat) && tail > (TAIL_LONG[cat] || 700) && (a.sustainDb == null || a.sustainDb < -4)) add('Reverb', 'sound', 'cola larga');
-    if (DRUMS.has(cat) && a.attackMs > 120) add('Reverse', 'sound', 'ataque lento');
+    if (DRUM_CATS.has(cat) && tail > (TAIL_LONG[cat] || 700) && (a.sustainDb == null || a.sustainDb < -4)) add('Reverb', 'sound', 'cola larga');
+    if (DRUM_CATS.has(cat) && a.attackMs > 120) add('Reverse', 'sound', 'ataque lento');
     if ((cat === 'kick' || cat === 'bass') && (a.flatness || 0) > 0.14) add('Distorsión', 'sound', 'ruido y armónicos');
     const lowish = a.bands.sub + a.bands.low + a.bands.lowmid;
     if (a.centroid < 900 && lowish > 0.7 && !['kick', 'bass'].includes(cat)) add('Oscuro', 'sound', 'pocos agudos');

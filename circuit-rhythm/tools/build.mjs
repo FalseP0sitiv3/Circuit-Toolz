@@ -10,8 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(root, p), 'utf8');
 const ORDER = [
   'src/core/wav.js', 'src/core/loud.js', 'src/core/dsp.js', 'src/core/shorten.js', 'src/core/analyze.js', 'src/core/classify.js', 'src/core/zip.js', 'src/core/pack.js', 'src/core/slices.js', 'src/core/tune.js', 'src/core/hits.js',
-  'src/core/patterns.js', 'src/core/song.js', 'src/core/duo.js', 'src/core/map.js', 'src/core/place.js', 'src/core/organize.js', 'src/core/taxonomy.js', 'src/core/tagsuggest.js',
-  'src/core/library.js', 'src/core/midi.js', 'src/ui/i18n.js', 'src/ui/audio.js', 'src/ui/app_data.js', 'src/ui/app_views.js', 'src/ui/app_events.js', 'src/ui/app_layout.js', 'src/ui/app_ext.js', 'src/ui/app_song.js', 'src/ui/app_duo.js', 'src/ui/app_org.js', 'src/ui/app_kind.js', 'src/ui/app_mapsel.js', 'src/ui/app_coll.js', 'src/ui/app_sound.js', 'src/ui/app_tagclip.js', 'src/ui/app_sel.js', 'src/ui/app_short.js', 'src/ui/app_parts.js', 'src/ui/app_padcut.js', 'src/ui/app_mono.js', 'src/ui/app_trash.js', 'src/ui/app_dock.js', 'src/ui/app_public.js',
+  'src/core/patterns.js', 'src/core/song.js', 'src/core/duo.js', 'src/core/rsong.js', 'src/core/map.js', 'src/core/place.js', 'src/core/organize.js', 'src/core/taxonomy.js', 'src/core/tagsuggest.js',
+  'src/core/library.js', 'src/core/midi.js', 'src/ui/i18n.js', 'src/ui/audio.js', 'src/ui/app_data.js', 'src/ui/app_views.js', 'src/ui/app_events.js', 'src/ui/app_layout.js', 'src/ui/app_ext.js', 'src/ui/app_compose.js', 'src/ui/app_song.js', 'src/ui/app_duo.js', 'src/ui/app_org.js', 'src/ui/app_kind.js', 'src/ui/app_mapsel.js', 'src/ui/app_coll.js', 'src/ui/app_sound.js', 'src/ui/app_tagclip.js', 'src/ui/app_sel.js', 'src/ui/app_short.js', 'src/ui/app_parts.js', 'src/ui/app_padcut.js', 'src/ui/app_mono.js', 'src/ui/app_trash.js', 'src/ui/app_dock.js', 'src/ui/app_keep.js', 'src/ui/app_public.js',
 ];
 
 function strip(code, file) {
@@ -23,7 +23,18 @@ function strip(code, file) {
 }
 // plantilla de proyecto vacío (CircuitGM, MPL-2.0) como deflate-raw base64
 const NCS_TPL = deflateRawSync(readFileSync(join(root, 'third_party/circuitgm/RhythmEmpty.ncs')), { level: 9 }).toString('base64');
-const js = ORDER.map((f) => strip(rd(f), f)).join('\n');
+// v3.0: el motor común a las dos herramientas (theory, compose y struct) usa nombres que aquí ya existen (STYLES, SCALES,
+// rng…): va en su propio ámbito y solo salen los nombres que otro archivo importa de él.
+const MU_FILES = ['src/core/theory.js', 'src/core/compose.js', 'src/core/struct.js'];
+function engine() {
+  const want = new Set();
+  for (const f of ORDER) for (const m of rd(f).matchAll(/^import\s*\{([^}]*)\}\s*from\s*'[^']*\/(?:theory|compose|struct)\.js';/gm)) for (const x of m[1].split(',')) if (x.trim()) want.add(x.trim());
+  const names = [...want], code = ORDER.map((f) => strip(rd(f), f)).join('\n');
+  const twice = names.filter((n) => new RegExp(`^(?:async )?(?:const|let|function|class) (?:[^=\\n]*, )?${n}\\b`, 'm').test(code));
+  if (twice.length) throw new Error('Nombres del motor común que ya existen aquí: ' + twice.join(', '));
+  return `const { ${names.join(', ')} } = (() => {\n${MU_FILES.map((f) => strip(rd(f), f)).join('\n')}\nreturn { ${names.join(', ')} };\n})();\n`;
+}
+const js = engine() + ORDER.map((f) => strip(rd(f), f)).join('\n');
 // comprobación de sintaxis
 new Function(js);
 

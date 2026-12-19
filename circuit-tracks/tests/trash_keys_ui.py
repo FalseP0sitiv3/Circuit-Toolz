@@ -54,7 +54,7 @@ with sync_playwright() as p:
     ok('Vaciar la papelera', E("window.__ctpl.lib.trashCount()") == 0 and E("window.__ctpl.lib.patches.length") == n0 - 2)
     # atajos
     pg.keyboard.press('?'); pg.wait_for_selector('.modal .keyshelp')
-    ok('? muestra los atajos', pg.locator('.keyshelp h4').count() == 4)
+    ok('? muestra los atajos', pg.locator('.keyshelp h4').count() == 6)
     pg.screenshot(path=SHOTS + '/32_atajos.png'); pg.keyboard.press('Escape'); pg.click('.modal .btn') if pg.locator('.modal').count() else None
     # octava: migas y Esc
     pg.click('button[data-act="orgTab"][data-t="register"]'); pg.wait_for_timeout(300)

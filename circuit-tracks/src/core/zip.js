@@ -18,7 +18,9 @@ export function safeZipPath(name) {
 
 const dv = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
-async function inflateRaw(data, expected, max = ZIP_LIMITS.maxEntrySize) {
+// Comprimir (deflate sin cabecera): para guardar bytes dentro de la copia de seguridad (v4.1)
+export async function deflateRaw(data) { return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); }
+export async function inflateRaw(data, expected, max = ZIP_LIMITS.maxEntrySize) {
   const ds = new DecompressionStream('deflate-raw');
   const stream = new Blob([data]).stream().pipeThrough(ds);
   const reader = stream.getReader(); const chunks = []; let total = 0;

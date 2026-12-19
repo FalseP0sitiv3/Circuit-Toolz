@@ -27,12 +27,14 @@ with sync_playwright() as pw:
     for view in ['library', 'listen', 'map', 'packs', 'patterns', 'songs', 'device', 'data']:
         page.click(f'.tab[data-view="{view}"]'); time.sleep(0.2)
         if view == 'packs': page.click('.pad[data-i="0"]'); time.sleep(0.1)
-        n = page.locator('[data-act]').count()
+        n = page.locator('[data-act]').count(); seen = {}  # en Canciones, de los trozos y casillas (cientos iguales) bastan los primeros
         for i in range(n):
             loc = page.locator('[data-act]').nth(i)
             try:
                 act = loc.get_attribute('data-act', timeout=500)
                 if act in SKIP or not loc.is_visible(): continue
+                seen[act] = seen.get(act, 0) + 1
+                if view == 'songs' and seen[act] > 16: continue
                 loc.click(timeout=1500); clicks += 1; time.sleep(0.05)
                 page.keyboard.press('Escape')
                 if page.evaluate('() => window.__crsl.S.view') != view: page.click(f'.tab[data-view="{view}"]'); time.sleep(0.1)

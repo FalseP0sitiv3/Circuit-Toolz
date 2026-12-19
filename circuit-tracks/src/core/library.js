@@ -2,7 +2,7 @@
 // Separa tres capas: archivo original (bytes intactos), metadatos del usuario y variantes editadas.
 import { splitMessages, parseMessage, detectBank, buildReplaceCurrent, readName, encodeName, sniffHead, FOREIGN } from './sysex.js';
 import { fingerprints, sha256, groupDuplicates, quickHash } from './compare.js';
-import { readZip, writeZip } from './zip.js';
+import { readZip, writeZip, deflateRaw, inflateRaw } from './zip.js';
 import { classify, suggestRules, taxonomy, subLabelOf, nameWords, fxTags, TAG_PALETTE, CAT_TAGS, CAT_LABEL } from './classify.js';
 import { ruleTags, buildTagModel, learnedTags, mergeSuggestions, VOICE_TAGS } from './tagsuggest.js';
 import { descriptors, buildTimbreModel, percentile } from './timbre.js';
@@ -12,10 +12,14 @@ import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '3.23.0';
+export const APP_VERSION = '4.1.0';
 // v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
 const ALL_STORES = [...STORES, 'kitdata'];
+// v4.0.1 · Ajustes que son trabajo tuyo (y no gustos de pantalla): la copia de seguridad los lleva todos
+const OWN_LISTS = ['patterns', 'songs', 'songLoops', 'duoLoops', 'tagGroups'], OWN_MAPS = ['subfolders', 'catTags', 'phraseFor', 'phraseCat', 'padOct', 'regPlan', 'duoPick'], OWN_VALUES = ['tagPalette', 'song', 'duo'];
+// Subcarpetas de las dos partes: las de aquí, en su orden, y detrás las que solo estén en la copia
+const mergeFolders = (theirs, mine = {}) => Object.fromEntries([...new Set([...Object.keys(theirs), ...Object.keys(mine)])].map((c) => { const a = mine[c], b = theirs[c]; if (!Array.isArray(a) || !Array.isArray(b)) return [c, a || b]; const ids = new Set(a.map((x) => x.id)); return [c, [...a, ...b.filter((x) => x && !ids.has(x.id))]]; }));
 const MAX_SYX = 2 * 1024 * 1024;
 
 export const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -859,9 +863,47 @@ export class Library {
   // Un pack lleva 128 patches, 64 samples y 64 proyectos. Los patches salen del mapa (b.slots, la versión de cada
   // sonido); los samples y los proyectos, de un «kit»: los de un .circuittrackspack abierto o unos samples elegidos
   // (un pack, un ZIP o WAV). b.kit = { samples: idKit|null, projects: idKit|null, drop: [slots de sample quitados] }.
-  // Los kits se guardan en este navegador (los bytes aparte, en 'kitdata') y no van en la copia de seguridad, que no
-  // lleva audio: al restaurar en otro navegador, el pack se queda sin ellos hasta que los vuelvas a elegir.
+  // Los kits se guardan en este navegador (los bytes aparte, en 'kitdata'). v4.1: la copia de seguridad lleva sus
+  // proyectos y, si lo pides, sus samples. Un kit restaurado sin samples (noSamples) conserva sus nombres y huellas, para
+  // avisar de lo que cambia en los proyectos, pero en el pack cuenta como si faltaran hasta que los vuelvas a elegir.
   kitById(id) { return (id && this.kits.find((k) => k.id === id)) || null; }
+  sampleKit(b) { const k = this.kitById(b?.kit?.samples); return k && !k.noSamples ? k : null; }
+  kitsInUse() { const used = new Set(this.banks.flatMap((b) => [b.kit?.samples, b.kit?.projects]).filter(Boolean)); return this.kits.filter((k) => used.has(k.id)); }
+  // Lo que ocuparían los samples de los packs dentro de la copia (bytes, ya en texto)
+  kitSampleBytes() { return this.kitsInUse().reduce((a, k) => a + (k.noSamples ? 0 : k.samples.reduce((n, s) => n + (s ? s.sec * 48000 * 2 : 0), 0)), 0) * 4 / 3; }
+  async backupKits({ samples = false } = {}) {
+    const out = [];
+    for (const k of this.kitsInUse()) {
+      const ids = [...k.projects.map((p, i) => (p ? `p${i}` : null)), ...(samples && !k.noSamples ? k.samples.map((s, i) => (s ? `s${i}` : null)) : [])].filter(Boolean); if (!ids.length) continue;
+      const got = await this.store.getMany('kitdata', ids.map((x) => `${k.id}:${x}`)), data = {};
+      for (let j = 0; j < ids.length; j++) if (got[j]?.bytes) data[ids[j]] = ids[j][0] === 'p' ? { z: b64(await deflateRaw(got[j].bytes)) } : { b: b64(got[j].bytes) };
+      if (Object.keys(data).length) out.push({ ...k, ...(samples || !k.samples.some(Boolean) ? {} : { noSamples: true }), data });
+    }
+    return out;
+  }
+  // Recupera los kits que usan los packs de aquí. Lo que no tenga el tamaño o la forma de un proyecto o un sample no entra.
+  async restoreKits(list) {
+    const used = new Set(this.banks.flatMap((b) => [b.kit?.samples, b.kit?.projects]).filter(Boolean)), rep = { projects: 0, samples: 0 };
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x?.id || !used.has(x.id) || !Array.isArray(x.samples) || !Array.isArray(x.projects)) continue;
+      const have = this.kitById(x.id); if (have && !(have.noSamples && !x.noSamples)) continue;
+      const { data, ...meta } = x, rows = [];
+      for (let i = 0; i < CTP.PROJECTS; i++) {
+        if (!meta.projects[i]) { meta.projects[i] = null; continue; }
+        let by = null; try { by = await inflateRaw(unb64(data?.['p' + i]?.z || ''), CTP.NCS_SIZE, CTP.NCS_SIZE); } catch { /* proyecto dañado */ }
+        if (by?.length === CTP.NCS_SIZE) { rows.push({ id: `${x.id}:p${i}`, bytes: by }); rep.projects++; } else meta.projects[i] = null;
+      }
+      if (!meta.noSamples) for (let i = 0; i < CTP.SAMPLES; i++) {
+        if (!meta.samples[i]) { meta.samples[i] = null; continue; }
+        let by = null; try { by = unb64(data?.['s' + i]?.b || ''); } catch { /* sample dañado */ }
+        if (by?.length && ctpWavOk(wavInfo(by))) { rows.push({ id: `${x.id}:s${i}`, bytes: by }); rep.samples++; } else meta.samples[i] = null;
+      }
+      meta.samples.length = CTP.SAMPLES; meta.projects.length = CTP.PROJECTS;
+      if (rows.length) await this.store.putMany('kitdata', rows);
+      this.kits = [...this.kits.filter((k) => k.id !== x.id), meta]; await this.store.putMany('kits', [meta]);
+    }
+    return rep;
+  }
   async saveKit({ name, from = 'pack', fileName = '', samples = [], projects = [], patchKeys = null }) {
     const id = uid(), data = [];
     const meta = { id, name: ctpName(name, 40, 'Kit'), from, fileName, createdAt: now(), samples: new Array(CTP.SAMPLES).fill(null), projects: new Array(CTP.PROJECTS).fill(null), patchKeys };
@@ -891,11 +933,11 @@ export class Library {
   bankKeys(b) { return b.slots.map((id) => { const p = id && this.byId(id), v = p && this.currentVersion(p); return v ? v.fp.synth : null; }); }
   // Samples que van en el pack: los del kit, sin los que has quitado de este pack.
   ctpSamples(b) {
-    const k = this.kitById(b.kit?.samples), drop = new Set(b.kit?.drop || []);
+    const k = this.sampleKit(b), drop = new Set(b.kit?.drop || []);
     return k ? k.samples.map((s, i) => (s && !drop.has(i) ? s : null)) : new Array(CTP.SAMPLES).fill(null);
   }
   ctpInfo(b) {
-    const sk = this.kitById(b.kit?.samples), pk = this.kitById(b.kit?.projects), samples = this.ctpSamples(b);
+    const sk = this.sampleKit(b), pk = this.kitById(b.kit?.projects), samples = this.ctpSamples(b);
     const totals = ctpTotals(samples), keys = this.bankKeys(b);
     const changes = pk ? ctpChanges(pk.projects, { patches: pk.patchKeys || [], samples: pk.samples.map((s) => s?.key ?? null) }, { patches: keys, samples: samples.map((s) => s?.key ?? null) }) : [];
     return { sk, pk, samples, totals, patches: keys.filter(Boolean).length, projects: pk ? pk.projects.filter(Boolean).length : 0, changes, missing: { samples: !!b.kit?.samples && !sk, projects: !!b.kit?.projects && !pk } };
@@ -1003,20 +1045,20 @@ export class Library {
 
   // ---------- Copias de seguridad ----------
   backupStatus() {
-    const last = this.settings.lastBackup || null, lastChange = this.history.at(-1)?.at || null;
+    const last = this.settings.lastBackup || null, lastChange = [this.history.at(-1)?.at, this.settings.ownAt].filter(Boolean).sort().at(-1) || null;
     return { last, pending: !!lastChange && (!last || lastChange > last), days: last ? Math.floor((Date.now() - Date.parse(last)) / 86400000) : null };
   }
-  async setSetting(id, value) { this.settings[id] = value; await this.store.putMany('settings', [{ id, value }]); this.emit(); }
+  async setSetting(id, value) { if (OWN_LISTS.includes(id) || OWN_MAPS.includes(id) || OWN_VALUES.includes(id)) await this.saveOwn(id, value); else { this.settings[id] = value; await this.store.putMany('settings', [{ id, value }]); } this.emit(); }
   // Empezar una biblioteca nueva: borra patches, archivos, variantes, packs, colecciones manuales e historial.
-  // Conserva lo que se pida: plantillas, patrones y frases, reglas aprendidas, ajustes del equipo.
+  // Conserva lo que se pida: plantillas, patrones y frases, subcarpetas y etiquetas, reglas aprendidas, ajustes del equipo.
   // Las colecciones inteligentes (filtros guardados) se conservan siempre: no contienen patches.
-  async resetLibrary({ templates = true, patterns = true, rules = true, device = true } = {}) {
+  async resetLibrary({ templates = true, patterns = true, folders = true, rules = true, device = true } = {}) {
     const before = { patches: this.patches.length, files: this.files.length, banks: this.banks.length };
     for (const s of ['files', 'patches', 'banks', 'history']) await this.store.clear(s);
     const smart = this.collections.filter((c) => c.kind === 'smart');
     await this.store.clear('collections'); if (smart.length) await this.store.putMany('collections', smart);
     if (!rules) { await this.store.clear('rules'); this.rules = []; }
-    const keep = new Set(['seeded', ...(templates ? ['templates'] : []), ...(patterns ? ['patterns', 'phrases', 'patternDraft'] : []), ...(device ? ['device', 'audition', 'kbdMidi'] : [])]);
+    const keep = new Set(['seeded', ...(templates ? ['templates'] : []), ...(patterns ? ['patterns', 'phrases', 'patternDraft', 'song', 'songs', 'songLoops', 'songMode', 'songOut', 'duo', 'duoLoops'] : []), ...(folders ? ['subfolders', 'catTags', 'tagPalette', 'tagGroups', 'tagClip', 'phraseCat', 'padOct', 'regPlan'] : []), ...(device ? ['device', 'audition', 'kbdMidi'] : [])]);
     await this.store.clear('settings');
     const kept = Object.entries(this.settings).filter(([k]) => keep.has(k));
     if (kept.length) await this.store.putMany('settings', kept.map(([id, value]) => ({ id, value })));
@@ -1026,16 +1068,22 @@ export class Library {
     this.emit();
     return before;
   }
+  // Lo que has hecho tú y no son patches: va en la copia de seguridad. Las listas se suman por id; los mapas, por clave.
+  async saveOwn(id, value) { // sin emit: no invalida las cachés de la biblioteca
+    this.settings[id] = value; this.settings.ownAt = now(); await this.store.putMany('settings', [{ id, value }, { id: 'ownAt', value: this.settings.ownAt }]);
+  }
   async markBackup() { this.settings.lastBackup = now(); await this.store.putMany('settings', [{ id: 'lastBackup', value: this.settings.lastBackup }]); }
   backupObject() {
     return {
-      format: 'ctpl-backup', version: 6, app: APP_VERSION, exportedAt: now(),
+      format: 'ctpl-backup', version: 8, app: APP_VERSION, exportedAt: now(),
       files: this.files.map((f) => ({ ...f, bytes: b64(f.bytes) })),
       patches: this.patches.map((p) => ({ ...p, payload: b64(p.payload) })),
       collections: this.collections, banks: this.banks, rules: this.rules, history: this.history.map((h) => (h.op === 'delete' && h.before ? { ...h, before: null, undoable: false } : h)),
-      settings: { templates: this.settings.templates || [], phrases: this.settings.phrases || {}, patterns: this.settings.patterns || [] }
+      settings: { templates: this.settings.templates || [], phrases: this.settings.phrases || {}, patterns: this.settings.patterns || [], ...Object.fromEntries([...OWN_LISTS, ...OWN_MAPS, ...OWN_VALUES].filter((k) => this.settings[k] != null && k !== 'patterns').map((k) => [k, this.settings[k]])) }
     };
   }
+  // La copia completa: la de arriba y lo que llevan los packs (proyectos siempre; samples, si se piden)
+  async backupFull(opts) { const kits = await this.backupKits(opts); return { ...this.backupObject(), ...(kits.length ? { kits } : {}) }; }
   async restore(obj, mode = 'merge') {
     const rep = { patches: 0, files: 0, skipped: 0, migrated: false, banks: 0 };
     if (obj?.format === 'ct-patch-library-v1') return this.migrateV5(obj, rep);
@@ -1050,8 +1098,17 @@ export class Library {
     const mergeById = (key, list) => { const ids = new Set(this[key].map((x) => x.id)); const add = (list || []).filter((x) => !ids.has(x.id)); this[key].push(...add); return add; };
     const nc = mergeById('collections', obj.collections), nb = mergeById('banks', obj.banks), nr = mergeById('rules', obj.rules), nh = mergeById('history', obj.history);
     rep.banks = nb.length;
-    if (obj.settings) { const t = [...(this.settings.templates || []), ...(obj.settings.templates || []).filter((x) => !(this.settings.templates || []).some((y) => y.id === x.id))]; const ph = { ...(obj.settings.phrases || {}), ...(this.settings.phrases || {}) }; const pts = [...(this.settings.patterns || []), ...(obj.settings.patterns || []).filter((x) => !(this.settings.patterns || []).some((y) => y.id === x.id))]; this.settings.patterns = pts; await this.store.putMany('settings', [{ id: 'patterns', value: pts }]); this.settings.templates = t; this.settings.phrases = ph; await this.store.putMany('settings', [{ id: 'templates', value: t }, { id: 'phrases', value: ph }]); rep.templates = (obj.settings.templates || []).length; }
+    if (obj.settings) {
+      // canciones, loops, subcarpetas, etiquetas, frases elegidas… Lo que ya haya aquí manda, salvo al sustituirlo todo
+      const own = [], x = obj.settings, put = (id, value) => { this.settings[id] = value; own.push({ id, value }); };
+      for (const k of OWN_LISTS) if (k !== 'patterns' && Array.isArray(x[k]) && x[k].length) { const have = mode === 'replace' ? [] : this.settings[k] || [], ids = new Set(have.map((y) => y?.id ?? JSON.stringify(y))); const add = x[k].filter((y) => y && !ids.has(y.id ?? JSON.stringify(y))); if (add.length || mode === 'replace') put(k, [...have, ...add]); if (k === 'songs') rep.songs = add.length; }
+      for (const k of OWN_MAPS) if (x[k] && typeof x[k] === 'object' && !Array.isArray(x[k])) put(k, k === 'subfolders' && mode !== 'replace' ? mergeFolders(x[k], this.settings[k]) : mode === 'replace' ? x[k] : { ...x[k], ...(this.settings[k] || {}) });
+      for (const k of OWN_VALUES) if (x[k] != null && (mode === 'replace' || this.settings[k] == null)) put(k, x[k]);
+      if (own.length) await this.store.putMany('settings', own);
+      const t = [...(this.settings.templates || []), ...(obj.settings.templates || []).filter((x) => !(this.settings.templates || []).some((y) => y.id === x.id))]; const ph = { ...(obj.settings.phrases || {}), ...(this.settings.phrases || {}) }; const pts = [...(this.settings.patterns || []), ...(obj.settings.patterns || []).filter((x) => !(this.settings.patterns || []).some((y) => y.id === x.id))]; this.settings.patterns = pts; await this.store.putMany('settings', [{ id: 'patterns', value: pts }]); this.settings.templates = t; this.settings.phrases = ph; await this.store.putMany('settings', [{ id: 'templates', value: t }, { id: 'phrases', value: ph }]); rep.templates = (obj.settings.templates || []).length;
+    }
     await this.store.putMany('files', nf); await this.store.putMany('patches', np); await this.store.putMany('collections', nc); await this.store.putMany('banks', nb); await this.store.putMany('rules', nr); await this.store.putMany('history', nh);
+    const kr = await this.restoreKits(obj.kits); rep.projects = kr.projects; rep.kitSamples = kr.samples;
     if (!this.banks.length) await this.createBank('Pack principal');
     if (mode === 'replace') await this.gcKits();
     const old = this.trash().filter((h) => Date.now() - Date.parse(h.at) > 30 * 864e5); if (old.length) await this.emptyTrash(old.map((h) => h.id));

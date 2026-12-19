@@ -72,7 +72,7 @@ with sync_playwright() as p:
     pid = E("[...document.querySelectorAll('select.snd-sel[data-w=\"solo\"][data-kind=\"patch\"][data-k=\"0\"] option')].map(o => o.value).find(Boolean)"); P = 'select.snd-sel[data-w="solo"][data-kind="patch"][data-k="0"]'
     pg.select_option(P, pid); pg.wait_for_timeout(80); pg.keyboard.press('n'); pg.wait_for_timeout(100); ok('El patch de Synth 1 también se queda', pg.input_value(P) == pid)
     dev(0xC0, 7); pg.wait_for_timeout(150); ok('Cambiar de patch en el equipo: el carril de Synth 1 lo respeta', pg.input_value(P) == '')
-    ok('La nota lo explica', pg.locator('.duo-legend + .note').count() == 1)
+    ok('La nota lo explica', pg.locator('.sg-keys + .note').count() == 1)
 
     # ---------- la canción con Circuit Rhythm ----------
     E('window.__ctpl.A.sgMode({ dataset: { v: "duo" } })'); pg.wait_for_timeout(400); share = lambda: E("JSON.parse(localStorage.getItem('circuit-tools:sounds:tracks')).drums")

@@ -7,6 +7,7 @@
 import { SCALES, DRUM_NOTES, GM_DRUM_NOTES, NOTE_NAMES_ES } from './theory.js';
 import { MU_STRUCTS, MU_STRUCT_IDS, MU_SEC_IDS, muMixEnergy, muArrange } from './struct.js';
 import { composeSong, muHash, DRUM_RANGES } from './compose.js';
+import { MIX_KEY, partKey } from './parts.js';
 
 // Orden de Circuit Tracks (Patterns View y Mixer): Synth 1, Synth 2, MIDI 1, MIDI 2, Drum 1–4
 export const SONG_TRACKS = [
@@ -27,10 +28,9 @@ export const songFamily = (opts = {}) => composeSong(opts);
 // Una letra por pista en el orden S1 S2 M1 M2 D1 D2 D3 D4:
 // - silencio · l ligero (en Drum 2, redoble de tensión) · g groove A · h groove A sin remate · a groove B · f remate y fill ·
 // b build · k notas largas del break
-const SG_MIX = { '-': 'off', l: 'light', g: 'groove', h: 'groove2', a: 'alt', f: 'fillbuild', b: 'build', k: 'break' };
 export const SONG_RANGES = DRUM_RANGES; // cadenas de una pista de batería (y de las canciones guardadas antes de la 4.0)
 export const MIX_LETTERS = ['-', 'l', 'g', 'a', 'f', 'b', 'k'];
-export const songRangeOf = (sec, t) => SG_MIX[sec.mix[t]] || 'off';
+export const songRangeOf = (sec, t) => MIX_KEY[sec.mix[t]] || 'off'; // y, con otra figura en esa sección, partKey (core/parts.js)
 
 // ---------- estructuras ----------
 // Viven en struct.js, común a las dos herramientas; aquí, con los nombres de siempre.
@@ -46,19 +46,19 @@ export const STRATEGIES = MU_STRUCTS, STRATEGY_IDS = MU_STRUCT_IDS, SEC_IDS = MU
 //    tenga una cadena más corta.
 // Sin pista libre, la escena dura lo que la cadena más larga.
 // ranges: las cadenas de cada pista (fam.ranges). Las escenas del medio de una sección tocan la cadena `mid`: la batería,
-// solo A; los synths, su frase entera.
+// solo A; los synths, su frase entera. stepsT (v4.2): pasos por patrón de cada pista, si alguna no lleva los de la canción.
 export const MAX_SCENES = 16;
-export function scenePlan(sections, { steps = 16, off = new Set(), maxScenes = MAX_SCENES, ranges = null } = {}) {
-  const pb = steps / 16, timer = off.has(3) ? 3 : off.has(2) ? 2 : null, rg = (t) => ranges?.[t] || DRUM_RANGES;
+export function scenePlan(sections, { steps = 16, off = new Set(), maxScenes = MAX_SCENES, ranges = null, stepsT = null } = {}) {
+  const pbT = (t) => (stepsT?.[t] || steps) / 16, pbMin = Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(pbT)), timer = off.has(3) ? 3 : off.has(2) ? 2 : null, rg = (t) => ranges?.[t] || DRUM_RANGES;
   const secs = sections.map((s0, i) => {
-    const mk = (t, key, [a, b], extra = {}) => ({ key, from: a, to: b, bars: (b - a + 1) * pb, ...extra }), tracks = [];
+    const mk = (t, key, [a, b], extra = {}) => ({ key, from: a, to: b, bars: (b - a + 1) * pbT(t), ...extra }), tracks = [];
     for (let t = 0; t < 8; t++) {
-      const key = off.has(t) ? 'off' : songRangeOf(s0, t); let r = rg(t)[key] || DRUM_RANGES[key];
+      const own = partKey(s0, t), key = off.has(t) ? 'off' : own && rg(t)[own] ? own : songRangeOf(s0, t), pb = pbT(t); let r = rg(t)[key] || DRUM_RANGES[key];
       // una cadena más larga que la sección no cabe en ella: la del medio o, si tampoco, sus primeros patrones
       if ((r[1] - r[0] + 1) * pb > s0.bars) { const m = key === 'groove' ? rg(t).mid : null; r = m && (m[1] - m[0] + 1) * pb <= s0.bars ? m : [r[0], r[0] + Math.max(1, Math.floor(s0.bars / pb)) - 1]; }
       tracks.push(mk(t, key, r));
     }
-    const realMax = Math.max(pb, ...tracks.filter((x) => x.key !== 'off').map((x) => x.bars));
+    const realMax = Math.max(pbMin, ...tracks.filter((x) => x.key !== 'off').map((x) => x.bars));
     let L = realMax;
     if (timer != null) { // la escena más larga posible (≤ 8 compases) que divida la sección y no corte ninguna cadena
       for (let k = Math.min(8, s0.bars); k >= realMax; k--) if (s0.bars % k === 0 && k % realMax === 0) { L = k; break; }
@@ -67,7 +67,7 @@ export function scenePlan(sections, { steps = 16, off = new Set(), maxScenes = M
     if (timer != null) tracks[timer] = { key: 'timer', from: 0, to: L - 1, bars: L };
     // escenas del medio: el groove sin remate; vale si la escena sigue durando lo mismo (pista reloj u otra cadena)
     const mid = tracks.map((x, t) => { const m = x.key === 'groove' ? rg(t).mid || [1, 2] : null; return m && (m[0] !== x.from || m[1] !== x.to) ? mk(t, 'groove', m, { mid: true }) : x; });
-    const midMax = Math.max(pb, ...mid.filter((x) => x.key !== 'off' && x.key !== 'timer').map((x) => x.bars));
+    const midMax = Math.max(pbMin, ...mid.filter((x) => x.key !== 'off' && x.key !== 'timer').map((x) => x.bars));
     const midOK = mid.some((x) => x.mid) && (timer != null ? midMax <= L : midMax === L);
     return { ...s0, index: i, L, copies, want: s0.bars, tracks, mid: midOK ? mid : null };
   });
@@ -88,21 +88,21 @@ export function scenePlan(sections, { steps = 16, off = new Set(), maxScenes = M
     bar += x.bars;
   }
   const changed = kept.filter((x) => x.bars !== x.want).map((x) => ({ id: x.id, from: x.want, to: x.bars }));
-  return { sections: kept, scenes, bars: bar, steps, timer, cut: cut.map((x) => x.id), changed, wanted: sections.reduce((a, x) => a + x.bars, 0) };
+  return { sections: kept, scenes, bars: bar, steps, stepsT, timer, cut: cut.map((x) => x.id), changed, wanted: sections.reduce((a, x) => a + x.bars, 0) };
 }
 // Compatibilidad: la línea de tiempo ES el plan de escenas
-export function songTimeline(sections, { off = new Set(), steps = 16, ranges = null } = {}) { return scenePlan(sections, { off, steps, ranges }); }
+export function songTimeline(sections, { off = new Set(), steps = 16, ranges = null, stepsT = null } = {}) { return scenePlan(sections, { off, steps, ranges, stepsT }); }
 
 // Notas de toda la canción tal como las tocará Circuit Tracks: escena a escena, cada pista da vueltas a su cadena desde el
 // principio de la escena. [{ t, n, d, v, track }]
 export function songNotes(fam, tl, { onlyTrack = null, fromBar = 0 } = {}) {
-  const ev = [], N = fam.steps;
+  const ev = [];
   for (const sc of tl.scenes) {
     if (sc.start + sc.bars <= fromBar) continue;
     const total = sc.bars * 16;
     sc.tracks.forEach((tr, t) => {
       if ((onlyTrack != null && t !== onlyTrack) || tr.key === 'off' || tr.key === 'timer') return;
-      const chain = []; for (let k = tr.from; k <= tr.to; k++) chain.push(fam.tracks[t][k]);
+      const N = fam.stepsT?.[t] || fam.steps, chain = []; for (let k = tr.from; k <= tr.to; k++) chain.push(fam.tracks[t][k]);
       const len = chain.length * N;
       for (let o = 0; o < total; o += len) chain.forEach((p, ci) => {
         for (const e of p.notes) {
@@ -125,10 +125,10 @@ export function slotEvents(fam, slot, { channels, drumChannel = 9, off = new Set
   });
   return ev;
 }
-// Patrones que hay que grabar: los que usa alguna escena (el 8, silencio, nunca hace falta)
+// Patrones que hay que grabar: los que usa alguna escena (el 8 es el silencio, salvo en una pista que no calla nunca)
 export function usedSlots(tl) {
   const s = new Set();
-  for (const sec of tl.sections) for (const tr of sec.tracks) if (tr.key !== 'off' && tr.key !== 'timer') for (let k = tr.from; k <= tr.to; k++) if (k !== 7) s.add(k);
+  for (const sec of tl.sections) for (const tr of sec.tracks) if (tr.key !== 'off' && tr.key !== 'timer') for (let k = tr.from; k <= tr.to; k++) s.add(k);
   return [...s].sort((a, b) => a - b);
 }
 

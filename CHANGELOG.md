@@ -117,6 +117,16 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 4.2 · 19 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 4.2](media/tracks-whats-new-4.2.jpg)
+
+- **Another figure in each section.** Until now each track had one figure for the whole song, with its grooves A and B. Now any track can play something else in any section: a polymetric arpeggio in the intro, chords in the chorus, a held note in the break. They are written on the same harmony as everything else. New songs already change at one point; *Changes between sections* sets none, some or many.
+- **A timeline that shows what plays and for how long.** One block per track and section, in the colour of its figure, with its notes drawn and the length of its pattern (*4 b. ×2*: a 4-bar pattern played twice). Click a block to loop that pass; with a section looping, ← → move to the next one.
+- **The section panel.** The section you pick, always under the timeline: figure, level, notes and patterns of each track. Change one section or all those with the same name, copy from another, vary it with **V**. *Ideas* and *Edit notes* can go into one section only.
+- **Fitted into 8 patterns per track.** You see what each pattern holds. When a track needs more room, its patterns switch to 32 steps and the rest stay at 16; if something still doesn't fit, *Make room* changes as little as possible in other sections. The project, the .mid, the guided recording and the road map all carry it.
+- On Circuit Tracks, all the figures of a synth play with the same patch: the project keeps one per synth. The song for both Circuits keeps one figure per lane.
+
 ### 4.1.1 · 19 Dec 2026
 
 - **Each lane keeps its sound.** The sample or patch you pick on a lane stays when you make another song, change the song type, use an idea or undo. Opening a saved song brings its own sounds back.

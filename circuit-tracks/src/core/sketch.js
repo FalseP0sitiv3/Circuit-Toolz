@@ -33,6 +33,7 @@ export class SketchOut {
       const v = m[2]; if (ch === 15) { this.mlp.frequency.setTargetAtTime(v < 64 ? 140 * Math.pow(20000 / 140, v / 64) : 20000, at, 0.03); this.mhp.frequency.setTargetAtTime(v > 64 ? 20 * Math.pow(5000 / 20, (v - 64) / 63) : 10, at, 0.03); } else if (ch < 4) this.tone[ch] = Math.pow(2, (v - 64) / 16);
       return;
     }
+    if (st === 0xc0) { if (ch < 4) this.kinds[ch] = SKETCH_KINDS[m[1]] || this.kinds[ch]; return; } // v4.2: cada figura de la canción, con su sonido
     if (st === 0x90 && m[2] > 0) { if (ch === 9) this.drum(m[1], m[2], at); else if (ch < 4) this.note(ch, m[1], m[2], at); } else if (st === 0x80 || st === 0x90) this.rel(`${ch}:${m[1]}`, at); else if (st === 0xb0 && m[1] === 123) for (const v of [...this.live]) if (v.ch === ch && v.end > at) this.kill(v, at);
   }
   keep(v) { this.live.add(v); const n = v.src[0]; n.onended = () => this.live.delete(v); return v; }
@@ -72,5 +73,6 @@ export class SketchOut {
     this.keep({ ch: 9, src, amp, start: at, r: 0.02, end: at + d });
   }
 }
-// Con qué suena cada figura en el boceto
+// Con qué suena cada figura en el boceto (el número, para un cambio de programa)
+export const SKETCH_KINDS = ['bass', 'sub', 'acid', 'pluck', 'stab', 'dub', 'bell', 'pad', 'drone'];
 export const sketchKind = (fig, group) => ({ sub: 'sub', pedal: 'sub', rumble: 'sub', acid: 'acid', dub: 'dub', bells: 'bell', pad: 'pad', chords: 'pad', drone: 'drone', stab: 'stab', gate: 'stab' }[fig] || (group === 'bass' ? 'bass' : 'pluck'));

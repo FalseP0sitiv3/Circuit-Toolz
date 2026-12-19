@@ -1375,3 +1375,47 @@ input[type=range]{accent-color:var(--o)}
 /* v4.1 · recorrido del filtro sobre la energía y golpes con probabilidad */
 .sg-curve .mv{fill:none;stroke:var(--mod);stroke-width:1.4;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .pg-hit.pr5{background:linear-gradient(0deg,var(--hc) 75%,transparent 75%);box-shadow:inset 0 0 0 1px var(--hc)} .pg-hit.pr3{background:linear-gradient(0deg,var(--hc) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--hc)} .pg-hit.pr1{background:linear-gradient(0deg,var(--hc) 25%,transparent 25%);box-shadow:inset 0 0 0 1px var(--hc)}
+/* ---------- v4.2 · la canción por secciones: bloques con el color de su figura, sus notas y lo que dura el patrón ---------- */
+.fs{--c:#ff7a1a;--cl:#ff9d57} .fd{--c:#8a3dff;--cl:#b487ff} .fC{--c:#35b6e6;--cl:#78cff0} .fD{--c:#ff2e86;--cl:#ff7db3} .fE{--c:#f2c230;--cl:#f7d876} .fG,.fH{--c:#8b8e91;--cl:#b3b4b3}
+.solo-tl .duo-secs{height:38px}
+.solo-tl .sg-sec{border-left:2px solid var(--panel)}
+.solo-tl .sg-sec.on{background:var(--raise2);box-shadow:inset 0 2px 0 var(--tx)} .solo-tl .sg-sec.on b{color:var(--tx)} .solo-tl .sg-sec.on small{color:var(--dim)}
+.fb-row{height:48px} .solo-tl .sg-lane.off .duo-cells{height:20px} .solo-tl .sg-lane.off .solo-lh{align-items:center}
+.duo-b.fb{container-type:inline-size;top:1px;bottom:1px;padding:0;display:block;border-left:2px solid var(--panel);border-radius:4px;background:color-mix(in srgb,var(--c) 34%,var(--panel));color:var(--tx);box-shadow:inset 3px 0 0 var(--c)}
+.duo-b.fb:hover{background:color-mix(in srgb,var(--c) 48%,var(--panel))}
+.duo-b.fb.ml{background:color-mix(in srgb,var(--c) 15%,var(--panel));box-shadow:inset 3px 0 0 color-mix(in srgb,var(--c) 55%,var(--panel));color:var(--dim)}
+.duo-b.fb.ma{background:var(--cl);color:#141516;box-shadow:inset 3px 0 0 var(--c)} .duo-b.fb.ma:hover{background:color-mix(in srgb,var(--cl) 84%,#fff)}
+.duo-b.fb.mb,.duo-b.fb.mf{background-color:color-mix(in srgb,var(--c) 28%,var(--panel));background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.07) 6px 8px)}
+.duo-b.fb.mk{background:color-mix(in srgb,var(--c) 22%,var(--panel))}
+.duo-b.fb.cur{outline:2px solid var(--tx);outline-offset:-1px;z-index:2}
+.fb-h{position:absolute;left:7px;right:3px;top:1px;height:14px;display:flex;gap:5px;align-items:baseline;overflow:hidden;font:500 11px/14px var(--fs);white-space:nowrap}
+.fb-h b{font:700 11px/14px var(--fm)} .fb-h em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0} .same .fb-h em{opacity:.78}
+@container (max-width:54px){.fb-h em{display:none}}
+.fb small{position:absolute;left:7px;right:0;bottom:1px;font:500 10px/12px var(--fm);letter-spacing:-.2px;overflow:hidden;white-space:nowrap}
+.fb u{position:absolute;top:16px;bottom:14px;background-repeat:repeat-x;background-position:0 0;text-decoration:none;pointer-events:none}
+.fb u.end{border-left:1px solid color-mix(in srgb,currentColor 60%,transparent)}
+.duo-l.muted .duo-b.fb{opacity:.28}
+.fb-leg{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0 var(--lh,0)} .fb-leg i,.ssp-c{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c,var(--line2));margin-right:5px;vertical-align:-1px}
+.ssp{container-type:inline-size;margin:12px 0 4px;padding:12px;border:1px solid var(--line2);border-radius:6px;background:var(--raise)}
+.ssp-h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ssp-h .field{width:auto} .ssp-id{min-width:128px;font-weight:600}
+.ssp-b{display:inline-flex;gap:6px;align-items:center;margin-left:6px} .ssp-b b{font:600 12.5px var(--fm);min-width:88px;text-align:center}
+.ssp-w{margin:0 0 0 4px}
+.ssp-sc,.sg-isec{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px} .ssp-sc .note{margin:0} .ssp-sc .segb button,.sg-isec .segb button{padding:4px 10px}
+.sg-isec .lbl{font:600 11px var(--fc);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ssp-t{display:grid;gap:2px;margin:10px 0 8px}
+.ssp-r{display:grid;grid-template-columns:86px minmax(150px,1fr) 196px minmax(170px,1.5fr) auto 22px;gap:10px;align-items:center;padding:4px 6px;border-radius:4px;border:1px solid transparent}
+.ssp-r.cur{border-color:var(--line2);background:var(--raise2)}
+.ssp-n{display:flex;align-items:center;border:0;background:none;padding:2px 0;font:600 13px var(--fc);letter-spacing:.03em;text-align:left;cursor:pointer;white-space:nowrap} .ssp-n:hover{text-decoration:underline;text-underline-offset:3px}
+.ssp-r.off .ssp-n{color:var(--mute)}
+.ssp-fig{width:100%;min-width:0}
+.ssp-l{width:100%} .ssp-l button{flex:1;padding:4px 0;font:600 12px var(--fm);letter-spacing:0;text-align:center}
+.ssp-p{display:flex;align-items:center;gap:10px;min-width:0} .ssp-p i{flex:1 1 120px;min-width:60px;height:24px;border-radius:3px;background-color:color-mix(in srgb,var(--c) 22%,var(--panel));background-repeat:no-repeat} .ssp-p i.ma{background-color:var(--cl)}
+.ssp-p small{flex:1 1 130px;font:11.5px/1.3 var(--fs);color:var(--dim)}
+.ssp-s8{display:inline-flex;gap:2px} .ssp-s8 i{width:19px;height:19px;border-radius:3px;display:grid;place-items:center;font:600 10px/1 var(--fm);font-style:normal;color:var(--tx);background:color-mix(in srgb,var(--c,var(--line)) 42%,var(--panel))}
+.ssp-s8 i.no{background:none;box-shadow:inset 0 0 0 1px var(--line)} .ssp-s8 i.r0{background:color-mix(in srgb,var(--c) 18%,var(--panel));color:var(--dim)} .ssp-s8 i.r5{background:var(--cl);color:#141516}
+.ssp-tb{display:grid;gap:4px;margin:8px 0} .ssp-tb>div{display:grid;grid-template-columns:72px auto minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px} .ssp-tb b{font:600 12.5px var(--fc);letter-spacing:.03em} .ssp-tb small{color:var(--mute);font-size:12px}
+.sg-edc.fC,.sg-edc.fD,.sg-edc.fE,.sg-edc.fG,.sg-edc.fH{background:color-mix(in srgb,var(--c) 46%,var(--panel));color:var(--tx)}
+@container (max-width:980px){.ssp-r{grid-template-columns:86px minmax(130px,1fr) 180px auto 22px} .ssp-p{grid-column:2 / 6;grid-row:2}}
+@container (max-width:640px){.ssp-r{grid-template-columns:78px minmax(0,1fr) 22px} .ssp-l{grid-column:1 / 4;grid-row:2} .ssp-p{grid-column:1 / 4;grid-row:3} .ssp-s8{grid-column:1 / 4;grid-row:4}}
+@media (max-width:760px){.fb-leg{margin-left:0}}

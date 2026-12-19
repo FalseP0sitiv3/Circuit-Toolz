@@ -425,4 +425,4 @@ document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('d
 
 // para las pruebas de navegador
 if (window.__ctpl) window.__ctpl.duo = { st: () => duoS(), cur: () => duoCur(), T: DUO_DECK.T, loops: () => duoLoops(), outs: () => duoOuts(), project: async () => duoTracksProject(duoBank()) };
-if (window.__ctpl) window.__ctpl.solo = { T: SOLO_DECK.T, cur: () => soloCur(), loops: () => SOLO_DECK.loops(), link: LINK, ideas: () => sgIdeas(), project: async () => sgProject(sndBank()), sketch: SK, SketchOut, pat: () => PATP };
+if (window.__ctpl) window.__ctpl.solo = { T: SOLO_DECK.T, cur: () => soloCur(), cmp: () => sgCmp(), loops: () => SOLO_DECK.loops(), link: LINK, ideas: () => sgIdeas(), project: async () => sgProject(sndBank()), sketch: SK, SketchOut, pat: () => PATP };

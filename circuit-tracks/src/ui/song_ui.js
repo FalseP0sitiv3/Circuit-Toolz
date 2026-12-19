@@ -7,9 +7,11 @@
 // v4.0: se compone desde una idea común (core/compose.js): tipo de canción, armonía, frase y figuras; «Ideas» enseña varias
 // opciones por pista para elegir de oído; la estructura se edita sección a sección; se puede deshacer, guardar varias
 // canciones, escuchar en el ordenador sin equipo y guardar la canción como proyecto del pack.
+// v4.2: cada sección puede llevar otra figura en cada pista (core/parts.js); la línea de tiempo y su panel, en sections_ui.js.
 import { songFamily, arrange, songTimeline, songNotes, slotEvents, usedSlots, songToMidi, songRoadmap, songKeyName, mixEnergy, SONG_TRACKS, SLOT_ROLES, STRATEGY_IDS, SEC_IDS } from '../core/song.js';
 import { KINDS, KIND_IDS, FIGS, FIG_IDS, FIG_GROUPS, DRUMS, DRUM_IDS, laneIdeas, nextIdea, muHash, muProgList, muProgText, muChordNames } from '../core/compose.js';
-import { SketchOut, sketchKind } from '../core/sketch.js';
+import { SketchOut, sketchKind, SKETCH_KINDS } from '../core/sketch.js';
+import { partsAuto, partsCarry, partsCompile, partsFail, partsOf, partsPrune, partsRemake } from '../core/parts.js';
 import { muSweep, muLift, muCurve, muMixEnergy } from '../core/struct.js';
 import { drumPadName, drumFit } from '../core/drumkit.js';
 import { macroDestInfo } from '../core/params.js';
@@ -45,16 +47,17 @@ const SG_STRAT = {
   live: { name: 'Directo (escenas)', desc: 'Ocho escenas de 8 compases para lanzarlas a mano: base, groove, bajo, completo, B, break, build y drop.',
     tips: ['Lanza las escenas a mano: el orden lo decides tú en directo.', 'Silencia y vuelve a activar pistas en Mixer View para alargar cualquier escena.', 'La escena Build es corta a propósito: úsala solo antes de un Drop.'] },
 };
-const SG_CUSTOM = { name: 'Tu estructura', desc: 'Hecha por ti en «Editar estructura». Elige otra de la lista para volver a empezar.', tips: ['Si una sección no funciona, prueba a quitar una pista antes que a añadir otra.'] };
+const SG_CUSTOM = { name: 'Tu estructura', desc: 'Hecha por ti, sección a sección. Elige otra de la lista para volver a empezar.', tips: ['Si una sección no funciona, prueba a quitar una pista antes que a añadir otra.'] };
 const sgStratOf = (s) => (s.custom ? SG_CUSTOM : SG_STRAT[s.strategy] || SG_STRAT.dj);
 const SG_TIPS = ['Empieza por un trozo: pon en bucle el drop, elige en «Ideas» el bajo, luego Synth 2 y deja la batería para el final.',
   'Repetición antes que variedad: la batería repite su groove A y solo remata al final de la sección. El cambio fuerte llega con la sección siguiente.',
   'Contraste antes que volumen: un break sin bombo hace que el drop pegue más que subir el nivel.',
+  'Cambia de figura en una o dos pistas, no en todas: un arpegio en la intro y acordes en el estribillo se notan más si lo demás se queda.',
   'Cuando algo te guste, ciérralo con el candado y sigue buscando lo demás.'];
 const SG_SYNTH_CATS = [['bass'], ['lead', 'stab', 'arp', 'pluck', 'chords', 'keys', 'sequence'], ['pad', 'strings', 'chords'], ['drone', 'fx', 'transition']];
 
 // ---------- la canción: estado, deshacer y canciones guardadas ----------
-const SG_BLANK = () => ({ v: 2, kind: 'hypnotic', strategy: 'hypnotic', seed: 1 + Math.floor(Math.random() * 900), pseed: null, steps: 16, density: 0.5, root: 9, scale: 'minor', tempo: KINDS.hypnotic.tempo, swing: null, harm: 'auto', phrase: 'auto', style: 'auto', figs: {}, lanes: {}, midi: [false, false], locked: [], reshuffle: 0, custom: false, prob: 1, move: { master: true, synth: true, amt: 0.6, knob: ['auto', 'auto'] }, patches: ['', ''], drums: [null, null, null, null], recorded: {}, fam: null, sections: null, drumMap: 'circuit', proj: 1 });
+const SG_BLANK = () => ({ v: 2, kind: 'hypnotic', strategy: 'hypnotic', seed: 1 + Math.floor(Math.random() * 900), pseed: null, steps: 16, density: 0.5, root: 9, scale: 'minor', tempo: KINDS.hypnotic.tempo, swing: null, harm: 'auto', phrase: 'auto', style: 'auto', figs: {}, lanes: {}, midi: [false, false], locked: [], reshuffle: 0, custom: false, vary: 1, prob: 1, move: { master: true, synth: true, amt: 0.6, knob: ['auto', 'auto'] }, patches: ['', ''], drums: [null, null, null, null], recorded: {}, fam: null, sections: null, drumMap: 'circuit', proj: 1 });
 // Una canción hecha antes de la 4.0 se abre tal cual (sus patrones y su estructura) y queda guardada en «Mis canciones»
 function sgMigrate(sv) {
   const kind = { techno: 'hypnotic', rumble: 'dark', house: 'house', minimal: 'minimal', breakbeat: 'breaks', electro: 'electro', industrial: 'industrial', halftime: 'slow', euclid: 'hypnotic' }[sv.style] || 'hypnotic';
@@ -84,22 +87,39 @@ const sgSnap = () => { const s = sgState(); return { ...s }; };
 function sgPush(snd = false) { SGH.undo.push({ song: sgSnap(), snd }); if (SGH.undo.length > 60) SGH.undo.shift(); SGH.redo = []; }
 function sgTravel(from, to) {
   const x = from.pop(); if (!x) return; const { patches, drums } = sgState();
-  to.push({ song: sgSnap(), snd: x.snd }); S.song = x.snd ? x.song : { ...x.song, patches, drums }; sgSave(); sgFix();
+  to.push({ song: sgSnap(), snd: x.snd }); S.song = x.snd ? x.song : { ...x.song, patches, drums }; SGI.cache = null; sgSketchSync(); sgSave(); sgFix();
 }
 // part: qué parte de la idea cambia ('all' para una canción nueva; ver nextIdea en core/compose.js)
-function sgRegen({ keepFam = false, keepSections = false, only = null, part = 'all', t = 0 } = {}) {
-  const s = sgState();
-  if (!keepFam || !s.fam) { const o = sgOpts(s); s.fam = songFamily({ ...o, only: only && s.fam ? only : null, idea: part === 'all' ? null : nextIdea(o, s.fam?.idea, part, t) }); s.recorded = {}; }
-  if ((!keepSections && !s.custom) || !s.sections) s.sections = arrange(s.strategy, s.seed, { reshuffle: s.reshuffle });
+function sgRegen({ keepFam = false, keepSections = false, only = null, part = 'all', t = 0, reseed = false } = {}) {
+  const s = sgState(), o = sgOpts(s), was = s.fam, old = s.sections, newSecs = (!keepSections && !s.custom) || !old, off = sgOff();
+  if (!keepFam || !was) { s.fam = songFamily({ ...o, only: only && was ? only : null, idea: part === 'all' ? null : nextIdea(o, was?.idea, part, t) }); s.recorded = {}; }
+  if (newSecs) s.sections = arrange(s.strategy, s.seed, { reshuffle: s.reshuffle });
+  // v4.2 · las figuras de cada sección. Canción nueva con su estructura: otras, según «Cambios entre secciones» (las de las
+  // pistas con candado se quedan). Si cambia solo la estructura o solo las notas, las mismas figuras.
+  if (was && s.fam !== was) {
+    const fresh = part === 'all' && !newSecs, keep = part === 'all' && newSecs ? { ...was, parts: Object.fromEntries(Object.entries(was.parts || {}).filter(([k]) => o.locked.has(+k))) } : was;
+    s.fam = partsRemake(o, keep, s.fam, { locked: o.locked, only, fresh, reseed, sections: s.sections });
+  }
+  if (newSecs) {
+    const all = part !== 'all' || keepFam, ts = [0, 1, 2, 3, 4, 5, 6, 7].filter((k) => all || o.locked.has(k)); if (old) s.sections = partsCarry(old, s.sections, ts);
+    if (!all || !sgHasParts(s)) Object.assign(s, partsAuto(o, s.fam, s.sections, { amount: s.vary, off, locked: o.locked }));
+  }
+  Object.assign(s, partsPrune(s.fam, s.sections));
   sgSketchSync(); sgSave();
+}
+// «Cambios entre secciones»: reparte otra vez las figuras, sobre la estructura de la lista o sobre la tuya
+function sgRevary() {
+  const s = sgState(), o = sgOpts(s), lk = [...o.locked], old = s.sections; s.fam = { ...s.fam, parts: Object.fromEntries(Object.entries(s.fam.parts || {}).filter(([k]) => o.locked.has(+k))) };
+  s.sections = partsCarry(old, s.custom ? old.map(({ alt, ...x }) => x) : arrange(s.strategy, s.seed, { reshuffle: s.reshuffle }), lk);
+  Object.assign(s, partsAuto(o, s.fam, s.sections, { amount: s.vary, off: sgOff(), locked: o.locked, wake: !s.custom })); Object.assign(s, partsPrune(s.fam, s.sections)); s.recorded = {}; SGI.cache = null; sgSketchSync(); sgSave();
 }
 // v4.1 · Probabilidad: los golpes suaves de charles y percusión no suenan siempre (1: tres de cada cuatro vueltas; 2: la mitad),
 // así la repetición cambia sola. Los golpes con probabilidad puesta a mano en Patrones se respetan.
 const SGP = { key: null, fam: null };
-function sgFamP(s = sgState()) {
-  if (!s.prob) return s.fam; if (SGP.fam && SGP.key === s.fam && SGP.prob === s.prob) return SGP.fam;
+function sgFamP(s = sgState(), f = s.fam) {
+  if (!s.prob) return f; if (SGP.fam && SGP.key === f && SGP.prob === s.prob) return SGP.fam;
   const p = s.prob === 2 ? 3 : 5, soft = (e) => (e.p == null && e.v < 80 ? { ...e, p } : e);
-  Object.assign(SGP, { key: s.fam, prob: s.prob, fam: { ...s.fam, tracks: s.fam.tracks.map((tr, t) => (t < 5 ? tr : tr.map((q, k) => ([1, 2, 3, 5].includes(k) && (t > 5 || k < 4) ? { ...q, notes: q.notes.map(soft) } : q)))) } }); return SGP.fam;
+  Object.assign(SGP, { key: f, prob: s.prob, fam: { ...f, tracks: f.tracks.map((tr, t) => (t < 5 ? tr : tr.map((q, k) => ([1, 2, 3, 5].includes(k) && (t > 5 || k < 4) ? { ...q, notes: q.notes.map(soft) } : q)))) } }); return SGP.fam;
 }
 // v4.1 · Movimiento. El filtro general (canal 16, CC 74) abre en los breaks y quita graves en las subidas; el filtro de cada
 // synth sigue la energía con la macro que lo mueve en su patch, desde la posición en que está guardada.
@@ -150,7 +170,7 @@ function sgLane(ts, pick) {
   sgRegen({ keepSections: true, only, part: 'none' }); sgFix();
 }
 function sgSave() { saveSoon('song', () => S.song); }
-function sgTl() { const s = sgState(); if (!s.fam || !s.sections) sgRegen(); return songTimeline(s.sections, { off: sgOff(), steps: s.steps, ranges: s.fam.ranges }); }
+function sgTl() { const s = sgState(), c = sgCmp(s); return songTimeline(s.sections, { off: sgOff(), steps: s.steps, ranges: c.ranges, stepsT: c.stepsT }); }
 function sgChannels() { const D = S.dev; return [D.channels[0], D.channels[1], D.chMidi?.[0] ?? 2, D.chMidi?.[1] ?? 3]; }
 function sgPatchList(t) {
   const want = SG_SYNTH_CATS[t];
@@ -167,8 +187,9 @@ const figLabel = (f) => FIGS[f]?.label || DRUMS[f]?.label || STYLES[f]?.label ||
 const sgName = (s = sgState()) => `${KINDS[s.kind]?.label || 'Canción'} · ${s.fam?.idea ? muChordNames(s.scale, s.root, [...new Set(s.fam.idea.H)].slice(0, 4)) : songKeyName(s.root, s.scale)} · ${s.tempo}`;
 
 // ---------- escuchar en el ordenador (boceto) ----------
+const sgKind = (t, fig) => sketchKind(fig || '', FIGS[fig]?.group || (t ? 'mel' : 'bass'));
 const SK = SketchOut.available ? new SketchOut() : null;
-function sgSketchSync() { const s = S.song; if (!SK || !s?.fam) return; SK.kinds = [0, 1, 2, 3].map((t) => sketchKind(s.fam.figs?.[t] || '', FIGS[s.fam.figs?.[t]]?.group || (t ? 'mel' : 'bass'))); if (SK.ac) SK.setTempo(s.tempo); }
+function sgSketchSync() { const s = S.song; if (!SK || !s?.fam) return; SK.kinds = [0, 1, 2, 3].map((t) => sgKind(t, s.fam.figs?.[t])); if (SK.ac) SK.setTempo(s.tempo); }
 
 // Forma de energía de una estructura: tramos planos unidos por rampas cortas (en unidades de compás).
 function sgShapePath(sections, w, h, pad = 2) {
@@ -253,7 +274,7 @@ function makeDeck(cfg) {
     }
     T.raf = requestAnimationFrame(dk.tick);
   };
-  dk.move = (dir) => { const s = T.sel; if (!s) return; const n = s.to - s.from, total = cfg.total(); let x = s.from + dir * n; if (x < 0) x = 0; if (x + n > total) x = Math.max(0, total - n); if (x !== s.from) dk.select(x, x + n); };
+  dk.move = (dir) => { const s = T.sel; if (!s) return; if (cfg.moveSec?.(dir, s)) return; const n = s.to - s.from, total = cfg.total(); let x = s.from + dir * n; if (x < 0) x = 0; if (x + n > total) x = Math.max(0, total - n); if (x !== s.from) dk.select(x, x + n); };
   dk.resize = (k) => { const s = T.sel; if (!s) return; const n = Math.max(16, Math.min(512, k > 1 ? (s.to - s.from) * 2 : (s.to - s.from) / 2)); dk.select(s.from, s.from + n); };
   dk.launch = (i) => { const lp = dk.loops()[i]; if (!lp) return; const o = cfg.outs(); if (o.blocked) { toast(o.blocked, 5000); return; } dk.clip({ kind: 'loop', loop: lp }); };
   dk.play = () => {
@@ -280,8 +301,8 @@ function makeDeck(cfg) {
   // ---- vista ----
   const pct = (x) => (x * 100) / cfg.total();
   dk.heads = (L) => {
-    const total = cfg.total(), bars = total / 16, step = bars > 64 ? 8 : 4, secs = cfg.sections(), shape = sgShapePath(secs, 1000, 34);
-    return html`<div class="sg-lane sg-head"><span class="sg-lh"></span><div class="duo-cells duo-secs">${secs.map((x) => html`<button class="sg-sec" style="left:${pct(x.start * 16)}%;width:${pct(x.bars * 16)}%" data-act="${a.sec}" data-i="${x.index}" title="Esta sección en bucle"><b>${L[x.id] || x.id}</b><small>${cfg.secSmall(x)}</small></button>`)}</div></div>
+    const total = cfg.total(), bars = total / 16, step = bars > 64 ? 8 : 4, secs = cfg.sections(), shape = sgShapePath(secs, 1000, 34), on = cfg.secOn?.() ?? null;
+    return html`<div class="sg-lane sg-head"><span class="sg-lh"></span><div class="duo-cells duo-secs">${secs.map((x) => html`<button class="sg-sec ${on === x.index ? 'on' : ''}" style="left:${pct(x.start * 16)}%;width:${pct(x.bars * 16)}%" data-act="${a.sec}" data-i="${x.index}" title="${cfg.secTitle?.(x, L) || 'Esta sección en bucle'}"><b>${L[x.id] || x.id}</b><small>${cfg.secSmall(x)}</small></button>`)}</div></div>
       <div class="sg-lane duo-ruler"><span class="sg-lh"><small>Compás</small></span><div class="duo-cells">${Array.from({ length: bars }, (_, k) => html`<i class="duo-bar ${k % step === 0 ? 'q' : ''}" style="left:${pct(k * 16)}%;width:${pct(16)}%" data-act="${a.bar}" data-k="${k}" title="${dkBars(k * 16, (k + T.len) * 16)} en bucle">${k % step === 0 ? k + 1 : ''}</i>`)}</div></div>
       <div class="sg-lane sg-energy"><span class="sg-lh"><small>Energía</small></span><svg class="sg-curve" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">${secs.slice(1).map((x) => html`<line x1="${(x.start * 1000) / bars}" x2="${(x.start * 1000) / bars}" y1="0" y2="34"/>`)}<path class="a" d="${shape.area}"/><path class="l" d="${shape.line}"/>${raw(cfg.moveLine ? cfg.moveLine(bars) : '')}</svg></div>`;
   };
@@ -312,9 +333,9 @@ function makeDeck(cfg) {
   // ---- acciones ----
   Object.assign(A, {
     [a.play]: () => dk.play(),
-    [a.block]: (el, e) => { let x = +el.dataset.a, y = +el.dataset.b; if (e?.shiftKey && T.sel) { x = Math.min(x, T.sel.from); y = Math.max(y, T.sel.to); } dk.select(x, y); },
+    [a.block]: (el, e) => { let [x, y] = cfg.blockAt?.(el, e) || [+el.dataset.a, +el.dataset.b]; if (e?.shiftKey && T.sel) { x = Math.min(x, T.sel.from); y = Math.max(y, T.sel.to); } dk.select(x, y); },
     [a.bar]: (el, e) => { const k = +el.dataset.k; if (e?.shiftKey && T.sel) dk.select(Math.min(k * 16, T.sel.from), Math.max((k + 1) * 16, T.sel.to)); else dk.select(k * 16, (k + T.len) * 16); },
-    [a.sec]: (el) => { const x = cfg.sections().find((y) => y.index === +el.dataset.i); if (x) dk.select(x.start * 16, (x.start + x.bars) * 16); },
+    [a.sec]: (el) => { const x = cfg.sections().find((y) => y.index === +el.dataset.i); if (x) { cfg.onSec?.(x.index); dk.select(x.start * 16, (x.start + x.bars) * 16); } },
     [a.len]: (el) => { T.len = +el.dataset.v; if (T.sel) dk.select(T.sel.from, T.sel.from + T.len * 16); else rerender(); },
     [a.quant]: (el) => { T.quant = el.dataset.v === 'bar' ? 'bar' : 'loop'; rerender(); },
     [a.clear]: () => dk.clear(),
@@ -345,7 +366,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'g') go(dk.saveLoop);
   else if (e.key === 'Escape' && T.sel) go(dk.clear);
   else if (/^[1-9]$/.test(e.key) && dk.loops()[+e.key - 1]) go(() => dk.launch(+e.key - 1));
-  else if (k === 'n') go(() => dk.cfg.keys.n()); else if (k === 'p') go(() => dk.cfg.keys.p()); else if (k === 'e') go(() => dk.cfg.keys.e()); else if (k === 'i' && dk.cfg.keys.i) go(() => dk.cfg.keys.i());
+  else if (k === 'n') go(() => dk.cfg.keys.n()); else if (k === 'p') go(() => dk.cfg.keys.p()); else if (k === 'e') go(() => dk.cfg.keys.e()); else if (k === 'i' && dk.cfg.keys.i) go(() => dk.cfg.keys.i()); else if (k === 'v' && dk.cfg.keys.v) go(() => dk.cfg.keys.v());
 }, true);
 
 // ---------- v3.23 · el sonido de cada carril, del pack ----------
@@ -508,16 +529,11 @@ function linkPublish() {
 const SOLO = { cache: null };
 function soloCur() {
   const s = sgState(); if (!s.fam || !s.sections) sgRegen();
-  const key = JSON.stringify([s.sections, [...sgOff()], s.steps, s.prob]);
+  const key = JSON.stringify([s.sections, [...sgOff()], s.steps, s.prob]), SKN = (t, f) => SKETCH_KINDS.indexOf(sgKind(t, f));
   if (!SOLO.cache || SOLO.cache.fam !== s.fam || SOLO.cache.key !== key) {
-    const tl = sgTl(), ev = songNotes(sgFamP(s), tl).map((e) => ({ s: e.t, l: e.track, n: e.n, v: e.v, d: e.d, ...(e.p != null ? { p: e.p } : {}), ...(e.slide ? { slide: true } : {}) }));
-    const blocks = [], N = s.fam.steps;
-    for (const sc of tl.scenes) sc.tracks.forEach((tr, l) => {
-      if (tr.key === 'off' || tr.key === 'timer') return;
-      const st = sc.start * 16, len = sc.bars * 16, n = tr.to - tr.from + 1;
-      for (let o = 0, ci = 0; o < len; o += N, ci++) { const slot = tr.from + (ci % n); if (s.fam.tracks[l][slot]?.notes?.length) blocks.push({ l, slot, k: s.fam.roles?.[l]?.[slot] ?? slot, s: st + o, len: Math.min(N, len - o) }); }
-    });
-    SOLO.cache = { fam: s.fam, key, tl, ev, blocks };
+    const c = sgCmp(s), tl = sgTl(), kinds = tl.sections.map((x) => [0, 1, 2, 3].map((t) => SKN(t, (sgPartAt(x, t, c) || { fig: s.fam.figs?.[t] }).fig))); let j = 0;
+    const ev = songNotes(c, tl).map((e) => { while (j < tl.sections.length - 1 && e.t >= (tl.sections[j].start + tl.sections[j].bars) * 16) j++; return { s: e.t, l: e.track, n: e.n, v: e.v, d: e.d, ...(e.p != null ? { p: e.p } : {}), ...(e.slide ? { slide: true } : {}), ...(e.track < 4 ? { k: kinds[j][e.track] } : {}) }; });
+    SOLO.cache = { fam: s.fam, key, tl, ev, runs: sgRuns(s, c, tl) };
   }
   return SOLO.cache;
 }
@@ -527,6 +543,8 @@ function soloEv(a, b, mutes) {
   const out = []; for (let i = lo; i < ev.length && ev[i].s < b; i++) if (!(mutes && mutes.has(ev[i].l))) out.push(ev[i]);
   return out;
 }
+// En el ordenador, el sonido de cada synth va con la figura que toca en ese momento
+function soloKinds(ev) { if (!soloPC()) return ev; const was = {}, out = []; for (const e of ev) { if (e.k >= 0 && was[e.l] !== e.k) { was[e.l] = e.k; out.push({ s: e.s, l: -1, dev: 'tracks', msg: [0xC0 | e.l, e.k] }); } out.push(e); } return out; }
 const soloPort = () => S.dev.session?.out || duoOuts().tracks;
 // Dónde suena: Circuit Tracks si está conectada y no se ha elegido el ordenador
 const soloPC = () => !!SK && (lib.settings.songOut === 'pc' || !soloPort());
@@ -547,9 +565,13 @@ const SOLO_DECK = makeDeck({
   ids: { line: 'sgLine', pos: 'sgPos' },
   total: () => soloCur().tl.bars * 16,
   sections: () => soloCur().tl.sections,
-  secSmall: (x) => `${sceneRange(soloCur().tl, x)} · ${x.bars}`,
+  secSmall: (x) => `${x.bars} c.`,
+  secTitle: (x, L) => `${L[x.id] || x.id} · ${sgBarsTxt(x.bars)} · ${sceneRange(soloCur().tl, x)} · clic: en bucle y elegida para cambiarla`,
+  secOn: () => sgSecIx(), onSec: (i) => sgPick(i), blockAt: (el, e) => sgBlockAt(el, e),
+  // con una sección entera en bucle, ← y → pasan a la sección de al lado
+  moveSec: (d, sel) => { const secs = soloCur().tl.sections, k = secs.findIndex((x) => x.start * 16 === sel.from && (x.start + x.bars) * 16 === sel.to), x = secs[k + d]; if (k < 0) return false; if (x) { sgPick(x.index); SOLO_DECK.select(x.start * 16, (x.start + x.bars) * 16); } return true; },
   laneIds: () => SONG_TRACKS.map((_, t) => t),
-  songEv: (a, b, mutes) => [...soloMoves(a, b), ...soloEv(a, b, mutes)],
+  songEv: (a, b, mutes) => [...soloMoves(a, b), ...soloKinds(soloEv(a, b, mutes))],
   neutral: soloNeutral,
   moveLine: (bars) => { const mv = sgMoveOf(); return mv.master ? sgMoveLine(soloCur().tl.sections, bars, mv.amt) : ''; },
   midi: (e) => { const tr = SONG_TRACKS[e.l], drum = tr.kind === 'drum'; return { ...e, dev: 'tracks', ch: drum ? (S.dev.chDrum ?? 9) : sgChannels()[e.l], n: drum ? DRUM_NOTES[tr.lane] : e.n }; },
@@ -564,33 +586,35 @@ const SOLO_DECK = makeDeck({
   onExtend: linkExtend,
   loadLoops: () => lib.settings.songLoops || [],
   saveLoops: (arr) => { lib.saveOwn('songLoops', arr); },
-  snapshot: (from, to, mutes) => ({ len: to - from, ev: soloEv(from, to, mutes).map((e) => ({ ...e, s: e.s - from, d: Math.min(e.d, to - e.s) })) }),
+  snapshot: (from, to, mutes) => ({ len: to - from, ev: soloEv(from, to, mutes).map(({ k, ...e }) => ({ ...e, s: e.s - from, d: Math.min(e.d, to - e.s) })) }),
   autoName: (sel) => { const tl = soloCur().tl, L = SG_SEC(), sec = tl.sections.find((x) => sel.from >= x.start * 16 && sel.from < (x.start + x.bars) * 16); return `${sec ? L[sec.id] || sec.id : 'Loop'} · ${sel.to - sel.from <= 16 ? 'c. ' + (sel.from / 16 + 1) : 'c. ' + (sel.from / 16 + 1) + '–' + sel.to / 16}`; },
   mini: soloMini,
   get here() { return soloPC() ? 'en el ordenador' : 'en Circuit Tracks'; },
   shared: '',
-  keys: { n: () => A.sgNew(), p: () => A.sgPats(), e: () => A.sgStruct(), i: () => A.sgMoreIdeas(), undo: () => A.sgUndo(), redo: () => A.sgRedo() },
-  moreKeys: () => html` · <kbd>I</kbd> más ideas · <kbd>Ctrl</kbd> <kbd>Z</kbd> deshacer`,
+  keys: { n: () => A.sgNew(), p: () => A.sgPats(), e: () => A.sgStruct(), i: () => A.sgMoreIdeas(), v: () => A.sgVary(), undo: () => A.sgUndo(), redo: () => A.sgRedo() },
+  moreKeys: () => html` · <kbd>V</kbd> variar la sección · <kbd>I</kbd> más ideas · <kbd>Ctrl</kbd> <kbd>Z</kbd> deshacer`,
 });
 function sgStopNow() { SOLO_DECK.stop(); S.sgPlaying = false; }
 
 // ---------- v4.0 · ideas para elegir ----------
 // Varias opciones de verdad distintas para una pista (o para toda la canción), escritas sobre lo que ya suena. Un clic la
 // pone y se oye en el trozo en bucle. La primera tarjeta es lo que había al abrir, para volver.
-const SGI = { t: 'song', fig: '', page: 0, cache: null };
+// sec (v4.2): la idea entra solo en la sección elegida, como otra figura; si no, en toda la canción.
+const SGI = { t: 'song', fig: '', page: 0, sec: false, cache: null };
 const sgLanesOf = (t) => (t === 'song' ? [0, 1, 2, 3, 4, 5, 6, 7] : t === 'drums' ? [4, 5, 6, 7] : [+t]);
 const sgKeep = (fam, ts) => ({ ts, v: ts.map((t) => ({ tr: fam.tracks[t], rg: fam.ranges?.[t], ro: fam.roles?.[t], fg: fam.figs?.[t], ph: fam.phrase?.[t], nm: fam.names?.[t] })) });
 function sgIdeas() {
-  const s = sgState(), t = SGI.t, ts = sgLanesOf(t), own = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !ts.includes(+k)));
-  const key = JSON.stringify([t, SGI.fig, SGI.page, s.kind, s.harm, s.phrase, s.style, s.density, s.root, s.steps, s.locked.filter((x) => !ts.includes(x)), ...(t === 'song' ? [sgFreeScale(s) ? '' : s.scale] : [s.seed, s.pseed, s.scale, own(s.figs), own(s.lanes)])]);
+  const s = sgState(), t = SGI.t, ts = sgLanesOf(t), own = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !ts.includes(+k))), sec = SGI.sec && t !== 'song' ? sgSecIx(s) : null;
+  const key = JSON.stringify([t, sec, SGI.fig, SGI.page, s.kind, s.harm, s.phrase, s.style, s.density, s.root, s.steps, s.locked.filter((x) => !ts.includes(x)), ...(t === 'song' ? [sgFreeScale(s) ? '' : s.scale] : [s.seed, s.pseed, s.scale, own(s.figs), own(s.lanes)])]);
   if (SGI.cache?.key === key) return SGI.cache;
-  const orig = { orig: true, from: s.from || null, fam: s.fam, state: { seed: s.seed, pseed: s.pseed, scale: s.scale, lanes: s.lanes }, keep: sgKeep(s.fam, t === 'drums' || t === 4 ? [...ts, 0] : ts), fig: t === 'drums' ? s.fam.figs?.[4] : s.fam.figs?.[ts[0]] };
+  const part = sec == null ? null : sgPartAt(s.sections[sec], ts[0]);
+  const orig = { orig: true, from: s.from || null, fam: s.fam, secs: s.sections, part, now: ts.flatMap((k) => ((sec == null ? null : sgPartAt(s.sections[sec], k))?.pats || s.fam.tracks[k]).slice(1, 3)), state: { seed: s.seed, pseed: s.pseed, scale: s.scale, lanes: s.lanes, sections: s.sections }, keep: sgKeep(s.fam, t === 'drums' || t === 4 ? [...ts, 0] : ts), fig: t === 'drums' ? s.fam.figs?.[4] : s.fam.figs?.[ts[0]] };
   let cards;
   if (t === 'song') {
     const K = KINDS[s.kind];
     cards = Array.from({ length: 7 }, (_, i) => { const seed = 1 + (muHash('cancion', s.kind, SGI.page, i) % 99998), scale = sgFreeScale(s) ? K.scales[muHash(seed) % K.scales.length] : s.scale; return { seed, scale, fam: songFamily({ ...sgOpts(s), seed, pseed: null, scale, lanes: {} }) }; });
   } else cards = laneIdeas({ ...sgOpts(s), locked: null, prev: null }, s.fam, t, { n: 7, page: SGI.page, fig: SGI.fig || null });
-  SGI.cache = { key, t, cards: [orig, ...cards], cur: 0 };
+  SGI.cache = { key, t, sec, cards: [orig, ...cards], cur: 0 };
   return SGI.cache;
 }
 // Pone una idea y, si no suena nada, la deja en bucle donde mejor se oye
@@ -598,13 +622,25 @@ function sgUseIdea(i) {
   const c = sgIdeas(), x = c.cards[i], s = sgState(); if (!x) return;
   if (c.t === 'song') {
     sgPush(); Object.assign(s, x.orig ? x.state : { seed: x.seed, pseed: null, scale: x.scale, lanes: {} });
-    s.fam = x.fam; s.from = x.orig ? x.from : null; s.recorded = {}; sgSketchSync(); sgSave(); c.cur = i; sgFix();
+    const was = s.fam; s.fam = x.fam; s.from = x.orig ? x.from : null; s.recorded = {}; if (!x.orig) sgIdeaParts(was);
+    sgSketchSync(); sgSave(); c.cur = i; sgFix();
+  } else if (c.sec != null) { // solo en esta sección: la de antes, o una figura nueva
+    const ts = sgLanesOf(c.t).filter((t) => c.t !== 'drums' || s.sections[c.sec].mix[t] !== '-');
+    if (x.orig) { sgPush(); s.fam = x.fam; s.sections = x.secs; s.recorded = {}; sgSketchSync(); sgSave(); sgFix(); } else if (!ts.length || !sgAltApply(sgScope(s), ts.map((t) => ({ t, to: 'new', fig: x.fig, seed: x.seed })))) { if (!ts.length) toast('La batería no suena en esta sección: ponla antes en A.'); return; }
+    c.cur = i; SGI.cache = c; rerender(); sgHear(c.sec); return;
   } else if (x.orig) {
     sgPush(); const f = { ...s.fam }; for (const k of ['tracks', 'ranges', 'roles', 'figs', 'phrase', 'names']) if (f[k]) f[k] = [...f[k]];
     x.keep.ts.forEach((t, k) => { const v = x.keep.v[k]; f.tracks[t] = v.tr; if (f.ranges) f.ranges[t] = v.rg; if (f.roles) f.roles[t] = v.ro; if (f.figs) f.figs[t] = v.fg; if (f.phrase) f.phrase[t] = v.ph; if (f.names) f.names[t] = v.nm; });
+    if (f.parts) { f.parts = { ...f.parts }; for (const t of x.keep.ts) if (x.fam.parts?.[t] && s.sections.some((y) => y.alt?.[t])) f.parts[t] = x.fam.parts[t]; }
     s.lanes = x.state.lanes; s.fam = f; s.recorded = {}; sgSketchSync(); sgSave(); c.cur = i; sgFix();
   } else { sgLane(sgLanesOf(c.t), { fig: x.fig, seed: x.seed }); c.cur = i; SGI.cache = c; rerender(); }
   sgAudition(c.t);
+}
+// Una canción de «Ideas» conserva la estructura; las figuras de cada sección se reparten otra vez
+function sgIdeaParts(was) {
+  const s = sgState(), o = sgOpts(s); if (s.custom) s.fam = partsRemake(o, was, s.fam, { locked: o.locked, fresh: true, sections: s.sections });
+  else { const keep = (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => o.locked.has(+k))); s.fam = partsRemake(o, { ...was, parts: keep(was?.parts) }, s.fam, { locked: o.locked }); s.sections = s.sections.map((x) => ({ ...x, alt: keep(x.alt) })); Object.assign(s, partsAuto(o, s.fam, s.sections, { amount: s.vary, off: sgOff(), locked: o.locked, wake: false })); }
+  Object.assign(s, partsPrune(s.fam, s.sections));
 }
 function sgAudition(t) {
   const dk = SOLO_DECK, T = dk.T; if (dk.cfg.outs().blocked) return;
@@ -630,40 +666,42 @@ function sgMiniSong(fam) {
   return raw(`<svg class="sg-mini song" viewBox="0 0 ${W} 32" preserveAspectRatio="none" aria-hidden="true">${out.join('')}</svg>`);
 }
 function sgIdeasBox() {
-  const s = sgState(), off = sgOff(), c = sgIdeas(), t = SGI.t, tab = (v, l) => html`<button class="${String(t) === String(v) ? 'on' : ''}" data-act="sgIdeaTab" data-v="${v}" aria-pressed="${String(t) === String(v)}">${l}</button>`;
+  const s = sgState(), off = sgOff(), c = sgIdeas(), t = SGI.t, inSec = SGI.sec && t !== 'song', here = SG_SEC()[s.sections[sgSecIx(s)].id], secName = S.sgAll && sgSameSecs(s).length > 1 ? `las ${sgSameSecs(s).length} «${here}»` : `«${here}»`, tab = (v, l) => html`<button class="${String(t) === String(v) ? 'on' : ''}" data-act="sgIdeaTab" data-v="${v}" aria-pressed="${String(t) === String(v)}">${l}</button>`;
   const opts = t === 'song' ? null : t === 'drums' || t > 3 ? DRUM_IDS.map((k) => [k, DRUMS[k].label]) : null;
   const mine = t === 'song' ? [] : (lib.settings.patterns || []).filter((x) => (x.kind === 'drum') === (t === 'drums' || t > 3));
   const opt = ([v, l]) => html`<option value="${v}" ${SGI.fig === v ? 'selected' : ''}>${l}</option>`;
-  const what = { song: 'Cada tarjeta es una canción de este tipo: otra armonía, otras figuras y otra batería.', drums: 'La batería entera. Si cambia el bombo, el bajo se ajusta a él.' }[t] || 'Escritas sobre la armonía y lo que ya suena en las demás pistas, que no cambian.';
+  const what = { song: 'Cada tarjeta es una canción de este tipo: otra armonía, otras figuras y otra batería.', sec: `Suena solo en ${secName}; en las demás secciones, la pista sigue como está.`, drums: 'La batería entera. Si cambia el bombo, el bajo se ajusta a él.' }[inSec ? 'sec' : t] || 'Escritas sobre la armonía y lo que ya suena en las demás pistas, que no cambian.';
   const card = (x, i) => {
     const on = c.cur === i, f = x.fam;
     const body = t === 'song' ? html`<b>${f.idea ? muChordNames(x.scale || s.scale, s.root, f.idea.H) : songKeyName(s.root, s.scale)}</b>${sgMiniSong(f)}<small>${[figLabel(f.figs?.[0]), figLabel(f.figs?.[1]), figLabel(f.figs?.[4])].filter(Boolean).join(' · ')}</small>`
-      : html`<b>${(x.orig && x.keep.v[0].nm) || figLabel(x.fig) || 'La de ahora'}</b>${sgMini(x.orig ? sgLanesOf(t).flatMap((k) => f.tracks[k].slice(1, 3)) : x.pats, t === 'drums' ? 4 : 0)}`;
+      : html`<b>${(x.orig && (x.part ? sgPartName(x.part) : x.keep.v[0].nm)) || figLabel(x.fig) || 'La de ahora'}</b>${sgMini(x.orig ? x.now : x.pats, t === 'drums' ? 4 : 0)}`;
     return html`<button class="sg-card ${on ? 'on' : ''}" data-act="sgIdea" data-i="${i}" aria-pressed="${on}">${x.orig ? html`<i>la de antes</i>` : ''}${body}</button>`;
   };
   return html`<div class="box sg-ideas"><h3>Ideas<small>clic: entra en la canción y suena</small></h3>
     <div class="sg-itabs"><span class="segb">${tab('song', 'Toda la canción')}${tab(0, 'Synth 1')}${tab(1, 'Synth 2')}${off.has(2) ? '' : tab(2, 'MIDI 1')}${off.has(3) ? '' : tab(3, 'MIDI 2')}</span><span class="segb">${tab('drums', 'Batería')}${[4, 5, 6, 7].map((k) => tab(k, 'Drum ' + (k - 3)))}</span>
       ${t === 'song' ? '' : html`<select class="field small" data-act="sgIdeaFig" aria-label="Figura"><option value="">${opts ? 'Todos los estilos' : 'Todas las figuras'}</option>${opts ? opts.map(opt) : sgFigGroups(opt)}${mine.length ? html`<optgroup label="Tus patrones">${mine.map((x) => html`<option value="pat:${x.id}">${x.name}</option>`)}</optgroup>` : ''}</select><button class="btn" data-act="sgEditLane" data-v="${t}" title="Abre en Patrones lo que toca ahora, para cambiar sus notas, y lo devuelve a la canción">Editar notas</button>`}
       <span class="sp"></span><button class="btn" data-act="sgMoreIdeas" title="I">Más ideas</button></div>
+    ${t === 'song' ? '' : html`<div class="sg-isec"><span class="lbl">Dónde entra</span><span class="segb"><button class="${inSec ? '' : 'on'}" data-act="sgIdeaSec" data-v="0" aria-pressed="${!inSec}">En toda la canción</button><button class="${inSec ? 'on' : ''}" data-act="sgIdeaSec" data-v="1" aria-pressed="${inSec}">Solo en ${secName}</button></span></div>`}
     <p class="note">${what}</p>
     <div class="sg-cards ${t === 'song' ? 'song' : ''}">${c.cards.map(card)}</div></div>`;
 }
 // ---------- v4.0 · de Canciones a Patrones y vuelta ----------
 // Lo que toca una pista (su frase A entera) se abre en Patrones; allí, «A la canción» lo pone en la pista que elijas.
 function sgEditLane(t) {
-  const s = sgState(), f = s.fam, drum = t === 'drums' || t > 3, ts = drum ? [4, 5, 6, 7] : [t], pb = f.steps / 16, M = Math.max(...ts.map((k) => f.phrase?.[k] || 1)), bars = M > 2 ? (drum ? 2 : 4) : Math.max(M, pb), notes = [];
+  const s = sgState(), i = sgSecIx(s), part = SGI.sec && t !== 'drums' ? sgPartAt(s.sections[i], t) : null, f = part ? { ...s.fam, tracks: s.fam.tracks.map((x, k) => (k === t ? part.pats : x)), figs: Object.assign([...s.fam.figs], { [t]: part.fig }), phrase: Object.assign([...(s.fam.phrase || [])], { [t]: part.phrase }), names: Object.assign([...(s.fam.names || [])], { [t]: part.name }) } : s.fam, drum = t === 'drums' || t > 3, ts = drum ? [4, 5, 6, 7] : [t], pb = f.steps / 16, M = Math.max(...ts.map((k) => f.phrase?.[k] || 1)), bars = M > 2 ? (drum ? 2 : 4) : Math.max(M, pb), notes = [];
   for (const k of ts) for (let i = 0; i < Math.ceil(bars / pb); i++) for (const e of f.tracks[k][1 + i]?.notes || []) notes.push({ ...e, t: e.t + i * f.steps });
   if ((S.patMode || 'synth') !== (drum ? 'drum' : 'synth')) patSwitch(drum ? 'drum' : 'synth'); else if (S.pat) patRemember();
   const fig = f.figs?.[ts[0]], base = sgPlays(f, ts[0]), name = base.endsWith('a mano') ? base : `${base} · a mano`, steps = Math.min(64, bars * 16);
   S.patOpts = patFresh(drum, { style: drum ? (DRUMS[fig] ? fig : 'techno') : FIGS[fig] ? fig : 'offbeat', steps, tempo: s.tempo, swing: Math.round(sgSwing(s) - 50) / 50, ...(drum ? {} : { root: s.root, scale: s.scale }) });
   S.pat = { v: 1, ...(drum ? { kind: 'drum' } : { root: s.root, scale: s.scale, octave: FIGS[fig]?.oct ?? 48 }), name, style: S.patOpts.style, steps, tempo: s.tempo, swing: S.patOpts.swing, seed: S.patOpts.seed, notes: notes.sort((a, b) => a.t - b.t || a.n - b.n), cc: [], edited: true };
-  S.patAt = { ...S.patOpts }; S.patId = null; S.patFor = t; patSaveDraft(); SOLO_DECK.stop(); S.view = 'patterns'; rerender();
+  S.patAt = { ...S.patOpts }; S.patId = null; S.patFor = t; S.patSec = SGI.sec && t !== 'drums' && !drum ? i : null; patSaveDraft(); SOLO_DECK.stop(); S.view = 'patterns'; rerender();
 }
 // Pone un patrón (el de la pantalla de Patrones o uno guardado) en una pista de la canción
-function sgPutPattern(p, t) {
-  const drum = p.kind === 'drum', ts = t === 'drums' ? [4, 5, 6, 7] : [+t], s = sgState(); if (!s.fam) sgRegen();
+const sgPatOf = (p) => { const drum = p.kind === 'drum'; return { name: p.name, steps: p.steps, root: p.root, notes: p.notes.map(({ t: at, n, d, v, lane, slide, p: pr }) => ({ t: at, n, d, v, ...(drum ? { lane, ...(pr != null ? { p: pr } : {}) } : {}), ...(slide ? { slide: true } : {}) })) }; };
+function sgPutPattern(p, t, sec = null) {
+  const drum = p.kind === 'drum', ts = t === 'drums' ? [4, 5, 6, 7] : [+t], s = sgState(), pat = sgPatOf(p); if (!s.fam) sgRegen();
   if (drum && p.steps > 32) toast('En una canción la batería repite cada 2 compases: se usan los dos primeros de este patrón.', 5000);
-  const pat = { name: p.name, steps: p.steps, root: p.root, notes: p.notes.map(({ t: at, n, d, v, lane, slide, p: pr }) => ({ t: at, n, d, v, ...(drum ? { lane, ...(pr != null ? { p: pr } : {}) } : {}), ...(slide ? { slide: true } : {}) })) };
+  if (sec != null && s.sections[sec]) { sgPick(sec); return sgAltApply(S.sgAll ? sgScope(s) : [sec], ts.filter((k) => t !== 'drums' || s.sections[sec].mix[k] !== '-').map((k) => ({ t: k, to: 'new', fig: drum ? (DRUMS[p.style] ? p.style : s.fam.style) : FIGS[p.style] ? p.style : 'lead', seed: 1, pat }))); }
   sgLane(ts, { fig: drum ? (DRUMS[p.style] ? p.style : s.fam.style) : FIGS[p.style] ? p.style : 'lead', seed: 1, pat });
 }
 const sgFigGroups = (opt, ids = FIG_IDS) => Object.entries(FIG_GROUPS).map(([g, l]) => html`<optgroup label="${l}">${ids.filter((k) => FIGS[k].group === g).map((k) => opt([k, FIGS[k].label]))}</optgroup>`);
@@ -680,7 +718,7 @@ function sgEditor(s, tl, L, off, names = null) {
     <div class="sg-edw"><table class="sg-edt"><tr><th></th>${secs.map((x, i) => html`<th><select class="sg-edn" data-act="sgSecType" data-i="${i}" aria-label="Sección">${[...new Set([x.id, ...SEC_IDS])].map((id) => html`<option value="${id}" ${id === x.id ? 'selected' : ''}>${L[id] || id}</option>`)}</select>
       <span class="sg-edb"><button data-act="sgSecBars" data-i="${i}" data-d="-1" ${x.bars <= 4 ? 'disabled' : ''} aria-label="Menos compases">−</button><b>${x.bars}</b><button data-act="sgSecBars" data-i="${i}" data-d="1" ${x.bars >= 32 ? 'disabled' : ''} aria-label="Más compases">+</button></span>
       <span class="sg-edb"><button data-act="sgSecMove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} title="Mover a la izquierda">‹</button><button data-act="sgSecMove" data-i="${i}" data-d="1" ${i < secs.length - 1 ? '' : 'disabled'} title="Mover a la derecha">›</button><button data-act="sgSecDup" data-i="${i}" title="Duplicar la sección">⧉</button><button data-act="sgSecDel" data-i="${i}" ${secs.length > 1 ? '' : 'disabled'} title="Quitar la sección">✕</button></span></th>`)}</tr>
-    ${rows.map(([t, nm, role]) => html`<tr><td>${nm}<small>${role}</small></td>${secs.map((x, i) => { const m = x.mix[t], [tag, txt] = SG_CELL[m] || SG_CELL['-']; return html`<td><button class="sg-edc ${t < 4 ? 'synth' : 'drum'} m${m === '-' ? '0' : m}" data-act="sgCell" data-i="${i}" data-t="${t}" title="${nm} · ${L[x.id] || x.id}: ${txt}">${tag}</button></td>`; })}</tr>`)}</table></div></div>`;
+    ${rows.map(([t, nm, role]) => html`<tr><td>${nm}<small>${role}</small></td>${secs.map((x, i) => { const m = x.mix[t], [tag0, txt0] = SG_CELL[m] || SG_CELL['-'], p = names ? null : sgPartAt(x, t), tag = p ? sgTagOf(m, p.id) : tag0, txt = p ? `${sgPartName(p)} · ${txt0}` : txt0; return html`<td><button class="sg-edc ${t < 4 ? 'synth' : 'drum'} ${p ? sgColCls(t, p.id) : ''} m${m === '-' ? '0' : m}" data-act="sgCell" data-i="${i}" data-t="${t}" title="${nm} · ${L[x.id] || x.id}: ${txt}">${tag}</button></td>`; })}</tr>`)}</table></div></div>`;
 }
 
 // ---------- v4.0 · mis canciones ----------
@@ -694,18 +732,18 @@ function sgSongsBox(duo = false) {
 
 function viewSongs() {
   if (sgMode() === 'duo') return viewDuo(); // v3.20: canción con Circuit Rhythm
-  const s = sgState(), { tl, blocks } = soloCur(), L = SG_SEC(), st = sgStratOf(s), dk = SOLO_DECK, port = soloPort(), pc = soloPC(), K = KINDS[s.kind], idea = s.fam.idea;
-  const off = sgOff(), used = usedSlots(tl), rm = songRoadmap(s.fam, tl, s.tempo), swing = sgSwing(s);
+  const s = sgState(), { tl, runs } = soloCur(), c = sgCmp(s), L = SG_SEC(), st = sgStratOf(s), dk = SOLO_DECK, port = soloPort(), pc = soloPC(), K = KINDS[s.kind], idea = s.fam.idea;
+  const off = sgOff(), used = usedSlots(tl), parts = sgHasParts(s), long = SONG_TRACKS.filter((_, t) => !off.has(t) && c.stepsT[t] === 32).map((x) => x.label), rm = songRoadmap(s.fam, tl, s.tempo), swing = sgSwing(s);
   const sel = (k, opts, v, extra = '') => html`<select class="field" data-act="sgSet" data-k="${k}" ${raw(extra)}>${opts.map(([val, l]) => html`<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`)}</select>`;
   const figSel = (t) => { const chosen = s.figs[t] || 'auto', picked = s.lanes[t]?.pat || (s.lanes[t]?.fig && s.lanes[t].fig !== chosen), v = picked ? '' : chosen, opt = ([val, l]) => html`<option value="${val}" ${v === val ? 'selected' : ''}>${l}</option>`, now = sgPlays(s.fam, t); return html`<select class="field" data-act="sgSet" data-k="st${t}">${picked ? html`<option value="" selected>${s.lanes[t].pat ? `Tu patrón · ${now}` : `De «Ideas» · ${now}`}</option>` : ''}${opt(['auto', v === 'auto' && now ? `Según el tipo · ${now}` : 'Según el tipo'])}${sgFigGroups(opt)}</select>`; };
   const dPicked = [4, 5, 6, 7].some((t) => s.lanes[t]?.pat || (s.lanes[t]?.fig && s.lanes[t].fig !== s.style)), dNow = [...new Set([4, 5, 6, 7].map((t) => sgPlays(s.fam, t)))].join(' + ');
   const progs = muProgList(s.scale), harm = progs.includes(s.harm) ? s.harm : 'auto';
-  const byLane = new Map(); for (const x of blocks) (byLane.get(x.l) || byLane.set(x.l, []).get(x.l)).push(x);
+  const byLane = new Map(); runs.forEach((r, i) => (byLane.get(r.l) || byLane.set(r.l, []).get(r.l)).push({ r, i }));
   const lanes = SONG_TRACKS.map((tr, t) => {
     const isOff = off.has(t), locked = s.locked.includes(t);
     const pick = isOff ? '' : t < 2 ? sndPicker('solo', 'patch', t) : tr.kind === 'drum' ? sndPicker('solo', 'drum', tr.lane) : '';
     return html`<div class="${dk.laneCls(t, isOff)}"><span class="sg-lh duo-lh solo-lh"><button class="sg-lock ${locked ? 'on' : ''}" data-act="sgLock" data-i="${t}" title="Conservar los patrones de esta pista" aria-pressed="${locked}">${raw(locked ? IC.lockOn : IC.lockOff)}</button>${dk.nameBtn(t, tr.label)}${isOff ? html`<small>${t === tl.timer ? 'reloj de escenas' : 'desactivada'}</small><span></span>` : html`<button class="sg-fig ${String(SGI.t) === String(t) ? 'on' : ''}" data-act="sgIdeaTab" data-v="${t}" data-go="1" title="Ver ideas para esta pista">${sgPlays(s.fam, t) || tr.role}</button><button class="duo-dice" data-act="sgReroll" data-i="${t}" title="Otra versión de esta figura (solo esta pista)" ${s.fam.names?.[t] ? 'disabled' : ''}>↻</button>`}${pick}</span>
-      ${dk.cells(byLane.get(t), tr.kind === 'drum' ? 'drum' : 'synth', tr.label)}</div>`;
+      ${sgBlocks(byLane.get(t) || [], tr.label, tl.bars * 16, L)}</div>`;
   });
   const strat = (id) => {
     const secs = arrange(id, 1), sh = sgShapePath(secs, 120, 22), on = !s.custom && s.strategy === id;
@@ -713,7 +751,7 @@ function viewSongs() {
   };
   const b = sndBank(), projects = b ? lib.kitById(b.kit?.projects)?.projects || [] : [], proj = s.proj || 1, more = S.sgMore;
   const outBtn = (v, l, on, dis) => html`<button class="${on ? 'on' : ''}" data-act="sgOut" data-v="${v}" aria-pressed="${on}" ${dis ? 'disabled' : ''}>${l}</button>`;
-  return html`<div class="pad">${sgModeBar()}<div class="ptitle"><h2>Canciones</h2><p>Elige un tipo de canción y la herramienta escribe las pistas a partir de una misma idea: los acordes, el bajo, la melodía y la batería encajan entre sí. Cambia lo que quieras desde «Ideas», escuchando cada opción en bucle, y da forma al tema con la estructura.</p></div>
+  return html`<div class="pad">${sgModeBar()}<div class="ptitle"><h2>Canciones</h2><p>Elige un tipo de canción y la herramienta escribe las pistas a partir de una misma idea: los acordes, el bajo, la melodía y la batería encajan entre sí. Cambia lo que quieras desde «Ideas», escuchando cada opción en bucle, y da forma al tema sección a sección: cada una puede llevar otra figura en cada pista.</p></div>
   <div class="box sg-kindbox"><div class="sg-kinds" role="radiogroup" aria-label="Tipo de canción">${KIND_IDS.map((k) => html`<button class="sg-kind ${s.kind === k ? 'on' : ''}" role="radio" aria-checked="${s.kind === k}" data-act="sgKind" data-v="${k}"><b>${KINDS[k].label}</b><small>${KINDS[k].tempo}</small></button>`)}</div><p class="note">${K.desc}</p></div>
   <div class="sg-grid">
     <div class="box sg-ctl">
@@ -726,6 +764,7 @@ function viewSongs() {
       </div>
       <label class="lab">Armonía${sel('harm', [['auto', idea && harm === 'auto' ? `Según el tipo · ${muChordNames(s.scale, s.root, idea.prog)}` : 'Según el tipo'], ...progs.map((p) => { const a = p.split('-').map(Number); return [p, `${muChordNames(s.scale, s.root, a)}  (${muProgText(s.scale, a)})`]; })], harm)}</label>
       <label class="lab">Frase${sel('phrase', [['auto', idea && s.phrase === 'auto' ? `Según el tipo · ${idea.M === 1 ? '1 compás' : idea.M + ' compases'}` : 'Según el tipo'], [1, '1 compás: hipnótica'], [2, '2 compases: pregunta y responde'], [4, '4 compases: avanza']], s.phrase)}</label>
+      <label class="lab">Cambios entre secciones${sel('vary', [[0, 'Ninguno: solo los grooves A y B'], [1, 'Algunos: Synth 2 cambia de figura en un momento'], [2, 'Muchos: melodía, bajo y percusión']], s.vary ?? 1)}</label>
       <label class="lab">Synth 1${figSel(0)}</label>
       <label class="lab">Synth 2${figSel(1)}</label>
       <label class="lab">Batería${sel('style', [...(dPicked ? [['', [4, 5, 6, 7].some((t) => s.lanes[t]?.pat) ? `Tu patrón · ${dNow}` : `De «Ideas» · ${dNow}`]] : []), ['auto', s.style === 'auto' && !dPicked ? `Según el tipo · ${figLabel(s.fam.style)}` : 'Según el tipo'], ...DRUM_IDS.map((k) => [k, DRUMS[k].label])], dPicked ? '' : s.style)}</label>
@@ -760,10 +799,11 @@ function viewSongs() {
           ${lanes}
           ${dk.overlay()}
         </div>
-        <div class="sg-edbar"><button class="btn small ${S.sgEdit ? 'on' : ''}" data-act="sgEdit" aria-expanded="${!!S.sgEdit}">Editar estructura</button>${S.sgEdit ? html`<button class="btn small" data-act="sgSecAdd">+ Sección</button>` : ''}</div>
+        ${sgLegend(s)}
+        ${sgSecPanel(s, L)}
+        <div class="sg-edbar"><button class="btn small ${S.sgEdit ? 'on' : ''}" data-act="sgEdit" aria-expanded="${!!S.sgEdit}">Ver toda la estructura en una tabla</button>${S.sgEdit ? html`<button class="btn small" data-act="sgSecAdd">+ Sección</button>` : ''}</div>
         ${S.sgEdit ? sgEditor(s, tl, L, off) : ''}
         ${dk.loopbar()}
-        <p class="note duo-legend"><b>L</b> ligero · <b>A</b> groove · <b>A′</b> remate · <b>F</b> fill · <b>B</b> groove B · <b>↗</b> build. Clic en el nombre de una pista: silenciarla (Mayús+clic: solo).</p>
         ${sndNote()}
       </div>
       ${sgIdeasBox()}
@@ -775,8 +815,8 @@ function viewSongs() {
           <p class="note">La canción entera, con sus ${tl.scenes.length} escenas encadenadas, los patches y los samples de cada carril. Viaja en el .circuittrackspack (Packs → ⤓ Para Components).</p>
           <div class="row2" style="gap:8px;flex-wrap:wrap;align-items:center"><select class="field small" data-act="sgSet" data-k="proj" aria-label="Número de proyecto">${[...Array(64).keys()].map((i) => html`<option value="${i + 1}" ${proj === i + 1 ? 'selected' : ''}>Proyecto ${i + 1}${projects[i] ? ' · ocupado' : ''}</option>`)}</select><button class="btn primary" data-act="sgToPack">Guardar en «${b.name}»</button>${projects[proj - 1] ? html`<span class="note warnc">Sustituye a «${projects[proj - 1].name || 'sin nombre'}».</span>` : ''}</div>` : html`<p class="note">Con un pack abierto (Packs) puedes guardar aquí la canción entera como proyecto, sin grabar nada.</p>`}
           <h4 class="mlabel" style="margin-top:14px">Grabándola</h4>
-          <p class="note">La herramienta graba los patrones de uno en uno y en todas las pistas a la vez: tú eliges el patrón 1 en cada pista y pulsas REC, la herramienta lo graba; luego el 2, y así. Son ${used.length} pasadas de ${s.steps} pasos.${s.steps === 32 ? html` <b>Con 32 pasos hay que poner antes cada patrón a 32 pasos en Circuit Tracks</b> (si no, la segunda mitad se graba encima de la primera); con 16 no hace falta preparar nada.` : ''}</p>
-          <div class="sg-slots">${used.map((k) => html`<span class="sg-slot ${s.recorded[k] ? 'done' : ''}"><b>${k + 1}</b>${SLOT_ROLES[k]}</span>`)}<span class="sg-slot sg-empty"><b>8</b>${SLOT_ROLES[7]}</span></div>
+          <p class="note">La herramienta graba los patrones de uno en uno y en todas las pistas a la vez: tú eliges el patrón 1 en cada pista y pulsas REC, la herramienta lo graba; luego el 2, y así. Son ${used.length} pasadas.${long.length && s.steps === 16 ? html` <b>${long.join(' y ')}: patrones de 32 pasos.</b> Antes de grabar cada uno, la herramienta te recuerda alargarlo en esa pista; las demás siguen en 16.` : ''}${s.steps === 32 ? html` <b>Con 32 pasos hay que poner antes cada patrón a 32 pasos en Circuit Tracks</b> (si no, la segunda mitad se graba encima de la primera); con 16 no hace falta preparar nada.` : ''}</p>
+          <div class="sg-slots">${used.map((k) => html`<span class="sg-slot ${s.recorded[k] ? 'done' : ''}"><b>${k + 1}</b>${parts ? '' : SLOT_ROLES[k]}</span>`)}${used.includes(7) ? '' : html`<span class="sg-slot sg-empty"><b>8</b>${SLOT_ROLES[7]}</span>`}</div>${parts ? sgSlotTable(c) : ''}
           <div class="row2" style="margin-top:10px;flex-wrap:wrap;gap:6px"><button class="btn rec" data-act="sgRec" ${S.dev.session && !S.recording ? '' : 'disabled'}>● Grabar los patrones en Circuit Tracks</button><span class="sp"></span><button class="btn" data-act="sgSheet">Descargar hoja de ruta</button><button class="btn" data-act="sgMidi">Exportar .mid de la canción</button>${sel('drumMap', [['circuit', 'Batería: notas de Circuit Tracks'], ['gm', 'Batería: Drum Rack (36/38/42/46)']], s.drumMap, 'aria-label="Notas de la batería"')}</div>
           <h4 class="mlabel" style="margin-top:14px">Hoja de ruta: ${tl.scenes.length} escenas</h4>
           <ol class="steps note">
@@ -796,16 +836,17 @@ function viewSongs() {
 // groove B. (Un recorrido más largo que el patrón no cabe en él: el del filtro general se hace con Master Filter.)
 function sgProjectMoves(s) {
   const mv = sgMoveOf(s); if (!mv.synth || !(mv.amt > 0)) return [];
-  return [0, 1].map((t) => [t, sgKnob(t, s)]).filter(([, kn]) => kn).map(([t, kn]) => ({ t, lane: kn.k, values: [-0.5, 0, 0, 0, 0, 0.14, 0.14, 0].map((x) => sgKnobAt(kn, x, mv.amt)) }));
+  const c = sgCmp(s), lift = { 0: -0.5, 5: 0.14, 6: 0.14 };
+  return [0, 1].map((t) => [t, sgKnob(t, s)]).filter(([, kn]) => kn).map(([t, kn]) => ({ t, lane: kn.k, values: Array.from({ length: 8 }, (_, k) => sgKnobAt(kn, lift[c.roles?.[t]?.[k] ?? [0, 1, 1, 1, 1, 5, 5, 7][k]] || 0, mv.amt)) }));
 }
 // La canción entera como proyecto .ncs de Circuit Tracks
 async function sgProject(b) {
-  const s = sgState(), tl = sgTl(), N = s.steps;
+  const s = sgState(), tl = sgTl(), N = s.steps, c = sgCmp(s);
   const slotOf = (t) => { const i = s.patches[t] ? b.slots.indexOf(s.patches[t]) : -1; return i >= 0 ? i : null; };
   const patches = [0, 1].map((t) => { const p = s.patches[t] && lib.byId(s.patches[t]); return p ? duoPayload(p) : null; });
   return writeTracksProject(await duoTemplate(), {
     name: sgName(s).replace(/·/g, '-'), tempo: s.tempo, swing: sgSwing(s), root: s.root, scaleType: DUO_SCALE_IDS.indexOf(s.scale), steps: N,
-    patterns: sgFamP(s).tracks.map((slots, t) => slots.map((p) => (sgOff().has(t) ? [] : p.notes))), moves: sgProjectMoves(s), lengths: (t) => (t === tl.timer ? 16 : N),
+    patterns: c.tracks.map((slots, t) => slots.map((p) => (sgOff().has(t) ? [] : p.notes))), moves: sgProjectMoves(s), lengths: (t, k) => (t === tl.timer ? 16 : c.tracks[t][k].notes.length ? c.stepsT[t] : N),
     scenes: tl.scenes.map((sc) => ({ chains: sc.tracks.map((x) => ({ from: x.from, to: x.to })) })),
     patchSlots: [slotOf(0), slotOf(1)], patches, drumSamples: [0, 1, 2, 3].map((k) => (s.drums?.[k] != null && s.drums[k] !== '' ? +s.drums[k] : null)),
   });
@@ -823,15 +864,17 @@ async function sgLoadPatches() {
 // ctx: { fam, tl, off (pistas que no se graban), steps, tempo, keyName, loadPatches, hasPatches, recorded (patrón → true), onSave }
 async function sgRecord() {
   const s = sgState();
-  return sgRecordWith({ fam: s.fam, tl: sgTl(), off: sgOff(), steps: s.steps, tempo: s.tempo, keyName: songKeyName(s.root, s.scale), loadPatches: sgLoadPatches, hasPatches: s.patches.some(Boolean), recorded: s.recorded, swing: sgSwing(s), onSave: sgSave });
+  return sgRecordWith({ fam: sgCmp(s), tl: sgTl(), off: sgOff(), steps: s.steps, tempo: s.tempo, keyName: songKeyName(s.root, s.scale), loadPatches: sgLoadPatches, hasPatches: s.patches.some(Boolean), recorded: s.recorded, swing: sgSwing(s), onSave: sgSave });
 }
 async function sgRecordWith(ctx) {
   const ss = S.dev.session; if (!ss || S.recording) return;
   const { fam, tl, off, steps, tempo } = ctx, same23 = fam.tracks.every((x, t) => off.has(t) || JSON.stringify(x[1].notes) === JSON.stringify(x[2].notes)), slots = usedSlots(tl), on = SONG_TRACKS.filter((_, t) => !off.has(t)).map((x) => x.label);
+  // v4.2: una pista con varias figuras puede llevar patrones de 32 pasos aunque las demás sigan en 16
+  const parts = !!fam.parts && Object.keys(fam.parts).length > 0, long = steps === 32 || !fam.stepsT ? [] : SONG_TRACKS.map((_, t) => t).filter((t) => !off.has(t) && fam.stepsT[t] === 32), longAt = (k) => long.filter((t) => fam.tracks[t][k].notes.length).map((t) => SONG_TRACKS[t].label);
   const ok = await modal('Grabar la canción en Circuit Tracks', html`<ol class="steps">
     <li>Abre un <b>proyecto vacío</b> en Circuit Tracks: la grabación se suma a lo que haya.</li>
     <li>Pon la escala del proyecto en <b>${ctx.keyName}</b> (Scale View) o en <b>Chromatic</b>, y el tempo en <b>${tempo} BPM</b>${ctx.swing && ctx.swing !== 50 ? html`, con el swing en <b>${ctx.swing}</b> (Tempo View, macro 2)` : ''}.</li>
-    ${steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, Circuit Tracks lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
+    ${steps === 32 ? html`<li><b>32 pasos:</b> en cada pasada la herramienta te recordará alargar el patrón a 32 pasos en cada pista antes de grabar. Si no, Circuit Tracks lo toca de 16 y la segunda mitad se graba encima de la primera.</li>` : long.length ? html`<li><b>${long.map((t) => SONG_TRACKS[t].label).join(' y ')}: 32 pasos.</b> En cada pasada la herramienta te dirá qué patrón alargar a 32 pasos antes de grabar. Las demás pistas siguen en 16.</li>` : html`<li>Patrones de <b>16 pasos</b>: no hay que preparar nada (es la longitud del proyecto vacío).</li>`}
     <li>Deja las pistas sin cadenas (un solo patrón elegido en cada una) mientras grabas.</li>
     <li>Comprueba que <b>Clock Rx</b> está activado (Setup View; viene activado de fábrica).</li>
     <li>Después, para cada patrón, la herramienta te pedirá que lo elijas en todas las pistas (${on.join(', ')}) en Patterns View y que pulses <b>REC</b> (sin Play).</li>
@@ -842,10 +885,11 @@ async function sgRecordWith(ctx) {
   await ctx.loadPatches?.();
   const chans = sgChannels(), dch = S.dev.chDrum ?? 9;
   for (let i = 0; i < slots.length; i++) {
-    const k = slots[i];
-    const go = await modal(`Patrón ${k + 1} · ${SLOT_ROLES[k]}`, html`<p class="note">Pasada ${i + 1} de ${slots.length}.</p><ol class="steps">
+    const k = slots[i], lg = longAt(k), n = lg.length ? 32 : steps;
+    const go = await modal(parts ? `Patrón ${k + 1}` : `Patrón ${k + 1} · ${SLOT_ROLES[k]}`, html`<p class="note">Pasada ${i + 1} de ${slots.length}.</p><ol class="steps">
       <li>En Patterns View, elige el <b>patrón ${k + 1}</b> en cada pista: ${on.join(', ')}.</li>
       ${steps === 32 ? html`<li>En cada una de esas pistas (con su patrón ${k + 1} a la vista), mantén <b>Duplicate</b> y pulsa <b>Step Page</b>: el patrón pasa a 32 pasos (está vacío, no copia nada). Si Step Page ya alterna azul y naranja, ya mide 32.</li>` : ''}
+      ${lg.length ? html`<li>Solo en <b>${lg.join(' y ')}</b> (con su patrón ${k + 1} a la vista), mantén <b>Duplicate</b> y pulsa <b>Step Page</b>: el patrón pasa a 32 pasos. Las demás pistas, sin tocar.</li>` : ''}
       <li>Pulsa <b>REC</b> en Circuit Tracks (sin Play).</li>
       <li>Pulsa «Grabar patrón ${k + 1}».</li></ol>
       ${k === 2 && same23 ? html`<p class="note">El patrón 3 es igual que el 2 (así el groove repite A). Puedes grabarlo igual o, más rápido, copiarlo en Circuit Tracks: en Patterns View, mantén <b>Duplicate</b>, pulsa el patrón 2 y después el 3 en cada pista, y salta esta pasada.</p>` : ''}`,
@@ -853,9 +897,9 @@ async function sgRecordWith(ctx) {
     if (!go || go === 'stop') break;
     if (go === 'skip') continue;
     const events = slotEvents(fam, k, { channels: chans, drumChannel: dch, off });
-    const r = ss.recordPattern(events, { tempo, steps, swing: 0, lead: 250 });
+    const r = ss.recordPattern(events, { tempo, steps: n, swing: 0, lead: 250 });
     S.recording = true; rerender();
-    toast(`● Grabando el patrón ${k + 1} (${steps} pasos)…`, Math.max(1500, r.end - performance.now()));
+    toast(`● Grabando el patrón ${k + 1} (${n} pasos)…`, Math.max(1500, r.end - performance.now()));
     await waitMs(Math.max(0, r.end - performance.now() + 150));
     S.recording = false; ctx.recorded[k] = true; ctx.onSave?.(); rerender();
   }
@@ -870,10 +914,10 @@ function sgSheet() {
   const keep = (t) => !off.has(t) || t === tl.timer;
   const rows = songRoadmap(s.fam, tl, s.tempo).map((r) => [String(r.scene).padStart(3), ((L[r.id] || r.id) + (r.of > 1 ? ` ${r.copy + 1}/${r.of}` : '') + (r.end ? ' ' + '· remate' : '')).padEnd(18), String(r.bars).padStart(4), ...(r.same ? [`= escena ${r.same} (Duplicate)`] : r.chains.map((c, t) => (keep(t) ? (c || '8').padEnd(w) : null)))].filter((x) => x != null).join('  '));
   const head = ['Esc.', 'Sección'.padEnd(18), 'Comp.', ...SONG_TRACKS.map((tr, t) => (keep(t) ? tr.label.padEnd(w) : null)).filter(Boolean)].join('  ');
-  const slots = usedSlots(tl).map((k) => `  ${k + 1}  ${SLOT_ROLES[k]}`);
+  const parts = sgHasParts(s), slots = parts ? sgSlotLines() : usedSlots(tl).map((k) => `  ${k + 1}  ${SLOT_ROLES[k]}`);
   const txt = [`${KINDS[s.kind].label} · ${st.name} · ${songKeyName(s.root, s.scale)} · ${s.tempo} BPM · swing ${sgSwing(s)} · ${tl.bars} compases · semilla ${s.seed}`,
     ...(s.fam.idea ? [`Acordes: ${muChordNames(s.scale, s.root, s.fam.idea.H)} · groove B: ${muChordNames(s.scale, s.root, s.fam.idea.HB)}`] : []), ...SONG_TRACKS.map((tr, t) => (off.has(t) ? null : `${tr.label}: ${sgPlays(s.fam, t)}`)).filter(Boolean), '',
-    'Patrones de cada pista (los graba la herramienta):', ...slots, '  8  Silencio (vacío)', '',
+    'Patrones de cada pista (los graba la herramienta):', ...slots, ...(parts ? ['  El patrón que no aparece está vacío.'] : ['  8  Silencio (vacío)']), '',
     'Escenas (cadena de patrones de cada pista; 8 = silencio; ⏱ = patrones vacíos que marcan la duración):', head, ...rows, '',
     `Encadena las escenas 1–${tl.scenes.length}: mantén la 1 y pulsa la ${tl.scenes.length}. Cada escena suena una vez.`, '', 'Consejos', ...st.tips.map((x) => '- ' + x), ...SG_TIPS.map((x) => '- ' + x)].join('\n');
   download(`Hoja de ruta - ${safeFile(st.name + ' ' + s.seed)}.txt`, txt, 'text/plain');
@@ -887,7 +931,7 @@ function soloMidCC() {
 }
 function sgMidi() {
   const s = sgState(), tl = sgTl(), st = sgStratOf(s);
-  const bytes = songToMidi(s.fam, tl, { tempo: s.tempo, swing: sgSwing(s), channels: sgChannels(), drumChannel: S.dev.chDrum ?? 9, drumMap: s.drumMap, name: st.name, off: sgOff(), cc: soloMidCC() });
+  const bytes = songToMidi(sgCmp(s), tl, { tempo: s.tempo, swing: sgSwing(s), channels: sgChannels(), drumChannel: S.dev.chDrum ?? 9, drumMap: s.drumMap, name: st.name, off: sgOff(), cc: soloMidCC() });
   download(`${safeFile(KINDS[s.kind].label + ' ' + st.name + ' ' + s.seed)}.mid`, bytes, 'audio/midi');
 }
 
@@ -897,17 +941,21 @@ function sgFix({ stop = false } = {}) {
   if (stop || (T.sel && T.sel.to > soloCur().tl.bars * 16)) { SOLO_DECK.stop(); T.sel = null; }
   rerender();
 }
-// Cambios en la estructura: pasa a ser «Tu estructura»
-function sgSections(f) {
-  if (sgMode() === 'duo') { duoSections2(f); return; }
-  const s = sgState(), T = SOLO_DECK.T, was = T.sel && soloCur().tl.sections.find((x) => T.sel.from >= x.start * 16 && T.sel.from < (x.start + x.bars) * 16), old = T.sel;
-  const secs = f(s.sections.map((x, i) => ({ ...x, at: i }))); if (!secs) return;
-  const ix = was ? secs.findIndex((x) => x.at === was.index) : -1;
-  sgPush(); s.sections = secs.map(({ at, ...x }) => x); s.custom = true; sgSave();
+// Cambios en la estructura o en lo que toca cada pista en una sección: pasa a ser «Tu estructura». f recibe las secciones y el
+// material y devuelve las secciones, o { fam, sections }. Si las figuras no caben en los 8 patrones de una pista, no se hace.
+function sgSections(f, { quiet = false, keep = [] } = {}) {
+  if (sgMode() === 'duo') { duoSections2(f); return true; }
+  const s = sgState(), T = SOLO_DECK.T, was = T.sel && soloCur().tl.sections.find((x) => T.sel.from >= x.start * 16 && T.sel.from < (x.start + x.bars) * 16), old = T.sel, c0 = sgCmp(s), at0 = sgSecIx(s);
+  const r = f(s.sections.map((x, i) => ({ ...x, at: i })), s.fam); if (!r) return false;
+  const full = r === 'full', pr = full ? null : partsPrune(r.fam || s.fam, r.sections || r), c = full ? null : partsCompile(pr.fam, pr.sections, { off: sgOff(), prep: (x) => sgFamP(s, x) });
+  if (full || partsFail(c) > partsFail(c0)) { if (!quiet) { const ts = full ? [S.sgLane ?? 1] : c.use.map((u, t) => ((u?.fail.length || 0) > (c0.use[t]?.fail.length || 0) ? t : -1)).filter((t) => t >= 0); rerender(); sgNoFit(ts, c, pr, keep); } return false; }
+  const secs = pr.sections, ix = was ? secs.findIndex((x) => x.at === was.index) : -1, sx = secs.findIndex((x) => x.at === at0);
+  sgPush(); if (JSON.stringify(c.tracks) !== JSON.stringify(c0.tracks)) s.recorded = {};
+  s.fam = pr.fam; s.sections = secs.map(({ at, ...x }) => x); s.custom = true; S.sgSec = sx >= 0 ? sx : Math.min(at0, secs.length - 1); SGI.cache = null; sgSave();
   // el trozo en bucle sigue en su sección aunque la sección se mueva, también mientras suena
   const now = ix >= 0 ? soloCur().tl.sections.find((x) => x.index === ix) : null;
   if (now) { const d = now.start * 16 - was.start * 16, len = Math.min(old.to - old.from, (soloCur().tl.bars - now.start) * 16), from = Math.min(old.from + d, soloCur().tl.bars * 16 - len); T.sel = { from, to: from + len }; T.segs = T.segs.map((g) => (g.clip.kind === 'song' && g.clip.from === old.from && g.clip.to === old.to ? { ...g, clip: { ...g.clip, from, to: from + len } } : g)); }
-  sgFix();
+  sgFix(); return true;
 }
 Object.assign(A, {
   sgKind: (el) => {
@@ -923,7 +971,7 @@ Object.assign(A, {
     if (sgFreeScale(s)) s.scale = K.scales[muHash(s.seed) % K.scales.length];
     sgRegen(); sgFix({ stop: !SOLO_DECK.T.sel });
   },
-  sgPats: () => { const s = sgState(); sgPush(); s.pseed = (s.pseed ?? s.seed) + 1; s.lanes = Object.fromEntries(Object.entries(s.lanes).map(([t, x]) => [t, x.pat ? x : { fig: x.fig }])); sgRegen({ keepSections: true, part: 'none' }); sgFix(); },
+  sgPats: () => { const s = sgState(); sgPush(); s.pseed = (s.pseed ?? s.seed) + 1; s.lanes = Object.fromEntries(Object.entries(s.lanes).map(([t, x]) => [t, x.pat ? x : { fig: x.fig }])); sgRegen({ keepSections: true, part: 'none', reseed: true }); sgFix(); },
   sgStruct: () => { const s = sgState(); sgPush(); s.reshuffle++; s.custom = false; sgRegen({ keepFam: true }); sgFix({ stop: true }); },
   sgUndo: () => { if (SGH.undo.length) sgTravel(SGH.undo, SGH.redo); }, sgRedo: () => { if (SGH.redo.length) sgTravel(SGH.redo, SGH.undo); },
   sgReroll: (el) => { const s = sgState(), t = +el.dataset.i; sgLane([t], { fig: s.fam.figs?.[t] || s.figs[t], seed: muHash('otra', t, s.lanes[t]?.seed ?? s.seed, Date.now()) % 1e9 }); },
@@ -932,6 +980,7 @@ Object.assign(A, {
   sgOut: (el) => { const v = el.dataset.v === 'pc' ? 'pc' : 'dev'; if ((v === 'pc') === soloPC()) return; SOLO_DECK.stop(); lib.settings.songOut = v; lib.store.putMany('settings', [{ id: 'songOut', value: v }]); rerender(); },
   // ideas
   sgIdeaTab: (el) => { const v = el.dataset.v; SGI.t = v === 'song' || v === 'drums' ? v : +v; SGI.fig = ''; SGI.page = 0; SGI.cache = null; rerender(); if (el.dataset.go) document.querySelector('.sg-ideas')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+  sgIdeaSec: (el) => { SGI.sec = el.dataset.v === '1'; SGI.page = 0; SGI.cache = null; rerender(); },
   sgIdea: (el) => sgUseIdea(+el.dataset.i),
   sgEditLane: (el) => sgEditLane(el.dataset.v === 'drums' ? 'drums' : +el.dataset.v),
   sgMoreIdeas: () => { SGI.page++; SGI.cache = null; rerender(); },
@@ -975,7 +1024,7 @@ Object.assign(A, {
 });
 document.addEventListener('change', (e) => {
   const el = e.target, act = el.dataset?.act;
-  if (act === 'sgIdeaFig' && el.value.startsWith('pat:')) { const p = (lib.settings.patterns || []).find((x) => x.id === el.value.slice(4)), t = SGI.t; if (p) { SGI.fig = ''; sgPutPattern(p, t); SGI.cache = null; rerender(); sgAudition(t); } return; }
+  if (act === 'sgIdeaFig' && el.value.startsWith('pat:')) { const p = (lib.settings.patterns || []).find((x) => x.id === el.value.slice(4)), t = SGI.t; if (p) { SGI.fig = ''; const i = SGI.sec ? sgSecIx() : null; sgPutPattern(p, t, i); SGI.cache = null; rerender(); if (i != null) sgHear(i); else sgAudition(t); } return; }
   if (act === 'sgIdeaFig') { SGI.fig = el.value; SGI.page = 0; SGI.cache = null; rerender(); return; }
   if (act === 'sgSecType') { const i = +el.dataset.i; sgSections((secs) => { secs[i].id = el.value; return secs; }); return; }
   if (act !== 'sgSet') return;
@@ -984,6 +1033,7 @@ document.addEventListener('change', (e) => {
     sgPush(); const mv = { ...sgMoveOf(s), knob: [...sgMoveOf(s).knob] }; if (k === 'mvmaster') mv.master = el.checked; else if (k === 'mvsynth') mv.synth = el.checked; else if (k === 'mvamt') mv.amt = +v; else mv.knob[+k[3]] = v === 'auto' || v === 'off' ? v : +v;
     const was = soloNeutral(), outs = T.playing === 'notes' ? T.player?.o?.outs : null; s.move = mv; sgSave(); if (outs) for (const e of was) try { outs[e.dev]?.send(e.msg, performance.now() + 5); } catch { /* sin puerto */ } rerender(); return;
   }
+  if (k === 'vary') { const had = s.custom && sgHasParts(s); sgPush(); s.vary = +v; sgRevary(); if (had) toast('Las figuras que habías puesto por secciones se han repartido otra vez. Ctrl Z las devuelve.', 5000); sgFix(); return; }
   if (k === 'prob') { sgPush(); s.prob = +v; sgSave(); rerender(); return; }
   if (k === 'drumMap' || k === 'proj') { s[k] = k === 'proj' ? +v : v; sgSave(); if (k === 'proj') rerender(); return; }
   if (v === '' && (k === 'style' || /^st\d$/.test(k))) return; // «De Ideas»: ya está puesta

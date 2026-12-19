@@ -215,7 +215,7 @@ export class CircuitSession {
   }
   // Lee patches guardados: PGM n → ~10 ms → dump. Cambia el patch activo de esa pista.
   async readStored(numbers, synth = 0, onProgress, isCancelled = () => false) {
-    const out = [];
+    const out = []; this.reading = true; // mientras lee los 64, nadie más pregunta por el patch activo
     let saved = null; try { saved = await this.requestCurrent(synth); } catch { /* sin respuesta: no se podrá restaurar */ }
     let fails = 0;
     for (const n of numbers) {
@@ -231,7 +231,7 @@ export class CircuitSession {
     // Devuelve a la pista el sonido que tenía antes de la lectura (solo RAM).
     if (saved) this.sendPatch(saved, synth);
     out.restored = !!saved;
-    return out;
+    this.reading = false; return out;
   }
 
   // --- audición ---

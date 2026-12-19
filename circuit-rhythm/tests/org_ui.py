@@ -116,7 +116,10 @@ with sync_playwright() as pw:
     page.click('.tab[data-view="songs"]'); time.sleep(0.4); page.click('button.strat[data-v="dj"]'); time.sleep(0.3)
     tl = J('() => { const tl = window.__crsl.curTimeline(); return { scenes: tl.scenes.length, bars: tl.bars, clock: tl.clock, fx: tl.scenes.every((s) => s.tracks[7].clock && s.tracks[7].from % 2 === (s.bars === 8 ? 0 : 1)), cut: tl.cut.length }; }')
     ok(tl['scenes'] <= 16 and tl['scenes'] >= 8 and tl['cut'] == 0, f"plan de {tl['scenes']} escenas, {tl['bars']} compases")
-    ok(page.locator('.t.rm tr.dup').count() >= 1, 'hoja de ruta con escenas copiadas (= N)')
+    same = lambda: J('() => window.__crsl.curTimeline().scenes.filter((s) => s.same).length')
+    ok(page.locator('.t.rm tr.dup').count() == same(), 'hoja de ruta: las escenas copiadas (= N) son las del plan')
+    J('() => { window.__crsl.S.song = { ...window.__crsl.S.song, cv: 1 }; }'); page.click('button.strat[data-v="dj"]'); time.sleep(0.3)  # una canción de la 3.0: secciones largas que se repiten
+    ok(page.locator('.t.rm tr.dup').count() == same() >= 1, 'canción de antes: hoja de ruta con escenas copiadas (= N)')
     ok(any('–' in x for x in page.locator('.arrsec').all_inner_texts()), 'cada sección dice qué escenas ocupa')
     ok(tl['clock'] == 7 and tl['fx'], 'la pista 8 marca cada escena: 8 o 4 compases')
 

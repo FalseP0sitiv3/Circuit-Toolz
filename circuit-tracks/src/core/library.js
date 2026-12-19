@@ -12,12 +12,12 @@ import { buildFamilies, vectorize, pca2, affinity } from './families.js';
 import { measuredFeatures } from './acoustic.js';
 import { CTP, ctpName, ctpSampleName, wavInfo, ctpWavOk, ctpTrim, ncsUses, ctpChanges, ctpTotals, readCtPack, writeCtPack, ctpAssign } from './ctpack.js';
 
-export const APP_VERSION = '4.2.0';
+export const APP_VERSION = '4.3.0';
 // v3.19: 'kits' (samples y proyectos de los packs de Components; los bytes van aparte, en 'kitdata', y no se cargan al abrir)
 export const STORES = ['files', 'patches', 'collections', 'banks', 'rules', 'history', 'settings', 'kits'];
 const ALL_STORES = [...STORES, 'kitdata'];
 // v4.0.1 · Ajustes que son trabajo tuyo (y no gustos de pantalla): la copia de seguridad los lleva todos
-const OWN_LISTS = ['patterns', 'songs', 'songLoops', 'duoLoops', 'tagGroups'], OWN_MAPS = ['subfolders', 'catTags', 'phraseFor', 'phraseCat', 'padOct', 'regPlan', 'duoPick'], OWN_VALUES = ['tagPalette', 'song', 'duo'];
+const OWN_LISTS = ['patterns', 'songs', 'songLoops', 'duoLoops', 'tagGroups'], OWN_MAPS = ['subfolders', 'catTags', 'phraseFor', 'phraseCat', 'padOct', 'regPlan', 'duoPick', 'octFit'], OWN_VALUES = ['tagPalette', 'song', 'duo'];
 // Subcarpetas de las dos partes: las de aquí, en su orden, y detrás las que solo estén en la copia
 const mergeFolders = (theirs, mine = {}) => Object.fromEntries([...new Set([...Object.keys(theirs), ...Object.keys(mine)])].map((c) => { const a = mine[c], b = theirs[c]; if (!Array.isArray(a) || !Array.isArray(b)) return [c, a || b]; const ids = new Set(a.map((x) => x.id)); return [c, [...a, ...b.filter((x) => x && !ids.has(x.id))]]; }));
 const MAX_SYX = 2 * 1024 * 1024;

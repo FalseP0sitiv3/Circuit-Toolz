@@ -219,7 +219,7 @@ export const DUO_CHECKS = [
     const mine = D.duoState({ ...s, sections: [{ id: 'groove', bars: 8, mix: 'gg--gggg' }, { id: 'x', bars: 7, mix: 'mal' }] }); ok(mine.sections.length === 1 && D.duoPlan(mine).bars === 8, 'estructura propia saneada');
   }],
   ['dúo v3 · el filtro general sigue la canción: 64 en los drops, abre en los breaks y quita graves en las subidas; .mid con swing', (D, ok) => {
-    const s = D.duoState({ strategy: 'dj', seed: 3, swing: 64 }), plan = D.duoPlan(s), all = D.duoMoves(plan, 0.6, 0, plan.bars * 16, ['tracks']), at = (id, p) => { const x = plan.sections.find((y) => y.id === id), k = Math.floor((x.start + x.bars * p) * 16); return all.filter((e) => e.s <= k).at(-1).msg[2]; };
+    const s = D.duoState({ strategy: 'dj', seed: 3, swing: 64 }), plan = D.duoPlan(s), all = D.duoMoves(plan, 0.6, 0, plan.bars * 16, ['tracks']), at = (id, p) => { const xs = plan.sections.filter((y) => y.id === id), a = xs[0], z = xs.findLastIndex((y, i) => y.start === a.start + xs.slice(0, i).reduce((n, q) => n + q.bars, 0)), bars = xs.slice(0, z + 1).reduce((n, q) => n + q.bars, 0), k = Math.floor((a.start + bars * p) * 16); return all.filter((e) => e.s <= k).at(-1).msg[2]; };
     ok(all[0].s === 0 && all[0].msg.join() === '191,74,64' && at('drop', 0.5) === 64 && at('build', 0.95) > 80 && at('break', 0.02) < 50 && at('break', 0.98) > 58, 'recorrido');
     ok(!D.duoMoves(plan, 0, 0, 64).length && D.duoMoves(plan, 0.5, 40, 48, ['rhythm'])[0].s === 40 && D.duoMoves(plan, 0.5, 40, 48, ['rhythm'])[0].msg[1] === 79, 'empieza por el valor que toca; CC 79 en Circuit Rhythm');
     let now = 0; const log = [], P = new D.DuoPlayer({ now: () => now, every: () => 1, cancel: () => {} });
@@ -228,4 +228,21 @@ export const DUO_CHECKS = [
     const fam = D.duoFamily(s), len = (sw) => { const b = D.duoToMidi(fam, plan, { ...s, swing: sw, move: 0 }, {}); let n = 0; for (let i = 0; i < b.length; i++) n += b[i]; return b.length; };
     ok(len(50) > 1000 && len(66) > 1000, '.mid');
   }],
+  ['dúo v4 · lo guardado con la versión anterior suena nota por nota igual; lo nuevo lleva tema y secciones que crecen', (D, ok) => {
+    const J = JSON.stringify, H = (x) => { let h = 2166136261; const s = J(x); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    for (const [kind, seed, x, want, form] of GOLD) { const s = D.duoStored({ eng: 2, kind, seed, ...x }); ok(D.duoState(s).cv === 1 && H(D.duoFamily(s).lanes) === want && H(D.duoPlan(s).sections.map((y) => [y.id, y.bars, y.mix])) === form, `${kind} ${seed}: ${H(D.duoFamily(s).lanes)} ${H(D.duoPlan(s).sections.map((y) => [y.id, y.bars, y.mix]))}`); }
+    const old = D.duoDecode('DUO2.' + btoa(J({ kind: 'acid', seed: 9 })).replace(/=+$/, '')); ok(old.cv === 1 && D.duoDecode(D.duoEncode(old)).cv === 1 && D.duoDecode(D.duoEncode(D.duoState({ kind: 'acid', seed: 9 }))).cv === 2, 'los códigos llevan su compositor');
+    const n = D.duoNext(old); ok(n.cv === 2 && D.duoNext(old, { keepStructure: true }).cv === 1 && D.duoFamily(n).idea.theme, 'otra canción pasa al compositor nuevo; otros patrones, no');
+    ok(D.duoSections(D.duoState({ strategy: 'verse', seed: 3 })).length > D.duoSections(D.duoState({ strategy: 'verse', seed: 3, cv: 1 })).length, 'secciones que crecen');
+  }],
+  ['dúo v4 · octava de Synth 1, Synth 2 y MIDI 1: según lo que suma el sonido, a mano y con candado', (D, ok) => {
+    const J = JSON.stringify, L = D.DUO_L, s = D.duoState({ kind: 'dark', seed: 5, root: 9, figs: { 0: 'offbeat' } }), f = D.duoFamily(s), ns = (g, l) => g.lanes[l].flat().map((e) => e.n), diff = (g, h, l) => new Set(ns(g, l).map((x, i) => x - ns(h, l)[i]));
+    const one = (g, h, l, d) => { const x = diff(g, h, l); return x.size === 1 && x.has(d); };
+    ok(one(D.duoFamily({ ...s, octs: { 8: -1 } }), f, L.bass, -12) && one(D.duoFamily({ ...s, octs: { 8: -1 } }), f, L.lead, 0), 'a mano, solo su carril');
+    for (const [eng, want] of [[0, -12], [-12, 0], [-24, 12]]) { const x = { ...s, snd: { 8: eng } }; ok(one(D.duoFamily(x), f, L.bass, want) && D.duoTonic(D.duoState(x), L.bass, 'offbeat') === 33, `un bajo que suma ${eng} suena en La0`); }
+    const z = D.duoState({ ...s, snd: { 8: -24 }, octs: { 8: 1 } }), k = D.duoLock(z, D.duoFamily(z), L.bass); ok(one(D.duoFamily(k), f, L.bass, 24) && one(D.duoFamily({ ...k, octs: { 8: 0 } }), f, L.bass, 12), 'con candado se puede seguir moviendo');
+    ok(J(D.duoDecode(D.duoEncode(z)).octs) === J(z.octs) && J(D.duoState({ octs: { 8: 99, 3: 1 }, snd: { 9: 'x' } }).octs) === '{"8":4}', 'viaja en el código y se sanea');
+  }],
 ];
+// Huellas de canciones hechas con Circuit Tracks 4.2 / Circuit Rhythm 3.0 (cv 1): notas y estructura
+const GOLD = [["melodic",12,{},3339615217,2265957247],["dark",5,{"strategy":"peak","reshuffle":2},3228521189,2574671073],["house",88,{"steps":32,"figs":{"1":"lead"}},3412700149,2265957247],["dub",7,{"strategy":"waves","ext":"auto","lanes":{"1":{"fig":"dub","seed":44}}},2746482319,1385308939]];

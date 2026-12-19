@@ -20,7 +20,7 @@
 // al acabar la vuelta o en el compás siguiente (duoSegEvents + duoNextBoundary). duoPickPort elige el puerto de cada
 // Circuit sin confundirlas ni coger su segundo puerto. `proj`: el número de proyecto, el mismo en las dos.
 
-import { composeSong, laneIdeas, muHash, muKit, muFxHits, muCarry, muTones, muProgList, KINDS, FIGS, DRUMS } from './compose.js';
+import { composeSong, laneIdeas, muHash, muKit, muFxHits, muCarry, muTones, muProgList, muOctave, muTonic, muShift, KINDS, FIGS, DRUMS } from './compose.js';
 import { muArrange, muMixEnergy, muSweep, muCurve, MU_STRUCTS } from './struct.js';
 
 export const DUO_V = 1;
@@ -66,7 +66,7 @@ export const DUO_AUTO = { techno: ['offbeat', 'stab'], rumble: ['rolling', 'stab
   electro: ['acid', 'arp'], industrial: ['rolling', 'stab'], halftime: ['sub', 'pad'], euclid: ['perc', 'arp'] };
 export const DUO_DEFAULTS = { v: DUO_V, strategy: 'hypnotic', reshuffle: 0, seed: 1, style: 'techno', tempo: 132, root: 9, scale: 'minor', steps: 16, density: 0.5, swing: 50,
   bass: 'auto', lead: 'auto', ext: '', perc: true, prob: true, laneSeeds: {}, frozen: {}, rch: [1, 2, 3, 4, 5, 6, 7, 8], tch: [1, 2, 3, 4, 10], proj: 1,
-  eng: 2, kind: 'hypnotic', drums: 'auto', harm: 'auto', phrase: 'auto', figs: {}, lanes: {}, pseed: null, sections: null, move: 0.6, fix: {} };
+  eng: 2, cv: 2, octs: {}, snd: {}, kind: 'hypnotic', drums: 'auto', harm: 'auto', phrase: 'auto', figs: {}, lanes: {}, pseed: null, sections: null, move: 0.6, fix: {} };
 // notas de batería de Circuit Tracks (Drum 1–4) y, para un Drum Rack de Ableton, las de cada carril
 export const DUO_TRACKS_DRUM_NOTES = [60, 62, 64, 65];
 export const DUO_GM = { kick: 36, clap: 39, hat: 42, ohat: 46, perc: 37, fx: 49, low: 45, rim: 37, shaker: 70, bell: 56 };
@@ -92,6 +92,9 @@ const duoSort = (ns) => ns.sort((a, b) => a.t - b.t || (a.n ?? 0) - (b.n ?? 0));
 export function duoState(x = {}) {
   const s = { ...DUO_DEFAULTS, ...(x && typeof x === 'object' ? x : {}) };
   s.eng = +s.eng === 1 ? 1 : 2;
+  s.cv = +s.cv === 1 ? 1 : 2; // compositor (compose.js): 1, las canciones de antes de la v4.3 de Circuit Tracks y la 3.1 de Circuit Rhythm
+  // v4.3 · octs: octavas puestas a mano en Synth 1, Synth 2 y MIDI 1 (carriles 8–10) · snd: semitonos que suma a la nota el sonido elegido
+  for (const [k, m] of [['octs', 4], ['snd', 48]]) s[k] = Object.fromEntries(Object.entries(s[k] && typeof s[k] === 'object' ? s[k] : {}).filter(([l, v]) => [8, 9, 10].includes(+l) && Number.isFinite(+v) && v != null).map(([l, v]) => [l, Math.max(-m, Math.min(m, Math.round(+v)))]).filter(([, v]) => v || k === 'snd'));
   if (!(s.eng === 1 ? DUO_STRATEGIES : MU_STRUCTS)[s.strategy]) s.strategy = 'dj';
   if (!DUO_STYLES[s.style]) s.style = 'techno';
   if (!DUO_SCALES[s.scale]) s.scale = 'minor';
@@ -370,19 +373,20 @@ function duoFamily1(state) {
 export const DUO_BASE = { kick: 4, clap: 5, hat: 6, ohat: 6, perc: 7, bass: 0, lead: 1, ext: 2 };
 const duoBaseOf = (l) => DUO_BASE[DUO_LANES[l].id];
 // Lo que se le pide al motor
-export const duoOpts = (s) => ({ kind: s.kind, seed: s.seed, pseed: s.pseed, steps: s.steps, density: s.density, root: s.root, scale: s.scale, tempo: s.tempo, harm: s.harm, phrase: s.phrase, style: s.drums,
+export const duoOpts = (s) => ({ kind: s.kind, seed: s.seed, pseed: s.pseed, steps: s.steps, density: s.density, root: s.root, scale: s.scale, tempo: s.tempo, harm: s.harm, phrase: s.phrase, style: s.drums, cv: s.cv,
   figs: { ...s.figs, ...(s.ext && s.ext !== 'auto' ? { 2: s.ext } : {}) }, lanes: s.lanes });
 const DUO_R = { light: [0, 0], groove: [1, 4], mid: [1, 2], groove2: [1, 2], alt: [5, 5], fillbuild: [3, 4], build: [6, 6], break: [0, 0], off: [7, 7] };
 function duoFamily2(state) {
   const s = duoState(state), N = s.steps, base = composeSong(duoOpts(s)), kit = muKit(base), lanes = Array(16).fill(null), ranges = Array(16).fill(DUO_R), roles = Array(16).fill(null), figs = Array(16).fill('');
-  const ice = (l) => { const z = s.frozen[l]; if (!z) return false; const note = DUO_LANES[l].kind === 'note', moved = note && (z.root !== s.root || z.scale !== s.scale), to = moved ? muCarry(z.root, muTones(s.scale, s.root)) : null; lanes[l] = z.ev.map((sl) => { const seen = new Set(); return sl.map((e) => (to && e.n != null ? { ...e, n: to(e.n) } : { ...e })).filter((e) => { const k = e.t + ':' + (e.n ?? ''); if (seen.has(k)) return false; seen.add(k); return true; }); }); if (z.rg) ranges[l] = z.rg; roles[l] = z.ro || null; figs[l] = z.fig || ''; return true; };
+  const shift = {}, up = (l, fig, was = 0) => { shift[l] = duoOct(s, l, fig); lanes[l] = duoShiftLane(lanes[l], shift[l] - was); };
+  const ice = (l) => { const z = s.frozen[l]; if (!z) return false; const note = DUO_LANES[l].kind === 'note', moved = note && (z.root !== s.root || z.scale !== s.scale), to = moved ? muCarry(z.root, muTones(s.scale, s.root)) : null; lanes[l] = z.ev.map((sl) => { const seen = new Set(); return sl.map((e) => (to && e.n != null ? { ...e, n: to(e.n) } : { ...e })).filter((e) => { const k = e.t + ':' + (e.n ?? ''); if (seen.has(k)) return false; seen.add(k); return true; }); }); if (note) up(l, z.fig, z.k || 0); if (z.rg) ranges[l] = z.rg; roles[l] = z.ro || null; figs[l] = z.fig || ''; return true; };
   const soft = (sl) => sl.map((e) => (s.prob && e.v < 80 ? { ...e, p: 5 } : e));
   for (const id of ['kick', 'clap', 'hat', 'ohat', 'perc']) { const l = DUO_L[id]; if (ice(l)) continue; lanes[l] = kit[id].map((sl, k) => ((id === 'hat' || id === 'perc') && [1, 2, 3, 5].includes(k) ? soft(sl) : sl)); figs[l] = base.figs[DUO_BASE[id]]; }
   if (!ice(DUO_L.fx)) lanes[DUO_L.fx] = muFxHits(duoLaneSeed(s, DUO_L.fx), N);
   [['bass', 0], ['lead', 1], ['ext', 2]].forEach(([id, t]) => {
     const l = DUO_L[id]; if (id === 'ext' && !s.ext) { lanes[l] = Array.from({ length: 8 }, () => []); return; }
     if (ice(l)) return;
-    lanes[l] = base.tracks[t].map((p) => p.notes.map(({ t: at, n, d, v, slide }) => ({ t: at, n, d, v, ...(slide ? { slide: true } : {}) }))); ranges[l] = base.ranges[t]; roles[l] = base.roles[t]; figs[l] = base.figs[t];
+    lanes[l] = base.tracks[t].map((p) => p.notes.map(({ t: at, n, d, v, slide }) => ({ t: at, n, d, v, ...(slide ? { slide: true } : {}) }))); ranges[l] = base.ranges[t]; roles[l] = base.roles[t]; figs[l] = base.figs[t]; up(l, figs[l]);
   });
   // percusión extra de Circuit Tracks en los huecos de la batería
   const set16 = (id) => new Set(lanes[DUO_L[id]][1].map((e) => e.t % 16)), occ = { kick: set16('kick'), clap: set16('clap'), perc: set16('perc'), hats: new Set([...set16('hat'), ...set16('ohat')]) };
@@ -393,8 +397,14 @@ function duoFamily2(state) {
     lanes[l] = duoHitSlots(id, main, alt, N, R, s.prob).map((sl) => (id === 'shaker' ? sl : sl.map((x, i) => (x && kickA.has(i) ? null : x)))).map(duoHitsOf);
   }
   for (const id of ['rclock', 'rfree', 'tclock']) lanes[DUO_L[id]] = Array.from({ length: 8 }, () => []);
-  return { steps: N, root: s.root, scale: s.scale, style: base.style, eng: 2, idea: base.idea, base, lanes, ranges, roles, figs };
+  return { steps: N, root: s.root, scale: s.scale, style: base.style, eng: 2, idea: base.idea, base, lanes, ranges, roles, figs, shift };
 }
+// v4.3 · octavas que se mueve un carril de synth: las que pide el sonido elegido (si se sabe cuánto suma) y las puestas a mano
+export const duoOct = (s, l, fig) => (s.snd?.[l] != null && FIGS[fig] ? muOctave(fig, s.root, s.snd[l]) : 0) + (s.octs?.[l] || 0);
+// Dónde suena la tónica de un carril, en nota MIDI
+export const duoTonic = (s, l, fig) => muTonic(fig, s.root, s.snd?.[l] || 0) + 12 * duoOct(s, l, fig);
+// Todo el carril a la vez, para que la frase no se parta si una nota no cabe
+function duoShiftLane(sl, k) { if (!k) return sl; const all = muShift(sl.flat(), k); let i = 0; return sl.map((x) => x.map(() => all[i++])); }
 let duoMemo = { key: '', fam: null };
 export function duoFamily(state) {
   if (duoState(state).eng === 1) return duoFamily1(state);
@@ -406,14 +416,14 @@ export function duoFamily(state) {
 // Cada una trae `set`: lo que cambia en el estado al elegirla.
 export function duoIdeas(state, what, { n = 8, page = 0, fig = null } = {}) {
   const s = duoState({ ...state, eng: 2 });
-  if (what === 'song') return Array.from({ length: n }, (_, i) => { const K = KINDS[s.kind], seed = 1 + (muHash('cancion', s.kind, page, i) % 99998), set = { seed, pseed: null, lanes: {}, laneSeeds: {}, ...(s.fix.scale ? {} : { scale: K.scales[muHash(seed) % K.scales.length] }) }; return { set, fam: duoFamily2({ ...s, ...set }) }; });
+  if (what === 'song') return Array.from({ length: n }, (_, i) => { const K = KINDS[s.kind], seed = 1 + (muHash('cancion', s.kind, page, i) % 99998), set = { seed, cv: 2, pseed: null, lanes: {}, laneSeeds: {}, ...(s.fix.scale ? {} : { scale: K.scales[muHash(seed) % K.scales.length] }) }; return { set, fam: duoFamily2({ ...s, ...set }) }; });
   const t = what === 'drums' ? 'drums' : DUO_BASE[what]; if (t == null) return [];
   return laneIdeas(duoOpts(s), duoFamily(s).base, t, { n, page, fig }).map((x) => ({ fig: x.fig, pats: x.pats, set: { lanes: { ...s.lanes, ...Object.fromEntries((t === 'drums' ? [4, 5, 6, 7] : [t]).map((k) => [k, { fig: x.fig, seed: x.seed }])) } } }));
 }
 // Cambia un ajuste y lo que depende de él. Al elegir a mano una figura o la batería, lo elegido en «Ideas» deja de mandar.
 export function duoSetting(state, k, v) {
   const s = duoState(state), K = KINDS[s.kind], drop = (ts) => Object.fromEntries(Object.entries(s.lanes).filter(([t]) => !ts.includes(+t)));
-  if (k === 'kind' && KINDS[v]) { const N = KINDS[v]; return duoState({ ...s, eng: 2, kind: v, drums: 'auto', harm: 'auto', phrase: 'auto', figs: {}, lanes: {}, pseed: null, reshuffle: 0, ...(s.eng === 1 ? { sections: null, steps: 16, frozen: {}, laneSeeds: {} } : {}), ...(s.fix.tempo ? {} : { tempo: N.tempo }), ...(s.fix.scale ? {} : { scale: N.scales[0] }), ...(s.fix.swing ? {} : { swing: 50 }), ...(s.fix.strategy || s.sections ? {} : { strategy: N.strat[0] }) }); }
+  if (k === 'kind' && KINDS[v]) { const N = KINDS[v]; return duoState({ ...s, eng: 2, cv: 2, kind: v, drums: 'auto', harm: 'auto', phrase: 'auto', figs: {}, lanes: {}, pseed: null, reshuffle: 0, ...(s.eng === 1 ? { sections: null, steps: 16, frozen: {}, laneSeeds: {} } : {}), ...(s.fix.tempo ? {} : { tempo: N.tempo }), ...(s.fix.scale ? {} : { scale: N.scales[0] }), ...(s.fix.swing ? {} : { swing: 50 }), ...(s.fix.strategy || s.sections ? {} : { strategy: N.strat[0] }) }); }
   if (k === 'tempo' || k === 'scale' || k === 'swing') return duoState({ ...s, [k]: v, fix: { ...s.fix, [k]: true } });
   if (k === 'strategy') return duoState({ ...s, strategy: v, reshuffle: 0, sections: null, fix: { ...s.fix, strategy: true } });
   if (k === 'drums') return duoState({ ...s, drums: v, lanes: drop([4, 5, 6, 7]) });
@@ -426,7 +436,7 @@ export function duoSetting(state, k, v) {
 // si cambian la tónica o la escala, el carril se va con la canción.
 export function duoLock(state, fam, l) {
   const s = duoState(state), ev = fam.lanes[l].map((sl) => sl.map((e) => ({ ...e })));
-  if (s.frozen[l]) delete s.frozen[l]; else s.frozen[l] = s.eng === 1 ? ev : { ev, root: s.root, scale: s.scale, fig: fam.figs?.[l] || '', ...(DUO_LANES[l].kind === 'note' ? { rg: fam.ranges[l], ro: fam.roles[l] } : {}) };
+  if (s.frozen[l]) delete s.frozen[l]; else s.frozen[l] = s.eng === 1 ? ev : { ev, root: s.root, scale: s.scale, fig: fam.figs?.[l] || '', ...(fam.shift?.[l] ? { k: fam.shift[l] } : {}), ...(DUO_LANES[l].kind === 'note' ? { rg: fam.ranges[l], ro: fam.roles[l] } : {}) };
   return s;
 }
 // Otro patrón solo para este carril (los candados mandan: un carril con candado no cambia)
@@ -443,7 +453,7 @@ export function duoNext(state, { keepStructure = false } = {}) {
   if (s.eng === 2 && keepStructure) { s.pseed = (s.pseed ?? s.seed) + 1; s.lanes = Object.fromEntries(Object.entries(s.lanes).map(([t, x]) => [t, { fig: x.fig }])); s.laneSeeds = Object.fromEntries([7, 12, 13, 14, 15].map((l) => [l, s.pseed * 31 + l])); return s; }
   s.seed++; s.laneSeeds = {};
   if (!keepStructure) s.reshuffle = 0;
-  if (s.eng === 2) { s.seed = ((s.seed - 1) % 99998) + 1; s.pseed = null; s.lanes = {}; const K = KINDS[s.kind]; if (!s.fix.scale && ![8, 9, 10].some((l) => s.frozen[l])) s.scale = K.scales[muHash(s.seed) % K.scales.length]; }
+  if (s.eng === 2) { s.cv = 2; s.seed = ((s.seed - 1) % 99998) + 1; s.pseed = null; s.lanes = {}; const K = KINDS[s.kind]; if (!s.fix.scale && ![8, 9, 10].some((l) => s.frozen[l])) s.scale = K.scales[muHash(s.seed) % K.scales.length]; }
   return s;
 }
 
@@ -497,7 +507,7 @@ function duoMix2(sec, s) {
   const x = s.perc, low = x && e >= 0.6 && (g(P) || P === 'b') ? P : '-', rim = x && e >= 0.75 && g(C) ? C : '-', shaker = x && (H === 'b' ? 'b' : e >= 0.45 && g(H) ? H : '-'), bell = x && e >= 0.9 && g(P) ? P : '-';
   return [K, C, H, ohat, P, '-', '-', fx, S1, S2, ext, '-', low, rim, shaker || '-', bell].join('');
 }
-export const duoSections = (s) => s.sections || muArrange(s.strategy, s.seed, { reshuffle: s.reshuffle });
+export const duoSections = (s) => s.sections || muArrange(s.strategy, s.seed, { reshuffle: s.reshuffle, grow: s.cv === 2 });
 
 // ---------- plan de escenas común ----------
 // En las dos Circuits una escena dura lo que su cadena de patrones más larga y, en la cadena de escenas, suena una vez.
@@ -812,20 +822,21 @@ export function duoPickPort(ports, dev) {
 // El código (texto) sirve para llevarla a otro navegador u ordenador.
 // Lo que guardó una versión anterior (sin `eng`) se toca con su motor
 const DUO_OLD = { steps: 32, strategy: 'dj', tempo: 130 };
-export const duoStored = (x) => (x && typeof x === 'object' ? (x.eng == null && Object.keys(x).length ? { ...DUO_OLD, ...x, eng: 1 } : x) : x);
+export const duoStored = (x) => (x && typeof x === 'object' ? (x.eng == null && Object.keys(x).length ? { ...DUO_OLD, ...x, eng: 1 } : x.eng === 2 && x.cv == null ? { ...x, cv: 1 } : x) : x);
 export const DUO_STORE_KEY = 'circuit-tools:duo';
-const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen', 'proj', 'eng', 'kind', 'drums', 'harm', 'phrase', 'figs', 'lanes', 'pseed', 'sections', 'move', 'fix'];
+const DUO_SHARED = ['strategy', 'reshuffle', 'seed', 'style', 'tempo', 'root', 'scale', 'steps', 'density', 'swing', 'bass', 'lead', 'ext', 'perc', 'prob', 'laneSeeds', 'frozen', 'proj', 'eng', 'kind', 'drums', 'harm', 'phrase', 'figs', 'lanes', 'pseed', 'sections', 'move', 'fix', 'cv', 'octs', 'snd'];
 export function duoShared(state) { const s = duoState(state); return Object.fromEntries(DUO_SHARED.map((k) => [k, s[k]])); }
 const duoB64 = (str) => { const b = new TextEncoder().encode(str); let bin = ''; for (const x of b) bin += String.fromCharCode(x); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const duoUnB64 = (txt) => { const bin = atob(txt.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); };
 export function duoEncode(state) {
   const s = duoShared(state), d = duoShared(s.eng === 1 ? { ...DUO_OLD, eng: 1 } : {}), o = {};
   for (const k of DUO_SHARED) if (JSON.stringify(s[k]) !== JSON.stringify(d[k])) o[k] = s[k];
+  if (s.eng === 2) o.cv = s.cv; // sin él, es un código de antes
   return (s.eng === 1 ? 'DUO1.' : 'DUO2.') + duoB64(JSON.stringify(o));
 }
 export function duoDecode(code) {
   const m = String(code || '').trim().match(/DUO([12])\.([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('código de dúo no válido');
   let o; try { o = JSON.parse(duoUnB64(m[2])); } catch { throw new Error('código de dúo no válido'); }
-  return duoState(m[1] === '1' ? { ...DUO_OLD, ...o, eng: 1 } : o);
+  return duoState(m[1] === '1' ? { ...DUO_OLD, ...o, eng: 1 } : { cv: 1, ...o });
 }

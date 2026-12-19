@@ -5,7 +5,10 @@
 //  3. un bajo escrito con frases de verdad (filas de 16 pasos con grados de la escala), que sigue la armonía;
 //  4. melodías con un motivo que se repite, pregunta y responde, y cae en notas del acorde; los acordes cambian moviendo
 //     las voces lo mínimo; lo que entra después busca los huecos que dejan el bajo y el bombo;
-//  5. el groove B nace del A (mismo motivo o misma figura), y los finales de frase, fills y builds son de varios tipos.
+//  5. el groove B nace del A (mismo motivo o misma figura), y los finales de frase, fills y builds son de varios tipos;
+//  6. (compositor 2, v4.3) un tema —un ritmo y un dibujo— que citan todas las figuras de la canción, y un oído crítico: de cada
+//     parte se escriben varias versiones y se queda la que mejor encaja con lo que ya suena.
+// cv: versión del compositor. Con cv 1 sale nota por nota lo de antes (canciones y códigos guardados que se recalculan).
 // ESTE ARCHIVO ES EL MISMO EN LAS DOS HERRAMIENTAS (como theory.js, struct.js y duo.js): `npm test` de cada una lo comprueba.
 // Es determinista: misma semilla y mismos ajustes → mismo resultado. Lo usan Canciones y Patrones; la frase de prueba de
 // Escucha sigue con generatePattern (patterns.js), para que la que ya eligió cada patch no cambie.
@@ -201,9 +204,10 @@ const MU_MONO = new Set([...Object.keys(MU_BASS), 'acid', 'lead', 'hook', 'seq',
 function muFig(fig, c) {
   const F = FIGS[fig] || FIGS.offbeat, { r, T, H, M } = c, oct = c.octave ?? F.oct, gate = F.gate, dens = c.dens ?? 0.5;
   const B = MU_BASS[fig], ch = (i) => H[i % H.length];
-  const accMask = c.from?.mem.acc || muPick(r, [[2, 6, 10, 14], [0, 3, 6, 9, 12], [3, 7, 11, 15], [0, 6, 12], [2, 5, 10, 13], [7, 15]]);
+  const th = c.theme && (c.from ? c.from.mem.th : r() < (c.tw ?? 1)) ? c.theme : null; // ¿cita el tema de la canción?
+  const accMask = c.from?.mem.acc || (th && !B ? th.on : null) || muPick(r, [[2, 6, 10, 14], [0, 3, 6, 9, 12], [3, 7, 11, 15], [0, 6, 12], [2, 5, 10, 13], [7, 15]]);
   const V = (t, base = 92) => base + (accMask.includes(t) ? 20 : 0) + (t % 4 === 2 ? 4 : t % 2 ? -8 : 0) + Math.floor(r() * 7) - 3;
-  const mem = { acc: accMask };
+  const mem = { acc: accMask, ...(c.theme ? { th: !!th } : {}) };
   // ---- bajos escritos ----
   if (B) {
     const fr = c.from?.mem.rows; let rows;
@@ -251,7 +255,7 @@ function muFig(fig, c) {
   // ---- arpegios ----
   if (fig === 'arp' || fig === 'poly') {
     const m0 = c.from?.mem, shape = m0?.shape || MU_SHAPES[c.color] || MU_SHAPES.triad, span = m0 ? (m0.span === 1 ? 2 : 1) : muPick(r, [1, 1, 2]);
-    const cell = fig === 'poly' ? m0?.cell || muPick(r, MU_POLY) : null, ord = m0 && r() < 0.6 ? m0.ord : muPick(r, MU_ARP_ORD);
+    const cell = fig === 'poly' ? m0?.cell || muPick(r, MU_POLY) : null, ord = m0 && r() < 0.6 ? m0.ord : th && r() < 0.6 ? th.ord : muPick(r, MU_ARP_ORD);
     const mask = m0 && r() < 0.5 ? m0.mask : muRowPick(r, MU_ARP_MASK, dens), accN = muPick(r, [3, 4, 4, 5, 6, 8]);
     Object.assign(mem, { shape, span, cell, ord, mask });
     let prev = null, idx = 0; const bars = [];
@@ -261,7 +265,7 @@ function muFig(fig, c) {
       for (let t = 0; t < 16; t++) {
         if (cell) { const pos = i * 16 + t, k = cell[pos % cell.length]; if (k == null) continue; ns.push({ t, n: tones[k % tones.length] + (m0 && pos % (cell.length * 2) >= cell.length ? 12 : 0), d: gate, v: muVel(pos % cell.length === 0 ? 112 : 86 + r() * 10) }); continue; }
         if (mask[t] !== 'x') continue;
-        ns.push({ t, n: tones[ord[idx % ord.length] % tones.length], d: mask[t + 1] === 'x' || mask.startsWith('xx') ? gate : gate * 1.6, v: muVel(idx % accN === 0 ? 112 : 84 + r() * 12) }); idx++;
+        ns.push({ t, n: tones[ord[idx % ord.length] % tones.length], d: mask[t + 1] === 'x' || mask.startsWith('xx') ? gate : gate * 1.6, v: muVel((th ? th.on.includes(t) : idx % accN === 0) ? 112 : 84 + r() * 12) }); idx++;
       }
       if (!cell) idx = 0;
       bars.push(ns);
@@ -269,16 +273,17 @@ function muFig(fig, c) {
     return { mem, bars: muDens(r, bars, dens, null, false, null, gate) };
   }
   // ---- motivos ----
-  if (fig === 'lead' || fig === 'hook' || fig === 'counter') return muMotif(fig, c, { oct, gate, dens, mem });
+  if (fig === 'lead' || fig === 'hook' || fig === 'counter') return muMotif(fig, c, { oct, gate, dens, mem, th });
   if (fig === 'bells') {
     const a = muPick(r, MU_BELL_R), b = muPick(r, MU_BELL_R), rows = M === 1 ? [a[0]] : M === 2 ? a : [a[0], a[1], b[0], b[1]], ks = muPick(r, [[4, 8], [6, 4], [8, 7, 4], [2, 6], [4, 7], [8, 4, 6]]); let k = 0;
+    if (th) rows.forEach((_, i) => { const on = th.on.filter((t) => (i % 2 ? t >= 8 : t > 0)); if (on.length) rows[i] = muRowOf([muPick(r, on)]); }); // las campanas, en golpes del tema
     if (!rows.some((x) => x.includes('x'))) rows[0] = '......x.........';
     return { mem, bars: rows.map((row, i) => muRow(row.replace(/x/g, '1')).map((e) => ({ t: e.t, n: oct + T.tone(muLow(ch(i)), ks[k++ % ks.length] - (c.from ? 2 : 0)), d: Math.min(16 - e.t, 3 + Math.floor(r() * 4)), v: muVel(74 + r() * 22) }))) };
   }
   // ---- acordes ----
   if (['stab', 'dub', 'gate', 'chords', 'pad'].includes(fig)) {
     const shape = MU_SHAPES[c.color] || MU_SHAPES.triad, pool = { stab: MU_STAB_R, dub: MU_DUB_R, gate: MU_GATE_R, chords: MU_CHORD_R, pad: ['x---------------'] }[fig], m0 = c.from?.mem;
-    const a = m0 && fig !== 'pad' && r() < 0.35 ? m0.row : muBestRow(r, fig === 'stab' || fig === 'dub' ? c : null, pool.filter((x) => x !== m0?.row || pool.length === 1), dens), b = fig === 'stab' || fig === 'chords' || fig === 'dub' ? muAnswer(r, a, pool) : a;
+    const a = m0 && fig !== 'pad' && r() < 0.35 ? m0.row : th && pool.length > 1 ? muNearRow(r, th, pool.filter((x) => x !== m0?.row), c) : muBestRow(r, fig === 'stab' || fig === 'dub' ? c : null, pool.filter((x) => x !== m0?.row || pool.length === 1), dens), b = fig === 'stab' || fig === 'chords' || fig === 'dub' ? muAnswer(r, a, pool) : a;
     const rows = fig === 'pad' ? Array(M).fill(a) : muPhrase(r, a, r() < 0.7 ? b : a, M, b); mem.row = a;
     const center = oct + (m0 ? 5 : 0); let prev = m0?.last || null; const bars = [];
     for (let i = 0; i < M; i++) {
@@ -287,7 +292,7 @@ function muFig(fig, c) {
         const top = prev[prev.length - 1], mode = mem.padMode ||= m0 ? muPick(r, ['neigh', 'double', 'hold']) : muPick(r, ['hold', 'neigh', 'neigh', 'double']);
         const near = (n, dir) => { let x = n + dir; while (!T.has(x - T.root)) x += dir; return x; };
         prev.slice(0, mode === 'neigh' ? -1 : undefined).forEach((n, k) => ns.push({ t: 0, n, d: 16, v: muVel(88 - k * 3 + r() * 5) }));
-        if (mode === 'neigh') { const cut = muPick(r, [8, 10, 12]), alt = near(top, i % 2 ? -1 : 1); ns.push({ t: 0, n: top, d: cut, v: 90 }, { t: cut, n: prev.includes(alt) ? top : alt, d: 16 - cut, v: 84 }); }
+        if (mode === 'neigh') { const cut = th ? th.cut : muPick(r, [8, 10, 12]), alt = near(top, (th ? th.dir : 1) * (i % 2 ? -1 : 1)); ns.push({ t: 0, n: top, d: cut, v: 90 }, { t: cut, n: prev.includes(alt) ? top : alt, d: 16 - cut, v: 84 }); }
         if (mode === 'double' && i % 2 === (M > 1 ? 1 : 0)) ns.push({ t: 8, n: top + 12, d: 8, v: 72 });
       } else for (const e of muRow(rows[i].replace(/x/g, '1'))) {
         const d = fig === 'stab' ? (e.len > 1 ? e.len - 0.2 : 0.35 + (accMask.includes(e.t) ? 0.5 : 0.2)) : fig === 'gate' ? 0.6 : fig === 'dub' ? gate : Math.max(0.8, e.len * 0.95), v = V(e.t, fig === 'gate' ? 84 : 94);
@@ -313,6 +318,12 @@ function muFig(fig, c) {
   return { mem, bars: Array.from({ length: M }, () => { const ns = []; for (let t = 0; t < 16; t++) if (r() < dens) ns.push({ t, n: oct + T.tone(0, Math.floor(r() * 12)), d: gate, v: muVel(80 + r() * 36) }); return ns.length ? ns : [{ t: 0, n: oct + T.tone(0, 0), d: gate, v: 96 }]; }) };
 }
 const muLow = (c) => (c >= 4 ? c - 7 : c);
+const muRowOf = (on) => Array.from({ length: 16 }, (_, t) => (on.includes(t) ? 'x' : '.')).join('');
+// De las filas escritas, una de las que más se parecen al ritmo del tema (y menos pisan al bajo)
+function muNearRow(r, th, pool, c) {
+  const tm = muOn(muRowOf(th.on)), s = pool.map((x) => { const on = muOn(x), n = on.reduce((a, b) => a + b, 0) || 1; return [muSim(on, tm) - (c.busy ? (on.filter((v, t) => v && c.busy.has(t)).length / n) * 0.25 : 0) + r() * 0.22, x]; }).sort((a, b) => b[0] - a[0]);
+  return s[0][1];
+}
 // De varias filas, la que más se acomoda a lo que ya suena: huecos de bajo y bombo, y algo en el contratiempo
 function muBestRow(r, c, pool, dens) {
   if (!c || !(c.busy || c.kick)) return muRowPick(r, pool, dens);
@@ -331,20 +342,21 @@ function muDens(r, bars, dens, kick, dodge, ghost, gate) {
 }
 // Motivo: un ritmo y un dibujo que se repiten. Los apoyos (primer y tercer tiempo, notas largas y finales) caen en notas
 // del acorde; el primer final queda abierto y el último cierra. De varios intentos se queda el que mejor canta.
-function muMotif(fig, c, { oct, gate, dens, mem }) {
+function muMotif(fig, c, { oct, gate, dens, mem, th = null }) {
   const { r, T, H, M } = c, ch = (i) => H[i % H.length], m0 = c.from?.mem; let best = null;
   const chordSnap = (x, cd, dir = 0) => { let b = x, bd = 99; for (let k = x - 3; k <= x + 3; k++) { const q = muMod(k - cd, 7); if (![0, 2, 4].includes(q)) continue; const d = Math.abs(k - x) + (dir && Math.sign(k - x) !== dir && k !== x ? 0.5 : 0); if (d < bd) { bd = d; b = k; } } return b; };
   const free = []; if (fig === 'counter') for (let t = 0; t < 16; t++) if (!c.busy?.has(t) && !c.kick?.has(t)) free.push(t);
   const rowFrom = () => {
+    if (th && fig !== 'counter') return fig === 'hook' ? th.hook : th.row;
     if (fig === 'hook') return muRowPick(r, MU_HOOK_R, dens);
     if (fig === 'counter' && free.length >= 4) { const n = Math.min(free.length, 3 + Math.round(dens * 3)), st = Math.floor(r() * free.length), p = muPick(r, [1, 2, 3]), on = new Set(); for (let i = 0, k = st; on.size < n && i < 32; i++, k += p) on.add(free[k % free.length]); return Array.from({ length: 16 }, (_, t) => (on.has(t) ? 'x' : '.')).join('').replace(/x\.(?=\.)/g, 'x-'); }
     return muRowPick(r, MU_MOTIF_R, dens);
   };
   for (let tr = 0; tr < 10; tr++) {
     const keep = m0 && r() < 0.65, row = keep ? m0.row : rowFrom(), on = muRow(row.replace(/x/g, '1')), n = on.length;
-    let ct = keep ? m0.ct : muPick(r, fig === 'hook' ? MU_SHAPE_H : MU_SHAPE_M);
+    let ct = keep ? m0.ct : th ? (fig === 'hook' ? th.hct : fig === 'counter' ? th.ct.map((x) => Math.max(...th.ct) - x) : th.ct) : muPick(r, fig === 'hook' ? MU_SHAPE_H : MU_SHAPE_M);
     if (keep) ct = r() < 0.5 ? ct.map((x) => -x + Math.max(...ct)) : ct.map((x, i) => (i % 2 ? x + 2 : x)); // B: el dibujo invertido o ensanchado
-    const start = keep ? m0.start + muPick(r, [0, 2, 4]) : muPick(r, fig === 'hook' ? [0, 0, 2, 4] : [0, 2, 2, 4, 4]), follow = muPick(r, [true, false]);
+    const start = keep ? m0.start + muPick(r, [0, 2, 4]) : th && r() < 0.7 ? th.start : muPick(r, fig === 'hook' ? [0, 0, 2, 4] : [0, 2, 2, 4, 4]), follow = muPick(r, [true, false]);
     const deg = on.map((_, i) => start + (n <= ct.length ? ct[Math.round((i * (ct.length - 1)) / Math.max(1, n - 1))] : ct[i % ct.length]));
     const bar = (cd, end, alt = 0) => on.map((e, i) => {
       const last = i === n - 1; let x = deg[i] + (follow ? muLow(cd) : 0) + (alt && i >= Math.ceil(n / 2) ? alt : 0);
@@ -489,8 +501,10 @@ function muDrumFill(kind, lane, bar) {
   }
 }
 export const MU_BUILDS = ['roll', 'cross', 'claps', 'kickout'];
+const MU_BUILDS2 = ['roll', 'cross', 'claps', 'kickout', 'cut', 'cut', 'half']; // cut: cada vuelta calla en el último tiempo · half: en los dos últimos pasos
 // Subidas: tensión (patrón 1 de la caja) y build (patrón 7). El golpe no baja al empezar cada vuelta: crece por densidad.
 function muDrumBuild(kind, lane, N, r) {
+  if (kind === 'cut' || kind === 'half') return muDrumBuild(kind === 'cut' ? 'roll' : 'cross', lane, N, r).filter((e) => e.t < N - (kind === 'cut' ? 4 : 2)); // v4.3: el redoble para justo antes de volver
   const out = [], put = (t, v) => out.push({ t, v: muVel(v) });
   if (lane === 0) { if (kind === 'kickout') for (let t = 0; t < N; t += 8) put(t, 112); else if (kind === 'claps') for (let t = 0; t < N; t += 2) put(t, t % 4 ? 96 : 118); else for (let t = 0; t < N; t += 4) if (t < N - 4 || kind === 'roll') put(t, 118); }
   if (lane === 1) for (let t = 0; t < N; t++) { if (kind === 'cross' ? t % 3 === 0 || t >= N - 4 : kind === 'claps' ? t % 2 === 0 : true) put(t, (t % 4 === 0 ? 108 : t % 2 ? 78 : 94) + (t / N) * 14); }
@@ -550,7 +564,22 @@ export function songIdea(o) {
   const figs = [K.bass, K.lead, K.pad, K.fx].map((list, i) => muPick(own('fig' + i), list));
   if (figs[0] === 'acid' && figs[1] === 'acid') figs[1] = 'hook';
   const style = o.style && o.style !== 'auto' && DRUMS[o.style] ? o.style : muPick(own('bat'), K.drums);
-  return { kind: o.kind, prog: P, H, HB, M: phrase, figs: figs.map((f, i) => (o.figs?.[i] && FIGS[o.figs[i]] ? o.figs[i] : f)), style, color: muPick(own('col'), K.color), swing: muPick(own('sw'), K.swing), pedalBass: P.length > 1 && own('ped')() < 0.18, fill: muPick(own('fill'), MU_FILLS), build: muPick(own('bld'), MU_BUILDS) };
+  const two = o.cv === 1 ? {} : { cv: 2, theme: muTheme(o), cut: muPick(own('corte'), ['silence', 'silence', 'fill', 'hook', 'bass']) };
+  return { kind: o.kind, prog: P, H, HB, M: phrase, figs: figs.map((f, i) => (o.figs?.[i] && FIGS[o.figs[i]] ? o.figs[i] : f)), style, color: muPick(own('col'), K.color), swing: muPick(own('sw'), K.swing), pedalBass: P.length > 1 && own('ped')() < 0.18, fill: muPick(own('fill'), MU_FILLS), build: muPick(own('bld'), o.cv === 1 ? MU_BUILDS : MU_BUILDS2), ...two };
+}
+// ---------- el tema (compositor 2) ----------
+// Un ritmo y un dibujo propios de cada canción. El motivo lo toca entero, el gancho sus primeros golpes, los stabs y los acordes
+// caen donde él, el arpegio sigue su dibujo y lo acentúa, y la voz de arriba del pad cambia en su nota larga. Así la intro, el
+// break y el drop suenan a la misma canción aunque la figura sea otra.
+export function muTheme(o) {
+  const K = KINDS[o.kind] || KINDS.hypnotic, r = rng(muHash('idea-tema', o.kind, o.seed)), few = K.phrase[0] < 4; let best = null;
+  for (let i = 0; i < 8; i++) { // sincopado, con un punto de apoyo y sin llenar el compás
+    const row = muPick(r, MU_MOTIF_R), on = [...muOn(row).entries()].filter((x) => x[1]).map((x) => x[0]), off = on.filter((t) => t % 4).length / on.length;
+    const s = -Math.abs(on.length - (few ? 4 : 5)) * 0.35 - Math.abs(off - 0.6) + (on.some((t) => t % 8 === 0) ? 0.3 : 0) + r() * 0.5; if (!best || s > best.s) best = { s, row, on };
+  }
+  const { row, on } = best, ct = muPick(r, MU_SHAPE_M), hk = [on[0], on[1], ...(on.length > 3 ? [on[r() < 0.5 ? 2 : on.length - 1]] : [])], hi = Math.max(...ct), lo = Math.min(...ct);
+  const ord = ct.map((x) => Math.round(((x - lo) / Math.max(1, hi - lo)) * 3)), hct = [ct[0], ct[1], ct[ct.length - 1]].map((x) => Math.max(-1, Math.min(4, x - ct[0])));
+  return { row, on, hook: muRowOf(hk), ct, hct: new Set(hct).size > 1 ? hct : [0, 1, 0], ord, start: muPick(r, [0, 2, 2, 4, 4]), cut: on.find((t) => t >= 6 && t % 2 === 0) ?? 8, dir: ct[1] >= ct[0] ? 1 : -1 };
 }
 // La idea después de tocar un ajuste: lo que no se ha pedido cambiar se queda como estaba.
 // part: 'none' (densidad, tónica, otros patrones) · 'harm' (armonía, frase, escala, pasos) · 'style' · 'fig' (la pista t)
@@ -603,10 +632,42 @@ function muVaryBars(r, bars, T) {
 }
 const muOnsets = (bars) => { const s = new Set(); bars.flat().forEach((e) => { for (let k = 0; k < Math.min(4, Math.ceil(e.d)); k++) s.add(e.t + k); }); return s; };
 
+// ---------- registro (v4.3) ----------
+// Las figuras se escriben en una octava fija más la tónica, pero lo que se oye depende del sonido: un patch puede sonar una o dos
+// octavas por debajo de la nota que recibe. muHome: dónde conviene que suene la tónica (nota MIDI que se oye): los bajos, de mi a
+// re# de la octava de 41–78 Hz; lo demás, en la octava de su figura. engine: semitonos que suma el sonido a la nota.
+export const muHome = (fig) => (fig === 'acid' ? 38.5 : FIGS[fig]?.group === 'bass' ? 33.5 : (FIGS[fig]?.oct ?? 48) + 5.5);
+export const muTonic = (fig, root, engine = 0) => (FIGS[fig]?.oct ?? 48) + root + engine;
+export const muOctave = (fig, root, engine = 0) => Math.max(-4, Math.min(4, Math.round((muHome(fig) - muTonic(fig, root, engine)) / 12))) || 0;
+// Mueve unas notas k octavas (las que quepan sin salirse del teclado MIDI)
+export function muShift(notes, k) { let q = k; if (!q || !notes.length) return notes; const lo = Math.min(...notes.map((e) => e.n)), hi = Math.max(...notes.map((e) => e.n)); while (q > 0 && hi + 12 * q > 127) q--; while (q < 0 && lo + 12 * q < 0) q++; return q ? notes.map((e) => ({ ...e, n: e.n + 12 * q })) : notes; }
+
+// ---------- el oído crítico (compositor 2) ----------
+// Puntúa una parte de synth con lo que ya suena (others: compases de las demás pistas de synth). Resta: roces de semitono o
+// tritono que duran, notas pegadas al bajo, golpes que tapan a los de otra pista, saltos sueltos, y frases en las que cada
+// compás va por su lado o en las que no se mueve nada.
+const MU_MEL = new Set(['lead', 'hook', 'counter', 'bells', 'arp', 'poly', 'seq', 'acid']);
+export function muJudge(fig, bars, { others = [], th = null } = {}) {
+  const M = bars.length, L = Math.max(M, ...others.map((x) => x.length), 1), on = bars.map((b) => [...new Set(b.map((e) => e.t))]), G = FIGS[fig]?.group; let s = 0, ov = 0, bad = 0, mud = 0, hit = 0, n = 0;
+  if (!on.flat().length) return -99;
+  for (let i = 0; i < L; i++) for (const o of others) {
+    const a = bars[i % M], b = o[i % o.length], bo = new Set(b.map((e) => e.t));
+    for (const e of a) for (const x of b) { const q = Math.min(e.t + e.d, x.t + x.d) - Math.max(e.t, x.t); if (q < 0.3) continue; const w = Math.min(4, q), gap = Math.abs(e.n - x.n), iv = gap % 12; ov += w; if (iv === 1 || iv === 11) bad += w * (gap < 14 ? 1.5 : 1); else if (iv === 6) bad += w * 0.6; if (gap > 0 && gap < 5) mud += w; }
+    if (G !== 'chord' || fig === 'stab') for (const t of on[i % M]) { n++; if (bo.has(t)) hit++; }
+  }
+  if (ov) s -= (bad / ov) * 7 + (mud / ov) * 3; if (n) s -= (hit / n) * (G === 'bass' ? 0.5 : 1);
+  if (G === 'bass' && th) { const all = on.flat(); s -= (all.filter((t) => th.on.includes(t)).length / Math.max(1, all.length)) * 0.8; } // el bajo deja sitio al tema
+  if (MU_MEL.has(fig) && fig !== 'arp' && fig !== 'poly') for (const b of bars) { const top = [...b].sort((x, y) => x.t - y.t); for (let i = 1; i < top.length; i++) if (Math.abs(top[i].n - top[i - 1].n) > 12) s -= 0.35; }
+  if (M > 1) { const v = on.map((x) => Array.from({ length: 16 }, (_, t) => (x.includes(t) ? 1 : 0))); let q = 0, k = 0; for (let i = 0; i < M; i++) for (let j = 0; j < i; j++) { q += muSim(v[i], v[j]); k++; } q /= k; s -= q < 0.4 ? (0.4 - q) * 2.5 : 0; if (M === 4 && MU_MEL.has(fig) && new Set(bars.map((b) => JSON.stringify(b.map((e) => [e.t, e.n])))).size === 1) s -= 0.8; }
+  return s;
+}
+// Compases de 16 pasos de una pista ya escrita (patrones a..b)
+const muBarsOf = (pats, a, b, pb) => { const out = []; for (let k = a; k <= b; k++) for (let j = 0; j < pb; j++) out.push(pats[k].notes.filter((e) => Math.floor(e.t / 16) === j).map((e) => ({ ...e, t: e.t - 16 * j }))); return out; };
+
 // Compone la canción. o: lo de songIdea + { pseed, density, tempo, lanes: { t: { fig, seed } }, locked: Set, prev (fam), idea? }
 export function composeSong(opts = {}) {
   const o = { kind: 'hypnotic', seed: 1, pseed: null, steps: 16, density: 0.5, root: 9, scale: 'minor', tempo: 130, lanes: {}, figs: {}, harm: 'auto', phrase: 'auto', style: 'auto', locked: null, prev: null, ...opts };
-  const ps = o.pseed ?? o.seed, idea = opts.idea || songIdea(o), T = muTones(o.scale, o.root), N = o.steps === 32 ? 32 : 16, pb = N / 16, ln = (t) => o.lanes?.[t] || {};
+  const ps = o.pseed ?? o.seed, v2 = o.cv !== 1, idea = opts.idea || songIdea(o), T = muTones(o.scale, o.root), N = o.steps === 32 ? 32 : 16, pb = N / 16, ln = (t) => o.lanes?.[t] || {};
   const tracks = Array(8), ranges = Array(8), roles = Array(8), figs = Array(8), phrase = Array(8), names = Array(8).fill(null);
   const keep = (t) => (o.locked?.has(t) || (o.only && !o.only.has(t))) && o.prev?.tracks?.[t] && o.prev.steps === N; // only: cambiar solo esas pistas
   const moved = o.prev && (o.prev.root !== o.root || o.prev.scale !== o.scale);
@@ -617,9 +678,9 @@ export function composeSong(opts = {}) {
     const t = 4 + l;
     if (keep(t)) { take(t); if (l < 2) tracks[t][1].notes.forEach((e) => { if (e.v >= 80) occ[e.t % 16] = 1; }); continue; }
     const style = DRUMS[ln(t).fig] ? ln(t).fig : idea.style, r = rng(muHash('drum', l, style, ln(t).seed ?? ps, ln(t).seed != null ? 'l' : o.seed));
-    const own = ln(t).pat, row = own ? null : muDrumRow(style, l, r, o.density, { over: l === 3 ? occ : null });
+    const own = ln(t).pat, row = own ? null : muDrumRow(style, l, r, o.density, { over: l === 3 || (v2 && l === 2) ? occ : null });
     const A = own ? Array.from({ length: Math.max(1, Math.min(2, Math.round(own.steps / 16))) }, (_, b) => own.notes.filter((e) => e.lane === l && Math.floor(e.t / 16) === b).map((e) => ({ t: Math.round(e.t) % 16, v: e.v, ...(e.p != null ? { p: e.p } : {}) }))) : muHits(row, r), M = A.length;
-    if (l < 2) A[0].forEach((e) => { if (e.v >= 80) occ[e.t] = 1; });
+    if (l < 2) A[0].forEach((e) => { if (e.v >= 80) occ[e.t] = 1; }); else if (v2 && l === 2) A[0].forEach((e) => { if (e.v >= 108 && !own) occ[e.t] = 1; });
     const Bb = own ? A.map((b) => { const on = new Set(b.map((e) => e.t)), k = b.filter((e) => l === 0 || e.v > 110 || r() > 0.2); if (l > 1 && b.length) for (const t of [3, 7, 11, 15, 5, 13]) if (!on.has(t) && r() < 0.25) k.push({ t, v: 70 }); return k; }) : muHits(l === 0 ? row : muDrumRow(style, l, r, Math.min(1, o.density + 0.2), { not: row }), r);
     const mk = (hits) => muPat({ v: 1, kind: 'drum', steps: N, tempo: o.tempo, swing: 0, style }, hits.map((e) => ({ t: e.t, lane: l, n: DRUM_NOTES[l], d: 0.5, v: muVel(e.v), ...(e.p != null ? { p: e.p } : {}) })));
     const J = (bars, k) => muJoin(bars.map((b) => b.map((e) => ({ ...e, n: 0, d: 0.5 }))), k, pb);
@@ -644,21 +705,27 @@ export function composeSong(opts = {}) {
   const kick = new Set(tracks[4][1].notes.filter((e) => e.t < 16 && e.v >= 92).map((e) => e.t));
   // ---- synths ----
   let busy = null;
+  const heard = {}, theme = v2 ? idea.theme || muTheme(o) : null; // heard: lo que ya está escrito en las otras pistas de synth (compases de A y de B)
+  if (v2) for (let t = 0; t < 4; t++) if (keep(t)) { const pr = o.prev, ps1 = moved ? muMoved(pr.tracks[t], pr, T, o) : pr.tracks[t], M = Math.max(1, Math.ceil((pr.phrase?.[t] || 1) / pb)); heard[t] = { a: muBarsOf(ps1, 1, Math.min(4, M), pb), b: muBarsOf(ps1, 5, 6, pb) }; }
   for (let t = 0; t < 4; t++) {
     if (keep(t)) { take(t); if (t < 2) busy = new Set([...(busy || []), ...muOnsets([tracks[t][1].notes.filter((e) => e.t < 16)])]); continue; }
     const fig = FIGS[ln(t).fig] ? ln(t).fig : idea.figs[t], oct = FIGS[fig].oct, r = rng(muHash('synth', t, fig, ln(t).seed ?? ps, ln(t).seed != null ? 'l' : o.seed));
     const still = t === 0 && idea.pedalBass, H = still ? [idea.H[0]] : idea.H, moves = new Set(H).size > 1;
     const own = ln(t).pat ? muOwnBars(ln(t).pat, T) : null;
     const M = own ? own.length : moves ? idea.M : fig === 'drone' || fig === 'pedal' ? Math.min(2, idea.M) : fig === 'pad' ? Math.min(2, idea.M) : idea.M;
-    const ctx = { r, T, H, M, kick, busy: t > 0 ? busy : null, dens: o.density, color: idea.color }, a = own ? { bars: own } : muFig(fig, ctx);
-    const HB = still ? [idea.HB[0]] : idea.HB, b = own ? { bars: muVaryBars(r, own, T) } : muFig(fig, { ...ctx, H: HB, M: 2 * pb, from: a });
+    const ctx = { r, T, H, M, kick, busy: t > 0 ? busy : null, dens: o.density, color: idea.color };
+    // compositor 2: varias versiones y se queda la que mejor encaja (menos con una semilla propia: las «Ideas» tienen que ser distintas)
+    const best = (k, side, f) => { if (!v2) return f(r, null); const oth = [0, 1].filter((x) => x !== t && heard[x]).map((x) => heard[x][side]); let w = null; for (let i = 0; i < k; i++) { const q = rng(muHash('synth2', side, i, t, fig, ln(t).seed ?? ps, ln(t).seed != null ? 'l' : o.seed)), x = f(q, i), s = muJudge(fig, x.bars, { others: oth, th: theme }) + q() * 0.35; if (!w || s > w.s) w = { s, x }; } return w.x; };
+    const many = ln(t).seed != null ? 3 : 6, a = own ? { bars: own } : best(many, 'a', (q) => muFig(fig, { ...ctx, r: q, ...(v2 ? { theme, tw: ln(t).tw ?? (ln(t).seed != null ? 0.6 : 0.85) } : {}) }));
+    const HB = still ? [idea.HB[0]] : idea.HB, b = own ? { bars: muVaryBars(r, own, T) } : best(Math.ceil(many / 2), 'b', (q) => muFig(fig, { ...ctx, r: q, H: HB, M: 2 * pb, from: a, ...(v2 ? { theme } : {}) }));
+    if (v2) heard[t] = { a: a.bars, b: b.bars };
     const base = { v: 1, kind: undefined, root: o.root, scale: o.scale, steps: N, tempo: o.tempo, swing: 0, style: fig };
     // patrón 1: en el bajo, la fundamental larga; en el resto, una versión suelta de la frase (o el acorde entero)
     let loose;
     if (t === 0) loose = MU_LONG.has(fig) ? muJoin(a.bars, 0, pb).map((e) => ({ ...e, v: e.v - 14 })) : Array.from({ length: pb }, (_, j) => ({ t: 16 * j, n: oct + (fig === 'rumble' ? 12 : 0) + T.tone(muLow(H[j % H.length]), 0), d: 16, v: 92 }));
     else if (MU_LONG.has(fig)) loose = muJoin(a.bars, 0, pb).map((e) => ({ ...e, v: e.v - 18 }));
-    else { const on = [...new Set(muJoin(a.bars, 0, pb).map((e) => e.t))], strong = on.filter((x, i) => i % 3 === 0); loose = muJoin(a.bars, 0, pb).filter((e) => strong.includes(e.t)).map((e) => ({ ...e, v: e.v - 12, d: Math.min(e.d * 1.5, N - e.t), slide: undefined })); }
-    const g = (k) => { let ns = muJoin(a.bars, k * pb, pb); if (k === 3 && M < 4) ns = muTurn(r, ns, N, fig, T, H[(k * pb + pb - 1) % H.length], oct); return ns; };
+    else { const on = [...new Set(muJoin(a.bars, 0, pb).map((e) => e.t))], cite = theme ? on.filter((x) => theme.on.includes(x % 16)).slice(0, 4 * pb) : [], strong = cite.length >= 2 * pb ? cite : on.filter((x, i) => i % 3 === 0); loose = muJoin(a.bars, 0, pb).filter((e) => strong.includes(e.t)).map((e) => ({ ...e, v: e.v - 12, d: Math.min(e.d * 1.5, N - e.t), slide: undefined })); }
+    const g = (k) => { let ns = muJoin(a.bars, k * pb, pb); if (k === 3 && M < 4 && v2 && (idea.build === 'cut' || idea.build === 'half')) { const end = N - (idea.build === 'cut' ? 4 : 2); if (ns.some((e) => e.t < end)) ns = ns.filter((e) => e.t < end).map((e) => ({ ...e, d: Math.min(e.d, end - e.t) })); } else if (k === 3 && M < 4) ns = muTurn(r, ns, N, fig, T, H[(k * pb + pb - 1) % H.length], oct); return ns; };
     const clean = (ns) => ns.map(({ slide, ...e }) => ({ ...e, v: muVel(e.v), d: Math.max(0.2, Math.min(e.d, N - e.t)), ...(slide ? { slide: true } : {}) }));
     tracks[t] = [loose, g(0), g(1), g(2), g(3), muJoin(b.bars, 0, pb), muJoin(b.bars, pb, pb), []].map((ns) => muPat(base, clean(ns)));
     const need = Math.ceil(M / pb), full = [1, Math.max(1, need)], rg = { ...SYNTH_RANGES, mid: [1, Math.max(2, need)], groove2: [1, Math.max(2, need)] };
@@ -666,7 +733,7 @@ export function composeSong(opts = {}) {
     ranges[t] = rg; roles[t] = M >= 4 || MU_LONG.has(fig) ? [0, 1, 1, 1, 1, 5, 5, 7] : MU_ROLES_S; figs[t] = fig; phrase[t] = M; names[t] = own ? ln(t).pat.name : null;
     if (t === 0) busy = muOnsets([a.bars[0]]); else if (t === 1 && busy) busy = new Set([...busy, ...muOnsets([a.bars[0]])]);
   }
-  return { v: 2, steps: N, root: o.root, scale: o.scale, kind: o.kind, style: idea.style, seed: o.seed, tempo: o.tempo, idea, tracks, ranges, roles, figs, phrase, names };
+  return { v: 2, ...(v2 ? { cv: 2 } : {}), steps: N, root: o.root, scale: o.scale, kind: o.kind, style: idea.style, seed: o.seed, tempo: o.tempo, idea, tracks, ranges, roles, figs, phrase, names };
 }
 
 // ---------- ideas para elegir ----------

@@ -222,6 +222,12 @@ with sync_playwright() as p:
     pg.click('.duo-b >> nth=40'); pg.wait_for_timeout(300)
     pg.screenshot(path=f'/tmp/duo_rhythm_{"en" if EN else "es"}.png')
     pg.keyboard.press('Space'); pg.wait_for_timeout(100)
+    # v3.1 · la octava de los synths de Circuit Tracks, y lo que suma el patch que dice la otra herramienta
+    ns = lambda l: E(f"{D}.cur().fam.lanes[{l}].flat().map(e => e.n)"); x0, y0 = ns(8), ns(9); oct_ = lambda: pg.locator('.oct-n[data-l="8"]').inner_text(); t0 = oct_()
+    pg.click('.oct-b[data-l="8"][data-d="1"]'); pg.wait_for_timeout(120); ok(ns(8) == [n + 12 for n in x0] and ns(9) == y0 and oct_() != t0 and pg.locator('.oct-n[data-l="8"].on').count() == 1, 'Synth 1: ▲ sube su octava, y solo la suya', (t0, oct_()))
+    ok(E("JSON.parse(localStorage.getItem('circuit-tools:duo')).st.octs['8']") == 1, 'Llega a la otra herramienta'); pg.click('.oct-n[data-l="8"]'); pg.wait_for_timeout(120); ok(ns(8) == x0 and oct_() == t0, 'Clic en la nota: la de por sí')
+    st = E("JSON.parse(localStorage.getItem('circuit-tools:duo')).st"); st['snd'] = {'8': -24}; E("(st) => { const v = JSON.stringify({ at: Date.now(), from: 'tracks', st }); localStorage.setItem('circuit-tools:duo', v); window.dispatchEvent(new StorageEvent('storage', { key: 'circuit-tools:duo', newValue: v })); }", st); pg.wait_for_timeout(200)
+    ok(ns(8) != x0 and len({a - c for a, c in zip(ns(8), x0)}) == 1 and ns(9) == y0, 'Con un patch que suma −24, el bajo se escribe más arriba', (sorted({a - c for a, c in zip(ns(8), x0)}), oct_()))
     pg.click('[data-act="song-mode"][data-v="solo"]'); pg.wait_for_timeout(200)
     ok(pg.locator('.duo-grp').count() == 0 and pg.locator('.arrgrid .duo-l').count() == 8 and pg.locator('[data-act="sg-play"]').count() == 1, 'Volver a «Circuit Rhythm»: su canción, también por trozos')
     if EN:

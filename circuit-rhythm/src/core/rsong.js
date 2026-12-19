@@ -15,8 +15,10 @@ const RS_FX = 7, RS_CLOCK = { light: 0, hit: 2, build: 4, off: 6 }; // patrones 
 const RS_FXKEY = { off: 'off', light: 'light', break: 'light', build: 'build' }, RS_FXTAG = { light: 0, hit: 1, build: 6 };
 const rsInt = (v, a, b, d) => { const n = Math.round(+v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
 
+// Una canción o un patrón guardado antes de la 3.1 sigue con su compositor (cv 1): suena nota por nota igual
+export const rsStored = (x) => (x && x.eng === 2 && x.cv == null ? { ...x, cv: 1 } : x);
 export function rsState(x = {}) {
-  const s = duoState({ ...(x && typeof x === 'object' ? x : {}), eng: 2, ext: '', perc: false });
+  const s = duoState({ ...(x && typeof x === 'object' ? rsStored(x) : {}), eng: 2, ext: '', perc: false, octs: {}, snd: {} });
   s.flip = x?.flip !== false; s.oct = rsInt(x?.oct, -2, 2, 0);
   s.mv = { master: x?.mv?.master !== false, tone: x?.mv?.tone !== false };
   return s;

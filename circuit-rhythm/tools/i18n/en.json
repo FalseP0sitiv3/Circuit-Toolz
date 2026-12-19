@@ -1970,5 +1970,12 @@
 "Se ha desconectado una de las Circuits y se ha parado lo que sonaba.": "One of the Circuits was disconnected and playback was stopped.",
 "EBM": "EBM",
 "No se ha podido preparar la copia: {e}": "The backup could not be prepared: {e}",
-"Guarda tus decisiones, valoraciones, preparaciones, packs (con sus proyectos), patrones, canciones, loops y reglas (no el audio: tus archivos siguen en tu disco). Al restaurar, cada ficha vuelve a su sample por la huella SHA-256 del archivo, aunque lo hayas movido.": "Saves your decisions, ratings, preparations, packs (with their projects), patterns, songs, loops and rules (not the audio: your files are still on your disk). When you restore it, each card goes back to its sample by the file’s SHA-256 fingerprint, even if you have moved it."
+"Guarda tus decisiones, valoraciones, preparaciones, packs (con sus proyectos), patrones, canciones, loops y reglas (no el audio: tus archivos siguen en tu disco). Al restaurar, cada ficha vuelve a su sample por la huella SHA-256 del archivo, aunque lo hayas movido.": "Saves your decisions, ratings, preparations, packs (with their projects), patterns, songs, loops and rules (not the audio: your files are still on your disk). When you restore it, each card goes back to its sample by the file’s SHA-256 fingerprint, even if you have moved it.",
+"octava": "octave",
+"una octava más abajo": "one octave down",
+"una octava más arriba": "one octave up",
+"La tónica suena en {n}.": "The root sounds at {n}.",
+"Nota que se manda: {n}.": "Note sent: {n}.",
+"Puesta a mano: clic, vuelve a la de por sí.": "Set by hand: click to go back to its default.",
+"Con ▼ ▲ cambias la octava.": "▼ ▲ change the octave."
 }

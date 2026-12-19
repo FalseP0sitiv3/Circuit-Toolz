@@ -4,7 +4,7 @@
 // diciendo cómo: g entera · a con la armonía de B · l suelta.
 // Circuit Tracks guarda 8 patrones por pista, así que aquí se reparten: solo se escriben los que usa alguna sección y, si no
 // caben de 16 pasos, los de esa pista pasan a 32 (dos compases por patrón, el doble de sitio). El 8 es el silencio.
-import { composeSong, songIdea, muHash, FIGS, KINDS, DRUMS, DRUM_RANGES } from './compose.js';
+import { composeSong, songIdea, muHash, muShift, FIGS, KINDS, DRUMS, DRUM_RANGES } from './compose.js';
 import { muMixEnergy } from './struct.js';
 import { rng } from './theory.js';
 
@@ -22,7 +22,7 @@ const ptIdea = (o, fam) => fam.idea || { ...songIdea(o), prog: [0], H: [0, 0], H
 // { id, fig, seed (null: la de la canción), pat? (un patrón propio) } → la receta con sus 8 patrones, como los de cualquier pista
 export function partMake(o, fam, t, { id, fig, seed = null, pat = null }) {
   const sd = seed ?? muHash('parte', id, t, fig, o.seed, o.pseed ?? '') % 1e9;
-  const f = composeSong({ ...o, lanes: { ...(o.lanes || {}), [t]: { fig, seed: sd, ...(pat ? { pat } : {}) } }, locked: null, only: new Set([t]), prev: fam, idea: ptIdea(o, fam) });
+  const f = composeSong({ ...o, lanes: { ...(o.lanes || {}), [t]: { fig, seed: sd, ...(seed == null ? { tw: 1 } : {}), ...(pat ? { pat } : {}) } }, locked: null, only: new Set([t]), prev: fam, idea: ptIdea(o, fam) });
   return { id, fig, seed, ...(pat ? { pat } : {}), name: f.names[t] || null, pats: f.tracks[t], ranges: f.ranges[t], roles: f.roles[t], phrase: f.phrase[t] };
 }
 // Una parte de una pista con candado: las mismas notas, llevadas a la tónica y la escala nuevas
@@ -38,7 +38,7 @@ export function partsRemake(o, was, now, { locked = new Set(), only = null, fres
   const figOf = (t, p) => { if (!fresh || p.fig !== now.figs?.[t]) return p.fig; const sec = sections.find((x) => partAt(x, t) === p.id) || { id: 'verse' }; return partFigs(o, t, sec, [now.figs[t], ...was.parts[t].map((x) => x.fig)], rng(muHash('contraste', o.seed, t, p.id)))[0] || p.fig; };
   for (const k of Object.keys(was.parts)) {
     const t = +k; if (!was.parts[k]?.length) continue;
-    parts[t] = was.parts[k].map((p) => (only && !only.has(t) ? p : locked.has(t) ? partMove(o, was, now, t, p) : partMake(o, now, t, { id: p.id, fig: figOf(t, p), seed: fresh || reseed ? null : p.seed, pat: fresh ? null : p.pat })));
+    parts[t] = was.parts[k].map((p) => (only && !only.has(t) ? p : locked.has(t) ? partMove(o, was, now, t, p) : { ...partMake(o, now, t, { id: p.id, fig: figOf(t, p), seed: fresh || reseed ? null : p.seed, pat: fresh ? null : p.pat }), ...(p.oct ? { oct: p.oct } : {}) }));
   }
   return { ...now, parts };
 }
@@ -87,12 +87,12 @@ function ptLay(blocks, x2) {
 // La canción tal como va en el equipo. Las pistas sin partes salen como estaban. En las que las tienen: tracks (8 patrones),
 // ranges (la cadena de cada papel y de cada parte), roles, who (de qué es cada patrón: 0 la principal, 1 la primera parte…).
 // stepsT: pasos por patrón de cada pista · use[t]: { n, cap, want (los que harían falta; con tightest, los mínimos), steps, fail } (fail: partes que no caben y suenan con la principal)
-export function partsCompile(fam, sections, { off = new Set(), prep = (x) => x, tightest = false } = {}) {
+export function partsCompile(fam, sections, { off = new Set(), prep = (x) => x, tightest = false, quiet = false } = {}) {
   const base = prep(fam), N = fam.steps, has = (t) => !off.has(t) && partsOf(fam, t).length && sections.some((x) => partAt(x, t));
   const out = { ...base, tracks: [...base.tracks], ranges: [...(base.ranges || [])], roles: [...(base.roles || [])], stepsT: Array(8).fill(N), who: Array.from({ length: 8 }, () => Array(8).fill(0)), use: Array(8).fill(null) };
   for (let t = 0; t < 8; t++) {
     if (off.has(t)) continue;
-    const rg0 = base.ranges?.[t] || DRUM_RANGES, silent = sections.some((x) => x.mix[t] === '-'), cap = silent ? 7 : 8;
+    const rg0 = base.ranges?.[t] || DRUM_RANGES, silent = quiet || sections.some((x) => x.mix[t] === '-'), cap = silent ? 7 : 8;
     const needOf = (skip) => {
       const keys = new Set(), parts = new Map();
       for (const x of sections) { if (x.mix[t] === '-') continue; const id = partAt(x, t); if (id && !skip.has(id) && partsOf(fam, t).some((p) => p.id === id)) (parts.get(id) || parts.set(id, new Set()).get(id)).add(ptMode(x.mix[t])); else keys.add(MIX_KEY[x.mix[t]]); }
@@ -120,9 +120,17 @@ export function partsCompile(fam, sections, { off = new Set(), prep = (x) => x, 
     if (!res) { out.use[t] = { n: cap, cap, want, steps: N, fail: order.map((p) => p.id) }; continue; }
     const empty = { ...base.tracks[t][0], steps: res.steps, notes: [] }, n = res.pats.length;
     while (res.pats.length < 8) { res.pats.push(empty); res.roles.push(7); res.who.push(0); }
-    out.tracks[t] = res.pats; out.ranges[t] = res.ranges; out.roles[t] = res.roles; out.who[t] = res.who; out.stepsT[t] = res.steps; out.use[t] = { n, cap, want, steps: res.steps, fail: [...skip] };
+    out.tracks[t] = res.pats; out.ranges[t] = n > 7 ? { ...res.ranges, full: true } : res.ranges; out.roles[t] = res.roles; out.who[t] = res.who; out.stepsT[t] = res.steps; out.use[t] = { n, cap, want, steps: res.steps, fail: [...skip] };
   }
   return out;
+}
+// v4.3 · la octava de cada figura. octOf(t, parte o null) → octavas que se mueve; toda la figura a la vez, para que no se parta
+export function partsShift(c, octOf) {
+  return { ...c, tracks: c.tracks.map((ps, t) => {
+    if (t > 3) return ps; const out = [...ps], who = c.who[t];
+    for (const w of new Set(who)) { const k = octOf(t, w ? partsOf(c, t)[w - 1] : null); if (!k) continue; const ix = who.map((x, i) => (x === w ? i : -1)).filter((i) => i >= 0), all = muShift(ix.flatMap((i) => ps[i].notes), k); let j = 0; for (const i of ix) out[i] = { ...ps[i], notes: ps[i].notes.map(() => all[j++]) }; }
+    return out;
+  }) };
 }
 // Hacer sitio en una pista para lo que no cabe, tocando lo menos posible fuera de las secciones `keep`: primero, lo suelto
 // pasa a entero (y las partes, a los acordes de A); después, la parte que menos suena vuelve a la principal.
@@ -157,7 +165,7 @@ export function partFigs(o, t, sec, not = [], r = Math.random) {
 // Cambios por secciones de una canción nueva. amount: 0 ninguno · 1 algunos (Synth 2 cambia en un momento de la canción) ·
 // 2 muchos (en dos momentos, el bajo en los breaks y la percusión en otro). Devuelve { fam, sections }.
 export function partsAuto(o, fam, sections, { amount = 1, off = new Set(), locked = new Set(), wake: mayWake = true } = {}) {
-  let res = { fam, sections }; if (!amount) return res;
+  let res = { fam, sections }; if (!amount) return res; const quiet = !!fam.idea?.cut; // para el corte, todas tienen que poder callar
   const r = rng(muHash('variar', o.seed, o.pseed ?? '', o.reshuffle ?? 0, amount)), plays = (x, t) => !'-b'.includes(x.mix[t]);
   const put = (t, when, { wake = false } = {}) => {
     if (off.has(t) || locked.has(t)) return false;
@@ -165,15 +173,19 @@ export function partsAuto(o, fam, sections, { amount = 1, off = new Set(), locke
     if (!hit.length && wake && mayWake) { const c = secs.filter((x) => partWhen(x) === when && x.energy > 0.25 && x.id !== 'outro').slice(-2); for (const x of c) { x.mix = x.mix.slice(0, t) + 'g' + x.mix.slice(t + 1); x.energy = Math.max(x.energy, muMixEnergy(x.mix)); } hit = c; }
     if (!hit.length || !secs.some((x) => !hit.includes(x) && plays(x, t) && !x.alt?.[t])) return false; // la principal tiene que seguir sonando en algún sitio
     const main = fam.figs[t], have = partsOf(res.fam, t), id = PART_IDS.find((i) => !have.some((p) => p.id === i)), fig = partFigs(o, t, hit[0], [main, ...have.map((p) => p.fig)], r)[0]; if (!id || !fig) return false;
-    for (const x of hit) { x.alt = { ...(x.alt || {}), [t]: id }; if (mayWake && t < 4 && x.mix[t] === 'l') { x.mix = x.mix.slice(0, t) + 'g' + x.mix.slice(t + 1); x.energy = Math.max(x.energy, muMixEnergy(x.mix)); } } // la figura nueva, entera
-    const f2 = { ...res.fam, parts: { ...(res.fam.parts || {}), [t]: [...have, partMake(o, fam, t, { id, fig })] } }; if (partsFail(partsCompile(f2, secs, { off }))) return false;
+    for (const x of hit) x.alt = { ...(x.alt || {}), [t]: id };
+    if (mayWake && t < 4) secs.forEach((x, i) => { // la figura nueva, entera; salvo que así dos secciones seguidas quedaran iguales
+      if (!hit.includes(x) || x.mix[t] !== 'l') return; const m = x.mix.slice(0, t) + 'g' + x.mix.slice(t + 1), same = (y) => y && y.id === x.id && y.mix === m; if (same(secs[i - 1]) || same(secs[i + 1])) return;
+      x.mix = m; x.energy = Math.max(x.energy, muMixEnergy(m));
+    });
+    const f2 = { ...res.fam, parts: { ...(res.fam.parts || {}), [t]: [...have, partMake(o, fam, t, { id, fig })] } }; if (partsFail(partsCompile(f2, secs, { off, quiet }))) return false;
     res = { fam: f2, sections: secs }; return true;
   };
   const pick = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const when = pick(['low', 'early', 'verse']); let n = 0;
   if (amount > 1) when.sort((a, b) => (a === 'verse' ? 1 : 0) - (b === 'verse' ? 1 : 0)); // primero donde más contraste hay
   if (amount === 1) { // un solo cambio: de los tres momentos, mejor uno que deje patrones libres para lo que se quiera añadir después
-    const was = res, l = when.map((w) => { res = was; return put(1, w) ? { res, n: partsCompile(res.fam, res.sections, { off, tightest: true }).use[1].want + r() * 1.4 } : null; }).filter(Boolean).sort((a, b) => a.n - b.n); res = l[0]?.res || was; return res;
+    const was = res, l = when.map((w) => { res = was; return put(1, w) ? { res, n: partsCompile(res.fam, res.sections, { off, quiet, tightest: true }).use[1].want + r() * 1.4 } : null; }).filter(Boolean).sort((a, b) => a.n - b.n); res = l[0]?.res || was; return res;
   }
   for (const w of when) if (n < amount && put(1, w, { wake: w === 'early' })) n++;
   if (amount > 1) { put(0, 'low') || put(0, 'verse'); put(7, 'verse') || put(6, 'early'); }

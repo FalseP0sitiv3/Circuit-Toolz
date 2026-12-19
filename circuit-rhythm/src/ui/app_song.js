@@ -6,7 +6,7 @@
 // se elige en la propia pista, del pack; y Circuit Tracks puede sonar a la vez (su patrón con el reloj, o el de su herramienta).
 // Una canción de antes de la 3.0 (S.song sin eng) se guarda con sus patrones: suena, se exporta y se guarda igual que entonces.
 import { timeline, songEvents, writeProject, roadmap, mixEvents } from '../core/song.js';
-import { rsState, rsFamily, rsPlan, rsLengths, rsMoves, rsNeutral, rsProjectMoves, rsToMidi, rsTone, rsMasterHz, rsLpfHz, rsFilter, rsPattern, rsLaneFrom, RS_LANE, RS_IDS } from '../core/rsong.js';
+import { rsState, rsFamily, rsPlan, rsLengths, rsMoves, rsNeutral, rsProjectMoves, rsToMidi, rsTone, rsMasterHz, rsLpfHz, rsFilter, rsPattern, rsLaneFrom, rsStored, RS_LANE, RS_IDS } from '../core/rsong.js';
 import { muSweep, muLift } from '../core/struct.js';
 import { KINDS } from '../core/compose.js';
 import { noteFor } from '../core/patterns.js';
@@ -435,7 +435,7 @@ function stopSong() { SOLO_DECK.stop(); S.songPlaying = false; }
 // El compositor de esta vista (app_compose.js). from: con qué canción guardada se corresponde
 const SOLO_CP = makeComposer({
   id: 'solo', st: songSt, put: putSong, old: songOld, deck: () => SOLO_DECK,
-  snap: () => JSON.parse(JSON.stringify(S.song || songSt())), restore: (x) => { S.song = JSON.parse(JSON.stringify(x)); SOLO.cache = null; saveSong(); },
+  snap: () => JSON.parse(JSON.stringify(S.song || songSt())), restore: (x) => { S.song = rsStored(JSON.parse(JSON.stringify(x))); SOLO.cache = null; saveSong(); },
   from: (id) => { if (id !== undefined && S.song) { S.song.from = id; saveSong(); } return S.song?.from ?? null; },
   fam: () => (songOld() ? rsFamily(songSt()) : soloCur().fam).duo, plan: () => soloCur().tl, total: () => soloCur().tl.bars * 16,
   rows: () => [[4, 'Kick', t('Pista {n}', { n: 1 }), 'kick'], [5, 'Clap', t('Pista {n}', { n: 2 }), 'clap'], [6, 'Hats', t('Pistas {n}', { n: '3–4' }), 'hat'], [7, 'Perc', t('Pista {n}', { n: 5 }), 'perc'], [0, 'Bass', t('Pista {n}', { n: 6 }), 'bass'], [1, 'Synth', t('Pista {n}', { n: 7 }), 'synth']],
@@ -516,6 +516,7 @@ function renderSong(v) {
 // ---------- v3.0 · 05 Patrones con el motor común: un patrón es el groove A de una canción ----------
 // S.pat = { name, lanes (8 pistas con sus pasos), root, swing, mute, st (el estado del que sale; core/rsong.js) }. Un patrón de
 // antes (sin st) se queda como está hasta que pidas otro. Cambiar un ajuste solo cambia las pistas a las que afecta.
+const patStored = (p) => (p?.st ? { ...p, st: rsStored(p.st) } : p);
 const patSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function patGen(st) { const g = rsPattern({ ...st, prob: false }, {}); return g; }
 function patSt() {
@@ -541,7 +542,7 @@ function patHand() {
 const PAT_STOP = { T: { sel: null, playing: null }, stop() {}, cfg: { outs: () => ({ blocked: true }) } };
 const PAT_CP = makeComposer({
   id: 'pat', st: patSt, put: patPut, old: () => false, deck: () => PAT_STOP, from: () => null,
-  snap: () => JSON.parse(JSON.stringify(curPat())), restore: (x) => { S.pat = JSON.parse(JSON.stringify(x)); savePat(); },
+  snap: () => JSON.parse(JSON.stringify(curPat())), restore: (x) => { S.pat = patStored(JSON.parse(JSON.stringify(x))); savePat(); },
   fam: () => patGen(patSt()).fam.duo, plan: () => ({ sections: [] }), total: () => Infinity, tabs: () => SOLO_CP.cfg.tabs(), name: patTitle,
   own: (k, v, s) => (k === 'oct' ? { ...s, oct: +v } : null),
   audition: () => { if (!S.patPlaying && packKit().some((x) => x != null)) patPreview(); },

@@ -39,9 +39,31 @@ export const muMixEnergy = (mix) => Math.max(0.08, Math.min(1, [...mix].reduce((
 
 // Otra estructura: la misma forma con otras decisiones. Cada vez se aplican dos o tres cambios: qué entra antes, dónde va
 // el groove B, cómo es el break, cuánto dura cada parte o un respiro en mitad del drop.
-export function muArrange(strategyId, seed = 1, { reshuffle = 0 } = {}) {
+// grow (v4.3): las secciones largas se parten en dos, porque ocho compases seguidos sin que pase nada cansan. Las que van
+// creciendo empiezan con un elemento menos, que entra a mitad; las que llegan tras una subida golpean con todo y después cambian
+// los charles, la percusión o el bajo al groove B. No hacen falta más escenas.
+export function muGrow(secs, seed = 1) {
+  const R = rng(muHash('crece', seed)), set = (m, t, l) => m.slice(0, t) + l + m.slice(t + 1), still = new Set(['build', 'tension', 'pre', 'outro', 'outro2', 'end']), soft = new Set(['break', 'break2', 'calm', 'bridge', 'down', 'intro', 'intro2', 'base', 'breath']), out = [];
+  secs.forEach((s, i) => {
+    if (s.bars < 16 || still.has(s.id)) { out.push(s); return; }
+    if (soft.has(s.id)) { // una intro o un break largos se van llenando: lo de la segunda mitad aún no está en la primera
+      const no = (m) => m !== secs[i - 1]?.mix && m !== secs[i + 1]?.mix, less = [6, 7, 0].filter((t) => s.mix[t] !== '-').map((t) => set(s.mix, t, '-')).filter((m) => /[^-]/.test(m) && no(m)), more = [[0, 'k'], [6, 'l'], [7, 'l']].filter(([t]) => s.mix[t] === '-').map(([t, l]) => set(s.mix, t, l)).filter(no);
+      const p = less.length ? [less[Math.floor(R() * Math.min(2, less.length))], s.mix] : more.length ? [s.mix, more[Math.floor(R() * Math.min(2, more.length))]] : null; if (!p) { out.push(s); return; }
+      const e = p[0] === s.mix ? 0 : 0.04; out.push({ ...s, bars: 8, mix: p[0], energy: Math.max(0.08, s.energy - e) }, { ...s, bars: s.bars - 8, mix: p[1], energy: s.energy + (e ? 0 : 0.05) }); return;
+    }
+    const was = secs[i - 1], on = (t) => 'ga'.includes(s.mix[t]), flip = (m, t) => set(m, t, m[t] === 'g' ? 'a' : 'g');
+    // llega con todo si viene de una subida o de una bajada, o si lo de antes ya estaba arriba
+    const hit = s.energy >= 0.8 && was && (was.energy >= 0.85 || ['build', 'tension', 'pre', 'break', 'break2', 'bridge', 'down', 'calm', 'breath'].includes(was.id)), first = hit && s.bars >= 24 ? 16 : 8;
+    let a = s.mix, b = s.mix;
+    if (!hit) { const opt = [...[7, 5, 1, 6].filter((t) => on(t) && !'ga'.includes(was?.mix[t] || '-')), ...[7, 5, 6].filter(on)].map((t) => set(s.mix, t, t === 7 || t === 5 ? '-' : 'l')).filter((m) => m !== was?.mix); if (opt.length) a = opt[Math.floor(R() * Math.min(2, opt.length))]; }
+    if (a === b) { const ts = [7, 6, 0].filter(on); if (!ts.length) { out.push(s); return; } const two = R() < 0.5; ts.filter((_, k) => k === 0 || k === (two ? 1 : 2)).forEach((t) => { b = flip(b, t); }); }
+    out.push({ ...s, bars: first, mix: a, energy: a === s.mix ? s.energy : Math.max(0.1, s.energy - 0.06) }, { ...s, bars: s.bars - first, mix: b });
+  });
+  return out;
+}
+export function muArrange(strategyId, seed = 1, { reshuffle = 0, grow = false } = {}) {
   let secs = (MU_STRUCTS[strategyId] || MU_STRUCTS.dj).map((x) => ({ ...x }));
-  if (!reshuffle) return secs;
+  if (!reshuffle) return grow ? muGrow(secs, muHash(strategyId, seed)) : secs;
   const R = rng(muHash('arr', strategyId, seed, reshuffle)), set = (s, t, l) => { s.mix = s.mix.slice(0, t) + l + s.mix.slice(t + 1); }, special = (s) => ['build', 'tension', 'break', 'break2', 'calm', 'bridge', 'end', 'down'].includes(s.id);
   const peak = secs.findIndex((s) => s.energy >= 0.9), ops = {
     entry: () => { const map = [[0, 1, 6, 7], [1, 0, 6, 7], [6, 1, 0, 7], [0, 7, 6, 1], [7, 1, 6, 0], [1, 6, 0, 7]][1 + Math.floor(R() * 5)], L = [0, 1, 6, 7]; secs.slice(0, Math.max(1, peak)).forEach((s) => { if (special(s)) return; const m = s.mix; L.forEach((t, i) => set(s, t, m[map[i]] === 'k' ? 'l' : m[map[i]])); }); },
@@ -55,7 +77,7 @@ export function muArrange(strategyId, seed = 1, { reshuffle = 0 } = {}) {
   const names = Object.keys(ops); for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
   const base = JSON.stringify(secs), want = 2 + Math.floor(R() * 2); let done = 0;
   for (const k of names) { const was = JSON.stringify(secs); ops[k](); if (JSON.stringify(secs) !== was) done++; if (done >= want && JSON.stringify(secs) !== base) break; }
-  return secs;
+  return grow ? muGrow(secs, muHash(strategyId, seed, reshuffle)) : secs;
 }
 
 // ---------- movimiento ----------

@@ -473,7 +473,7 @@ Object.assign(ACT, {
   },
   'pt-mute': (el) => { const p = curPat(), i = +el.dataset.i; p.mute = p.mute.includes(i) ? p.mute.filter((x) => x !== i) : [...p.mute, i]; savePat(); renderView(); },
   'pt-save': async () => { const p = curPat(); p.name = (document.getElementById('pt-name').value.trim() || patTitle({ ...p, name: '' })).slice(0, 40); S.patterns = [...(S.patterns || []).filter((q) => q.name !== p.name), JSON.parse(JSON.stringify(p))]; await S.lib.kvSet('patterns', S.patterns); toast(t('Patrón «{n}» guardado.', { n: esc(p.name) })); renderView(); },
-  'pt-load': (el) => { PAT_CP.push(); S.pat = JSON.parse(JSON.stringify(S.patterns[+el.dataset.i])); savePat(); renderView(); },
+  'pt-load': (el) => { PAT_CP.push(); S.pat = patStored(JSON.parse(JSON.stringify(S.patterns[+el.dataset.i]))); savePat(); renderView(); },
   'pt-del': async (el) => { const i = +el.dataset.i, q = S.patterns[i]; if (!q) return; S.patterns.splice(i, 1); await S.lib.kvSet('patterns', S.patterns); renderView(); toastAct(t('Quitado «{n}».', { n: esc(q.name) }), t('Deshacer'), async () => { S.patterns.splice(Math.min(i, S.patterns.length), 0, q); await S.lib.kvSet('patterns', S.patterns); renderView(); }); },
   'pt-preview': () => patPreview(),
   'pt-dev': () => {

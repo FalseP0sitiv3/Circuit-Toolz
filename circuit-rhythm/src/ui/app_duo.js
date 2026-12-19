@@ -9,7 +9,7 @@
 // cada pista de Circuit Rhythm se elige en el propio carril y los de Circuit Tracks muestran los de su herramienta.
 // v3.0: el motor nuevo (todas las pistas salen de la misma idea) y, con app_compose.js, tipo, ideas, estructura, deshacer y
 // «Mis canciones». Una canción de antes (eng 1) suena igual y se ve con un aviso.
-import { duoState, duoFamily, duoPlan, duoEvents, duoMidiOf, duoToMidi, duoEncode, duoDecode, duoShared, duoDeviceScenes, duoBassStyle, duoLeadStyle, duoBlocks, duoSnapshot, duoPickPort, duoMoves, duoMoveOff, duoStored, duoSetting, DUO_LANES, DUO_L, DUO_STORE_KEY, DUO_LOOPS_KEY } from '../core/duo.js';
+import { duoState, duoFamily, duoPlan, duoEvents, duoMidiOf, duoToMidi, duoEncode, duoDecode, duoShared, duoDeviceScenes, duoBassStyle, duoLeadStyle, duoBlocks, duoSnapshot, duoPickPort, duoMoves, duoMoveOff, duoStored, duoSetting, duoTonic, DUO_LANES, DUO_L, DUO_STORE_KEY, DUO_LOOPS_KEY } from '../core/duo.js';
 import { writeProject } from '../core/song.js';
 import { isTracksPack } from '../core/pack.js';
 
@@ -144,6 +144,15 @@ function duoMini(lp) {
   for (const e of lp.ev) { const x = Math.floor((e.s / lp.len) * 64), k = e.l + ':' + x; if (y[e.l] == null || seen.has(k)) continue; seen.add(k); rects.push(`<rect x="${x}" y="${y[e.l] * 2}" width="${e.n != null ? Math.max(1, Math.round((e.d / lp.len) * 64)) : 1}" height="1.4" class="${DUO_LANES[e.l].dev === 'rhythm' ? 'r' : DUO_LANES[e.l].kind === 'hit' ? 'd' : 's'}"/>`); }
   return `<svg class="duo-mini" viewBox="0 0 64 ${rows.length * 2}" preserveAspectRatio="none" aria-hidden="true">${rects.join('')}</svg>`;
 }
+// v3.1 · la octava de los synths de Circuit Tracks: ▼ nota ▲. Si la herramienta de Circuit Tracks sabe qué patch suena en cada
+// uno, la figura ya va a su registro (duo.js, snd); esto es lo que se añade a mano. La nota es dónde suena la tónica.
+const duoOctName = (n) => `${duoNoteName(((n % 12) + 12) % 12)}${Math.floor(n / 12) - 2}`;
+const duoOctCan = (l, d) => { const st = duoS(), ns = duoCur().fam.lanes[l].flat().map((e) => e.n); return Math.abs((st.octs[l] || 0) + d) <= 4 && (!ns.length || (Math.min(...ns) + 12 * d >= 0 && Math.max(...ns) + 12 * d <= 127)); };
+function duoOctCtl(l, nm) {
+  const st = duoS(), fig = duoCur().fam.figs?.[l]; if (st.eng !== 2 || !FIGS[fig]) return '';
+  const hand = st.octs[l] || 0, n = duoOctName(duoTonic(st, l, fig)), b = (d, s, x) => `<button class="oct-b" data-act="duo-oct" data-l="${l}" data-d="${d}" ${duoOctCan(l, d) ? '' : 'disabled'} title="${x}" aria-label="${nm}: ${x}">${s}</button>`;
+  return `<span class="oct" role="group" aria-label="${nm}: ${t('octava')}">${b(-1, '▼', t('una octava más abajo'))}<button class="oct-n ${hand ? 'on' : ''}" data-act="duo-oct" data-l="${l}" data-d="0" title="${(st.snd[l] != null ? t('La tónica suena en {n}.', { n }) : t('Nota que se manda: {n}.', { n })) + ' ' + (hand ? t('Puesta a mano: clic, vuelve a la de por sí.') : t('Con ▼ ▲ cambias la octava.'))}">${n}</button>${b(1, '▲', t('una octava más arriba'))}</span>`;
+}
 function renderDuo(v) {
   const st = duoS(), two = st.eng === 2, C = DUO_CP, { plan, blocks } = duoCur(), L = SEC_LABEL(), LU = DUO_LANE_UI(), SL = DUO_SYNTH_LABEL(), dk = DUO_DECK;
   const o = duoOuts(), minutes = (plan.bars * 4) / st.tempo, other = sndOther().names || {};
@@ -161,7 +170,7 @@ function renderDuo(v) {
   const byLane = new Map(); for (const x of blocks) (byLane.get(x.l) || byLane.set(x.l, []).get(x.l)).push(x);
   const laneRow = ({ ln, l }) => {
     const [nm, , cat] = LU[ln.id], locked = !!st.frozen[l], off = (ln.id === 'ext' && !st.ext) || (ln.dev === 'tracks' && ln.kind === 'hit' && !st.perc), color = catVar(cat);
-    return `<div class="${dk.laneCls(l, off)}"><span class="lanehd duo-hd ${two ? 'solo-hd' : ''}"><button class="lock ${locked ? 'on' : ''}" data-act="mu-lock" data-i="${l}" title="${t('Conservar los patrones de este carril')}" aria-pressed="${locked}">${locked ? LOCK_ON : LOCK_OFF}</button>${dk.nameBtn(l, nm, color)}${!two ? '' : (!off && C.figBtn(ln.id, l)) || '<span></span>'}<button class="duo-dice" data-act="mu-dice" data-i="${l}" title="${t('Otro patrón (solo este carril)')}" ${locked || off ? 'disabled' : ''}>↻</button>${sub(l)}</span>${dk.cells(byLane.get(l), color, nm)}</div>`;
+    return `<div class="${dk.laneCls(l, off)}"><span class="lanehd duo-hd ${two ? 'solo-hd' : ''}"><button class="lock ${locked ? 'on' : ''}" data-act="mu-lock" data-i="${l}" title="${t('Conservar los patrones de este carril')}" aria-pressed="${locked}">${locked ? LOCK_ON : LOCK_OFF}</button>${dk.nameBtn(l, nm, color)}${!two ? '' : (!off && C.figBtn(ln.id, l)) || '<span></span>'}<button class="duo-dice" data-act="mu-dice" data-i="${l}" title="${t('Otro patrón (solo este carril)')}" ${locked || off ? 'disabled' : ''}>↻</button>${sub(l)}${!off && [8, 9, 10].includes(l) ? duoOctCtl(l, nm) : ''}</span>${dk.cells(byLane.get(l), color, nm)}</div>`;
   };
   const grp = (label, port) => `<div class="arrlane duo-grp"><span>${label}</span><span class="muted">${port ? '● ' + esc(port.name) : t('sin conectar')}</span></div>`;
   const songsIn = S.pack?.songs ? Object.keys(S.pack.songs).map(Number) : [];
@@ -255,6 +264,7 @@ function duoAutoName(sel) {
 
 // ---------- acciones ----------
 Object.assign(ACT, {
+  'duo-oct': (el) => { const l = +el.dataset.l, d = +el.dataset.d; if (d && !duoOctCan(l, d)) return; DUO_CP.change((st) => ({ ...st, octs: { ...st.octs, [l]: d ? (st.octs[l] || 0) + d : 0 } })); },
   'song-mode': (el) => { const m = el.dataset.v === 'duo' ? 'duo' : 'solo'; if (m === S.songMode) return; stopSong(); duoStop(); S.songMode = m; S.lib.kvSet('songMode', m); renderView(); },
   'duo-test': (el) => {
     const o = duoOuts(), dev = el.dataset.v, st = duoS(), now = performance.now(), out = dev === 'rhythm' ? o.rhythm : o.tracks; if (!out) return;

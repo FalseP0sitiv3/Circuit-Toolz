@@ -7,12 +7,15 @@ import { SKETCH_KINDS } from '../core/sketch.js';
 
 // ---------- la canción tal como va en el equipo ----------
 const SGC = { fam: null, key: null, c: null };
-function sgCmp(s = sgState()) {
+function sgCmp0(s = sgState()) {
   if (!s.fam || !s.sections) sgRegen();
   const off = sgOff(), key = JSON.stringify([s.sections.map((x) => [x.mix, x.alt || 0]), [...off], s.prob]);
   if (SGC.fam !== s.fam || SGC.key !== key) Object.assign(SGC, { fam: s.fam, key, c: partsCompile(s.fam, s.sections, { off, prep: (f) => sgFamP(s, f) }) });
   return SGC.c;
 }
+// v4.3 · y con cada synth en su octava (octave_ui.js)
+const SGO = { c0: null, key: null, c: null };
+function sgCmp(s = sgState()) { const c0 = sgCmp0(s), key = sgOctSig(s); if (SGO.c0 !== c0 || SGO.key !== key) Object.assign(SGO, { c0, key, c: sgOctApply(c0, s) }); return SGO.c; }
 const sgPartOf = (t, id, fam = sgState().fam) => (id ? partsOf(fam, t).find((p) => p.id === id) || null : null);
 // La parte que de verdad suena: la de la sección, si cabe en los 8 patrones de la pista
 const sgPartAt = (sec, t, c = sgCmp()) => { const id = partAt(sec, t); return id && c.ranges[t]?.[partKey(sec, t)] ? sgPartOf(t, id, c) : null; };
@@ -39,16 +42,17 @@ function sgRuns(s, c, tl) {
   for (const x of tl.sections) {
     const scs = tl.scenes.filter((y) => y.sec === x.index);
     for (let l = 0; l < 8; l++) {
-      if (scs[0].tracks[l].key === 'off' || scs[0].tracks[l].key === 'timer') continue;
+      const on = scs.filter((y) => y.tracks[l].key !== 'off' && y.tracks[l].key !== 'timer'); if (!on.length) continue; // el corte calla al final de la subida, o deja sola una pista
       const N = c.stepsT[l], segs = [];
-      for (const sc of scs) {
+      for (const sc of on) {
         const tr = sc.tracks[l], pass = (tr.to - tr.from + 1) * N, q = segs.at(-1);
-        if (q && q.from === tr.from && q.to === tr.to && q.len % pass === 0) q.len += sc.bars * 16; else segs.push({ s: sc.start * 16, len: sc.bars * 16, from: tr.from, to: tr.to });
+        if (q && q.s + q.len === sc.start * 16 && !sc.gap && q.from === tr.from && q.to === tr.to && q.len % pass === 0) q.len += sc.bars * 16; else segs.push({ s: sc.start * 16, len: sc.bars * 16, from: tr.from, to: tr.to, ...(sc.gap ? { gap: true } : {}) });
       }
       for (const g of segs) { g.bars = sgChainBars(c, l, g.from, g.to); g.per = sgPeriod(g.bars); }
       if (!segs.some((g) => g.bars.some((b) => b.length))) continue;
       const p = sgPartAt(x, l, c), m = x.mix[l];
-      out.push({ l, sec: x.index, id: p?.id || null, fig: p ? p.fig : s.fam.figs?.[l], m, s: x.start * 16, len: x.bars * 16, segs, per: segs[0].per, fill: segs.length > 1 || (!p && l > 3 && m === 'f'), name: p ? sgPartName(p) : sgPlays(s.fam, l), tag: sgTagOf(m, p?.id) });
+      const s0 = segs[0].s, z = segs.at(-1), only = !!segs[0].gap;
+      out.push({ l, sec: x.index, id: p?.id || null, fig: p ? p.fig : s.fam.figs?.[l], m, s: s0, len: z.s + z.len - s0, segs, per: segs[0].per, gap: !!z.gap, only, name: p ? sgPartName(p) : sgPlays(s.fam, l), tag: only ? 'A' : sgTagOf(m, p?.id) });
     }
   }
   return out;
@@ -56,8 +60,9 @@ function sgRuns(s, c, tl) {
 const sgBarsTxt = (n) => (n === 1 ? '1 compás' : `${n} compases`);
 const sgTimes = (r) => Math.max(1, Math.round(r.len / 16 / r.per));
 // Cuánto dura lo que se repite: corto, en el bloque; largo, en el panel y al pasar el ratón
-const sgDurShort = (r) => (sgTimes(r) < 2 ? `${Math.min(r.per, r.len / 16)} c.` : `${r.per} c. ×${sgTimes(r)}`);
-const sgDurLong = (r) => (sgTimes(r) < 2 ? `${sgBarsTxt(Math.min(r.per, r.len / 16))}, una vez` : `${sgBarsTxt(r.per)}, ${sgTimes(r)} veces`) + (r.segs.length > 1 ? ` · remate en los últimos ${r.segs.at(-1).len / 16}` : '');
+const sgEnd = (r) => r.segs.filter((g, k) => k && !g.gap);
+const sgDurShort = (r) => (r.only ? '1 c.' : sgTimes(r) < 2 ? `${Math.min(r.per, r.len / 16)} c.` : `${r.per} c. ×${sgTimes(r)}`);
+const sgDurLong = (r) => (r.only ? 'solo en el corte: el último compás' : (sgTimes(r) < 2 ? `${sgBarsTxt(Math.min(r.per, r.len / 16))}, una vez` : `${sgBarsTxt(r.per)}, ${sgTimes(r)} veces`) + (sgEnd(r).length ? ` · remate en los últimos ${sgEnd(r).at(-1).len / 16}` : '') + (r.gap ? ' · y en el corte' : ''));
 // El dibujo de las notas, como fondo que se repite con el patrón: se ve de un vistazo dónde vuelve a empezar
 const SG_URI = new Map();
 function sgNotesURI(bars, drum, col) {
@@ -170,11 +175,12 @@ function sgSecPanel(s, L) {
   const btn = (v, on, l) => html`<button class="${on ? 'on' : ''}" data-act="sgScopeSet" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   const rows = SONG_TRACKS.map((tr, t) => {
     if (off.has(t)) return '';
-    const m = x.mix[t] === 'h' ? 'g' : x.mix[t], p = sgPartAt(x, t, c), r = cur.runs.find((y) => y.sec === i && y.l === t), lev = SG_LEV(t, !!p), mm = p && !lev.includes(m) ? 'g' : m, solid = m === 'a';
+    const m = x.mix[t] === 'h' ? 'g' : x.mix[t], p = sgPartAt(x, t, c), r = cur.runs.find((y) => y.sec === i && y.l === t && !y.only), lev = SG_LEV(t, !!p), mm = p && !lev.includes(m) ? 'g' : m, solid = m === 'a';
     return html`<div class="ssp-r ${S.sgLane === t ? 'cur' : ''} ${m === '-' ? 'off' : ''}"><button class="ssp-n" data-act="sgLaneSel" data-t="${t}" aria-pressed="${S.sgLane === t}" title="Ver ideas para esta pista en esta sección"><i class="ssp-c ${m === '-' ? '' : sgColCls(t, p?.id)}"></i>${tr.label}</button>
       ${sgFigMenu(t, x, p)}
       <span class="segb ssp-l" role="group" aria-label="Nivel">${lev.map((v) => html`<button class="${v === mm ? 'on' : ''}" data-act="sgLev" data-t="${t}" data-v="${v}" aria-pressed="${v === mm}" title="${SG_LEV_TXT[v]}" aria-label="${SG_LEV_TXT[v]}">${v === '-' ? '–' : SG_TAG[v]}</button>`)}</span>
       <span class="ssp-p">${r ? html`<i class="${sgColCls(t, p?.id)} ${solid ? 'ma' : ''}" style="${raw(sgPic(r, { ...r.segs[0], len: r.segs[0].per * 16 }, solid ? '#141516' : sgColOf(t, p?.id)[1]))}"></i><small>${sgDurLong(r)}</small>` : html`<small>${m === '-' ? 'Aquí no suena' : 'Sin notas en este nivel'}</small>`}</span>
+      ${t < 4 && m !== '-' ? sgOctCtl(t, p ? sgPartOf(t, p.id) : null, s) : html`<span class="oct none"></span>`}
       ${sgSlots8(t, c)}
       <button class="duo-dice" data-act="sgAltDice" data-t="${t}" title="Otra figura para esta pista, solo en esta sección" aria-label="Otra figura" ${m === '-' ? 'disabled' : ''}>↻</button></div>`;
   });
@@ -183,7 +189,7 @@ function sgSecPanel(s, L) {
       <select class="field small ssp-id" data-act="sgSecType" data-i="${i}" aria-label="Nombre de la sección">${[...new Set([x.id, ...SEC_IDS])].map((id) => html`<option value="${id}" ${id === x.id ? 'selected' : ''}>${L[id] || id}</option>`)}</select>
       <button class="btn small" data-act="sgSecGo" data-d="1" ${i < s.sections.length - 1 ? '' : 'disabled'} title="Sección siguiente" aria-label="Sección siguiente">›</button>
       <span class="ssp-b"><button class="btn small" data-act="sgSecBars" data-i="${i}" data-d="-1" ${x.bars <= 4 ? 'disabled' : ''} aria-label="Menos compases">−</button><b>${sgBarsTxt(x.bars)}</b><button class="btn small" data-act="sgSecBars" data-i="${i}" data-d="1" ${x.bars >= 32 ? 'disabled' : ''} aria-label="Más compases">+</button></span>
-      <span class="note ssp-w">${tx ? `${dkBars(tx.start * 16, (tx.start + tx.bars) * 16)} · ${sceneRange(cur.tl, tx)}` : 'No cabe en las 16 escenas'}</span><span class="sp"></span>
+      <span class="note ssp-w">${tx ? `${dkBars(tx.start * 16, (tx.start + tx.bars) * 16)} · ${sceneRange(cur.tl, tx)}${cur.tl.scenes.some((y) => y.sec === i && y.gap) ? ' · con corte' : ''}` : 'No cabe en las 16 escenas'}</span><span class="sp"></span>
       <button class="btn" data-act="sgVary" title="V · otra figura en esta sección para lo que lleva la melodía">Variar esta sección</button>
       <select class="field small" data-act="sgSecCopy" aria-label="Copiar de otra sección"><option value="">Copiar de…</option>${s.sections.map((y, k) => (k === i ? '' : html`<option value="${k}">${k + 1} · ${L[y.id] || y.id}</option>`))}</select>
       <button class="btn small" data-act="sgSecDup" data-i="${i}" title="Duplicar la sección" aria-label="Duplicar la sección">⧉</button><button class="btn small" data-act="sgSecDel" data-i="${i}" ${s.sections.length > 1 ? '' : 'disabled'} title="Quitar la sección" aria-label="Quitar la sección">✕</button></div>

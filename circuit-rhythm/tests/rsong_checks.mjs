@@ -86,4 +86,10 @@ export const RSONG_CHECKS = [
     const st = R.rsState({ kind: 'melodic' }), f = R.rsFamily(st), tl = R.rsPlan(st), data = new Float32Array(4800).fill(0.5), o = mixEvents(songEvents(f, tl), () => data, { kit: [0, 1, 2, 3, 4, 5, 6, 7], midi: [], root: f.root, roots: f.roots, stepSec: 0.12, len: 48000 * 20 });
     ok(o.some((v) => v !== 0) && o.every(Number.isFinite), 'mezcla');
   }],
+  ['v3.1 · las canciones y los patrones guardados con la 3.0 suenan nota por nota igual; lo nuevo lleva el compositor nuevo', (ok) => {
+    const H = (x) => { let h = 2166136261; const s = J(x); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+    const WAS = [[{ kind: 'melodic', seed: 12, root: 9, oct: -1 }, 3176543436], [{ kind: 'dark', seed: 5, strategy: 'peak', reshuffle: 2 }, 2496210474], [{ kind: 'house', seed: 88, steps: 32, figs: { 1: 'lead' }, frozen: {} }, 1418943942], [{ kind: 'acid', seed: 31 }, 1466570724]];
+    for (const [x, want] of WAS) { const st = { eng: 2, ...x }; ok(R.rsState(st).cv === 1 && R.rsState(R.rsState(st)).cv === 1 && H([R.rsFamily(st).tracks, R.rsPlan(st).sections.map((y) => [y.id, y.bars, y.mix]), R.rsPattern(st).lanes.map((l) => l.steps)]) === want, x.kind); }
+    ok(R.rsState({ kind: 'acid', seed: 31 }).cv === 2 && duoNext({ ...R.rsState({ eng: 2, kind: 'acid', seed: 31 }) }).cv === 2 && !Object.keys(R.rsState({ octs: { 8: 1 }, snd: { 8: -12 } }).octs).length, 'lo nuevo');
+  }],
 ];

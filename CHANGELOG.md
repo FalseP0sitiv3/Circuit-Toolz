@@ -4,6 +4,15 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Rhythm · Sample Library / Pack Builder
 
+### 3.1 · 19 Dec 2026
+
+![Circuit Tools · What's new · Rhythm, version 3.1](media/rhythm-whats-new-3.1.jpg)
+
+- **Songs with a theme.** In *05 Patterns*, *06 Songs* and the song for both Circuits, every song has a rhythm and a shape of its own, and the synth, the stabs and the chords refer to it. Several versions of each bass and synth part are written and the one that sits best with the rest stays.
+- **Sections that keep moving.** In long sections something comes in, drops out or changes halfway, and some build-ups stop the roll just before the drop.
+- **Octaves in the song for both Circuits.** ▼ ▲ move Synth 1, Synth 2 and MIDI 1 of Circuit Tracks, with the note the root sounds at. If the Circuit Tracks tool knows which patch is playing, the figure is already in the octave that suits it.
+- Saved songs, patterns and codes sound exactly as they did.
+
 ### 3.0 · 19 Dec 2026
 
 ![Circuit Tools · What's new · Rhythm, version 3.0](media/rhythm-whats-new-3.0.jpg)
@@ -116,6 +125,16 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 - Tag clipboard (Alt Shift V / Alt V).
 
 ## Circuit Tracks · Patch Library / Editor
+
+### 4.3 · 19 Dec 2026
+
+![Circuit Tools · What's new · Tracks, version 4.3](media/tracks-whats-new-4.3.jpg)
+
+- **Every pattern in the octave its patch needs.** Patches add one or two octaves of their own to the note they get, so a generated bass could end up far too low or too high. The tool knows what each patch adds and moves the figure by whole octaves to suit it. If you pick the patch on Circuit Tracks, it reads it over USB and does the same, also while a part is looping.
+- **Change it in one click.** ▼ ▲ on the lane of each synth, with the note the root sounds at; in the section panel, only for that section; in *Patterns*; and in the song for both Circuits. **<** and **>** do it from the keyboard, and a click on the note goes back to the automatic one. What you set is remembered for that patch.
+- **Songs with a theme.** Every song has a rhythm and a shape of its own, and the melody, the stabs, the chords and the arpeggio refer to it, so the intro, the break and the drop belong together. Several versions of each synth part are written and the one that sits best with what is already playing stays: fewer clashes, and a bass that leaves room for the melody.
+- **Sections that keep moving.** In long sections something comes in, drops out or changes halfway. *Cut before the drop* leaves the last bar of the build-up almost empty: silence, the drum turnaround, the melody or the bass.
+- Saved songs, patterns and codes sound exactly as they did. On phones, the header fits with Circuit Tracks connected.
 
 ### 4.2 · 19 Dec 2026
 

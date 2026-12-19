@@ -671,6 +671,14 @@ input[type=range]{accent-color:#4aa3e8} input[type=checkbox],input[type=radio]{a
 .sg-un{padding:4px 10px;font-size:16px;line-height:1.1}
 .solo-hd{grid-template-columns:24px auto minmax(0,1fr) 20px}
 .solo-hd .snd{grid-column:1 / 5} .solo-hd small{grid-column:2 / 5}
+/* v3.1: la octava de los synths de Circuit Tracks, ▼ nota ▲ */
+.solo-hd:has(.oct) small{grid-row:2;margin-right:74px} .solo-hd:has(.oct)>:nth-child(-n+4){grid-row:1}
+.oct{display:inline-flex;align-items:center;gap:1px;justify-self:end;white-space:nowrap;grid-column:1 / -1;grid-row:2}
+.oct-b,.oct-n{border:0;background:none;color:var(--muted);cursor:pointer;height:18px;padding:0 5px;border-radius:3px;font:600 10px/1 var(--f-mono)}
+.oct-n{min-width:34px;padding:0 2px;font:600 11.5px/1 var(--f-mono);color:var(--ink);text-align:center}
+.oct-n.on{color:#4aa3e8}
+.oct-b:hover:not(:disabled),.oct-n:hover{background:var(--panel2);color:var(--ink)}
+.oct-b:disabled{opacity:.3;cursor:default}
 .sg-fig{justify-self:end;max-width:100%;border:0;background:none;color:var(--muted);font:12px var(--f-ui);cursor:pointer;padding:0 4px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duo-hd:not(.solo-hd) .sg-fig{justify-self:start;grid-column:2 / 4;padding-left:0}
 .sg-fig:hover{background:var(--panel2);color:var(--ink)}

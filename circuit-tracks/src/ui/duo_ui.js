@@ -173,8 +173,8 @@ const DUO_DECK = makeDeck({
   mini: duoMini,
   here: 'en las dos Circuits',
   shared: 'los mismos en la herramienta de Circuit Rhythm',
-  keys: { n: () => A.duoNew(), p: () => A.duoPats(), e: () => A.duoStruct(), i: () => A.duoMoreIdeas(), undo: () => A.duoUndo(), redo: () => A.duoRedo() },
-  moreKeys: () => html` · <kbd>I</kbd> más ideas · <kbd>Ctrl</kbd> <kbd>Z</kbd> deshacer`,
+  keys: { n: () => A.duoNew(), p: () => A.duoPats(), e: () => A.duoStruct(), i: () => A.duoMoreIdeas(), undo: () => A.duoUndo(), redo: () => A.duoRedo(), oct: (d) => duoOctMove({ lead: 9, ext: 10 }[DUOI.t] || 8, d) },
+  moreKeys: () => html` · <kbd>&lt;</kbd> <kbd>&gt;</kbd> octava del synth · <kbd>I</kbd> más ideas · <kbd>Ctrl</kbd> <kbd>Z</kbd> deshacer`,
 });
 const duoLoops = () => DUO_DECK.loops();
 
@@ -184,6 +184,7 @@ function sgModeBar() {
   return html`<div class="duo-mode" role="radiogroup" aria-label="Canción para"><span class="lbl">Canción para</span><span class="segb"><button class="${duo ? '' : 'on'}" role="radio" aria-checked="${!duo}" data-act="sgMode" data-v="solo">Circuit Tracks</button><button class="${duo ? 'on' : ''}" role="radio" aria-checked="${duo}" data-act="sgMode" data-v="duo">Circuit Tracks + Circuit Rhythm</button></span></div>`;
 }
 function viewDuo() {
+  duoOctSync();
   const st = duoS(), { plan, blocks } = duoCur(), L = SG_SEC(), o = duoOuts(), b = duoBank(), pk = b ? duoPick(b) : null, live = !!(o.rhythm || o.tracks) && !o.same, dk = DUO_DECK;
   const two = st.eng === 2, { fam } = duoCur(), idea = fam.idea, stD = st.sections ? SG_CUSTOM : SG_STRAT[st.strategy], stName = stD.name, other = sndOther(), harms = two ? muProgList(st.scale) : [], figNow = (t) => figLabel(fam.base?.figs[t]);
   const figSel = (k, t) => { const chosen = k === 'ext' ? st.ext : st.figs[t] || 'auto', picked = st.lanes[t]?.fig && st.lanes[t].fig !== (chosen === 'auto' ? null : chosen), v = picked ? 'ideas' : chosen, opt = ([val, l]) => html`<option value="${val}" ${v === val ? 'selected' : ''}>${l}</option>`; return html`<select class="field" data-act="duoSet" data-k="${k}">${k === 'ext' ? opt(['', 'Apagada']) : ''}${picked ? html`<option value="ideas" selected>De «Ideas» · ${figNow(t)}</option>` : ''}${opt(['auto', v === 'auto' ? `Según el tipo · ${figNow(t)}` : 'Según el tipo'])}${sgFigGroups(opt)}</select>`; };
@@ -202,7 +203,7 @@ function viewDuo() {
     else if (ln.id === 'ext') sub = two ? '' : html`<small>${synthLabel(st.ext)}</small>`;
     else if (ln.dev === 'tracks') sub = sndPicker('duo', 'drum', ln.drum) || html`<small>${DUO_LANE_TXT[ln.id][1]}</small>`;
     else sub = html`<small title="Se cambia en la herramienta de Circuit Rhythm">${other[ln.id] || ''}</small>`;
-    return html`<div class="${dk.laneCls(l, off)}"><span class="sg-lh duo-lh"><button class="sg-lock ${locked ? 'on' : ''}" data-act="duoLock" data-i="${l}" title="Conservar los patrones de este carril" aria-pressed="${locked}">${raw(locked ? IC.lockOn : IC.lockOff)}</button>${dk.nameBtn(l, nm)}<button class="duo-dice" data-act="duoReroll" data-i="${l}" title="Otro patrón (solo este carril)" ${locked || off ? 'disabled' : ''}>↻</button>${figBtn}${sub}</span>
+    return html`<div class="${dk.laneCls(l, off)}"><span class="sg-lh duo-lh"><button class="sg-lock ${locked ? 'on' : ''}" data-act="duoLock" data-i="${l}" title="Conservar los patrones de este carril" aria-pressed="${locked}">${raw(locked ? IC.lockOn : IC.lockOff)}</button>${dk.nameBtn(l, nm)}<button class="duo-dice" data-act="duoReroll" data-i="${l}" title="Otro patrón (solo este carril)" ${locked || off ? 'disabled' : ''}>↻</button>${figBtn}${sub}${!off && DUO_OCT.includes(l) ? duoOctCtl(l, nm) : ''}</span>
       ${dk.cells(byLane.get(l), cls, nm)}</div>`;
   };
   const grp = (label, port) => html`<div class="sg-lane duo-grp"><span>${label}</span><span class="mono">${port ? '● ' + port.name : 'sin conectar'}</span></div>`;
@@ -425,4 +426,4 @@ document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('d
 
 // para las pruebas de navegador
 if (window.__ctpl) window.__ctpl.duo = { st: () => duoS(), cur: () => duoCur(), T: DUO_DECK.T, loops: () => duoLoops(), outs: () => duoOuts(), project: async () => duoTracksProject(duoBank()) };
-if (window.__ctpl) window.__ctpl.solo = { T: SOLO_DECK.T, cur: () => soloCur(), cmp: () => sgCmp(), loops: () => SOLO_DECK.loops(), link: LINK, ideas: () => sgIdeas(), project: async () => sgProject(sndBank()), sketch: SK, SketchOut, pat: () => PATP };
+if (window.__ctpl) window.__ctpl.solo = { T: SOLO_DECK.T, cur: () => soloCur(), cmp: () => sgCmp(), loops: () => SOLO_DECK.loops(), link: LINK, ideas: () => sgIdeas(), project: async () => sgProject(sndBank()), sketch: SK, SketchOut, pat: () => PATP, oct: { eng: (id) => octEngine(lib.byId(id)), of: (t) => sgOctOf(t), raw: () => sgCmp0() } };

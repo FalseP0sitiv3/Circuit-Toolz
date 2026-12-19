@@ -9,7 +9,7 @@ import { kindOf, autoTrimOf, emptyPack, componentsFiles, sdPlan, projectUsage, s
 import { Library, sha256hex, walkDir, fileFromRoot, ensurePermission, AUDIO_EXT, PACK_EXT, isJunk } from '../core/library.js';
 import { RhythmMidi } from '../core/midi.js';
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const MAX_FILE = 200 * 1024 * 1024;
 
 const S = {
@@ -73,7 +73,8 @@ async function loadAll() {
     S.lib.all('samples'), S.lib.all('roots'), S.lib.all('packs'), S.lib.kvGet('settings'), S.lib.kvGet('learned'),
     S.lib.kvGet('lastBackup'), S.lib.kvGet('pending'), S.lib.kvGet('packId'), S.lib.kvGet('patterns'), S.lib.kvGet('pat'), S.lib.kvGet('song'), S.lib.kvGet('trash'), S.lib.kvGet('excluded'), S.lib.kvGet('songs'),
   ]);
-  S.patterns = patterns || []; S.pat = pat || null; S.song = song || null; S.trash = trash || []; S.excluded = excluded || {}; S.songs = songs || [];
+  S.patterns = patterns || []; S.pat = patStored(pat) || null; S.song = rsStored(song) || null; // lo guardado antes de la 3.1 suena igual
+  S.trash = trash || []; S.excluded = excluded || {}; S.songs = songs || [];
   S.samples = samples; S.byId = Object.fromEntries(samples.map((s) => [s.id, s]));
   if (set) S.set = { ...S.set, ...set };
   S.learned = learned || {}; S.lastBackup = lastBackup || 0; S.pending = pending || {};
@@ -547,8 +548,8 @@ async function restoreJSON(file) {
   S.songs = add(S.songs || [], data.songs, (x) => x.id); await S.lib.kvSet('songs', S.songs);
   S._songLoops = duoLoopsClean(add(S._songLoops || [], data.songLoops, (x) => x.id)); await S.lib.kvSet('songLoops', S._songLoops); SOLO_DECK.T.loops = null;
   DUO_DECK.saveLoops(add(duoLoops(), data.duoLoops, (x) => x.id));
-  if (data.pat && !S.pat) { S.pat = data.pat; await S.lib.kvSet('pat', S.pat); }
-  if (data.song && !S.song) { S.song = data.song; await S.lib.kvSet('song', S.song); }
+  if (data.pat && !S.pat) { S.pat = patStored(data.pat); await S.lib.kvSet('pat', S.pat); }
+  if (data.song && !S.song) { S.song = rsStored(data.song); await S.lib.kvSet('song', S.song); }
   if (data.duo && !S._duoSaved?.seed && !S.duo) { S._duoSaved = data.duo; duoSet(duoStored(data.duo)); }
   S.set = { ...S.set, ...(data.settings || {}) }; await saveSettings();
   invalidateAll();

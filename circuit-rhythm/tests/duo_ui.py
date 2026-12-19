@@ -110,9 +110,11 @@ with sync_playwright() as p:
     ok(len(lp) == 1 and lp[0]['len'] == n and pg.locator('.duo-pad').count() == 1 and min(e['s'] for e in lp[0]['ev']) >= 0 and max(e['s'] for e in lp[0]['ev']) < n, '★ (G): guarda el trozo como loop', lp[0]['name'] if lp else lp)
     ok(E("JSON.parse(localStorage.getItem('circuit-tools:duo-loops') || '[]').length") == 1, '…en el almacén común de las dos herramientas')
     pg.click(f'.duo-bar[data-k="{drop[1] + 4}"]'); pg.wait_for_timeout(100); pg.keyboard.press('g'); pg.wait_for_timeout(200)
+    # la marca se busca en cada fotograma: si la vuelta estaba a punto de acabar, dura poco
+    E("window.__q = 0; (function f() { window.__q = Math.max(window.__q, document.querySelectorAll('.duo-pad.queued').length); requestAnimationFrame(f); })()")
     pg.keyboard.press('1'); pg.wait_for_timeout(300)
     segs = E(f"{D}.T.segs")
-    ok(segs[-1]['clip']['kind'] == 'loop' and pg.locator('.duo-pad.queued').count() == 1, '1 mientras suena: el loop 1 entra en cola y se marca')
+    ok(segs[-1]['clip']['kind'] == 'loop' and E('window.__q') == 1, '1 mientras suena: el loop 1 entra en cola y se marca')
     pg.keyboard.press('Space'); pg.wait_for_timeout(150)
     ok(E(f"{D}.T.playing") is None and any(m[0] == 0xB0 and m[1] == 123 for m, _ in E("window.__rhSent")) and any(m[0] == 0xB9 and m[1] == 123 for m, _ in E("window.__trSent")), 'Espacio para: All Notes Off en las dos')
     E("window.__rhSent.length = 0; window.__trSent.length = 0")
@@ -131,7 +133,8 @@ with sync_playwright() as p:
     # guardar en las Circuits
     pg.click('.duo-dev summary'); pg.wait_for_timeout(100)
     E("window.__rhSent.length = 0; window.__trSent.length = 0"); pg.click('[data-act="duo-clock"]'); pg.wait_for_timeout(700)
-    rc = [(m, round(a, 3)) for m, a in E("window.__rhSent") if m[0] >= 0xF2]; tc = [(m, round(a, 3)) for m, a in E("window.__trSent") if m[0] >= 0xF2]
+    both = E("[window.__rhSent, window.__trSent]")  # las dos listas en el mismo instante
+    rc, tc = [[(m, round(a, 3)) for m, a in x if m[0] >= 0xF2] for x in both]
     ok(rc and rc == tc and any(m == [0xFA] for m, _ in rc) and sum(1 for m, _ in rc if m == [0xF8]) > 20, 'Arrancar los dos proyectos: Start y reloj idénticos a los dos', (len(rc), len(tc)))
     pg.click('[data-act="duo-clock"]'); pg.wait_for_timeout(100)
     ok(any(m == [0xFC] for m, _ in E("window.__rhSent")[-4:]) and any(m == [0xFC] for m, _ in E("window.__trSent")[-4:]), 'Parar los dos: Stop a cada uno')

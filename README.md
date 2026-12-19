@@ -14,7 +14,7 @@ Each tool is a single HTML file that you open in Chrome or Edge.
 | [**Circuit Rhythm** · Sample Library / Pack Builder](#circuit-rhythm--sample-library--pack-builder) | [English](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library_EN.html) · [Español](circuit-rhythm/dist/Circuit_Rhythm_Sample_Library.html) |
 | [**Circuit Tracks** · Patch Library / Editor](#circuit-tracks--patch-library--editor) | [English](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor_EN.html) · [Español](circuit-tracks/dist/Circuit_Tracks_Patch_Library_Editor.html) |
 
-<sub>Rhythm 3.0 · Tracks 4.1 · [Changelog](CHANGELOG.md)</sub>
+<sub>Rhythm 3.0 · Tracks 4.1.1 · [Changelog](CHANGELOG.md)</sub>
 
 ## Highlights
 
@@ -179,7 +179,7 @@ Hundreds of patches, random names, no idea how they sound. This tool reads them,
 
 - **Songs from one idea**: 13 song types, from hypnotic and dub techno to acid, house or electro. The chords, the bass, the melody and the drums are written together, so they fit. **Ideas** shows other songs, basses, melodies or drums: click one and it goes into the song and plays. Lock what you like, ask for something else, undo, and keep the good ones in *My songs*.
 - **Movement**: the master filter starts closed in the breaks and opens, and takes the lows out on the way up to a drop; the filter macro of each synth's patch follows the energy.
-- The song is saved as a project in your pack, or recorded step by step with the tool guiding you, plus .mid. Hear it on Circuit Tracks or as a sketch on your computer. It is shown pattern by pattern: click a part to loop it on Circuit Tracks, save loops and launch them with 1–9, and change each lane's patch or sample right on it (‹ ›), heard on the next pass.
+- The song is saved as a project in your pack, or recorded step by step with the tool guiding you, plus .mid. Hear it on Circuit Tracks or as a sketch on your computer. It is shown pattern by pattern: click a part to loop it on Circuit Tracks, save loops and launch them with 1–9, and change each lane's patch or sample right on it (‹ ›), heard on the next pass. The sound you pick stays when you make another song.
 
 ![Your structure: what each track plays in each section, on a grid](media/tracks-structure.jpg)
 
@@ -269,7 +269,7 @@ Independent project, not affiliated with Novation or Focusrite. Novation, Circui
 - **Una canción con Circuit Rhythm:** bajo que esquiva el bombo, lead y percusión extra que rellena los huecos de Circuit Rhythm; un clic en un trozo lo pone en bucle en las dos, y se guarda como proyecto en tu pack, con tus patches y samples.
 - **Circuit Rhythm a la vez:** mientras suena un patrón o un trozo de la canción, Circuit Rhythm entra con su propio patrón (con el reloj) o con el que tengas abierto en la herramienta de Circuit Rhythm, nota a nota.
 
-**Versiones:** Rhythm 3.0 · Tracks 4.1 · [cambios](CHANGELOG.md) (en inglés).
+**Versiones:** Rhythm 3.0 · Tracks 4.1.1 · [cambios](CHANGELOG.md) (en inglés).
 
 **Colabora:** invítame a un café en [Ko-fi](https://ko-fi.com/falsepositive), cuenta errores o ideas en [Issues](../../issues) (con la versión, tu equipo, firmware y navegador) o compártelo con otros usuarios de Circuit.
 

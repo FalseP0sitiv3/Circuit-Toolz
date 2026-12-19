@@ -117,6 +117,12 @@ What changed in each version. The current builds are in each tool's `dist/` fold
 
 ## Circuit Tracks · Patch Library / Editor
 
+### 4.1.1 · 19 Dec 2026
+
+- **Each lane keeps its sound.** The sample or patch you pick on a lane stays when you make another song, change the song type, use an idea or undo. Opening a saved song brings its own sounds back.
+- **The right samples for each drum lane.** With no samples in the open pack, Drum 2 used to suggest samples 17–32, which start with a kick. The list now follows the factory layout (on every page: 1–2 kicks, 3–4 snares, 5–8 hats, 9–12 percussion) and says what each one is.
+- **Picking on Circuit Tracks counts too.** Tap a sample pad on the unit, or change its patch, and that lane uses what you picked there instead of sending its own again.
+
 ### 4.1 · 19 Dec 2026
 
 ![Circuit Tools · What's new · Tracks, version 4.1](media/tracks-whats-new-4.1.jpg)

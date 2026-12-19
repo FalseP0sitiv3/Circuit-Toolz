@@ -11,6 +11,7 @@ import { songFamily, arrange, songTimeline, songNotes, slotEvents, usedSlots, so
 import { KINDS, KIND_IDS, FIGS, FIG_IDS, FIG_GROUPS, DRUMS, DRUM_IDS, laneIdeas, nextIdea, muHash, muProgList, muProgText, muChordNames } from '../core/compose.js';
 import { SketchOut, sketchKind } from '../core/sketch.js';
 import { muSweep, muLift, muCurve, muMixEnergy } from '../core/struct.js';
+import { drumPadName, drumFit } from '../core/drumkit.js';
 import { macroDestInfo } from '../core/params.js';
 import { STYLES, DRUM_STYLES, SCALES, NOTE_NAMES_ES, DRUM_NOTES } from '../core/patterns.js';
 import { writeTracksProject } from '../core/ctproject.js';
@@ -79,8 +80,12 @@ const sgSwing = (s = sgState()) => s.swing ?? s.fam?.idea?.swing ?? 50;
 // Deshacer: se guarda la canción antes de cada cambio (solo en esta sesión)
 const SGH = { undo: [], redo: [] };
 const sgSnap = () => { const s = sgState(); return { ...s }; };
-function sgPush() { SGH.undo.push(sgSnap()); if (SGH.undo.length > 60) SGH.undo.shift(); SGH.redo = []; }
-function sgTravel(from, to) { const x = from.pop(); if (!x) return; to.push(sgSnap()); S.song = x; sgSave(); sgFix(); }
+// v4.1.1: el sonido de cada carril no es parte de la canción: deshacer no lo cambia, salvo al volver de «Abrir» (snd)
+function sgPush(snd = false) { SGH.undo.push({ song: sgSnap(), snd }); if (SGH.undo.length > 60) SGH.undo.shift(); SGH.redo = []; }
+function sgTravel(from, to) {
+  const x = from.pop(); if (!x) return; const { patches, drums } = sgState();
+  to.push({ song: sgSnap(), snd: x.snd }); S.song = x.snd ? x.song : { ...x.song, patches, drums }; sgSave(); sgFix();
+}
 // part: qué parte de la idea cambia ('all' para una canción nueva; ver nextIdea en core/compose.js)
 function sgRegen({ keepFam = false, keepSections = false, only = null, part = 'all', t = 0 } = {}) {
   const s = sgState();
@@ -347,8 +352,9 @@ document.addEventListener('keydown', (e) => {
 // Synth 1 y 2: un patch del pack (se manda a la RAM al momento). Drum 1–4: un sample del kit del pack (CC 8, 18, 44 y 50
 // en el canal de las baterías). ‹ › pasan al siguiente del mismo tipo; la lista tiene todos los del pack.
 const SND_CC = [8, 18, 44, 50];
-const SND_HINT = { solo: [/kick|\bbd\b|bass ?drum/i, /snare|clap|\bsd\b|rim/i, /hat|\bhh\b|shak|ride|cym/i, /perc|tom|conga|bongo|clave|bell|block|fx/i] };
 const sndBank = () => lib.banks.find((x) => x.id === S.bank) || lib.banks[0] || null;
+const sndPadName = (i) => `${i + 1} · ${drumPadName(i)} · página ${Math.floor(i / 16) + 1}`;
+const sndNoKit = () => { const b = sndBank(); return !b || !lib.ctpSamples(b).some(Boolean); };
 function sndOptions(where, kind, k) {
   const b = sndBank();
   if (kind === 'patch') {
@@ -356,37 +362,62 @@ function sndOptions(where, kind, k) {
     if (!b || !b.slots.some((id) => id && lib.byId(id))) return where === 'solo' ? sgPatchList(k).map((p) => ({ v: p.id, name: p.name, fit: true })) : [];
     return b.slots.map((id, i) => [id, i]).filter(([id]) => id && lib.byId(id)).map(([id, i]) => { const p = lib.byId(id); return { v: where === 'duo' ? i : id, name: `${i + 1} · ${p.name}`, fit: want.includes(effCat(p)) }; });
   }
-  const samples = b ? lib.ctpSamples(b) : [], hint = (where === 'duo' ? DUO_DRUM_HINT : SND_HINT.solo)[k];
-  const have = samples.map((x, i) => [x, i]).filter(([x]) => x);
-  if (!have.length) return Array.from({ length: 64 }, (_, i) => ({ v: i, name: `Sample ${i + 1}`, fit: Math.floor(i / 16) === k }));
-  return have.map(([x, i]) => ({ v: i, name: `${i + 1} · ${x.name}`, fit: hint.test(x.name) }));
+  const samples = b ? lib.ctpSamples(b) : [], have = samples.map((x, i) => [x, i]).filter(([x]) => x);
+  if (!have.length) return Array.from({ length: 64 }, (_, i) => ({ v: i, name: sndPadName(i), fit: drumFit(where, k, samples, i) }));
+  return have.map(([x, i]) => ({ v: i, name: `${i + 1} · ${x.name}`, fit: drumFit(where, k, samples, i) }));
 }
+// La lista de Patrones («Sonido de cada Drum»): los mismos nombres, con 1–64
+function sndKitList(k, cur) { const l = sndOptions('solo', 'drum', k).map((o) => [o.v + 1, o.name]); return cur && !l.some(([v]) => v === cur) ? [[cur, sndPadName(cur - 1)], ...l] : l; }
 function sndCur(where, kind, k) {
   if (where === 'duo') { const b = sndBank(); if (!b) return null; const pk = duoPick(b); return kind === 'patch' ? pk.patches[k] : pk.drums[k]; }
   const s = sgState(); return kind === 'patch' ? s.patches[k] || '' : s.drums?.[k] ?? '';
 }
+const sndNote = () => html`<p class="note">El sonido de cada carril se queda al generar otra canción, cambiar de tipo o deshacer. Si prefieres elegirlo en Circuit Tracks, toca allí el pad del sample y ese carril lo respeta.${sndNoKit() ? ' Sin samples en el pack abierto, los nombres son los del reparto de fábrica: en cada página, 1–2 bombos, 3–4 cajas, 5–8 charles, 9–12 percusión.' : ''}</p>`;
 function sndPicker(where, kind, k) {
   const opts = sndOptions(where, kind, k), cur = sndCur(where, kind, k);
   if (!opts.length) return '';
   if (where === 'solo' && kind === 'patch' && cur && !opts.some((o) => o.v === cur) && lib.byId(cur)) opts.unshift({ v: cur, name: lib.byId(cur).name, fit: true });
-  const none = where === 'duo' ? (kind === 'patch' ? [[-1, 'El de la plantilla (patch inicial)']] : []) : [['', 'El que tenga Circuit Tracks']];
+  const none = [[where === 'duo' ? -1 : '', 'El que tenga Circuit Tracks']];
   const fit = opts.filter((o) => o.fit), rest = opts.filter((o) => !o.fit), opt = (o) => html`<option value="${o.v}" ${String(cur) === String(o.v) ? 'selected' : ''}>${o.name}</option>`;
   const data = `data-w="${where}" data-kind="${kind}" data-k="${k}"`;
   return html`<span class="snd"><button class="snd-b" data-act="sndStep" ${raw(data)} data-d="-1" title="El anterior del mismo tipo" aria-label="Anterior">‹</button><select class="snd-sel" data-act="sndSet" ${raw(data)} aria-label="Sonido">${none.map(([v, l]) => html`<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${l}</option>`)}${fit.length && rest.length ? html`<optgroup label="Del mismo tipo">${fit.map(opt)}</optgroup><optgroup label="Resto del pack">${rest.map(opt)}</optgroup>` : opts.map(opt)}</select><button class="snd-b" data-act="sndStep" ${raw(data)} data-d="1" title="El siguiente del mismo tipo" aria-label="Siguiente">›</button></span>`;
 }
-async function sndSet(where, kind, k, v) {
+async function sndSet(where, kind, k, v, tell = true) {
   const b = sndBank(), dch = S.dev.chDrum ?? 9;
   if (where === 'duo') { if (!b) return; await duoSavePick(b, kind === 'patch' ? 'patches' : 'drums', k, +v); }
   else { const s = sgState(); if (kind === 'patch') { s.patches = [...s.patches]; s.patches[k] = v; } else { s.drums = [...(s.drums || [null, null, null, null])]; s.drums[k] = v === '' ? null : +v; } sgSave(); }
-  // si está sonando, se oye ya: el patch a la RAM, el sample por CC
-  const dk = where === 'duo' ? DUO_DECK : SOLO_DECK;
-  if (dk.T.playing === 'notes') {
-    if (kind === 'patch') {
+  if (tell) {
+    const dk = where === 'duo' ? DUO_DECK : SOLO_DECK;
+    if (kind === 'patch') { // si está sonando, el patch va ya a la RAM
       const p = where === 'duo' ? (+v >= 0 && b?.slots[+v] ? lib.byId(b.slots[+v]) : null) : v ? lib.byId(v) : null, pl = p ? duoPayload(p) : null;
-      if (pl && S.dev.session) S.dev.session.sendPatch(pl, k);
-    } else if (v !== '' && v != null) { const port = where === 'duo' ? duoOuts().tracks : soloPort(); if (port) port.send([0xB0 | dch, SND_CC[k], +v & 63]); }
+      if (dk.T.playing === 'notes' && pl && S.dev.session) S.dev.session.sendPatch(pl, k);
+    } else if (v !== '' && v != null && +v >= 0) { const port = where === 'duo' ? duoOuts().tracks : soloPC() ? null : soloPort(); if (port) port.send([0xB0 | dch, SND_CC[k], +v & 63]); } // el sample, al momento
   }
   rerender();
+}
+// v4.1.1 · Lo que eliges en Circuit Tracks también vale. Si tocas un pad de sample (o cambias de patch) en el equipo, ese carril
+// deja de imponer el suyo y se queda con lo que hay allí; si el equipo dice qué sample es (CC 8, 18, 44 o 50), se apunta aquí.
+const SND_DEV = { wait: {}, hits: [] };
+function sndRelease(where, kind, k) {
+  const cur = sndCur(where, kind, k); if (cur == null || cur === '' || cur === -1) return;
+  const name = sndOptions(where, kind, k).find((o) => String(o.v) === String(cur))?.name || (kind === 'patch' && lib.byId(cur)?.name) || `Sample ${+cur + 1}`;
+  sndSet(where, kind, k, where === 'duo' ? -1 : '', false);
+  toastAct(`${kind === 'patch' ? 'Synth' : 'Drum'} ${k + 1}: se queda con lo que elijas en Circuit Tracks.`, `Volver a «${name}»`, () => sndSet(where, kind, k, cur));
+}
+function sndFromDevice(type, ch, a, v) {
+  if (S.view !== 'songs' || S.dev.session?.running) return; // con su secuenciador en marcha no es una elección
+  const where = sgMode() === 'duo' ? 'duo' : 'solo';
+  if (type === 0xC0) { const t = S.dev.channels.indexOf(ch); if (t === 0 || t === 1) sndRelease(where, 'patch', t); return; }
+  if (ch !== (S.dev.chDrum ?? 9)) return;
+  if (type === 0xB0) {
+    const k = SND_CC.indexOf(a); if (k < 0) return; clearTimeout(SND_DEV.wait[k]);
+    if (String(sndCur(where, 'drum', k)) === String(v & 63)) return;
+    sndSet(where, 'drum', k, v & 63, false); toast(`Drum ${k + 1}: ${sndOptions(where, 'drum', k).find((o) => o.v === (v & 63))?.name || `Sample ${(v & 63) + 1}`}, elegido en Circuit Tracks.`); return;
+  }
+  const k = DRUM_NOTES.indexOf(a), now = performance.now(); if (k < 0 || !v) return;
+  SND_DEV.hits = [...SND_DEV.hits.filter((t) => now - t < 900), now]; clearTimeout(SND_DEV.wait[k]);
+  // se espera un poco: si después llega el CC, manda él; y una ristra de golpes seguidos es un eco o alguien tocando, no una elección
+  SND_DEV.wait[k] = setTimeout(() => { if (SND_DEV.hits.filter((t) => Math.abs(t - now) < 800).length < 5) sndRelease(where, 'drum', k); }, 350);
 }
 function sndStep(where, kind, k, d) {
   const opts = sndOptions(where, kind, k); if (!opts.length) return;
@@ -402,8 +433,8 @@ function sndShare() {
   const b = sndBank(); if (!b) return;
   const pk = duoPick(b), names = {};
   [['bass', 0], ['lead', 1]].forEach(([id, k]) => { const p = pk.patches[k] >= 0 && b.slots[pk.patches[k]] ? lib.byId(b.slots[pk.patches[k]]) : null; if (p) names[id] = p.name; });
-  ['low', 'rim', 'shaker', 'bell'].forEach((id, k) => { const x = pk.samples[pk.drums[k]]; names[id] = x ? x.name : `Sample ${pk.drums[k] + 1}`; });
-  const val = JSON.stringify({ names, drums: pk.drums });
+  ['low', 'rim', 'shaker', 'bell'].forEach((id, k) => { const x = pk.samples[pk.drums[k]]; if (pk.drums[k] >= 0) names[id] = x ? x.name : drumPadName(pk.drums[k]); });
+  const val = JSON.stringify({ names, drums: pk.drums.map((v) => (v >= 0 ? v : null)) });
   try { if (localStorage.getItem(SND_KEY('tracks')) !== val) localStorage.setItem(SND_KEY('tracks'), val); } catch { /* sin almacén común */ }
 }
 function sndOther() { try { return JSON.parse(localStorage.getItem(SND_KEY('rhythm')) || 'null')?.names || {}; } catch { return {}; } }
@@ -733,6 +764,7 @@ function viewSongs() {
         ${S.sgEdit ? sgEditor(s, tl, L, off) : ''}
         ${dk.loopbar()}
         <p class="note duo-legend"><b>L</b> ligero · <b>A</b> groove · <b>A′</b> remate · <b>F</b> fill · <b>B</b> groove B · <b>↗</b> build. Clic en el nombre de una pista: silenciarla (Mayús+clic: solo).</p>
+        ${sndNote()}
       </div>
       ${sgIdeasBox()}
       ${dk.loopsBox()}
@@ -921,7 +953,8 @@ Object.assign(A, {
     const id = v.over ? was.id : 'C' + Date.now().toString(36); if (duo) DuoT.from = id; else sgState().from = id; const x = { id, name: v.name, at: Date.now(), ...(duo ? { duo: duoShared(duoS()) } : { song: sgSnap() }) };
     await sgSongsEdit((l) => (v.over && l.some((y) => y.id === id) ? l.map((y) => (y.id === id ? x : y)) : [x, ...l])); if (!duo) sgSave(); toast(v.over ? `Cambios guardados en «${v.name}».` : `Canción guardada: «${v.name}».`); rerender();
   },
-  sgSongOpen: (el) => { const x = sgSongs()[+el.dataset.i]; if (!x) return; if (x.duo) { duoOpen(x); return; } sgPush(); S.song = { ...SG_BLANK(), ...x.song, from: x.id }; SGI.cache = null; sgSketchSync(); sgSave(); sgFix({ stop: true }); toast(`«${x.name}» abierta. Ctrl Z vuelve a la de antes.`); },
+  sgSongOpen: (el) => { const x = sgSongs()[+el.dataset.i]; if (!x) return; if (x.duo) { duoOpen(x); return; } sgPush(true); const was = sgState(), sv = x.song; // lo que la canción no tenga elegido se queda como está
+    S.song = { ...SG_BLANK(), ...sv, patches: [0, 1].map((t) => sv.patches?.[t] || was.patches[t] || ''), drums: [0, 1, 2, 3].map((k) => sv.drums?.[k] ?? was.drums?.[k] ?? null), from: x.id }; SGI.cache = null; sgSketchSync(); sgSave(); sgFix({ stop: true }); toast(`«${x.name}» abierta. Ctrl Z vuelve a la de antes.`); },
   sgSongDel: async (el) => {
     const i = +el.dataset.i, x = sgSongs()[i]; if (!x) return; await sgSongsEdit((l) => l.filter((y) => y.id !== x.id)); rerender();
     toastAct(`Quitada «${x.name}».`, 'Deshacer', async () => { await sgSongsEdit((l) => (l.some((y) => y.id === x.id) ? l : [...l.slice(0, i), x, ...l.slice(i)])); rerender(); });

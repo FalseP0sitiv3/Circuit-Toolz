@@ -181,6 +181,7 @@ export class CircuitSession {
       if (type === 0xB0 && data[1] >= 80 && data[1] <= 87) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.macroPos[synth][data[1] - 80] = data[2]; this.macroSrc[synth][data[1] - 80] = 'device'; this.macroCCs++; this.onMacro?.(synth, data[1] - 80, data[2], 'device'); } }
       // v3.13: se ha elegido otro patch en el equipo (PGM Tx): ya no es el que mandó la herramienta
       if (type === 0xC0) { const synth = this.channels.indexOf(ch); if (synth >= 0) { this.sent[synth] = { pgm: data[1], at }; this.onProgram?.(synth, data[1]); } }
+      if (type === 0xB0 || type === 0xC0 || (type === 0x90 && data[2] > 0)) this.onDevice?.(type, ch, data[1], data[2]); // v4.1.1: lo que eliges en el equipo
       if (this.capture && (type === 0x90 || type === 0x80)) this.capture.events.push({ at, on: type === 0x90 && data[2] > 0, n: data[1], v: data[2], ch });
       return;
     }

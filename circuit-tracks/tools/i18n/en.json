@@ -4075,5 +4075,12 @@
 "Incluir los samples de los packs (unos": "Include the samples in your packs (about",
 "MB más)": "MB more)",
 "No se ha podido preparar la copia:": "The backup could not be prepared:",
-"Los samples que elegiste para este pack no están en este navegador (la copia de seguridad solo los lleva si lo marcas al descargarla): vuelve a añadirlos.": "The samples you chose for this pack are not in this browser (a backup only carries them if you tick the box when downloading it): add them again."
+"Los samples que elegiste para este pack no están en este navegador (la copia de seguridad solo los lleva si lo marcas al descargarla): vuelve a añadirlos.": "The samples you chose for this pack are not in this browser (a backup only carries them if you tick the box when downloading it): add them again.",
+"Caja": "Snare",
+"Charles abierto": "Open hi-hat",
+"El sonido de cada carril se queda al generar otra canción, cambiar de tipo o deshacer. Si prefieres elegirlo en Circuit Tracks, toca allí el pad del sample y ese carril lo respeta.": "Each lane keeps its sound when you make another song, change the type or undo. If you’d rather pick it on Circuit Tracks, tap the sample’s pad there and that lane leaves it alone.",
+"Sin samples en el pack abierto, los nombres son los del reparto de fábrica: en cada página, 1–2 bombos, 3–4 cajas, 5–8 charles, 9–12 percusión.": "With no samples in the open pack, the names follow the factory layout: on every page, 1–2 kicks, 3–4 snares, 5–8 hats, 9–12 percussion.",
+": se queda con lo que elijas en Circuit Tracks.": ": it keeps whatever you pick on Circuit Tracks.",
+"Volver a «": "Back to «",
+", elegido en Circuit Tracks.": ", picked on Circuit Tracks."
 }

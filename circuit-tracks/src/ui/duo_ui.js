@@ -10,6 +10,7 @@
 import { duoState, duoFamily, duoPlan, duoEvents, duoMidiOf, duoToMidi, duoLock, duoReroll, duoNext, duoEncode, duoDecode, duoShared, duoArrange, duoBassStyle, duoLeadStyle, duoBlocks, duoSegAt, duoClipLen, duoSnapshot, duoPickPort, DuoPlayer, DUO_LANES, DUO_L, DUO_SCALE_IDS, DUO_STYLE_IDS, DUO_STYLES, DUO_STRATEGY_IDS, DUO_BASS_STYLES, DUO_LEAD_STYLES, DUO_EXT_STYLES, DUO_STORE_KEY, DUO_LOOPS_KEY, duoSetting, duoIdeas, duoSections, duoMoves, duoMoveOff, duoStored, DUO_BASE } from '../core/duo.js';
 import { writeTracksProject, CTN } from '../core/ctproject.js';
 import { inflateRaw } from '../core/zip.js';
+import { drumAutoPicks } from '../core/drumkit.js';
 import { KINDS, KIND_IDS, DRUMS, DRUM_IDS, muProgList, muProgText, muChordNames } from '../core/compose.js';
 import { muMixEnergy } from '../core/struct.js';
 import { SCALES, STYLES, DRUM_STYLES, NOTE_NAMES_ES } from '../core/patterns.js';
@@ -19,7 +20,6 @@ const DUO_LANE_TXT = { kick: ['Kick', ''], clap: ['Clap', ''], hat: ['Closed hat
   rclock: ['Pista 6', 'reloj de escenas'], rfree: ['Pista 7', 'libre'], tclock: ['MIDI 2', 'reloj de escenas'] };
 const DUO_HIDE = new Set([DUO_L.rclock, DUO_L.rfree, DUO_L.tclock]);
 // sample de cada pista Drum, si el nombre lo dice (si no, la página de percusión de un kit hecho con la herramienta de Circuit Rhythm)
-const DUO_DRUM_HINT = [/tom|conga|bongo|low ?perc|timbal/i, /rim|stick|snap|ghost|snare/i, /shak|ride|tamb|maraca|cabasa|hat/i, /clave|cowbell|bell|block|clap|perc|click/i];
 
 // lo propio de esta vista (lo que suena, el trozo y los loops están en DUO_DECK.T)
 const DuoT = { cache: null, tempoTouched: false, devOpen: false, midMode: null, recorded: null };
@@ -110,8 +110,7 @@ function duoPick(b) {
   const auto = (k) => { const i = slots.findIndex((id, j) => id && DUO_CATS[k].includes(effCat(pat(j)))); return i >= 0 ? i : slots.findIndex(Boolean); };
   const patches = [0, 1].map((k) => (saved.patches?.[k] !== undefined ? saved.patches[k] : auto(k)));
   const samples = b ? lib.ctpSamples(b) : [];
-  const drumAuto = (d) => { let i = samples.findIndex((s) => s && DUO_DRUM_HINT[d].test(s.name)); if (i < 0 && samples[48 + d]) i = 48 + d; if (i < 0) i = samples.findIndex(Boolean); return i < 0 ? [0, 2, 4, 8][d] : i; };
-  const drums = [0, 1, 2, 3].map((d) => (saved.drums?.[d] != null ? saved.drums[d] : drumAuto(d)));
+  const autoD = drumAutoPicks('duo', samples), drums = [0, 1, 2, 3].map((d) => saved.drums?.[d] ?? autoD[d]); // -1: el que tenga Circuit Tracks
   return { patches: patches.map((i) => (i != null && i >= 0 && slots[i] ? i : -1)), drums, samples, pat };
 }
 async function duoSavePick(b, k, i, v) {
@@ -135,7 +134,7 @@ function duoStop() { DUO_DECK.stop(); }
 async function duoPrepare(o) {
   await duoLoadPatches();
   const b = duoBank(), ms = duoMidiState(), dch = ms.tch[4] - 1;
-  if (b && o.outs.tracks) duoPick(b).drums.forEach((v, k) => { if (v != null) o.outs.tracks.send([0xB0 | dch, SND_CC[k], v & 63]); });
+  if (b && o.outs.tracks) duoPick(b).drums.forEach((v, k) => { if (v != null && v >= 0) o.outs.tracks.send([0xB0 | dch, SND_CC[k], v & 63]); });
   const rk = sndOtherKit();
   if (o.outs.rhythm && rk) DUO_LANES.forEach((ln) => { if (ln.dev === 'rhythm' && ln.t != null && rk[ln.t] != null && ln.t !== 5 && ln.t !== 6) o.outs.rhythm.send([0xB0 | (ms.rch[ln.t] - 1), 8, rk[ln.t] & 127]); });
 }
@@ -265,6 +264,7 @@ function viewDuo() {
         ${two ? html`<div class="sg-edbar"><button class="btn small ${S.sgEdit ? 'on' : ''}" data-act="sgEdit" aria-expanded="${!!S.sgEdit}">Editar estructura</button>${S.sgEdit ? html`<button class="btn small" data-act="sgSecAdd">+ Sección</button>` : ''}</div>${S.sgEdit ? sgEditor({ sections: duoSections(st) }, plan, L, new Set(), DUO_ROWS()) : ''}` : ''}
         ${dk.loopbar()}
         <p class="note duo-legend"><b>L</b> ligero · <b>A</b> groove · <b>A′</b> remate · <b>F</b> fill · <b>B</b> groove B · <b>↗</b> build. Clic en el nombre de un carril: silenciarlo (Mayús+clic: solo); ↻ otro patrón solo para él.</p>
+        ${sndNote()}
       </div>
       ${two ? duoIdeaBox() : ''}
       ${dk.loopsBox()}
@@ -308,7 +308,7 @@ async function duoTracksProject(b) {
     name: `Duo ${st.strategy} ${st.seed}`, tempo: st.tempo, swing: st.swing, root: st.root, scaleType: DUO_SCALE_IDS.indexOf(st.scale), steps: st.steps,
     patterns: Array.from({ length: 8 }, (_, t) => fam.lanes[8 + t]), lengths: (t) => (t === 3 ? 16 : st.steps),
     scenes: plan.scenes.map((sc) => ({ chains: sc.lanes.slice(8).map((x) => ({ from: x.from, to: x.to })) })),
-    patchSlots: pk.patches.map((i) => (i >= 0 ? i : null)), patches, drumSamples: pk.drums,
+    patchSlots: pk.patches.map((i) => (i >= 0 ? i : null)), patches, drumSamples: pk.drums.map((v) => (v >= 0 ? v : null)),
   });
 }
 // La parte de Circuit Tracks en el formato de sus canciones (para la grabación guiada)
